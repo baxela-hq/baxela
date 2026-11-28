@@ -4,6 +4,7 @@ namespace Modules\Catalog\Actions\Admin\Product;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Modules\Catalog\Models\Image;
 use Modules\Catalog\Models\Product;
 use Modules\Catalog\Schemas\Image\ImageCollectionEnum;
 use Modules\Catalog\Schemas\Image\ImageSchema;
@@ -13,19 +14,37 @@ use Modules\Catalog\Schemas\Variant\VariantSchema as VSchema;
 use Modules\Catalog\Search\SearchCursorManager;
 use Modules\Core\Contracts\Events\Catalog\ProductUpdatedEvent;
 use Modules\Core\Contracts\Gateways\Inventory\InventoryGatewayInterface;
+use Modules\Core\Contracts\Gateways\Media\MediaGatewayInterface;
+use Modules\Core\Support\Media\MediaReferenceLocks;
 
 class UpdateProductAction
 {
     use FiltersProductSeoTrait;
 
+    public function __construct(private readonly MediaGatewayInterface $media) {}
+
     /** @param  array<string, mixed>  $data */
     public function handle(string $id, array $data): Model
     {
-        // Explicit transaction (search audit: this path was previously
-        // unwrapped while rebuilding every relation) — the journal entry
-        // and the mutation commit atomically.
-        return DB::transaction(function () use ($id, $data): Model {
-            $record = Product::query()->findOrFail($id);
+        $record = Product::query()->findOrFail($id);
+        $oldIds = Image::query()
+            ->where(ImageSchema::PRODUCT_ID, $record->{ProductSchema::ID})
+            ->pluck(ImageSchema::MEDIA_ID)
+            ->all();
+
+        // Delete+recreate touches the old and the new generation's reference
+        // set; lock both sides in id order before the transaction.
+        return MediaReferenceLocks::forIds(
+            $this->media,
+            [...$oldIds, ...$this->imageMediaIds($data)],
+            fn (): Model => $this->update($record, $data),
+        );
+    }
+
+    /** @param  array<string, mixed>  $data */
+    private function update(Product $record, array $data): Model
+    {
+        return DB::transaction(function () use ($record, $data): Model {
             $record->update($data);
             $record->categories()->sync($data[ProductSchema::RES_CATEGORIES]);
 
@@ -109,5 +128,25 @@ class UpdateProductAction
                 ProductSchema::RES_ATTRIBUTE_VALUES.'.'.ProductAttributeValueSchema::RES_ATTRIBUTE,
             ]
         );
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return list<int|string|null>
+     */
+    private function imageMediaIds(array $data): array
+    {
+        $ids = [];
+
+        foreach ($data[ProductSchema::RES_IMAGES] ?? [] as $image) {
+            $ids[] = $image[ImageSchema::MEDIA_ID] ?? null;
+        }
+
+        foreach ($data[ProductSchema::RES_VARIANTS] ?? [] as $variant) {
+            $image = $variant[VSchema::RES_IMAGE] ?? null;
+            $ids[] = $image[ImageSchema::MEDIA_ID] ?? null;
+        }
+
+        return $ids;
     }
 }

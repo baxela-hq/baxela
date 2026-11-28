@@ -10,6 +10,9 @@ use Modules\Catalog\Schemas\Variant\VariantOptionValueSchema;
 use Modules\Catalog\Schemas\Variant\VariantSchema;
 use Modules\Core\Support\Tenancy\TenantTableInventory;
 use Modules\Media\Schemas\Folder\FolderSchema;
+use Modules\Media\Schemas\MediaDeletionIntent\MediaDeletionIntentSchema;
+use Modules\Media\Schemas\MediaObjectGeneration\MediaObjectGenerationSchema;
+use Modules\Media\Schemas\MediaObjectLock\MediaObjectLockSchema;
 use Modules\Menu\Schemas\Menu\MenuSchema;
 use Modules\Order\Schemas\Order\OrderSchema;
 use Modules\Tenant\Schemas\Tenant\TenantSchema;
@@ -26,6 +29,9 @@ it('lists the expected store-owned tables and excludes tenant metadata, pivots a
         OrderSchema::TABLE,
         FolderSchema::TABLE,
         MenuSchema::TABLE,
+        MediaDeletionIntentSchema::TABLE,
+        MediaObjectGenerationSchema::TABLE,
+        MediaObjectLockSchema::TABLE,
     ];
 
     $excluded = [
@@ -74,7 +80,16 @@ it('creates immutability triggers only on store-owned tables', function () {
         );
     };
 
-    $storeOwned = [ProductSchema::TABLE, VariantSchema::TABLE, OrderSchema::TABLE, FolderSchema::TABLE, MenuSchema::TABLE];
+    $storeOwned = [
+        ProductSchema::TABLE,
+        VariantSchema::TABLE,
+        OrderSchema::TABLE,
+        FolderSchema::TABLE,
+        MenuSchema::TABLE,
+        MediaDeletionIntentSchema::TABLE,
+        MediaObjectGenerationSchema::TABLE,
+        MediaObjectLockSchema::TABLE,
+    ];
     $excluded = [
         TenantSchema::TABLE,
         TenantDomainSchema::TABLE,

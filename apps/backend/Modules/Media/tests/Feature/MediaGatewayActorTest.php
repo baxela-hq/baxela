@@ -22,11 +22,17 @@ it('uses the authenticated user as the media actor', function () {
     $actor = User::factory()->create();
     $this->actingAs($actor);
 
-    app(MediaGatewayInterface::class)->upsertLocal(seedImageSource(), 'tests/actor.png');
+    $output = app(MediaGatewayInterface::class)->upsertLocal(seedImageSource(), 'tests/actor.png');
 
-    $media = Media::query()->where(MediaSchema::PATH, 'tests/actor.png')->firstOrFail();
+    // §6.4 stores an immutable generation key; the logical target path
+    // survives in metadata, so actor assertions must resolve it there.
+    $media = Media::query()->get()->first(
+        static fn (Media $media): bool => ($media->{MediaSchema::METADATA}['source_path'] ?? null) === 'tests/actor.png',
+    );
 
-    expect($media->{MediaSchema::USER_ID})->toBe($actor->id);
+    expect($media)->not->toBeNull()
+        ->and($output?->path)->toBe((string) $media?->{MediaSchema::PATH})
+        ->and($media?->{MediaSchema::USER_ID})->toBe($actor->id);
 });
 
 it('accepts an explicit actor for unattended calls', function () {
@@ -36,9 +42,12 @@ it('accepts an explicit actor for unattended calls', function () {
 
     app(MediaGatewayInterface::class)->upsertLocal(seedImageSource(), 'tests/explicit.png', null, $actor->id);
 
-    $media = Media::query()->where(MediaSchema::PATH, 'tests/explicit.png')->firstOrFail();
+    $media = Media::query()->get()->first(
+        static fn (Media $media): bool => ($media->{MediaSchema::METADATA}['source_path'] ?? null) === 'tests/explicit.png',
+    );
 
-    expect($media->{MediaSchema::USER_ID})->toBe($actor->id);
+    expect($media)->not->toBeNull()
+        ->and($media?->{MediaSchema::USER_ID})->toBe($actor->id);
 });
 
 it('refuses an unattended upsert with no actor', function () {

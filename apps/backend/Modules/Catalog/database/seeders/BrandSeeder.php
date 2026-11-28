@@ -81,7 +81,9 @@ class BrandSeeder extends Seeder
             $record = Brand::query()->create([
                 BrandSchema::POSITION => $i,
                 BrandSchema::IMAGE_MEDIA_ID => $image?->id,
-                BrandSchema::IMAGE_URL => $image?->url,
+                // §6.4: store the exact relative generation key, not a
+                // host-bound absolute URL.
+                BrandSchema::IMAGE_URL => $image !== null ? ($image->path ?? $image->url) : null,
             ]);
             $brandId = $record->{BrandSchema::ID};
 

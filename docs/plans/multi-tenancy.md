@@ -2041,33 +2041,211 @@ dispositions are visible in `pg_indexes`; builder-chain and validation-rule arch
 green; composite-FK violation test proves DB-level rejection of a cross-tenant intra-module
 reference; `tenancy:audit` reports zero violations after seeding; suite green.
 
-### Phase 4 — Jobs, cache, webhooks, payments, idempotency, media, store runtime (IN PROGRESS)
+### Phase 4 — Jobs, cache, webhooks, payments, idempotency, media, store runtime
 
-Landed so far (part 1, commit d9db53da): the webhook surface (§6.2, §6.7.2) — the two-stage
-bootstrap sweep (registered central discovery + per-record tenant dispatch), the TenantAware
-middleware (§6.1, opt-in defense-in-depth), the job's central-dispatch bootstrap lookup and
-suspended-tenant skip (audited, §3.1), scoped finalize, bootstrap retry, tenant-fan-out prune.
+Landed. Phase 4 completed the webhook surface (§6.2, §6.7.2) with the two-stage
+bootstrap sweep, tenant-aware middleware, central-dispatch job bootstrap, suspended-store
+skip, scoped finalize and tenant fan-out prune. Payments (§6.3) gained per-tenant
+credentials with `enabled` + monotonic `credential_version`, the resolver/F25 refactor,
+`POST /webhook/{tenantSlug}/{driver}` with per-tenant secret verification and PayPal
+tokens keyed by tenant + credential version. Idempotency (§6.6) was redesigned around a
+NOT NULL `principal_key`, composite `(tenant_id, principal_key, key)` uniqueness, atomic
+reservation, claim-token fencing, the in-transaction `committed_at` marker,
+`idempotency_unresolved` and provider keys derived from the stable logical identity.
+Store runtime (§6.7) moved to a per-request `TenantResolved` listener and per-job
+capture/apply/restore; platform settings read NULL-tenant rows through an allowlisted
+resolver without entering central mode. Notifications, rate limits, Reverb channels, K6
+and K7 completed §6.12/§9.7. Media (§6.4) landed the generation-first protocol with
+per-object leases, deletion intents and the private trash disk; publication re-derives a
+fresh immutable generation when the outbox target was retired while staged, so a retired
+key is never resurrected (rev 4.10 B1, row 123).
 
-In flight (part 2, §6.3 payments): `payment_driver_credentials` gained `enabled` +
-`credential_version` (per-(tenant, driver) rotation counter, §6.3 F1) in the in-place migration.
-REMAINING, in order: (1) the resolver rework — per-(tenant, driver) cache key
-`{cachePrefix}payment.credentials:{driver}:{credential_version}`, the env baseline restricted to
-local/testing, the F38 catch sites rethrowing tenancy exceptions, disabled-drivers-throw (row 42);
-(2) the F25 refactor — every client/driver/manager config-read switches to the resolver (5 clients,
-10 drivers, manager availability gating per-tenant); (3) webhook routing `POST
-/webhook/{tenantSlug}/{driver}` with per-tenant secret verification (§3.1 B2, the route parameter
-is `{tenantSlug}` — Phase 1's deviation 9); (4) PayPal token cache keyed by tenant + version
-(row 32). THEN: 4c media (§6.4 — the three coordination tables, per-store generation keys
-`media/{tenant_id}/{ab}/{sha256}-{ulid}.{ext}`, the lease/intent/generation protocol, rows
-79/91/99/100/112/116/117/120/121/122/123); 4d idempotency (§6.6 full redesign — principal_key,
-claim token, fenced completion, committed_at marker, rows 30/31/76/77/78/88/89/97/111/114); 4e
-store runtime (§6.7 — TenantResolved listener applying the runtime per request, the seven F38
-resolver fixes, the 18-key cache disposition, the platform-settings resolver, rows 10/64/81/93);
-4f notifications/rate-limits/Reverb (§6.12, §9.7 — rows 63/65) + K6/K7.
+Verified batches were committed separately as `d9db53da` (webhooks), `5c22a71f`
+(payments, inherited at handoff), `72b25291` (idempotency), `d0b27078` (store runtime and
+platform settings) and `75441822` (notifications, realtime channels and limits). The media
+batch and this record land together in the final Phase 4 commit.
 
-Verification gates for the phase: analyse + Pint + SQLite parallel + PostgreSQL serial; the media
-races (row 120/123) and the idempotency concurrency (rows 30/77/114) run on two PostgreSQL
-connections in dedicated isolation files.
+Deviations from the plan text:
+
+1. **Row 31's uniqueness was widened to `UNIQUE(tenant_id, principal_key, key)`.** Phase 2's
+   `UNIQUE(tenant_id, key)` still refused the same logical key for two principals in one
+   store; the principal is part of the idempotency identity by §6.6.
+2. **Provider idempotency keys are derived from the stable logical identity** —
+   `hash('sha256', tenant_id|principal_key|X-Idempotency-Key|provider)` — never from the
+   claim token. The token is a fencing value and cannot be stable across a reclamation.
+3. **`IdempotencyMiddleware::handle()` intentionally declares no `: Response` return type.**
+   Adding it made PHPStan report a new baseline error; the 485-entry baseline is left intact.
+4. **PostgreSQL webhook tests point `TenantContext` at the resolved `default` tenant row.**
+   `RefreshDatabase` does not roll back PostgreSQL sequences, so the seeded row's id is not
+   necessarily 1; store rows stamped with id 1 were invisible to the route-resolved store.
+5. **`FolderFactory` uses unique faker names.** Two root folders in one tenant collided on
+   `UNIQUE(tenant_id, name)` intermittently; the factory now guarantees distinct names.
+6. **The platform allowlist includes all FX config/status rows plus `platform_identity`.**
+   Handoff §4e names "FX provider + key, platform identity"; the runtime also needs
+   `fx_auto_sync_enabled`, `fx_sync_interval_hours` and `fx_sync_status`, and the sync
+   engine writes status through the same resolver.
+7. **Added `platform:setting.generation`.** Tenant-keyed derived FX caches carry this
+   installation-level generation so one platform write invalidates every store without
+   enumerating tenant ids. The plan only names `platform:setting.{name}` invalidation.
+8. **Platform rows are still written through the existing `/admin/settings` route.**
+   `UpdateSettingAction` enforces the platform-super-admin guard itself instead of adding
+   the new dedicated `CentralOperations` route worded in §6.7.1.
+9. **Added Core contracts not named by the plan:** `PlatformSettingsInterface`,
+   `StoreRuntimeInterface`, `StoreSelectionGatewayInterface`, `TaxGatewayInterface::defaultTaxClassId()`,
+   `TenancyExceptions`, plus `PlatformSettingsInterface::has()`, `write()` and `forget()`.
+   The first two keep platform reads/writes out of the raw query-site allowlist entirely.
+10. **`JobAttempted` snapshots the runtime before payload validation and pops the context
+    snapshot before restoring the runtime.** The worker fires `JobAttempted` even when
+    validation throws, so the push must already be paired; `SupportedLocales` is tenant-keyed,
+    so restore happens after re-entering the previous context.
+11. **`ResolvesFxSettings` gained a `read()` helper and a fourth tenancy-aware catch site**
+    for credential decryption. All catches rethrow tenancy exceptions; infrastructure
+    failures keep the documented fallback.
+12. **`AppliesStoreRuntime` swallows non-tenancy, non-`PlatformSettingMissing` infrastructure
+    failures.** An unauthenticated admin probe or an unmigrated database must keep framework
+    defaults rather than turn a 401 into a 500; this restores the old boot-time behavior.
+    This is a recorded risk: a long-lived worker that fails mid-apply can retain values from
+    the previous store until the next successful apply or restore.
+13. **The F38 fail-closed test injects tenancy failures through global scopes.** `Setting` and
+    `Language` are platform-tier models whose own scope intentionally allows inactive mode,
+    so a bare inactive query cannot prove the resolver catch path.
+14. **`TestCase::setUp()` flushes `SupportedLocales`.** The runtime installs a process-level
+    locale list; without a cold list per test, one store's enabled languages leak into the
+    next test's `Accept-Language` negotiation. The supported-code fallback always includes
+    `en`, so an unauthenticated probe still negotiates English.
+15. **`SettingTest` invalidates `AppliesStoreTimezone::cacheKey()` rather than the bare
+    `CACHE_KEY`.** The reviewed disposition prefixes every store-dependent cache key.
+16. **Platform rows are read and written through `PlatformSettings`, not raw `DB::table`
+    chains.** That keeps the per-site query allowlist unchanged and gives the write path a
+    single cache-invalidation/generation-bump point.
+17. **A stale PHPStan baseline ignore for `is_string()` in `ResolvesFxSettings` was removed**
+    because the new resolver no longer produces that finding; unmatched ignores are errors.
+18. **`SettingTransfer` skips platform names instead of replaying them through the admin
+    action.** A store transfer must not fail on installation rows or overwrite the
+    destination platform. `UpdateSettingAction` also rejects the machine-managed
+    `fx_sync_status` directly, and `SettingRequest` now validates the `platform_identity`
+    JSON shape (non-empty `name` and `url`) before it reaches the resolver.
+19. **The store runtime skips FX/identity when their NULL-tenant rows are absent.** A fresh
+    install that has not seeded platform rows keeps framework defaults; malformed or
+    non-decryptable values still fail closed. The plan's stricter "missing platform setting
+    is always a 500" is applied at the resolver boundary rather than the runtime probe.
+20. **Raw foundation query sites were removed from the allowlist after review** — the
+    four `setting_settings` entries were replaced by model-backed resolver methods, keeping
+    the registry at the Phase 3 shape.
+21. **Notification branding reads the tenant snapshot and verified primary domain instead of
+    the tenant settings named in §9.7.** The snapshot is the same object tenant resolution
+    and queue stamping use, and `TenantGateway::snapshotOf()` orders verified domains with the
+    primary first. Store name therefore also comes from the snapshot, with a configured
+    installation fallback; the URL is `https://{verified-domain}` and falls back to
+    `app.url` for platform alerts.
+22. **A new `core.dispatch.broadcast` registry section authorises `NotificationCreated`.**
+    §6.7.2/K7 only named the event; the registry needs a separate audience because the event
+    is broadcast from the database channel rather than dispatched through the job table.
+23. **Realtime stream authorization uses an existing user-audience notification in the store
+    as the customer-status proxy.** The check runs inside `runForTenant()`, so it cannot be
+    satisfied by another store's row, but it is not an explicit order/customer lookup.
+24. **Cart and support rate limiters keep the token/user id as a secondary discriminator after
+    tenant + IP.** §6.12 specifies `by($tenantId.':'.$ip)`; the extra suffix preserves a
+    per-account quota when several accounts share one NAT. Contact rate limiting remains
+    tenant + IP only; webhook, auth and machine limiters stay installation-level.
+25. **System/admin alerts are written into the installation's default store.** The alert
+    listeners run tenant-neutrally (worker `JobFailed`, console backlog check), but
+    `notifications` is store-owned. `DatabaseChannel` enters the default tenant for those
+    sends; recipients are the installation's platform staff, with an explicit
+    `ADMIN_NOTIFICATION_USER_IDS` list only narrowing that set. There is no store fan-out.
+26. **Seeders now require `AuthDatabaseSeeder` before the module seeders**, both in the
+    e2e workflow and the develop README, so tenant role pivots exist before notifications
+    resolve their staff recipients.
+27. **Media coordination uses three tables, not the two named in row 113.** §§4.4/6.4 and
+    acceptance rows 120–123 require `media_object_generations`, `media_object_locks` and
+    `media_deletion_intents`; the row-113 wording is stale and was left untouched.
+28. **`media:outbox:sweep` was declared `discovery+fan-out` early.** §6.7.2 assigns command
+    modes to Phase 5; the media maintenance sweep needed the mode in Phase 4, so the
+    command-mode registration was pulled forward with a comment naming that exception.
+29. **The private trash disk is a filesystem disk, not a `MediaDiskEnum` case.** Keys are
+    `media/{tenant_id}/{ab}/{sha256}-{ulid}.{ext}` under `storage/app/trash`; there is no URL,
+    `serve` flag, `storage:link` entry or nginx alias — deleted bytes are never publicly
+    addressable.
+30. **`MediaGateway::upsertLocal()` keeps its public signature and seeder callers.** The
+    generation-first internals changed, but actor resolution and explicit actor arguments
+    were layered on by K6 without moving seeder call sites.
+31. **`CreateMediaOutput` gained a relative `path` alongside `url`.** Transfer/seed callers
+    store the private key and fall back to `url`; the public payload is unchanged.
+32. **Four files carried pre-existing Pint debt** (`AccessGateway`, public `UserResource`,
+    `core/dispatch.php`, `DispatchRegistryTest`). Batch 4f added no new debt; those files
+    were formatted only where the batch already touched them.
+33. **Store-admin recipient discovery relies on spatie's team-scoped `roles()` relation.**
+    `AccessGateway::tenantAdminUserIds()` enters the tenant before the query and adds only a
+    guard predicate qualified with `RoleSchema::TABLE`; the pivot's tenant predicate comes from
+    `TenantTeamResolver` (§5). An unqualified tenant predicate would be ambiguous against the
+    pivot column on PostgreSQL.
+34. **Platform alerts resolve "staff" from the installation's platform role, not store staff.**
+    With no active tenant there is no store to filter by, so `AdminRecipients` uses platform
+    staff and only narrows them when `ADMIN_NOTIFICATION_USER_IDS` is configured.
+35. **The dispatched-database isolation test asserts store ownership and per-message isolation,
+    not brand strings.** The `en` locale template body has no `:store_name`/`:storefront_url`
+    placeholder; branding is asserted through Blade, Web Push and email tests. The keyed
+    `channel` map in that test also matches the dispatcher's value-iteration contract rather
+    than the older `list<string>` docblock.
+36. **The notification test's tenant/domain fixture is a file-level helper, not a `HelperTrait`
+    method.** The handoff suggested the trait shape; the standalone helper is local to one test
+    file and keeps its fixture with the assertions it supports.
+37. **Media attachment fixtures now create real media rows.** §6.4 locks the attached generation
+    before a reference write; the legacy Catalog/Content admin tests used hard-coded ids with no
+    backing row. `MediaReferenceLock` still rejects a missing or cross-tenant media id.
+38. **Generation-aware deletion is fenced by the durable lease, not the old cache lock.**
+    `ImageVariantsTest` now holds a `MediaObjectLease` to prove that deletion is deferred while a
+    generation is in progress.
+39. **Media protocol tests assume the suite's default tenant 1** (the §10 harness default) rather
+    than tenant-neutral, and private trash is verified through disk/config absence instead of an
+    unauthenticated `/storage` HTTP status, which is rejected by tenant/auth middleware before
+    file lookup.
+40. **The generation-first raw media insert JSON-encodes `metadata`.** Eloquent casts the column on
+    model writes; the query-builder insert supplies the stored JSON string itself.
+41. **K6 actor assertions resolve the logical target through `metadata.source_path`.** The
+    generation-first upsert no longer writes the caller's target path into `media.path`, so looking
+    the row up by that path no longer identifies the seeded reference.
+
+18-key cache disposition (§6.7 item 6):
+
+| Base key | Effective key |
+|---|---|
+| `setting.timezone` | `t{id}:setting.timezone` |
+| `setting.store_identity` | `t{id}:setting.store_identity` |
+| `setting.prices_include_tax` | `t{id}:setting.prices_include_tax` |
+| `setting.fx` | `t{id}:setting.fx` |
+| `core.language.default_id` | `t{id}:core.language.default_id` |
+| `catalog.public.sitemap` | `t{id}:catalog.public.sitemap` |
+| `content.public.sitemap` | `t{id}:content.public.sitemap` |
+| `payment.credentials:{driver}:{version}` | `t{id}:payment.credentials:{driver}:{version}` |
+| `payment.paypal.access_token:{key}` | `t{id}:payment.paypal.access_token:{key}` |
+
+Installation-level keys left unchanged:
+
+| Key |
+|---|
+| `telegram:bot:username` |
+| `core.extension-updates` |
+| `core.extension-updates.stale` |
+| `core.regions.{CC}` |
+| `catalog.search.reconcile.failures` |
+| `auth:google:jwks` |
+| `auth:google:jwks:refresh` |
+| `sign-in-gate:{hash}` |
+| `core.fx.sync` |
+
+Plus the §6.7 item 7 family `platform:setting.{name}` and the added
+`platform:setting.generation` invalidation generation. The two payment keys were already
+store-prefixed by §6.3 and were left unchanged. `CacheKeyDispositionTest` makes this table
+executable.
+
+Verification: `composer analyse` exit 0; Pint clean on all 56 touched PHP files; focused media/registry
+suite 2 skipped / 210 passed (1479 assertions); SQLite full suite (parallel) 16 skipped /
+1698 passed (6830 assertions); serial PostgreSQL full suite 1714 passed (6916 assertions).
+Admin and storefront `build`/`lint` were also green for the realtime client changes (warnings
+only in untouched files). The idempotency races (rows 30/77/114) ran on two PostgreSQL
+connections in `IdempotencyConcurrencyTest`; the media races (rows 120/123) ran on two
+PostgreSQL connections in `MediaGenerationConcurrencyTest`.
 
 ### Phase 3 — Auth & permissions
 

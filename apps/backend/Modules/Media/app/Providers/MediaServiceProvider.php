@@ -6,7 +6,14 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Modules\Core\Contracts\Gateways\Media\MediaGatewayInterface;
+use Modules\Core\Support\Tenancy\CentralOperationRegistry;
+use Modules\Media\Actions\Maintenance\DiscoverMediaMaintenanceAction;
+use Modules\Media\Actions\Maintenance\DiscoverPendingMediaOutboxAction;
+use Modules\Media\Console\Commands\ProcessMediaOutboxCommand;
+use Modules\Media\Console\Commands\SweepMediaStagingCommand;
 use Modules\Media\Gateways\MediaGateway;
+use Modules\Media\Operations\DiscoverMediaMaintenanceOperation;
+use Modules\Media\Operations\DiscoverPendingMediaOutboxOperation;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -34,6 +41,7 @@ class MediaServiceProvider extends ServiceProvider
         $this->registerTranslations();
         $this->registerConfig();
         $this->registerViews();
+        $this->registerCentralOperations();
         $this->loadMigrationsFrom(module_path($this->name, 'database/migrations'));
     }
 
@@ -52,8 +60,8 @@ class MediaServiceProvider extends ServiceProvider
     protected function registerCommands(): void
     {
         $this->commands([
-            \Modules\Media\Console\Commands\ProcessMediaOutboxCommand::class,
-            \Modules\Media\Console\Commands\SweepMediaStagingCommand::class,
+            ProcessMediaOutboxCommand::class,
+            SweepMediaStagingCommand::class,
         ]);
     }
 
@@ -86,6 +94,35 @@ class MediaServiceProvider extends ServiceProvider
         } else {
             $this->loadTranslationsFrom(module_path($this->name, 'lang'), $this->nameLower);
             $this->loadJsonTranslationsFrom(module_path($this->name, 'lang'));
+        }
+    }
+
+    /**
+     * Registered central discovery for the two media console commands
+     * (§6.7.2). Both handlers read only; every write happens later under
+     * the work item's own tenant.
+     */
+    protected function registerCentralOperations(): void
+    {
+        $registry = $this->app->make(CentralOperationRegistry::class);
+
+        $operations = [
+            DiscoverPendingMediaOutboxOperation::class => [
+                DiscoverPendingMediaOutboxAction::class,
+                ProcessMediaOutboxCommand::class,
+            ],
+            DiscoverMediaMaintenanceOperation::class => [
+                DiscoverMediaMaintenanceAction::class,
+                SweepMediaStagingCommand::class,
+            ],
+        ];
+
+        foreach ($operations as $operation => [$handler, $caller]) {
+            $registry->register($operation, [
+                'handler' => [$handler, 'execute'],
+                'callers' => [$caller, $handler],
+                'jobs' => [],
+            ]);
         }
     }
 

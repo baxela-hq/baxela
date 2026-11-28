@@ -16,19 +16,18 @@ use Modules\Media\Models\Media;
 use Modules\Media\Schemas\Folder\FolderSchema;
 use Modules\Media\Schemas\Media\MediaSchema;
 use Modules\Media\Schemas\MediaOutbox\MediaOutboxSchema;
+use Modules\Media\Support\MediaObjectKey;
 use Modules\Media\Support\MediaPublicationProcessor;
 use Throwable;
 
 class CreateMediaAction extends AbstractMediaAction
 {
     /**
-     * Stage the bytes, then commit the media row and its publication
-     * outbox entry as ONE unit (postgres-migration §3.3): the durable
-     * record IS the delivery guarantee — a crash between commit and the
-     * inline publication attempt leaves a pending outbox entry the
-     * scheduled processor recovers. The final key is content-addressed
-     * (immutable): identical bytes ⇒ identical key, different content ⇒
-     * different key — publication races are no-ops by construction.
+     * Stage the bytes, then commit the media row (pointing at its staging
+     * key) and its publication outbox entry as ONE unit (§6.4). The outbox
+     * row carries a provisional generation-unique key with the existing
+     * tenant stamp; the publication processor may reuse an eligible
+     * generation instead and finalize the exact key atomically.
      *
      * @throws CreationFailedException
      */
@@ -49,31 +48,32 @@ class CreateMediaAction extends AbstractMediaAction
             $file = $input->{MediaSchema::REQ_FILE};
             $contents = $file->getContent();
             $hash = hash('sha256', $contents);
+            $extension = strtolower($file->extension() ?: 'bin');
+            $tenantId = TenantWriteStamp::tenantIdForWrite();
 
             // Same-filesystem staging sibling (the publication's atomic
             // rename locality); the sweep cleans abandoned staging.
-            $stagingPath = '.staging/media/'.Str::uuid()->toString().'.'.$file->extension();
+            $stagingPath = '.staging/media/'.Str::uuid()->toString().'.'.$extension;
             Storage::disk($disk)->put($stagingPath, $contents);
 
-            // Immutable content-addressed final key.
-            $finalKey = 'media/'.substr($hash, 0, 2).'/'.$hash.'.'.$file->extension();
+            $finalKey = MediaObjectKey::build($tenantId, $hash, $extension);
 
             DB::beginTransaction();
 
             $record = $this->model->query()->create([
                 MediaSchema::USER_ID => Auth::id(),
-                MediaSchema::FOLDER_ID => $input->{MediaSchema::FOLDER_ID},
+                MediaSchema::FOLDER_ID => $folderId,
                 MediaSchema::DISK => $disk,
-                MediaSchema::PATH => $finalKey,
+                MediaSchema::PATH => $stagingPath,
                 MediaSchema::NAME => pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME),
                 MediaSchema::FILENAME => $file->hashName(),
-                MediaSchema::EXTENSION => $file->extension(),
+                MediaSchema::EXTENSION => $extension,
                 MediaSchema::MIME_TYPE => $file->getMimeType(),
                 MediaSchema::SIZE => $file->getSize(),
             ]);
 
             DB::table(MediaOutboxSchema::TABLE)->insert([
-                TenantColumn::TENANT_ID => TenantWriteStamp::tenantIdForWrite(),
+                TenantColumn::TENANT_ID => $tenantId,
                 MediaOutboxSchema::MEDIA_ID => $record->getKey(),
                 MediaOutboxSchema::EXPECTED_HASH => $hash,
                 MediaOutboxSchema::STAGING_PATH => $stagingPath,

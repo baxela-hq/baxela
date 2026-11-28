@@ -2,65 +2,73 @@
 
 namespace Modules\Media\Actions\Admin\Media;
 
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Drivers\Gd\Driver as GdDriver;
 use Intervention\Image\Encoders\JpegEncoder;
 use Intervention\Image\Encoders\PngEncoder;
 use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\ImageManager;
+use Modules\Media\Gateways\MediaReferenceLock;
 use Modules\Media\Models\Media;
 use Modules\Media\Schemas\Media\MediaSchema;
+use Modules\Media\Support\MediaDeletionCoordinator;
+use Modules\Media\Support\MediaGenerationRegistry;
+use Modules\Media\Support\MediaObjectKey;
+use Modules\Media\Support\MediaObjectLease;
+use RuntimeException;
 
 /**
- * Generates the configured image presets for one media record (gap-C3).
- *
- * Guarantees:
- * - **Locked:** a per-media atomic lock (TTL ≥ 1.5× the job timeout)
- *   serializes generation against itself and against deletion; a job that
- *   cannot acquire it reports "locked" and is re-released by the listener.
- * - **Idempotent:** a config fingerprint in metadata — duplicate events
- *   and unchanged configs are no-ops; regeneration (new fingerprint or
- *   forced) bumps the generation version.
- * - **Atomic publication:** candidate metadata is published in ONE row
- *   update. Completed presets replace their entry; a preset that failed
- *   this attempt keeps its previous published entry (never regresses);
- *   presets without a previous published entry appear only when
- *   completed. Old-version files are pruned only after publication.
- * - **Failure classification:** corrupt/oversized source = permanent
- *   (nothing published, original serves); storage outage = retryable
- *   (exception escapes to the queue); single-preset failure = partial
- *   (logged, other presets stand).
+ * Generates the configured image presets for one media record (gap-C3),
+ * serialized by the durable per-key lease of §6.4 instead of a cache lock.
+ * The lease is renewed between presets and re-verified on every write; a
+ * retired generation or an active deletion intent is never generated into.
  */
 class GenerateMediaVariantsAction
 {
+    public function __construct(
+        private readonly MediaObjectLease $leases,
+        private readonly MediaGenerationRegistry $generations,
+        private readonly MediaDeletionCoordinator $deletions,
+        private readonly MediaReferenceLock $referenceLock,
+    ) {}
+
     /**
      * @return string one of: generated|skipped|no-op|locked|failed-permanent
      */
     public function handle(Media $media, bool $force = false): string
     {
-        $lock = Cache::lock($this->lockKey($media), (int) config('media.images.lock_ttl_seconds'));
+        $path = (string) $media->{MediaSchema::PATH};
+        $tracked = MediaObjectKey::isValid($path);
 
-        if (! $lock->get()) {
-            return 'locked';
-        }
+        // Legacy rows have no generation record; they still need a durable
+        // per-record lease so generation and deletion cannot interleave.
+        $key = $tracked
+            ? $path
+            : 'legacy:'.$media->{MediaSchema::USER_ID}.':'.(int) $media->getKey();
+
+        $hold = $this->leases->acquire($key, (int) config('media.images.lock_ttl_seconds'));
 
         try {
-            return $this->generate($media, $force);
+            return $this->generate($media, $hold, $force, $tracked);
         } finally {
-            $lock->release();
+            $this->leases->expireBestEffort($hold);
         }
     }
 
-    private function generate(Media $media, bool $force): string
+    /** @param  array{object_key: string, owner_token: string, generation: int}  $hold */
+    private function generate(Media $media, array $hold, bool $force, bool $tracked): string
     {
-        // Re-check inside the lock: the record may have been deleted while
-        // this job waited.
+        // Re-check inside the lease: the record may have been deleted while
+        // this job waited, and retirement is permanent.
         /** @var Media|null $fresh */
         $fresh = Media::query()->find($media->getKey());
 
-        if (is_null($fresh)) {
+        if ($fresh === null) {
             return 'no-op';
+        }
+
+        if (! $this->stillGeneratable($hold, $tracked)) {
+            return 'locked';
         }
 
         $mime = $fresh->{MediaSchema::MIME_TYPE}->value;
@@ -88,14 +96,14 @@ class GenerateMediaVariantsAction
         } catch (\Throwable) {
             // Storage outage is retryable — escape to the queue, nothing
             // marked permanent (D4).
-            throw new \RuntimeException('variant source read failed; retryable');
+            throw new RuntimeException('variant source read failed; retryable');
         }
 
         // Guard dimensions before any full decode (D3).
         $sourceInfo = @getimagesizefromstring($contents);
 
         if ($sourceInfo === false) {
-            report(new \RuntimeException('corrupt image source; permanent'));
+            report(new RuntimeException('corrupt image source; permanent'));
 
             return 'failed-permanent';
         }
@@ -105,7 +113,7 @@ class GenerateMediaVariantsAction
         if ($sourceWidth > (int) config('media.images.max_width')
             || $sourceHeight > (int) config('media.images.max_height')
             || $sourceWidth * $sourceHeight > (int) config('media.images.max_pixels')) {
-            report(new \RuntimeException('image exceeds configured dimension limits; permanent'));
+            report(new RuntimeException('image exceeds configured dimension limits; permanent'));
 
             return 'failed-permanent';
         }
@@ -121,6 +129,10 @@ class GenerateMediaVariantsAction
         );
 
         foreach ((array) config('media.images.presets') as $name => $preset) {
+            if (! $this->stillGeneratable($hold, $tracked)) {
+                return 'locked';
+            }
+
             try {
                 // Decode per preset: intervention v4's scale mutates the
                 // image in place, so a shared instance would shrink each
@@ -136,6 +148,12 @@ class GenerateMediaVariantsAction
                     $version,
                 );
 
+                // A lease that expired between recheck and write must fail
+                // closed before touching the filesystem.
+                if (! $this->stillGeneratable($hold, $tracked)) {
+                    return 'locked';
+                }
+
                 $disk->put($variantPath, $encoded->toString());
 
                 $candidates[$name] = [
@@ -148,7 +166,7 @@ class GenerateMediaVariantsAction
             } catch (\Throwable $t) {
                 // Partial failure: this preset keeps its previous published
                 // entry (never regresses); the failure is reported.
-                report(new \RuntimeException("preset {$name} failed: {$t->getMessage()}", previous: $t));
+                report(new RuntimeException("preset {$name} failed: {$t->getMessage()}", previous: $t));
             }
         }
 
@@ -171,19 +189,26 @@ class GenerateMediaVariantsAction
             $newPaths[] = $entry['path'];
         }
 
-        $fresh->forceFill([
-            MediaSchema::METADATA => array_merge($metadata, [
-                'version' => $version,
-                'variants_fingerprint' => $fingerprint,
-                'width' => $sourceWidth,
-                'height' => $sourceHeight,
-                'variants' => $variants,
-            ]),
-        ])->save();
+        if (! $this->stillGeneratable($hold, $tracked)) {
+            return 'locked';
+        }
+
+        // Generation row first (MediaReferenceLock), then the media row.
+        $this->referenceLock->withGenerationLock((int) $fresh->getKey(), function () use ($fresh, $metadata, $version, $fingerprint, $sourceWidth, $sourceHeight, $variants): void {
+            $fresh->forceFill([
+                MediaSchema::METADATA => array_merge($metadata, [
+                    'version' => $version,
+                    'variants_fingerprint' => $fingerprint,
+                    'width' => $sourceWidth,
+                    'height' => $sourceHeight,
+                    'variants' => $variants,
+                ]),
+            ])->save();
+        });
 
         // Prune only after a successful publication: superseded presets and
         // files from previous versions.
-        foreach ($published as $name => $old) {
+        foreach ($published as $old) {
             $oldPath = (string) ($old['path'] ?? '');
 
             if ($oldPath !== '' && ! in_array($oldPath, $newPaths, true)) {
@@ -198,6 +223,31 @@ class GenerateMediaVariantsAction
         }
 
         return 'generated';
+    }
+
+    /**
+     * Renews the lease and rechecks retirement/intent state, so the result
+     * cannot be cached across calls.
+     *
+     * @phpstan-impure
+     *
+     * @param  array{object_key: string, owner_token: string, generation: int}  $hold
+     */
+    private function stillGeneratable(array $hold, bool $tracked): bool
+    {
+        $key = $hold['object_key'];
+
+        if ($tracked && ($this->generations->isRetired($key) || $this->deletions->hasActiveIntent($key))) {
+            return false;
+        }
+
+        if (! $this->leases->renew($hold, (int) config('media.images.lock_ttl_seconds'))) {
+            return false;
+        }
+
+        $this->leases->assertOwned($hold);
+
+        return true;
     }
 
     private function encoderFor(string $mime): object
@@ -227,6 +277,6 @@ class GenerateMediaVariantsAction
 
     public function lockKey(Media $media): string
     {
-        return 'media-variants:'.$media->getKey();
+        return 'media-object:'.$media->{MediaSchema::PATH};
     }
 }

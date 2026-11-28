@@ -354,10 +354,90 @@ return [
                 'operation' => 'insert',
                 'justification' => 'tenant-stamped write (§4.3 layer 0)',
             ],
-            'Modules/Media/app/Console/Commands/SweepMediaStagingCommand.php::handle::media_media_outbox#1' => [
+            'Modules/Media/app/Actions/Maintenance/DiscoverPendingMediaOutboxAction.php::execute::media_media_outbox#1' => [
                 'table' => 'media_media_outbox',
                 'operation' => 'select',
-                'justification' => 'central operation: declared console maintenance mode (§6.7.2)',
+                'justification' => 'central operation: registered media discovery returns work items only (§6.7.2)',
+            ],
+            'Modules/Media/app/Actions/Maintenance/DiscoverMediaMaintenanceAction.php::execute::media_media_outbox#1' => [
+                'table' => 'media_media_outbox',
+                'operation' => 'select',
+                'justification' => 'central operation: registered media discovery returns work items only (§6.7.2)',
+            ],
+            'Modules/Media/app/Actions/Maintenance/DiscoverMediaMaintenanceAction.php::execute::media_object_locks#1' => [
+                'table' => 'media_object_locks',
+                'operation' => 'select',
+                'justification' => 'central operation: registered media discovery returns work items only (§6.7.2)',
+            ],
+            'Modules/Media/app/Actions/Maintenance/DiscoverMediaMaintenanceAction.php::execute::media_deletion_intents#1' => [
+                'table' => 'media_deletion_intents',
+                'operation' => 'select',
+                'justification' => 'central operation: registered media discovery returns work items only (§6.7.2)',
+            ],
+            'Modules/Media/app/Actions/Maintenance/DiscoverMediaMaintenanceAction.php::execute::media_object_generations#1' => [
+                'table' => 'media_object_generations',
+                'operation' => 'select',
+                'justification' => 'central operation: registered media discovery returns work items only (§6.7.2)',
+            ],
+            'Modules/Media/app/Actions/Maintenance/CleanupMediaWorkItemAction.php::cleanStaging::media_media_outbox#1' => [
+                'table' => 'media_media_outbox',
+                'operation' => 'select',
+                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
+            ],
+            'Modules/Media/app/Actions/Maintenance/CleanupMediaWorkItemAction.php::pruneLock::media_object_locks#1' => [
+                'table' => 'media_object_locks',
+                'operation' => 'select',
+                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
+            ],
+            'Modules/Media/app/Actions/Maintenance/CleanupMediaWorkItemAction.php::pruneLock::media_object_locks#2' => [
+                'table' => 'media_object_locks',
+                'operation' => 'delete',
+                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
+            ],
+            'Modules/Media/app/Actions/Maintenance/CleanupMediaWorkItemAction.php::handleIntent::media_deletion_intents#1' => [
+                'table' => 'media_deletion_intents',
+                'operation' => 'select',
+                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
+            ],
+            'Modules/Media/app/Actions/Maintenance/CleanupMediaWorkItemAction.php::handleIntent::media_deletion_intents#2' => [
+                'table' => 'media_deletion_intents',
+                'operation' => 'delete',
+                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
+            ],
+            'Modules/Media/app/Actions/Maintenance/CleanupMediaWorkItemAction.php::collectTrash::media_object_generations#1' => [
+                'table' => 'media_object_generations',
+                'operation' => 'select',
+                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
+            ],
+            'Modules/Media/app/Gateways/MediaGateway.php::create::media_media_outbox#1' => [
+                'table' => 'media_media_outbox',
+                'operation' => 'select',
+                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
+            ],
+            'Modules/Media/app/Gateways/MediaGateway.php::upsertLocal::media_media#1' => [
+                'table' => 'media_media',
+                'operation' => 'insert',
+                'justification' => 'tenant-stamped write (§4.3 layer 0)',
+            ],
+            'Modules/Media/app/Support/MediaPublicationProcessor.php::processEntry::media_media_outbox#1' => [
+                'table' => 'media_media_outbox',
+                'operation' => 'select',
+                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
+            ],
+            'Modules/Media/app/Support/MediaPublicationProcessor.php::processEntry::media_media_outbox#2' => [
+                'table' => 'media_media_outbox',
+                'operation' => 'select',
+                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
+            ],
+            'Modules/Media/app/Support/MediaPublicationProcessor.php::processEntry::media_media_outbox#3' => [
+                'table' => 'media_media_outbox',
+                'operation' => 'update',
+                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
+            ],
+            'Modules/Media/app/Support/MediaPublicationProcessor.php::processEntry::media_media#1' => [
+                'table' => 'media_media',
+                'operation' => 'update',
+                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
             ],
             'Modules/Media/app/Support/MediaPublicationProcessor.php::claim::media_media_outbox#1' => [
                 'table' => 'media_media_outbox',
@@ -374,28 +454,63 @@ return [
                 'operation' => 'update',
                 'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
             ],
-            'Modules/Media/app/Support/MediaPublicationProcessor.php::process::media_media_outbox#1' => [
-                'table' => 'media_media_outbox',
-                'operation' => 'select',
-                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
-            ],
-            'Modules/Media/app/Support/MediaPublicationProcessor.php::publish::media_media#1' => [
-                'table' => 'media_media',
-                'operation' => 'update',
-                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
-            ],
-            'Modules/Media/app/Support/MediaPublicationProcessor.php::publish::media_media_outbox#1' => [
-                'table' => 'media_media_outbox',
-                'operation' => 'select',
-                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
-            ],
-            'Modules/Media/app/Support/MediaPublicationProcessor.php::publish::media_media_outbox#2' => [
-                'table' => 'media_media_outbox',
-                'operation' => 'update',
-                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
-            ],
             'Modules/Media/app/Support/MediaPublicationProcessor.php::recordFailure::media_media_outbox#1' => [
                 'table' => 'media_media_outbox',
+                'operation' => 'update',
+                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
+            ],
+            'Modules/Media/app/Support/MediaGenerationRegistry.php::lockForUpdate::media_object_generations#1' => [
+                'table' => 'media_object_generations',
+                'operation' => 'select',
+                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
+            ],
+            'Modules/Media/app/Support/MediaGenerationRegistry.php::findReusable::media_object_generations#1' => [
+                'table' => 'media_object_generations',
+                'operation' => 'select',
+                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
+            ],
+            'Modules/Media/app/Support/MediaGenerationRegistry.php::insertEligible::media_object_generations#1' => [
+                'table' => 'media_object_generations',
+                'operation' => 'insert',
+                'justification' => 'tenant-stamped write (§4.3 layer 0)',
+            ],
+            'Modules/Media/app/Support/MediaGenerationRegistry.php::retire::media_object_generations#1' => [
+                'table' => 'media_object_generations',
+                'operation' => 'update',
+                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
+            ],
+            'Modules/Media/app/Support/MediaGenerationRegistry.php::isRetired::media_object_generations#1' => [
+                'table' => 'media_object_generations',
+                'operation' => 'select',
+                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
+            ],
+            'Modules/Media/app/Support/MediaDeletionCoordinator.php::requestDeletion::media_deletion_intents#1' => [
+                'table' => 'media_deletion_intents',
+                'operation' => 'insertGetId',
+                'justification' => 'tenant-stamped write (§4.3 layer 0)',
+            ],
+            'Modules/Media/app/Support/MediaDeletionCoordinator.php::deleteReference::media_media#1' => [
+                'table' => 'media_media',
+                'operation' => 'delete',
+                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
+            ],
+            'Modules/Media/app/Support/MediaDeletionCoordinator.php::deleteReference::media_media_outbox#1' => [
+                'table' => 'media_media_outbox',
+                'operation' => 'delete',
+                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
+            ],
+            'Modules/Media/app/Support/MediaDeletionCoordinator.php::activeIntentId::media_deletion_intents#1' => [
+                'table' => 'media_deletion_intents',
+                'operation' => 'select',
+                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
+            ],
+            'Modules/Media/app/Support/MediaDeletionCoordinator.php::findIntent::media_deletion_intents#1' => [
+                'table' => 'media_deletion_intents',
+                'operation' => 'select',
+                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
+            ],
+            'Modules/Media/app/Support/MediaDeletionCoordinator.php::setStatus::media_deletion_intents#1' => [
+                'table' => 'media_deletion_intents',
                 'operation' => 'update',
                 'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
             ],
@@ -570,6 +685,12 @@ return [
             // lookup (§6.2) lands with Phase 4, so it declares itself now.
             'tenancy:audit' => 'central',
             'webhooks:retry-delivery' => 'central',
+            // §6.4 media coordination is declared here in Phase 4, pulled
+            // forward from the Phase 5 console-command rollout: the
+            // outbox worker is central bootstrap + per-tenant execution,
+            // the sweep is a registered read-only discovery + fan-out.
+            'media:outbox:process' => 'central',
+            'media:outbox:sweep' => 'discovery+fan-out',
         ],
     ],
 

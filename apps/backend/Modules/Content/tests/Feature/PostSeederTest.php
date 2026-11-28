@@ -47,7 +47,7 @@ it('seeds posts and post categories with translations', function () {
         ->and($welcome->categories()->count())->toBe(1)
         // each seeded post carries its cover photo on the public disk,
         // owned by one of the seeded staff accounts (K6)
-        ->and($welcome->{PostSchema::IMAGE_URL})->toContain('welcome-to-baxela.jpg')
+        ->and($welcome->{PostSchema::IMAGE_URL})->toMatch('~^media/[1-9][0-9]*/[0-9a-f]{2}/[0-9a-f]{64}-[0-9A-HJKMNP-TV-Z]{26}\.jpg$~')
         ->and($welcome->{PostSchema::IMAGE_MEDIA_ID})->not->toBeNull();
 
     $mediaActorId = Media::query()

@@ -151,7 +151,8 @@ class CategorySeeder extends Seeder
                 CategorySchema::PARENT_ID => $parentId,
                 CategorySchema::POSITION => $i,
                 CategorySchema::IMAGE_MEDIA_ID => $image?->id,
-                CategorySchema::IMAGE_URL => $image?->url,
+                // §6.4: relative generation key, never an absolute URL.
+                CategorySchema::IMAGE_URL => $image !== null ? ($image->path ?? $image->url) : null,
             ]);
             $categoryId = $category->{CategorySchema::ID};
 

@@ -7,6 +7,8 @@ use Modules\Content\Exceptions\Post\CreationFailedException;
 use Modules\Content\Models\Post;
 use Modules\Content\Schemas\Post\PostProductSchema;
 use Modules\Content\Schemas\Post\PostSchema;
+use Modules\Core\Contracts\Gateways\Media\MediaGatewayInterface;
+use Modules\Core\Support\Media\MediaReferenceLocks;
 use Throwable;
 
 class CreatePostAction
@@ -14,12 +16,28 @@ class CreatePostAction
     use EnrichesPostProductsTrait;
     use FiltersPostSeoTrait;
 
+    public function __construct(private readonly MediaGatewayInterface $media) {}
+
     /**
      * @param  array<string, mixed>  $data
      *
      * @throws CreationFailedException|Throwable
      */
     public function handle(array $data): Post
+    {
+        return MediaReferenceLocks::forIds(
+            $this->media,
+            [$data[PostSchema::IMAGE_MEDIA_ID] ?? null],
+            fn (): Post => $this->create($data),
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     *
+     * @throws CreationFailedException|Throwable
+     */
+    private function create(array $data): Post
     {
         try {
             DB::beginTransaction();

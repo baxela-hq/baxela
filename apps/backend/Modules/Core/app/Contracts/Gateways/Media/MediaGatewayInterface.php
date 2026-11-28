@@ -6,7 +6,7 @@ use Modules\Core\Contracts\Gateways\Media\DTOs\CreateMediaInput;
 use Modules\Core\Contracts\Gateways\Media\DTOs\CreateMediaOutput;
 use Modules\Core\Contracts\Gateways\Media\DTOs\MediaDto;
 
-interface MediaGatewayInterface
+interface MediaGatewayInterface extends MediaReferenceLockInterface
 {
     public function create(CreateMediaInput $input): ?CreateMediaOutput;
 

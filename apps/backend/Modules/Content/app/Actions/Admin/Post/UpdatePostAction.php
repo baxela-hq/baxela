@@ -7,12 +7,16 @@ use Modules\Content\Exceptions\Post\UpdateFailedException;
 use Modules\Content\Models\Post;
 use Modules\Content\Schemas\Post\PostProductSchema;
 use Modules\Content\Schemas\Post\PostSchema;
+use Modules\Core\Contracts\Gateways\Media\MediaGatewayInterface;
+use Modules\Core\Support\Media\MediaReferenceLocks;
 use Throwable;
 
 class UpdatePostAction
 {
     use EnrichesPostProductsTrait;
     use FiltersPostSeoTrait;
+
+    public function __construct(private readonly MediaGatewayInterface $media) {}
 
     /**
      * @throws UpdateFailedException|Throwable
@@ -21,6 +25,23 @@ class UpdatePostAction
     {
         $record = Post::query()->findOrFail($id);
 
+        return MediaReferenceLocks::forIds(
+            $this->media,
+            [
+                $record->{PostSchema::IMAGE_MEDIA_ID},
+                $data[PostSchema::IMAGE_MEDIA_ID] ?? null,
+            ],
+            fn (): Post => $this->update($record, $data),
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     *
+     * @throws UpdateFailedException|Throwable
+     */
+    private function update(Post $record, array $data): Post
+    {
         try {
             DB::beginTransaction();
 

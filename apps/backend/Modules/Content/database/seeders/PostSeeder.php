@@ -93,7 +93,8 @@ class PostSeeder extends Seeder
             app(CreatePostAction::class)->handle([
                 PostSchema::STATUS => PostStatusEnum::PUBLISHED,
                 PostSchema::IMAGE_MEDIA_ID => $image?->id,
-                PostSchema::IMAGE_URL => $image?->url,
+                // §6.4: relative generation key, not a host-bound URL.
+                PostSchema::IMAGE_URL => $image !== null ? ($image->path ?? $image->url) : null,
                 PostSchema::RES_CATEGORIES => $this->categoryIds($post['categories'] ?? []),
                 PostSchema::RES_TRANSLATIONS => $translations,
             ]);

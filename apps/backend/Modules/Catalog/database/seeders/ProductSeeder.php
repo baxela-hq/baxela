@@ -266,7 +266,9 @@ class ProductSeeder extends Seeder
 
             $rows[] = [
                 ImageSchema::MEDIA_ID => (int) $media?->id,
-                ImageSchema::URL => $media?->url,
+                // §6.4: the row stores a relative key; the storefront
+                // renders the host later (Phase 6).
+                ImageSchema::URL => $media !== null ? ($media->path ?? $media->url) : null,
                 ImageSchema::COLLECTION => ImageCollectionEnum::PHOTOS->value,
                 ImageSchema::POSITION => $position + 1,
             ];

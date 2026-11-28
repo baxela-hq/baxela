@@ -2,7 +2,6 @@
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Modules\Media\Actions\Admin\Media\GenerateMediaVariantsAction;
 use Modules\Media\Gateways\MediaGateway;
@@ -10,6 +9,7 @@ use Modules\Media\Models\Media;
 use Modules\Media\Schemas\Media\MediaDiskEnum;
 use Modules\Media\Schemas\Media\MediaMimeTypeEnum;
 use Modules\Media\Schemas\Media\MediaSchema;
+use Modules\Media\Support\MediaObjectLease;
 use Modules\Media\Tests\Feature\HelperTrait;
 
 uses(RefreshDatabase::class);
@@ -225,17 +225,18 @@ it('refuses deletion while generation holds the lock, then deletes original and 
     $variantPaths = array_column(variantsOf($media), 'path');
     $this->actingAs($admin);
 
-    // A held lock (generation in progress) defers the deletion.
-    $generationLock = Cache::lock('media-variants:'.$media->getKey(), 10);
-    $generationLock->get();
+    // A held object lease (generation in progress) defers the deletion.
+    // §6.4 fences deletes through the durable lease row, not the old cache lock.
+    $leases = app(MediaObjectLease::class);
+    $hold = $leases->acquire((string) $media->{MediaSchema::PATH});
 
     expect($this->deleteJson($this->baseUrl('/media/'.$media->id)))->assertNoContent()
         ->and(Media::query()->find($media->id))->not->toBeNull()
         ->and(Storage::disk('public')->exists($media->{MediaSchema::PATH}))->toBeTrue();
 
-    $generationLock->release();
+    $leases->expireBestEffort($hold);
 
-    // Lock free: deletion removes the row, the original and every variant.
+    // Lease free: deletion removes the row, the original and every variant.
     expect($this->deleteJson($this->baseUrl('/media/'.$media->id)))->assertNoContent()
         ->and(Media::query()->find($media->id))->toBeNull();
 

@@ -16,6 +16,12 @@ it('declares the audit command as a central operation', function () {
     expect(config('core.tenancy.command_modes'))->toBe([
         'tenancy:audit' => 'central',
         'webhooks:retry-delivery' => 'central',
+        // §6.4 media coordination is declared in Phase 4, pulled forward
+        // from Phase 5's console-command rollout (§6.7.2). The sweep is a
+        // registered read-only discovery + tenant-scoped fan-out, not a
+        // general licence for centrally writing store-owned rows.
+        'media:outbox:process' => 'central',
+        'media:outbox:sweep' => 'discovery+fan-out',
     ]);
 
     $code = AppCodeScanner::code('Modules/Core/app/Console/Commands/TenancyAuditCommand.php');
@@ -45,12 +51,16 @@ it('declares a run mode for every command that enters central mode', function ()
         }
 
         $usesCentral = str_contains($code, 'CentralOperations');
+        $mode = $modes[$command] ?? null;
 
         if ($usesCentral) {
-            expect($modes[$command] ?? null)->toBe('central');
+            // §6.7.2: both central bootstrap workers and the media
+            // discovery+fan-out sweep enter MODE_CENTRAL only through a
+            // registered operation; their declared dispatch modes differ.
+            expect($mode)->toBeIn(['central', 'discovery+fan-out']);
             expect(str_contains($code, '->run('))->toBeTrue();
         } else {
-            expect($modes[$command] ?? null)->toBeNull();
+            expect($mode)->toBeNull();
         }
     }
 });

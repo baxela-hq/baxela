@@ -14,17 +14,33 @@ use Modules\Catalog\Schemas\Variant\VariantSchema as VSchema;
 use Modules\Catalog\Search\SearchCursorManager;
 use Modules\Core\Contracts\Events\Catalog\ProductCreatedEvent;
 use Modules\Core\Contracts\Gateways\Inventory\InventoryGatewayInterface;
+use Modules\Core\Contracts\Gateways\Media\MediaGatewayInterface;
+use Modules\Core\Support\Media\MediaReferenceLocks;
 use Throwable;
 
 class CreateProductAction
 {
     use FiltersProductSeoTrait;
 
+    public function __construct(private readonly MediaGatewayInterface $media) {}
+
     /**
      * @throws CreationFailedException|Throwable
      */
     /** @param  array<string, mixed>  $data */
     public function handle(array $data): Model
+    {
+        // Every attached image generation is locked before its reference
+        // row is inserted; ids are ordered by the Core lock helper.
+        return MediaReferenceLocks::forIds(
+            $this->media,
+            $this->imageMediaIds($data),
+            fn (): Model => $this->create($data),
+        );
+    }
+
+    /** @param  array<string, mixed>  $data */
+    private function create(array $data): Model
     {
         try {
             DB::beginTransaction();
@@ -108,5 +124,25 @@ class CreateProductAction
                 ProductSchema::RES_ATTRIBUTE_VALUES.'.'.ProductAttributeValueSchema::RES_ATTRIBUTE,
             ]
         );
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return list<int|string|null>
+     */
+    private function imageMediaIds(array $data): array
+    {
+        $ids = [];
+
+        foreach ($data[ProductSchema::RES_IMAGES] ?? [] as $image) {
+            $ids[] = $image[ImageSchema::MEDIA_ID] ?? null;
+        }
+
+        foreach ($data[ProductSchema::RES_VARIANTS] ?? [] as $variant) {
+            $image = $variant[VSchema::RES_IMAGE] ?? null;
+            $ids[] = $image[ImageSchema::MEDIA_ID] ?? null;
+        }
+
+        return $ids;
     }
 }

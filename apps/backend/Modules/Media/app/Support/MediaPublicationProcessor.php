@@ -7,137 +7,179 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Modules\Core\Support\Tenancy\TenantQueryScope;
 use Modules\Media\Schemas\Media\MediaSchema;
+use Modules\Media\Schemas\MediaObjectGeneration\MediaObjectGenerationSchema;
+use Modules\Media\Schemas\MediaObjectGeneration\MediaObjectGenerationStatusEnum;
 use Modules\Media\Schemas\MediaOutbox\MediaOutboxSchema;
+use RuntimeException;
 use Throwable;
 
 /**
- * The media outbox processor (postgres-migration §3.3.2): publishes staged
- * bytes to their immutable content-addressed final key and completes the
- * outbox entry through the fenced terminal transition.
- *
- * The atomic boundary, in order:
- *
- *  1. Verify the staged bytes' sha256 against the expected hash BEFORE any
- *     publication (mismatch ⇒ no publish, no DB authority change).
- *  2. Publish to the immutable final key — content-addressed, so a retry
- *     or a racing duplicate writing identical bytes is a no-op by
- *     construction (different content hashes to a different key).
- *  3. ONE transaction: the claim-conditioned terminal UPDATE
- *     (`WHERE id AND claim_token AND claim_epoch AND status = processing`)
- *     plus the media-row path update — the affected-row count is checked
- *     BEFORE the media update; zero rows = lost ownership = the
- *     transaction aborts with NO authoritative change at all.
- *
- * Invariant: only the current claim token and epoch can make a published
- * object authoritative in the database.
- *
- * Recovery: crashed processors leave `processing` entries whose claim is
- * stale; those are re-claimable after the claim-grace window (the token
- * guard makes double-processing harmless — immutable keys + conditional
- * completion). Failures back off per attempt and stay sweep-eligible.
+ * Generation-first outbox publication (multi-tenancy §6.4, rows 79/122):
+ * staged bytes are hash-verified, an eligible generation may be reused,
+ * and finalization locks the generation row BEFORE the outbox/media rows
+ * inside the claim-fenced terminal transaction. The media row always ends
+ * up pointing at one exact physical key; its object is fully written
+ * before that reference becomes visible.
  */
 final class MediaPublicationProcessor
 {
-    public function __construct(
-        private readonly string $disk = '',
-        private readonly int $claimGraceSeconds = 300,
-        private readonly int $batch = 50,
-    ) {}
+    private const array RETRY_REASONS = [
+        'media_lease_busy',
+        'media_lease_lost',
+        'media_generation_retired',
+        'media_deletion_intent_active',
+    ];
 
-    /** @return array{int, int} [completed, deferred] */
+    private readonly int $claimGraceSeconds;
+
+    public function __construct(
+        private readonly MediaGenerationRegistry $generations,
+        private readonly MediaDeletionCoordinator $deletions,
+        private readonly MediaObjectLease $leases,
+        private readonly string $disk = '',
+        ?int $claimGraceSeconds = null,
+        private readonly int $batch = 50,
+    ) {
+        $this->claimGraceSeconds = $claimGraceSeconds ?? (int) config('media.locks.claim_grace_seconds', 300);
+    }
+
+    /** @return array{int, int} [completed, deferred] — called under the entry's tenant. */
     public function process(?int $limit = null): array
     {
-        $disk = $this->disk !== '' ? $this->disk : (string) config('filesystems.default');
         $limit ??= $this->batch;
         $completed = 0;
         $deferred = 0;
 
-        $entryIds = $this->claimableEntryIds($limit);
-
-        foreach ($entryIds as $entryId) {
-            $entry = TenantQueryScope::apply(DB::table(MediaOutboxSchema::TABLE)->where('id', $entryId))->first();
-
-            if ($entry === null) {
-                continue;
-            }
-
-            try {
-                $this->publish((object) (array) $entry, $disk)
-                    ? $completed++
-                    : $deferred++;
-            } catch (Throwable $e) {
-                $deferred++;
-                $this->recordFailure($entryId, $e);
-            }
+        foreach ($this->claimableEntryIds($limit) as $entryId) {
+            $this->processEntry($entryId) ? $completed++ : $deferred++;
         }
 
         return [$completed, $deferred];
     }
 
-    /**
-     * The fenced publication of one entry (§3.3.2). True on completion.
-     */
-    private function publish(object $entry, string $disk): bool
+    /** Publish one centrally-discovered entry; used by stage 2 of the worker. */
+    public function processEntry(int $entryId): bool
     {
-        $token = (string) Str::uuid();
+        $entry = TenantQueryScope::apply(DB::table(MediaOutboxSchema::TABLE)->where('id', $entryId))->first();
 
-        if (! $this->claim($entry->id, $token)) {
-            return false; // Someone else holds a live claim.
+        if ($entry === null) {
+            return false;
         }
 
-        // Re-read post-claim: the entry (with the fresh claim fields).
-        $claimed = TenantQueryScope::apply(DB::table(MediaOutboxSchema::TABLE)->where('id', $entry->id))->first();
+        $token = (string) Str::uuid();
+
+        if (! $this->claim($entryId, $token)) {
+            return false;
+        }
+
+        $claimed = TenantQueryScope::apply(DB::table(MediaOutboxSchema::TABLE)->where('id', $entryId))->first();
 
         if ($claimed === null || $claimed->{MediaOutboxSchema::STATUS} !== MediaOutboxSchema::STATUS_PROCESSING) {
             return false;
         }
 
+        $disk = $this->disk !== '' ? $this->disk : (string) config('filesystems.default');
+        $hash = strtolower((string) $claimed->{MediaOutboxSchema::EXPECTED_HASH});
         $staging = (string) $claimed->{MediaOutboxSchema::STAGING_PATH};
-        $finalKey = (string) $claimed->{MediaOutboxSchema::FINAL_KEY};
+        $provisional = (string) $claimed->{MediaOutboxSchema::FINAL_KEY};
+        $hold = null;
 
-        // 1) Hash-verify the staged bytes BEFORE publication.
-        $contents = Storage::disk($disk)->get($staging);
-
-        if ($contents === null
-            || hash('sha256', $contents) !== (string) $claimed->{MediaOutboxSchema::EXPECTED_HASH}) {
-            $this->markFailed((int) $claimed->id, 'staging_hash_mismatch');
-
-            return false;
-        }
-
-        // 2) Publish to the immutable content-addressed key (idempotent —
-        // identical bytes overwrite identically; the local adapter's put
-        // after staging is the same-filesystem publication, remote
-        // adapters realize copy → verify → delete-staging semantics).
-        Storage::disk($disk)->put($finalKey, $contents);
-
-        // 3) The fenced terminal transition — ONE transaction with the
-        // media-row path update; zero affected rows = lost ownership.
-        DB::transaction(function () use ($claimed, $token, $finalKey): void {
-            $updated = TenantQueryScope::apply(DB::table(MediaOutboxSchema::TABLE)
-                ->where('id', $claimed->id)
-                ->where(MediaOutboxSchema::CLAIM_TOKEN, $token)
-                ->where(MediaOutboxSchema::CLAIM_EPOCH, $claimed->{MediaOutboxSchema::CLAIM_EPOCH})
-                ->where(MediaOutboxSchema::STATUS, MediaOutboxSchema::STATUS_PROCESSING))
-                ->update([
-                    MediaOutboxSchema::STATUS => MediaOutboxSchema::STATUS_DONE,
-                    MediaOutboxSchema::PUBLISHED_PATH => $finalKey,
-                    MediaOutboxSchema::PUBLISHED_AT => now(),
-                    MediaOutboxSchema::LAST_ERROR => null,
-                ]);
-
-            if ($updated === 0) {
-                // Lost ownership: no authoritative change at all — the
-                // transaction (including the media update below) aborts.
-                throw new \RuntimeException('media_publication_claim_lost');
+        try {
+            if (! MediaObjectKey::isValid($provisional) || MediaObjectKey::hashOf($provisional) !== $hash) {
+                throw new RuntimeException('media_publication_key_invalid');
             }
 
-            TenantQueryScope::apply(DB::table(MediaSchema::TABLE)
-                ->where('id', $claimed->{MediaOutboxSchema::MEDIA_ID}))
-                ->update([MediaSchema::PATH => $finalKey]);
-        });
+            // Reuse eligibility reads the durable generation record, not
+            // intent history; an active intent is resolved first.
+            $reusable = $this->generations->findReusable($hash);
 
-        // Best-effort staging cleanup (post-commit; never authoritative).
+            if ($reusable !== null) {
+                if (! $this->deletions->resolveActiveIntentBeforePublication($reusable)) {
+                    throw new RuntimeException('media_deletion_intent_active');
+                }
+            }
+
+            if (! $this->deletions->resolveActiveIntentBeforePublication($provisional)) {
+                throw new RuntimeException('media_deletion_intent_active');
+            }
+
+            $finalKey = $reusable ?? $provisional;
+
+            // A retirement that landed while this entry was staged makes
+            // the provisional key permanently ineligible. §6.4 requires a
+            // fresh generation of the same content, never a resurrection.
+            if ($finalKey === $provisional && $this->generations->isRetired($provisional)) {
+                $finalKey = MediaObjectKey::freshFrom($provisional);
+            }
+
+            $contents = Storage::disk($disk)->get($staging);
+
+            if ($contents === null || hash('sha256', $contents) !== $hash) {
+                $this->markFailed($entryId, 'staging_hash_mismatch');
+
+                return false;
+            }
+
+            if ($reusable === null) {
+                // Fully write the new object BEFORE its reference commits.
+                Storage::disk($disk)->put($finalKey, $contents);
+            }
+
+            $hold = $this->leases->acquire($finalKey, $this->acquireTimeout());
+
+            DB::transaction(function () use ($claimed, $token, $finalKey, $hold): void {
+                // Generation row first, held through the media/outbox
+                // writes — a concurrent retirement blocks and then sees
+                // the new reference (row 123).
+                $generation = $this->generations->lockForUpdate($finalKey);
+                $this->leases->assertOwned($hold);
+
+                if ($generation !== null
+                    && $generation->{MediaObjectGenerationSchema::STATUS} === MediaObjectGenerationStatusEnum::RETIRED->value) {
+                    throw new RuntimeException('media_generation_retired');
+                }
+
+                if ($this->deletions->hasActiveIntent($finalKey)) {
+                    throw new RuntimeException('media_deletion_intent_active');
+                }
+
+                if ($generation === null) {
+                    $this->generations->insertEligible($finalKey);
+                }
+
+                $updated = TenantQueryScope::apply(DB::table(MediaOutboxSchema::TABLE)
+                    ->where('id', $claimed->id)
+                    ->where(MediaOutboxSchema::CLAIM_TOKEN, $token)
+                    ->where(MediaOutboxSchema::CLAIM_EPOCH, $claimed->{MediaOutboxSchema::CLAIM_EPOCH})
+                    ->where(MediaOutboxSchema::STATUS, MediaOutboxSchema::STATUS_PROCESSING))
+                    ->update([
+                        MediaOutboxSchema::STATUS => MediaOutboxSchema::STATUS_DONE,
+                        MediaOutboxSchema::FINAL_KEY => $finalKey,
+                        MediaOutboxSchema::PUBLISHED_PATH => $finalKey,
+                        MediaOutboxSchema::PUBLISHED_AT => now(),
+                        MediaOutboxSchema::LAST_ERROR => null,
+                    ]);
+
+                if ($updated === 0) {
+                    throw new RuntimeException('media_publication_claim_lost');
+                }
+
+                TenantQueryScope::apply(DB::table(MediaSchema::TABLE)
+                    ->where('id', $claimed->{MediaOutboxSchema::MEDIA_ID}))
+                    ->update([MediaSchema::PATH => $finalKey]);
+            });
+        } catch (Throwable $e) {
+            $reason = in_array($e->getMessage(), self::RETRY_REASONS, true) ? $e->getMessage() : null;
+            $this->recordFailure((int) $claimed->id, $reason ?? $e->getMessage());
+
+            return false;
+        } finally {
+            if ($hold !== null) {
+                $this->leases->expireBestEffort($hold);
+            }
+        }
+
+        // Best-effort staging cleanup, after commit — never authoritative.
         try {
             Storage::disk($disk)->delete($staging);
         } catch (Throwable) {
@@ -147,16 +189,17 @@ final class MediaPublicationProcessor
         return true;
     }
 
-    /**
-     * Claim a pending entry, or a stale `processing` one past its claim
-     * grace (crashed processor) — the epoch advance is what fences the
-     * previous claimer out of the terminal transition.
-     */
+    private function acquireTimeout(): int
+    {
+        return max(0, (int) config('media.locks.acquire_timeout_seconds', 10));
+    }
+
+    /** Claim a pending entry, or a stale processing one past its grace. */
     private function claim(int $entryId, string $token): bool
     {
         $staleCutoff = now()->subSeconds($this->claimGraceSeconds);
 
-        $claimed = TenantQueryScope::apply(DB::table(MediaOutboxSchema::TABLE)
+        return TenantQueryScope::apply(DB::table(MediaOutboxSchema::TABLE)
             ->where('id', $entryId)
             ->where(fn ($q) => $q
                 ->where(MediaOutboxSchema::STATUS, MediaOutboxSchema::STATUS_PENDING)
@@ -169,9 +212,7 @@ final class MediaPublicationProcessor
                 MediaOutboxSchema::CLAIM_EPOCH => DB::raw(MediaOutboxSchema::CLAIM_EPOCH.' + 1'),
                 MediaOutboxSchema::CLAIMED_AT => now(),
                 MediaOutboxSchema::ATTEMPTS => DB::raw(MediaOutboxSchema::ATTEMPTS.' + 1'),
-            ]);
-
-        return $claimed === 1;
+            ]) === 1;
     }
 
     /** @return list<int> */
@@ -194,22 +235,21 @@ final class MediaPublicationProcessor
     /** Terminal failure (hash mismatch): staging is kept for review. */
     private function markFailed(int $entryId, string $reason): void
     {
-        TenantQueryScope::apply(DB::table(MediaOutboxSchema::TABLE)
-            ->where('id', $entryId))
+        TenantQueryScope::apply(DB::table(MediaOutboxSchema::TABLE)->where('id', $entryId))
             ->update([
                 MediaOutboxSchema::STATUS => MediaOutboxSchema::STATUS_FAILED,
                 MediaOutboxSchema::LAST_ERROR => $reason,
             ]);
     }
 
-    private function recordFailure(int $entryId, Throwable $e): void
+    private function recordFailure(int $entryId, string $message): void
     {
         TenantQueryScope::apply(DB::table(MediaOutboxSchema::TABLE)
             ->where('id', $entryId)
             ->whereNot(MediaOutboxSchema::STATUS, MediaOutboxSchema::STATUS_DONE))
             ->update([
                 MediaOutboxSchema::STATUS => MediaOutboxSchema::STATUS_PENDING,
-                MediaOutboxSchema::LAST_ERROR => mb_substr($e->getMessage(), 0, 1024),
+                MediaOutboxSchema::LAST_ERROR => mb_substr($message, 0, 1024),
             ]);
     }
 }
