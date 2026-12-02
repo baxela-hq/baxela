@@ -1,5 +1,12 @@
 # Multi-Tenancy Phase 4 — Handoff to the implementing agent
 
+> **SUPERSEDED (2026-12-02).** Phase 4 is complete: all batches below landed and were
+> verified by the implementing agent and independently re-verified in review (SQLite 1698
+> passed / 16 skipped, PostgreSQL serial 1714 passed, analyse exit 0). The finished-phase
+> record with its 41 deviations lives in `docs/plans/multi-tenancy.md` (Implementation
+> Record, Phase 4). This document remains only as the historical brief — do NOT execute
+> the "Your work, in order" section below; it is done. Phase 5 is next (§6.8, §8 Phase 5).
+
 You are continuing **Phase 4** of `docs/plans/multi-tenancy.md` (§8 Phase 4) on branch
 `feat/multi-tenancy`. Phases 1–3 are done and verified. Phase 4 is roughly half done.
 Read this document, the plan's §6.2–§6.7/§6.12/§9.7 and §8 Phase 4, and the Implementation

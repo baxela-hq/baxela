@@ -2247,6 +2247,41 @@ only in untouched files). The idempotency races (rows 30/77/114) ran on two Post
 connections in `IdempotencyConcurrencyTest`; the media races (rows 120/123) ran on two
 PostgreSQL connections in `MediaGenerationConcurrencyTest`.
 
+Phase 4 review (2026-12-02, independent audit of the implementing agent's four batches):
+
+- **Both verification planes reproduced exactly.** `composer analyse` exit 0; SQLite
+  parallel **16 skipped, 1698 passed (6830 assertions)**; serial PostgreSQL **1714 passed
+  (6916 assertions)** — all matching the record's numbers. One full-repo Pint failure
+  exists in an untouched Setting transformer (pre-existing debt, file last changed long
+  before Phase 4); the touched-files claim is consistent with house practice.
+- **The §6.6 fencing was read line-by-line and is correct**: one-statement reservation,
+  the conflict ladder (replay → 409 in-progress → unresolved-on-committed → fenced
+  DELETE + guarded INSERT reclamation), completion as a fully-identified fenced UPDATE in
+  `handle()`, every deletion path carrying the `claim_token` + `committed_at IS NULL`
+  guard, the commit-marker's exactly-one-row throw (row 88), and provider keys derived
+  from `tenant|principal|header|provider` (never the claim token, row 89). Marker
+  participation is architecture-enforced (`IdempotencyParticipantArchitectureTest`:
+  registered routes ⟺ their action source contains `IdempotencyCommitMarker::mark`).
+- **The media lifecycle matches the five-round-reviewed §6.4**: all three coordination
+  tables are store-owned in `TenantTableInventory` (row 113's trigger gate now covers 85
+  triggers incl. `media_generations_no_unretire`); the unique dispositions match §4.4/4.5
+  (`media_locks_tenant_key_unique`, `media_generations_tenant_key_unique`, the partial
+  `media_intents_active_unique ON (tenant_id, object_key) WHERE status IN
+  ('pending','executing')`); lock ordering is generation-row-first on every path; the
+  rename targets the private trash disk (no URL, no serve flag, not a `MediaDiskEnum`
+  case); rows 120/123 run both orderings on two real PostgreSQL connections and assert
+  database + physical-object state.
+- **Store runtime and platform settings are per §6.7**: `SettingServiceProvider::boot()`
+  applies nothing per process; the `TenantResolved` listener owns the per-request runtime;
+  the F38 catches rethrow through `TenancyExceptions::isTenancy()`; platform rows are
+  read/written only through the allowlisted `PlatformSettings` resolver
+  (`PlatformSettingMissing` on missing/malformed — row 93), keeping the query-site
+  allowlist at its Phase 3 shape (deviation 20 verified: no raw `setting_settings`
+  chains outside the seeder).
+- **No code corrections were required.** Two documentation updates only: the Phase 4
+  handoff brief (`multi-tenancy-phase4-handoff.md`) is marked SUPERSEDED so its now-done
+  instructions cannot be executed by accident, and this review section.
+
 ### Phase 3 — Auth & permissions
 
 Files: `config/permission.php` (teams), permission-tables migration (in place, §5),
