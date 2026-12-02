@@ -2129,8 +2129,13 @@ Deviations from the plan text:
    (`seedTenantRoles` grants `order.admin.*`), not a dedicated `order.lookup` permission —
    the permission is the route-derived one the plan's §4.3 layer-1 discipline generates.
 
-Verification: `composer analyse` exit 0; Pint clean on touched files; SQLite parallel and
-PostgreSQL parallel-per-worker numbers recorded below at sign-off.
+Verification: `composer analyse` exit 0; Pint clean on touched files; SQLite parallel
+plane **16 skipped, 1707 passed (6944 assertions)**; PostgreSQL parallel-per-worker plane
+**1723 passed (7030 assertions), 0 failed** — the first phase verified on the new parallel
+pgsql plane (~11 min vs ~21 min serial). One PostgreSQL-only fix surfaced by the per-worker
+databases: `ProductCommentReactionTest` hard-coded `user_id = 99`, which collided with a
+real factory row once sequences drifted across rolled-back workers — replaced with a
+factory row (the Phase 4 gotcha, now enforced by the plane itself).
 
 Phase 5 review notes (self-implementation with in-flight verification):
 
