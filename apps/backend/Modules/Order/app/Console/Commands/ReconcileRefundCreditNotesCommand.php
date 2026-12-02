@@ -25,8 +25,37 @@ class ReconcileRefundCreditNotesCommand extends Command
 
     protected $description = 'Cut credit notes for finalized refunds whose event was lost or suppressed (D15)';
 
+    use RunsPerTenant;
+
     public function handle(): int
     {
+        // Tenant fan-out (multi-tenancy §6.9): each store reconciles its
+        // own refunds → credit notes under its context.
+        $totals = ['issued' => 0, 'failed' => 0];
+
+        foreach ($this->perTenant(fn (): array => $this->reconcile()) as [$issued, $failed]) {
+            $totals['issued'] += $issued;
+            $totals['failed'] += $failed;
+        }
+
+        $issued = $totals['issued'];
+        $failed = $totals['failed'];
+
+        $this->info("Reconciled {$issued} refund(s)".($failed > 0 ? "; {$failed} FAILED (reported)" : '').'.');
+
+        return $failed > 0 ? self::FAILURE : self::SUCCESS;
+    }
+
+    /**
+     * One store's reconciliation pass (runs under its tenant context).
+     *
+     * @return array{0: int, 1: int} issued, failed
+     */
+    private function reconcile(): array
+    {
+        $issued = 0;
+        $failed = 0;
+
         $refundUuids = OrderCreditNote::query()
             ->whereNotNull('refund_uuid')
             ->pluck('refund_uuid')
@@ -38,13 +67,8 @@ class ReconcileRefundCreditNotesCommand extends Command
             ->get();
 
         if ($orphans->isEmpty()) {
-            $this->info('No unreconciled finalized refunds.');
-
-            return self::SUCCESS;
+            return [0, 0];
         }
-
-        $issued = 0;
-        $failed = 0;
 
         foreach ($orphans as $refund) {
             try {
@@ -61,8 +85,6 @@ class ReconcileRefundCreditNotesCommand extends Command
             }
         }
 
-        $this->info("Reconciled {$issued} refund(s)".($failed > 0 ? "; {$failed} FAILED (reported)" : '').'.');
-
-        return $failed > 0 ? self::FAILURE : self::SUCCESS;
+        return [$issued, $failed];
     }
 }

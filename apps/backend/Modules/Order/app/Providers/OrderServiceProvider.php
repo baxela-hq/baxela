@@ -7,11 +7,14 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Modules\Core\Contracts\Gateways\Order\DocumentRendererInterface;
 use Modules\Core\Contracts\Gateways\Order\OrderGatewayInterface;
+use Modules\Core\Support\Tenancy\CentralOperationRegistry;
+use Modules\Order\Actions\Admin\Order\ResolveOrderCodeAction;
 use Modules\Order\Console\Commands\CancelExpiredOrdersCommand;
 use Modules\Order\Console\Commands\ReconcileRefundCreditNotesCommand;
 use Modules\Order\Console\Commands\SweepGeneratingDocumentsCommand;
 use Modules\Order\Documents\MpdfRenderer;
 use Modules\Order\Gateways\OrderGateway;
+use Modules\Order\Operations\ResolveOrderCodeOperation;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -37,6 +40,7 @@ class OrderServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registerCommands();
+        $this->registerCentralOperations();
         $this->registerCommandSchedules();
         $this->registerTranslations();
         $this->registerConfig();
@@ -182,5 +186,22 @@ class OrderServiceProvider extends ServiceProvider
         }
 
         return $paths;
+    }
+
+    /**
+     * The module's central operations (multi-tenancy §6.9, §6.5 Category
+     * 1): the order-code lookup's bootstrap read — code →
+     * (id, tenant_id, user_id), never order content. ResolveOrderCodeAction
+     * is its only authorized caller.
+     */
+    protected function registerCentralOperations(): void
+    {
+        $registry = $this->app->make(CentralOperationRegistry::class);
+
+        $registry->register(ResolveOrderCodeOperation::class, [
+            'handler' => [ResolveOrderCodeAction::class, 'execute'],
+            'callers' => [ResolveOrderCodeAction::class],
+            'jobs' => [],
+        ]);
     }
 }

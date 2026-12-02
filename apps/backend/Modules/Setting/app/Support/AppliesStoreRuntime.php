@@ -53,6 +53,7 @@ class AppliesStoreRuntime implements StoreRuntimeInterface
                 $tenant = $this->context->tenant();
                 $locale = $this->applyLanguage($tenantId);
                 $this->applyCurrencies($tenantId);
+                $this->applyDocumentPrefixes();
 
                 $taxClassId = null;
                 try {
@@ -267,6 +268,23 @@ class AppliesStoreRuntime implements StoreRuntimeInterface
         config([
             'store.enabled_currency_ids' => $enabledIds,
             'store.default_currency_id' => $defaultId === null ? null : (int) $defaultId,
+        ]);
+    }
+
+    /**
+     * The store's document prefixes (multi-tenancy §6.9): per-store
+     * setting rows; absent rows keep the platform config defaults — the
+     * consumer falls back to order.documents.prefixes when the runtime
+     * leaves the store keys unset.
+     */
+    protected function applyDocumentPrefixes(): void
+    {
+        $invoice = $this->settingValue(SettingNameEnum::DOCUMENT_PREFIX_INVOICE);
+        $creditNote = $this->settingValue(SettingNameEnum::DOCUMENT_PREFIX_CREDIT_NOTE);
+
+        config([
+            'store.document_prefixes.invoice' => $invoice,
+            'store.document_prefixes.credit_note' => $creditNote,
         ]);
     }
 

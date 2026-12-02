@@ -53,6 +53,14 @@ class DocumentNumberService
         $sequence->{DocumentSequenceSchema::LAST_NUMBER} = $next;
         $sequence->save();
 
-        return sprintf('%s-%d-%06d', (string) config("order.documents.prefixes.{$type->value}"), $year, $next);
+        // The store's own prefix (multi-tenancy §6.9), applied by the
+        // store runtime from the store's setting rows; the platform
+        // config default is the fallback for stores without one. The
+        // runtime SETS the store keys even when null, and config() does
+        // not fall back on null values — coalesce explicitly.
+        $prefix = config("store.document_prefixes.{$type->value}")
+            ?? config("order.documents.prefixes.{$type->value}");
+
+        return sprintf('%s-%d-%06d', (string) $prefix, $year, $next);
     }
 }

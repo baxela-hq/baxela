@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Storage;
 use Modules\Core\Contracts\Gateways\Core\CoreGatewayInterface;
 use Modules\Core\Contracts\Gateways\Order\DocumentRendererInterface;
 use Modules\Core\Contracts\Gateways\Order\DocumentView;
+use Modules\Core\Exceptions\TenantContextMissingException;
+use Modules\Core\Support\Tenancy\TenantContext;
 use Modules\Core\Utils\Locale;
 use Modules\Order\Models\OrderCreditNote;
 use Modules\Order\Models\OrderInvoice;
@@ -55,7 +57,17 @@ class DocumentPdfService
             $artifact = $this->renderer->render($view);
 
             $disk = (string) config('order.documents.disk', 'local');
-            $path = 'documents/'.$document->number.'.pdf';
+
+            // Per-store artifact tree (multi-tenancy §6.9): generation runs
+            // under the order's tenant (queue payload); a missing context
+            // fails closed rather than writing into an ambiguous root.
+            $tenantId = app(TenantContext::class)->tenantId();
+
+            if ($tenantId === null) {
+                throw new TenantContextMissingException;
+            }
+
+            $path = 'tenants/'.$tenantId.'/documents/'.$document->number.'.pdf';
 
             Storage::disk($disk)->put($path, $artifact->contents);
 

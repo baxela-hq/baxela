@@ -37,6 +37,12 @@ enum SettingNameEnum: string
 
     case STORE_CONTACT = 'store_contact';
 
+    // Per-store document prefixes (multi-tenancy §6.9): the store's own
+    // numbering cosmetics; absent rows fall back to the platform config
+    // defaults (order.documents.prefixes).
+    case DOCUMENT_PREFIX_INVOICE = 'document_prefix_invoice';
+    case DOCUMENT_PREFIX_CREDIT_NOTE = 'document_prefix_credit_note';
+
     /*
     | FX rate auto-sync (launch-readiness Part E). Opt-in synchronization
     | of display exchange rates; manual rates remain default and editable.

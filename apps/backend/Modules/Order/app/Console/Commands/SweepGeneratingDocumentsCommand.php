@@ -20,11 +20,27 @@ class SweepGeneratingDocumentsCommand extends Command
 
     protected $description = 'Release expired PDF generation leases on invoices and credit notes';
 
+    use RunsPerTenant;
+
     public function handle(): int
     {
         $leaseMinutes = max(1, (int) $this->option('lease-minutes'));
-        $cutoff = now()->subMinutes($leaseMinutes);
 
+        // Tenant fan-out (multi-tenancy §6.9): each store's stuck leases
+        // are released under that store's context.
+        $released = array_sum($this->perTenant(fn (): int => $this->sweep($leaseMinutes)));
+
+        $this->info($released === 0
+            ? 'No expired generation leases.'
+            : "Released {$released} expired generation lease(s) back to pending_generation.");
+
+        return self::SUCCESS;
+    }
+
+    /** One store's lease sweep (runs under its tenant context). */
+    private function sweep(int $leaseMinutes): int
+    {
+        $cutoff = now()->subMinutes($leaseMinutes);
         $released = 0;
 
         foreach ([OrderInvoice::class, OrderCreditNote::class] as $model) {
@@ -37,10 +53,6 @@ class SweepGeneratingDocumentsCommand extends Command
                 ]);
         }
 
-        $this->info($released === 0
-            ? 'No expired generation leases.'
-            : "Released {$released} expired generation lease(s) back to pending_generation.");
-
-        return self::SUCCESS;
+        return $released;
     }
 }
