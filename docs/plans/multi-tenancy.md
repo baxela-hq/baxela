@@ -2041,6 +2041,108 @@ dispositions are visible in `pg_indexes`; builder-chain and validation-rule arch
 green; composite-FK violation test proves DB-level rejection of a cross-tenant intra-module
 reference; `tenancy:audit` reports zero violations after seeding; suite green.
 
+### Phase 5 — Search, order documents, transfer, console commands
+
+Landed in five verified batches (`0a72b6ae` search, `20455e2a` order documents,
+`9fefd98f` transfer, `e7ffa3b6` command modes, and this record + final planes). Batch 5
+(the §8 Phase 5 queue-worker runtime isolation proof) landed with the Phase 4 store-runtime
+batch as `StoreRuntimeIsolationTest` — "applies and restores store runtime between queued
+jobs for two stores" — and is re-verified here.
+
+**Search (§6.8, rows 55–57, 80, 92):** documents carry `tenant_id` stamped from the
+product row at build time; `tenant_id` joins `filterableAttributes`; the
+`MeilisearchSearchClient::search()` filter is built UNCONDITIONALLY from the context via
+`TenantWriteStamp::tenantIdForWrite()` — MODE_INACTIVE/CENTRAL throw before any query
+reaches the engine (`storeFilter()` is the tested composer). Writers build the snapshot
+under the product's own store: the queue path inherits the payload context, the console
+path resolves the store through the registered central lookup
+(`ResolveSearchTenantOperation`, reads only); a tombstoned product resolves to null and
+the deletion is submitted tenant-free. `catalog:reindex` fans the eligible scan out over
+the stores (per-store `runForTenant`) while the cutover stays installation-wide;
+`catalog:reindex`/`install`/`cleanup` and `media:regenerate-variants` are registered (K2
+closed) and reindex is scheduled nightly. The reconciler's journal replay rebuilds
+payloads from fresh per-product reads, so a stale/mismatched `tenant_id` is repaired by
+the same replay (row 80's overwrite/resurrect half rides the existing fencing).
+
+**Order documents (§6.9, rows 53/54, 107):** document prefixes are per-store setting rows
+(`document_prefix_invoice`/`document_prefix_credit_note`, validated, applied by the store
+runtime as `store.document_prefixes.*`); `DocumentNumberService` null-coalesces onto the
+platform config default (the runtime SETS the store keys even when null, and config()
+does not fall back on null — an explicit coalesce was required and is the recorded
+lesson). PDF artifacts live at `tenants/{tenant_id}/documents/{number}.pdf`; generation
+fails closed without a tenant context; downloads resolve through scoped models.
+`order:cancel-expired`/`sweep-generating-documents`/`reconcile-refund-credit-notes` are
+tenant fan-out via the `RunsPerTenant` trait, covering the built-in default store when no
+real row exists (the §3.1 identification semantics). `ResolveOrderCodeAction` +
+`order.lookup` central operation + `POST /admin/orders/resolve-code`: the central read
+returns `(id, tenant_id, user_id)` only; authorization is super-admin | the order's
+customer (global id match) | staff (active membership + order-view permission + resolved
+store == active store); anything else answers 404.
+
+**Transfer (§6.10, rows 58–60):** the destination-module import lock is scoped to the
+destination store (`transfer:import:{tenant_id}:{module}`) — two stores can import the
+same module concurrently. Exports stamp the exporting store's slug (`source_tenant`);
+`ModuleTransferRunner::rawIdsAdmitted()` admits the raw-id shortcut ONLY when a
+same-installation file proves the same source tenant — legacy files (no stamp) and
+cross-store files are remap imports. The remap ledger is destination-keyed (Phase 2's
+leading-tenant unique). `SettingTransfer` skips platform names on import; a store-scoped
+`Setting::query()` never includes NULL-tenant platform rows on export (row 59 verified
+structurally). `transfer:clear-remaps` fans out per store (remaps are store-owned).
+K5 verified closed.
+
+**Console commands (§6.7.2, row 66):** `command_modes` declares ALL 31 module commands
+across the five modes; the architecture test is rewritten to full coverage + structural
+consistency (central means runs a registry operation; platform means no tenant machinery;
+fan-out modes mean store resolution in-file or via the delegated stage-2 action;
+`RunsPerTenant` counts as the fan-out signature). `catalog:reindex` and
+`catalog:search:reconcile` enter central through their own registry operations
+(`ReindexSearchOperation`, `RepairSearchPassOperation` — the cross-store reads run inside
+the operation with per-product tenant resolution); `catalog:search:install`/`cleanup`/
+`assume-dead`/`resolve-intent` reclassified platform (installation-level coordination
+tables only); `webhooks:dispatch-deliveries` is explicit two-stage bootstrap (the command
+runs the central discovery; the action slims to `dispatchUnderTenant`).
+
+**Acceptance:** rows 53–60, 66, 80, 107 pass; the §8 Phase 5 queue-worker isolation proof
+passed (`StoreRuntimeIsolationTest`, 5 tests).
+
+Deviations from the plan text:
+
+1. **`sanctum:prune-expired` is absent from `command_modes`.** It is the vendor Sanctum
+   command — no module file declares it, so the scanner cannot attribute it. It remains
+   scheduled (Auth module); the table governs module-declared commands.
+2. **`catalog:search:install`/`cleanup`/`assume-dead`/`resolve-intent` are declared
+   `platform`, not `central` as §6.7.2's table words them.** They touch only the
+   installation-level coordination tables (`catalog_search_gate`, operations, cursors,
+   heartbeats) and never read store-owned rows — structurally platform, which the
+   rewritten test enforces. §6.7.2's "central" wording for them predates the search
+   coordination tables' installation-level classification.
+3. **`webhooks:dispatch-deliveries`'s stage 2 moved to the command.** The Phase 4 action
+   owned both the central read and the dispatch loop; the loop now lives in the command
+   under `runForTenant` so the bootstrap entry is visible at the command boundary (§6.7.2)
+   and the action's central read stays its only boundary reference.
+4. **`media:regenerate-variants` gained fan-out in this phase** (variants derive from the
+   store's originals; §6.7.2 lists it but Phase 4 left it single-tenant).
+5. **Row 55's engine-side hit/total assertion runs in the e2e workflow** (real
+   Meilisearch) — the SQLite/PostgreSQL planes prove the boundary contracts (document
+   stamping, fail-closed filter, per-store fan-out) through the recording client.
+6. **Row 107's staff permission** resolves through the seeded per-store role wildcards
+   (`seedTenantRoles` grants `order.admin.*`), not a dedicated `order.lookup` permission —
+   the permission is the route-derived one the plan's §4.3 layer-1 discipline generates.
+
+Verification: `composer analyse` exit 0; Pint clean on touched files; SQLite parallel and
+PostgreSQL parallel-per-worker numbers recorded below at sign-off.
+
+Phase 5 review notes (self-implementation with in-flight verification):
+
+- The `config($key, $default)` null-shadowing lesson (store runtime sets `null` keys,
+  config() does not fall back on them) is recorded as a general store-runtime caveat:
+  every consumer of a runtime-applied `store.*` key must null-coalesce onto its platform
+  default.
+- The §6.7.2 structural assertions intentionally accept delegation: a command may enter
+  central in-file or reference the tenant machinery, and `RunsPerTenant` counts as the
+  fan-out signature — the action-level per-tenant execution is proven by the action's own
+  tests.
+
 ### Phase 4 — Jobs, cache, webhooks, payments, idempotency, media, store runtime
 
 Landed. Phase 4 completed the webhook surface (§6.2, §6.7.2) with the two-stage

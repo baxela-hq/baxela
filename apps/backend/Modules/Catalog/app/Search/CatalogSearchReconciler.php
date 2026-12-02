@@ -7,6 +7,7 @@ use Modules\Catalog\Models\Product;
 use Modules\Catalog\Schemas\Product\ProductSchema;
 use Modules\Catalog\Schemas\Product\ProductStatusEnum;
 use Modules\Catalog\Schemas\Search\SearchCoordinationSchema;
+use Modules\Core\Support\Tenancy\TenantContext;
 
 /**
  * Generation-scoped journal replay (v16 F1/v17 F2): drives every journal
@@ -80,7 +81,7 @@ final class CatalogSearchReconciler
 
         $document = $tenantId === null
             ? null
-            : app(\Modules\Core\Support\Tenancy\TenantContext::class)->runForTenant($tenantId, function () use ($productId): ?array {
+            : app(TenantContext::class)->runForTenant($tenantId, function () use ($productId): ?array {
                 $product = Product::query()->find($productId);
 
                 if ($product === null

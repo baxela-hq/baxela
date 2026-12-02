@@ -2,21 +2,30 @@
 
 namespace Modules\Catalog\Providers;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Events\TransactionCommitted;
 use Illuminate\Database\Events\TransactionRolledBack;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Console\Scheduling\Schedule;
+use Modules\Catalog\Actions\Search\ResolveSearchTenantAction;
+use Modules\Catalog\Console\Commands\AssumeSearchWorkerDeadCommand;
+use Modules\Catalog\Console\Commands\CleanupCatalogSearchCommand;
+use Modules\Catalog\Console\Commands\InstallCatalogSearchCommand;
 use Modules\Catalog\Console\Commands\ReconcileCatalogSearchCommand;
+use Modules\Catalog\Console\Commands\ReindexCatalogSearchCommand;
 use Modules\Catalog\Gateways\CatalogGateway;
 use Modules\Catalog\Models\Brand;
 use Modules\Catalog\Models\Category;
 use Modules\Catalog\Models\Product;
+use Modules\Catalog\Operations\ReindexSearchOperation;
+use Modules\Catalog\Operations\RepairSearchPassOperation;
+use Modules\Catalog\Operations\ResolveSearchTenantOperation;
 use Modules\Catalog\Schemas\FeaturedItem\FeaturedItemSchema;
 use Modules\Catalog\Search\MeilisearchSearchClient;
 use Modules\Catalog\Search\NullSearchClient;
+use Modules\Catalog\Search\ResolvesSearchTenant;
 use Modules\Catalog\Search\SearchClientInterface;
 use Modules\Catalog\Search\SearchCursorManager;
 use Modules\Catalog\Search\SearchGenerationGuard;
@@ -24,6 +33,7 @@ use Modules\Catalog\Search\SearchIndexSettings;
 use Modules\Catalog\Search\SearchMutationGate;
 use Modules\Catalog\Search\SearchOutbox;
 use Modules\Core\Contracts\Gateways\Catalog\CatalogGatewayInterface;
+use Modules\Core\Support\Tenancy\CentralOperationRegistry;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -120,11 +130,11 @@ class CatalogServiceProvider extends ServiceProvider
         // catalog:reindex is the nightly backstop; install/cleanup are the
         // index lifecycle pair.
         $this->commands([
-            \Modules\Catalog\Console\Commands\AssumeSearchWorkerDeadCommand::class,
-            \Modules\Catalog\Console\Commands\ReconcileCatalogSearchCommand::class,
-            \Modules\Catalog\Console\Commands\ReindexCatalogSearchCommand::class,
-            \Modules\Catalog\Console\Commands\InstallCatalogSearchCommand::class,
-            \Modules\Catalog\Console\Commands\CleanupCatalogSearchCommand::class,
+            AssumeSearchWorkerDeadCommand::class,
+            ReconcileCatalogSearchCommand::class,
+            ReindexCatalogSearchCommand::class,
+            InstallCatalogSearchCommand::class,
+            CleanupCatalogSearchCommand::class,
         ]);
     }
 
@@ -160,23 +170,23 @@ class CatalogServiceProvider extends ServiceProvider
      */
     protected function registerCentralOperations(): void
     {
-        $registry = $this->app->make(\Modules\Core\Support\Tenancy\CentralOperationRegistry::class);
+        $registry = $this->app->make(CentralOperationRegistry::class);
 
-        $registry->register(\Modules\Catalog\Operations\ResolveSearchTenantOperation::class, [
-            'handler' => [\Modules\Catalog\Actions\Search\ResolveSearchTenantAction::class, 'execute'],
-            'callers' => [\Modules\Catalog\Search\ResolvesSearchTenant::class],
+        $registry->register(ResolveSearchTenantOperation::class, [
+            'handler' => [ResolveSearchTenantAction::class, 'execute'],
+            'callers' => [ResolvesSearchTenant::class],
             'jobs' => [],
         ]);
 
-        $registry->register(\Modules\Catalog\Operations\ReindexSearchOperation::class, [
-            'handler' => [\Modules\Catalog\Console\Commands\ReindexCatalogSearchCommand::class, 'runReindex'],
-            'callers' => [\Modules\Catalog\Console\Commands\ReindexCatalogSearchCommand::class],
+        $registry->register(ReindexSearchOperation::class, [
+            'handler' => [ReindexCatalogSearchCommand::class, 'runReindex'],
+            'callers' => [ReindexCatalogSearchCommand::class],
             'jobs' => [],
         ]);
 
-        $registry->register(\Modules\Catalog\Operations\RepairSearchPassOperation::class, [
-            'handler' => [\Modules\Catalog\Console\Commands\ReconcileCatalogSearchCommand::class, 'runPass'],
-            'callers' => [\Modules\Catalog\Console\Commands\ReconcileCatalogSearchCommand::class],
+        $registry->register(RepairSearchPassOperation::class, [
+            'handler' => [ReconcileCatalogSearchCommand::class, 'runPass'],
+            'callers' => [ReconcileCatalogSearchCommand::class],
             'jobs' => [],
         ]);
     }

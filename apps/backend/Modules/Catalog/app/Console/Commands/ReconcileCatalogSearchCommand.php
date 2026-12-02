@@ -5,12 +5,14 @@ namespace Modules\Catalog\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Modules\Catalog\Operations\RepairSearchPassOperation;
 use Modules\Catalog\Schemas\Search\SearchCoordinationSchema;
-use Modules\Catalog\Search\OwnerIncarnation;
+use Modules\Catalog\Search\ProductIndexWriter;
 use Modules\Catalog\Search\SearchClientInterface;
 use Modules\Catalog\Search\SearchCursorManager;
 use Modules\Catalog\Search\SearchGenerationGuard;
 use Modules\Catalog\Search\SearchWorkerHeartbeat;
+use Modules\Core\Support\Tenancy\CentralOperations;
 use Throwable;
 
 /**
@@ -44,7 +46,7 @@ final class ReconcileCatalogSearchCommand extends Command
         SearchClientInterface $client,
         SearchGenerationGuard $guard,
         SearchCursorManager $cursors,
-        \Modules\Core\Support\Tenancy\CentralOperations $central,
+        CentralOperations $central,
     ): int {
         SearchWorkerHeartbeat::upsert();
         // Maintenance: heartbeat rows of long-gone workers holding
@@ -93,8 +95,8 @@ final class ReconcileCatalogSearchCommand extends Command
         // bootstrap).
         /** @var array{repaired: int, failed: int} $pass */
         $pass = $central->run(
-            new \Modules\Catalog\Operations\RepairSearchPassOperation($repairIds),
-            static::class.': drift-repair pass',
+            new RepairSearchPassOperation($repairIds),
+            self::class.': drift-repair pass',
         );
 
         $repaired = $pass['repaired'];
@@ -207,7 +209,7 @@ final class ReconcileCatalogSearchCommand extends Command
      *
      * @return array{repaired: int, failed: int}
      */
-    public function runPass(\Modules\Catalog\Operations\RepairSearchPassOperation $operation): array
+    public function runPass(RepairSearchPassOperation $operation): array
     {
         $repaired = 0;
         $failed = 0;
@@ -218,7 +220,7 @@ final class ReconcileCatalogSearchCommand extends Command
             try {
                 // The writer is the sanctioned repair path: fresh lease,
                 // journal re-read under the lease, journal-derived submit.
-                $ok = app(\Modules\Catalog\Search\ProductIndexWriter::class)->write($productId);
+                $ok = app(ProductIndexWriter::class)->write($productId);
                 $ok ? $repaired++ : $failed++;
             } catch (Throwable $e) {
                 $failed++;

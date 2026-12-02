@@ -9,7 +9,6 @@ use Modules\Core\Support\Tenancy\CentralOperation;
  * reads the journal cursors across stores; every repair executes under
  * the product's own store via the writer's per-product bootstrap.
  */
-
 final class RepairSearchPassOperation implements CentralOperation
 {
     /** @param  list<int>  $productIds */

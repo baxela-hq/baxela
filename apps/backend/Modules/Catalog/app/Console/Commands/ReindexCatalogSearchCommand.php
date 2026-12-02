@@ -3,7 +3,9 @@
 namespace Modules\Catalog\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
 use Modules\Catalog\Models\Product;
+use Modules\Catalog\Operations\ReindexSearchOperation;
 use Modules\Catalog\Schemas\Product\ProductSchema;
 use Modules\Catalog\Schemas\Product\ProductStatusEnum;
 use Modules\Catalog\Search\CatalogSearchReconciler;
@@ -11,8 +13,10 @@ use Modules\Catalog\Search\ProductDocumentBuilder;
 use Modules\Catalog\Search\SearchClientInterface;
 use Modules\Catalog\Search\SearchGenerationGuard;
 use Modules\Catalog\Search\SearchMutationGate;
+use Modules\Core\Contracts\Gateways\Tenant\TenantGatewayInterface;
+use Modules\Core\Support\Tenancy\CentralOperations;
+use Modules\Core\Support\Tenancy\TenantContext;
 use Throwable;
-use Illuminate\Support\Facades\Log;
 
 /**
  * Builds a fresh generation index from the database and publishes it via
@@ -48,13 +52,13 @@ class ReindexCatalogSearchCommand extends Command
     }
 
     public function handle(
-        \Modules\Core\Support\Tenancy\CentralOperations $central,
+        CentralOperations $central,
     ): int {
         // §6.5/§6.7.2: the reindex is a central operation — its cross-store
         // reads (per-store scan, per-product journal replay) run inside the
         // registered operation, per-product tenant resolution included.
         $result = $central->run(
-            new \Modules\Catalog\Operations\ReindexSearchOperation,
+            new ReindexSearchOperation,
             static::class.': nightly reindex',
         );
 
@@ -62,7 +66,7 @@ class ReindexCatalogSearchCommand extends Command
     }
 
     /** Runs inside CentralOperations::run(). */
-    public function runReindex(\Modules\Catalog\Operations\ReindexSearchOperation $operation): int
+    public function runReindex(ReindexSearchOperation $operation): int
     {
         $owner = 'reindex:'.getmypid().':'.bin2hex(random_bytes(4));
 
@@ -88,10 +92,10 @@ class ReindexCatalogSearchCommand extends Command
             // platform event.
             $taskUids = [];
             $scanned = 0;
-            $tenants = app(\Modules\Core\Contracts\Gateways\Tenant\TenantGatewayInterface::class);
+            $tenants = app(TenantGatewayInterface::class);
 
             foreach ($tenants->allIds() as $tenantId) {
-                app(\Modules\Core\Support\Tenancy\TenantContext::class)->runForTenant($tenantId, function () use ($uid, &$taskUids, &$scanned): void {
+                app(TenantContext::class)->runForTenant($tenantId, function () use ($uid, &$taskUids, &$scanned): void {
                     Product::query()
                         ->where(ProductSchema::STATUS, ProductStatusEnum::IN_STOCK)
                         ->where(ProductSchema::IS_PUBLISHED, true)

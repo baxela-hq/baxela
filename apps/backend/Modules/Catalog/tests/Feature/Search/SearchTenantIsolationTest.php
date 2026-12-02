@@ -76,7 +76,6 @@ final class TenantRecordingSearchClient implements SearchClientInterface
  * contracts are proven against the RecordingSearchClient and the filter
  * composer.
  */
-
 it('fails closed when a search is attempted without a tenant context (row 56)', function () {
     config(['catalog.search.host' => 'http://meili.test']);
 

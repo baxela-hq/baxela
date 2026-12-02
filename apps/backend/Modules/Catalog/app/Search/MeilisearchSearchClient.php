@@ -8,8 +8,8 @@ use Meilisearch\Exceptions\ApiException;
 use Meilisearch\Exceptions\CommunicationException;
 use Meilisearch\Exceptions\TimeOutException;
 use Modules\Core\Support\Money;
-use Throwable;
 use Modules\Core\Support\Tenancy\TenantWriteStamp;
+use Throwable;
 
 /**
  * Meilisearch adapter. Target-uid resolution happens OUTSIDE this class
