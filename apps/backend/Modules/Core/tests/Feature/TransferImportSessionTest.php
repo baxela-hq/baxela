@@ -139,7 +139,7 @@ it('aborts ownership when the lease row is reclaimed by another run (F28 success
 
     // Simulate a reclaimer: expiry passed, ownership transferred, the
     // fencing generation advanced. The stale run must fail closed.
-    reclaimLeaseRow('transfer:import:tax');
+    reclaimLeaseRow('transfer:import:1:tax');
 
     expect(fn () => $captured->assertOwnership())->toThrow(TransferLockSessionLostException::class);
 });
@@ -154,7 +154,7 @@ it('aborts ownership when the lease merely expires (DB-clock liveness)', functio
 
     // Same token + generation, but the lease is no longer live.
     DB::table(TransferLockSchema::TABLE)
-        ->where(TransferLockSchema::NAME, 'transfer:import:tax')
+        ->where(TransferLockSchema::NAME, 'transfer:import:1:tax')
         ->update([TransferLockSchema::EXPIRES_AT => '2000-01-01 00:00:00.000']);
 
     expect(fn () => $captured->assertOwnership())->toThrow(TransferLockSessionLostException::class);
@@ -169,8 +169,8 @@ it('fences a stale owner out of protected writes after reclamation (§3.1.1, mat
         $session->run('tax', 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', true, function () use ($transactions, &$wrote): void {
             // Mid-run, a reclaimer takes the expired lease (generation+1,
             // new token) BEFORE the next write unit opens.
-            backdateLeaseRow('transfer:import:tax');
-            reclaimLeaseRow('transfer:import:tax');
+            backdateLeaseRow('transfer:import:1:tax');
+            reclaimLeaseRow('transfer:import:1:tax');
 
             $transactions->run(function () use (&$wrote): void {
                 DB::table(TransferRemapSchema::TABLE)->insert([
@@ -205,14 +205,14 @@ it('refuses renewal to an expired owner (invariant I1, matrix 19)', function () 
 
     // The lease expires (post-teardown backdate): the still-known owner
     // token + generation must NOT be enough to renew itself back in.
-    backdateLeaseRow('transfer:import:tax');
+    backdateLeaseRow('transfer:import:1:tax');
 
     expect(fn () => $captured->renewLease())->toThrow(TransferLockSessionLostException::class);
 });
 
 it('fails a contended import with import_in_progress past the wait budget (F26)', function () {
     // A foreign, live lease on the same destination module.
-    seedForeignLease('transfer:import:tax');
+    seedForeignLease('transfer:import:1:tax');
 
     config(['core.transfer.lock_timeout' => 0]);
 
@@ -236,14 +236,14 @@ it('reclaims an expired lease with an advanced generation on the next import (I3
     $session->run('tax', 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', true, fn () => null);
 
     $row = DB::table(TransferLockSchema::TABLE)
-        ->where(TransferLockSchema::NAME, 'transfer:import:tax')
+        ->where(TransferLockSchema::NAME, 'transfer:import:1:tax')
         ->first();
 
     expect((int) $row->{TransferLockSchema::GENERATION})->toBe(2);
 });
 
 it('does not reclaim a live lease held by another run (F26)', function () {
-    seedForeignLease('transfer:import:tax');
+    seedForeignLease('transfer:import:1:tax');
 
     $session = new TransferImportSession(app(TransferGuardRegistry::class));
 
@@ -256,7 +256,7 @@ it('does not reclaim a live lease held by another run (F26)', function () {
     }
 
     $row = DB::table(TransferLockSchema::TABLE)
-        ->where(TransferLockSchema::NAME, 'transfer:import:tax')
+        ->where(TransferLockSchema::NAME, 'transfer:import:1:tax')
         ->first();
 
     // The foreign owner kept its token AND its generation (no increment).
@@ -360,7 +360,7 @@ it('registers exactly one guard per connection across repeated runs (F32)', func
 it('keeps lock_session_lost fatal even when the rollback itself fails (F33)', function () {
     Log::shouldReceive('warning')->once()->with(
         'rollback_after_session_loss_failed',
-        Mockery::on(fn (array $payload): bool => $payload['lock'] === 'transfer:import:tax')
+        Mockery::on(fn (array $payload): bool => $payload['lock'] === 'transfer:import:1:tax')
     );
 
     $transactions = new TransferImportTransaction(app(TransferGuardRegistry::class));
@@ -417,7 +417,7 @@ it('fails fast on a lock name that exceeds the 64-character limit', function () 
     $session = new TransferImportSession(app(TransferGuardRegistry::class));
 
     expect(fn () => $session->lockNameFor(str_repeat('a', 60)))->toThrow(ImportFailedException::class)
-        ->and($session->lockNameFor('tax'))->toBe('transfer:import:tax');
+        ->and($session->lockNameFor('tax'))->toBe('transfer:import:1:tax');
 });
 
 // ---------------------------------------------------------------------------

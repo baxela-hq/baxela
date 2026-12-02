@@ -12,6 +12,7 @@ use Modules\Core\Exceptions\Transfer\TransferLockSessionLostException;
 use Modules\Core\Models\TransferImport;
 use Modules\Core\Schemas\TransferImport\TransferImportSchema;
 use Modules\Core\Schemas\TransferImport\TransferImportStatusEnum;
+use Modules\Core\Support\Tenancy\TenantContext;
 use Modules\Core\Utils\Auth;
 use RuntimeException;
 use Throwable;
@@ -72,6 +73,9 @@ final class ModuleTransferRunner
             TransferFormat::KEY_VERSION => TransferFormat::VERSION,
             TransferFormat::KEY_EXPORTED_AT => now()->toIso8601String(),
             TransferFormat::KEY_SOURCE_INSTALLATION => $this->installation->current(),
+            // The exporting store (multi-tenancy §6.10): imports compare it
+            // against the destination to gate the raw-id shortcut.
+            TransferFormat::KEY_SOURCE_TENANT => app(TenantContext::class)->tenant()?->slug,
             TransferFormat::KEY_SECTIONS => $sections,
         ];
     }
@@ -189,6 +193,23 @@ final class ModuleTransferRunner
         // stays off unless explicitly requested (C2).
         $rawSource = TransferFile::rawSourceInstallation($file);
         $identified = TransferFile::isValidSourceInstallation($rawSource);
+
+        // The raw-id shortcut is valid ONLY when the source tenant equals
+        // the destination tenant (multi-tenancy §6.10): a same-
+        // installation file exported by another store (or a legacy file
+        // that cannot prove equality) is a remap import — its source ids
+        // belong to rows the destination does not own. Cross-installation
+        // files were always remap imports (ids mean different rows).
+        $sameInstallation = $identified && $rawSource === $this->installation->current();
+
+        if ($sameInstallation && ! self::rawIdsAdmitted(
+            $identified,
+            TransferFile::rawSourceTenant($file),
+            app(TenantContext::class)->tenant()?->slug,
+        )) {
+            $identified = false;
+        }
+
         $namespace = $identified ? $rawSource : TransferRemapInterface::UNIDENTIFIED;
 
         $options = new ImportOptions($strategy, $dryRun, $namespace, $identified, $allowRawIds);
@@ -413,5 +434,29 @@ final class ModuleTransferRunner
 
             throw $e;
         }
+    }
+
+    /**
+     * The raw-id admission gate (multi-tenancy §6.10): a same-
+     * installation import reuses source ids only when the file proves the
+     * SAME store exported it. A null source stamp (a legacy v1 file)
+     * cannot prove equality and is refused — the rows the ids name may
+     * belong to any store.
+     *
+     * @param  bool  $identifiedAndSameInstallation  the file's source
+     *                                               installation is this
+     *                                               installation
+     * @param  string|null  $sourceTenant  the file's stamped source-tenant
+     *                                     slug (null = legacy)
+     * @param  string|null  $destinationTenant  the importing store's slug
+     */
+    public static function rawIdsAdmitted(
+        bool $identifiedAndSameInstallation,
+        ?string $sourceTenant,
+        ?string $destinationTenant,
+    ): bool {
+        return $identifiedAndSameInstallation
+            && $sourceTenant !== null
+            && $sourceTenant === $destinationTenant;
     }
 }

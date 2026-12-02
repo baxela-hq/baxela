@@ -83,6 +83,19 @@ final class TransferFile
     }
 
     /**
+     * The file's declared source tenant slug, exactly as carried — null
+     * for legacy v1 files (pre-tenancy exports).
+     *
+     * @param  array<string, mixed>  $file
+     */
+    public static function rawSourceTenant(array $file): ?string
+    {
+        $value = $file[TransferFormat::KEY_SOURCE_TENANT] ?? null;
+
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    /**
      * Whether the file's source installation is a well-formed uuid — the
      * condition for importing into an identified namespace (C1/C2).
      */
