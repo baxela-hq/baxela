@@ -10,6 +10,7 @@ use Modules\Core\Support\Tenancy\CentralOperationRegistry;
 use Modules\Media\Actions\Maintenance\DiscoverMediaMaintenanceAction;
 use Modules\Media\Actions\Maintenance\DiscoverPendingMediaOutboxAction;
 use Modules\Media\Console\Commands\ProcessMediaOutboxCommand;
+use Modules\Media\Console\Commands\RegenerateMediaVariantsCommand;
 use Modules\Media\Console\Commands\SweepMediaStagingCommand;
 use Modules\Media\Gateways\MediaGateway;
 use Modules\Media\Operations\DiscoverMediaMaintenanceOperation;
@@ -62,6 +63,10 @@ class MediaServiceProvider extends ServiceProvider
         $this->commands([
             ProcessMediaOutboxCommand::class,
             SweepMediaStagingCommand::class,
+            // K2 (multi-tenancy §8 Phase 5): the variant-regeneration
+            // command joins the registered surface; tenant-fan-out mode
+            // declared in §6.7.2 (Phase 5 batch 4).
+            RegenerateMediaVariantsCommand::class,
         ]);
     }
 

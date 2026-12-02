@@ -54,6 +54,7 @@ class CatalogServiceProvider extends ServiceProvider
 
         $this->registerCommands();
         $this->registerCommandSchedules();
+        $this->registerCentralOperations();
         $this->registerTranslations();
         $this->registerConfig();
         $this->registerViews();
@@ -115,9 +116,15 @@ class CatalogServiceProvider extends ServiceProvider
      */
     protected function registerCommands(): void
     {
+        // Full command surface registration (multi-tenancy §8 Phase 5, K2):
+        // catalog:reindex is the nightly backstop; install/cleanup are the
+        // index lifecycle pair.
         $this->commands([
             \Modules\Catalog\Console\Commands\AssumeSearchWorkerDeadCommand::class,
             \Modules\Catalog\Console\Commands\ReconcileCatalogSearchCommand::class,
+            \Modules\Catalog\Console\Commands\ReindexCatalogSearchCommand::class,
+            \Modules\Catalog\Console\Commands\InstallCatalogSearchCommand::class,
+            \Modules\Catalog\Console\Commands\CleanupCatalogSearchCommand::class,
         ]);
     }
 
@@ -138,7 +145,28 @@ class CatalogServiceProvider extends ServiceProvider
                 ->command('catalog:search:reconcile')
                 ->cron(sprintf('*/%d * * * *', $minutes))
                 ->withoutOverlapping();
+
+            // The absolute drift-catch-up backstop (§6.8): a full
+            // generation rebuild, nightly, off-peak.
+            $schedule->command('catalog:reindex')->dailyAt('03:00')->withoutOverlapping();
         });
+    }
+
+    /**
+     * The module's central operations (multi-tenancy §6.5): the search
+     * writers' narrow bootstrap lookup — product id → store id, reads
+     * only. ResolvesSearchTenant is its only authorized caller; no queued
+     * class carries it.
+     */
+    protected function registerCentralOperations(): void
+    {
+        $registry = $this->app->make(\Modules\Core\Support\Tenancy\CentralOperationRegistry::class);
+
+        $registry->register(\Modules\Catalog\Operations\ResolveSearchTenantOperation::class, [
+            'handler' => [\Modules\Catalog\Actions\Search\ResolveSearchTenantAction::class, 'execute'],
+            'callers' => [\Modules\Catalog\Search\ResolvesSearchTenant::class],
+            'jobs' => [],
+        ]);
     }
 
     /**

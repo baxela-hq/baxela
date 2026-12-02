@@ -3,6 +3,7 @@
 namespace Modules\Catalog\Search;
 
 use Modules\Catalog\Models\Product;
+use Modules\Core\Schemas\Shared\TenantColumn;
 use Modules\Catalog\Schemas\FeaturedItem\FeaturedItemSchema;
 use Modules\Catalog\Schemas\Product\ProductTranslationSchema as PTSchema;
 use Modules\Catalog\Schemas\Variant\VariantSchema;
@@ -46,6 +47,9 @@ final class ProductDocumentBuilder
 
         $doc = [
             'product_id' => $product->id,
+            // The store the row belongs to — stamped from the product row
+            // itself (multi-tenancy §6.8), never from the caller's context.
+            'tenant_id' => (int) $product->getAttribute(TenantColumn::TENANT_ID),
             // Sortable epoch seconds (Meili sorts numerically).
             'created_at' => $product->created_at->getTimestamp(),
             'category_ids' => $product->categories->modelKeys(),

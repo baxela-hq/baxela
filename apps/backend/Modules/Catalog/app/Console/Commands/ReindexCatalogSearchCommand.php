@@ -66,25 +66,34 @@ class ReindexCatalogSearchCommand extends Command
 
         try {
             // --- 1. Full eligible scan (fresh reads) into the new uid ---
+            // Tenant fan-out (§6.8): the one shared index gains every
+            // store's documents, each built under its own store's scope;
+            // the cutover itself stays installation-wide — a reindex is a
+            // platform event.
             $taskUids = [];
             $scanned = 0;
+            $tenants = app(\Modules\Core\Contracts\Gateways\Tenant\TenantGatewayInterface::class);
 
-            Product::query()
-                ->where(ProductSchema::STATUS, ProductStatusEnum::IN_STOCK)
-                ->where(ProductSchema::IS_PUBLISHED, true)
-                ->with(['translations', 'categories', 'variants.optionValues', 'featuredItem'])
-                ->chunkById(500, function ($products) use ($uid, &$taskUids, &$scanned): void {
-                    $documents = $products
-                        ->map(fn ($product) => $this->documentBuilder->build($product))
-                        ->all();
+            foreach ($tenants->allIds() as $tenantId) {
+                app(\Modules\Core\Support\Tenancy\TenantContext::class)->runForTenant($tenantId, function () use ($uid, &$taskUids, &$scanned): void {
+                    Product::query()
+                        ->where(ProductSchema::STATUS, ProductStatusEnum::IN_STOCK)
+                        ->where(ProductSchema::IS_PUBLISHED, true)
+                        ->with(['translations', 'categories', 'variants.optionValues', 'featuredItem'])
+                        ->chunkById(500, function ($products) use ($uid, &$taskUids, &$scanned): void {
+                            $documents = $products
+                                ->map(fn ($product) => $this->documentBuilder->build($product))
+                                ->all();
 
-                    if ($documents !== []) {
-                        $taskUids[] = $this->client->submitDocuments($uid, $documents);
-                        $scanned += count($documents);
-                    }
+                            if ($documents !== []) {
+                                $taskUids[] = $this->client->submitDocuments($uid, $documents);
+                                $scanned += count($documents);
+                            }
+                        });
                 });
+            }
 
-            $this->info("Scanned {$scanned} eligible products.");
+            $this->info("Scanned {$scanned} eligible products across all stores.");
 
             // --- 2. Journal replay (idempotent fresh reads; the applied
             //        markers are the completeness record) ---
