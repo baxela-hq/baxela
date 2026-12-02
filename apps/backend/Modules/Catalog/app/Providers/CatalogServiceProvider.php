@@ -167,6 +167,18 @@ class CatalogServiceProvider extends ServiceProvider
             'callers' => [\Modules\Catalog\Search\ResolvesSearchTenant::class],
             'jobs' => [],
         ]);
+
+        $registry->register(\Modules\Catalog\Operations\ReindexSearchOperation::class, [
+            'handler' => [\Modules\Catalog\Console\Commands\ReindexCatalogSearchCommand::class, 'runReindex'],
+            'callers' => [\Modules\Catalog\Console\Commands\ReindexCatalogSearchCommand::class],
+            'jobs' => [],
+        ]);
+
+        $registry->register(\Modules\Catalog\Operations\RepairSearchPassOperation::class, [
+            'handler' => [\Modules\Catalog\Console\Commands\ReconcileCatalogSearchCommand::class, 'runPass'],
+            'callers' => [\Modules\Catalog\Console\Commands\ReconcileCatalogSearchCommand::class],
+            'jobs' => [],
+        ]);
     }
 
     /**

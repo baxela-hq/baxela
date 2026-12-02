@@ -3,7 +3,6 @@
 namespace Modules\Webhooks\Actions\Webhooks;
 
 use Modules\Core\Schemas\Shared\TenantColumn;
-use Modules\Core\Support\Tenancy\CentralOperations;
 use Modules\Core\Support\Tenancy\TenantContext;
 use Modules\Webhooks\Jobs\DeliverWebhookJob;
 use Modules\Webhooks\Models\WebhookDelivery;
@@ -20,28 +19,19 @@ use Modules\Webhooks\Schemas\WebhookDelivery\WebhookDeliverySchema;
  */
 class DiscoverDueDeliveriesAction
 {
-    public function __construct(private readonly CentralOperations $central) {}
-
     /**
-     * @return int deliveries enqueued
+     * Stage 2 only: dispatch one discovered delivery under its own store.
+     * (Stage 1 — the central read — is the caller's: it runs through
+     * CentralOperations in the command so the bootstrap entry stays
+     * visible at the command boundary, §6.7.2.)
+     *
+     * @param  array{id: string, tenant_id: int}  $delivery
      */
-    public function handle(): int
+    public function dispatchUnderTenant(array $delivery): void
     {
-        $leaseCutoff = now()->subSeconds((int) config('webhooks.claim_lease_seconds'));
-
-        /** @var list<array{id: string, tenant_id: int}> $due */
-        $due = $this->central->run(new DiscoverDueDeliveriesOperation, static::class.': delivery sweep');
-
-        $enqueued = 0;
-
-        foreach ($due as $delivery) {
-            app(TenantContext::class)->runForTenant($delivery['tenant_id'], function () use ($delivery, &$enqueued): void {
-                DeliverWebhookJob::dispatch($delivery['id']);
-                $enqueued++;
-            });
-        }
-
-        return $enqueued;
+        app(TenantContext::class)->runForTenant($delivery['tenant_id'], function () use ($delivery): void {
+            DeliverWebhookJob::dispatch($delivery['id']);
+        });
     }
 
     /** Runs inside CentralOperations::run() — central reads only.

@@ -12,6 +12,7 @@ use Modules\Catalog\Search\SearchClientInterface;
 use Modules\Catalog\Search\SearchGenerationGuard;
 use Modules\Catalog\Search\SearchMutationGate;
 use Throwable;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Builds a fresh generation index from the database and publishes it via
@@ -46,7 +47,22 @@ class ReindexCatalogSearchCommand extends Command
         parent::__construct();
     }
 
-    public function handle(): int
+    public function handle(
+        \Modules\Core\Support\Tenancy\CentralOperations $central,
+    ): int {
+        // §6.5/§6.7.2: the reindex is a central operation — its cross-store
+        // reads (per-store scan, per-product journal replay) run inside the
+        // registered operation, per-product tenant resolution included.
+        $result = $central->run(
+            new \Modules\Catalog\Operations\ReindexSearchOperation,
+            static::class.': nightly reindex',
+        );
+
+        return is_int($result) ? $result : self::FAILURE;
+    }
+
+    /** Runs inside CentralOperations::run(). */
+    public function runReindex(\Modules\Catalog\Operations\ReindexSearchOperation $operation): int
     {
         $owner = 'reindex:'.getmypid().':'.bin2hex(random_bytes(4));
 
@@ -54,12 +70,12 @@ class ReindexCatalogSearchCommand extends Command
         $uid = $build['uid'];
         $generation = $build['generation'];
 
-        $this->info("Building generation {$generation} ({$uid})…");
+        Log::info("Building generation {$generation} ({$uid})…");
 
         try {
             $this->client->ensureIndex($uid);
         } catch (Throwable $e) {
-            $this->error("ensureIndex failed: {$e->getMessage()} — serving generation untouched.");
+            Log::error("ensureIndex failed: {$e->getMessage()} — serving generation untouched.");
 
             return self::FAILURE;
         }
@@ -93,19 +109,19 @@ class ReindexCatalogSearchCommand extends Command
                 });
             }
 
-            $this->info("Scanned {$scanned} eligible products across all stores.");
+            Log::info("Scanned {$scanned} eligible products across all stores.");
 
             // --- 2. Journal replay (idempotent fresh reads; the applied
             //        markers are the completeness record) ---
             $replayCursor = $this->reconciler->replayInto($generation, $uid, 0, $taskUids);
-            $this->info("Journal replayed through entry {$replayCursor}.");
+            Log::info("Journal replayed through entry {$replayCursor}.");
 
             // --- 3. Final barrier: close → drain → final replay → await
             //        → completeness assert → flip → reopen ---
-            $this->info('Closing the admission gate (final barrier)…');
+            Log::info('Closing the admission gate (final barrier)…');
             $this->guard->closeAdmissions($owner);
             $this->gate->drain();
-            $this->info('Admissions drained.');
+            Log::info('Admissions drained.');
 
             $finalCursor = $this->reconciler->replayInto($generation, $uid, $replayCursor, $taskUids);
 
@@ -122,18 +138,18 @@ class ReindexCatalogSearchCommand extends Command
             $this->guard->publish($generation, $uid, $owner);
             $this->guard->openAdmissions();
 
-            $this->info("Generation {$generation} is now serving ({$uid}); admissions reopened.");
+            Log::info("Generation {$generation} is now serving ({$uid}); admissions reopened.");
 
             return self::SUCCESS;
         } catch (Throwable $e) {
             // Abort path (v14 F5): G keeps serving, journal stays retryable,
             // admissions reopen atomically, the staging uid goes
             // cleanup-pending and is never reused.
-            $this->error("Reindex aborted before the flip: {$e->getMessage()} — serving generation untouched.");
+            Log::error("Reindex aborted before the flip: {$e->getMessage()} — serving generation untouched.");
 
             $this->guard->openAdmissions();
 
-            $this->warn("Staging uid {$uid} (generation {$generation}) abandoned — cleanup-pending, number consumed permanently.");
+            Log::warning("Staging uid {$uid} (generation {$generation}) abandoned — cleanup-pending, number consumed permanently.");
 
             return self::FAILURE;
         }

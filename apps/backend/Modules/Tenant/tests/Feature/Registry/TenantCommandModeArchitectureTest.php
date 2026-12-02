@@ -7,33 +7,54 @@ use Modules\Core\Support\Tenancy\CentralOperationRegistry;
 use Modules\Tenant\Tests\Fixtures\AppCodeScanner;
 
 /*
- * §8: `tenancy:audit` is a platform Category-1 operation and must run
- * through a registered CentralOperations handler, never against a
- * whatever-mode-the-console-happens-to-have context.
+ * §6.7.2: every module console command declares ONE run mode, and the
+ * mode matches what the command actually does — an undeclared or
+ * misdeclared command fails the build (multi-tenancy §8 Phase 5, row 66).
+ *
+ * Modes:
+ *  - platform: touches installation-level tables only — must NOT enter
+ *    central mode or reference the tenant machinery;
+ *  - central: runs a registered CentralOperations operation;
+ *  - bootstrap / tenant-fan-out / discovery+fan-out: resolve or iterate
+ *    stores through the tenant machinery (TenantGatewayInterface /
+ *    TenantContext / runForTenant).
  */
 
-it('declares the audit command as a central operation', function () {
-    expect(config('core.tenancy.command_modes'))->toBe([
-        'tenancy:audit' => 'central',
-        'webhooks:retry-delivery' => 'central',
-        // §6.4 media coordination is declared in Phase 4, pulled forward
-        // from Phase 5's console-command rollout (§6.7.2). The sweep is a
-        // registered read-only discovery + tenant-scoped fan-out, not a
-        // general licence for centrally writing store-owned rows.
-        'media:outbox:process' => 'central',
-        'media:outbox:sweep' => 'discovery+fan-out',
+it('declares the full §6.7.2 run-mode table', function () {
+    $modes = config('core.tenancy.command_modes', []);
+
+    // The table is keyed by mode, each mode a list of command signatures.
+    expect(array_keys($modes))->toBe([
+        'platform', 'central', 'tenant-fan-out', 'bootstrap', 'discovery+fan-out',
     ]);
 
-    $code = AppCodeScanner::code('Modules/Core/app/Console/Commands/TenancyAuditCommand.php');
+    foreach ($modes as $commands) {
+        expect($commands)->each->toBeString();
+    }
 
-    expect($code)->toContain('CentralOperations')
+    // The audit command stays central, through its registered operation.
+    $audit = AppCodeScanner::code('Modules/Core/app/Console/Commands/TenancyAuditCommand.php');
+
+    expect($audit)->toContain('CentralOperations')
         ->toContain('AuditTenancyOperation')
         ->toContain('->run(');
-    expect(str_contains($code, '$audit->run('))->toBeFalse();
+    expect(str_contains($audit, '$audit->run('))->toBeFalse();
 });
 
-it('declares a run mode for every command that enters central mode', function () {
+it('declares a run mode for EVERY module console command (row 66)', function () {
     $modes = config('core.tenancy.command_modes', []);
+
+    $declared = [];
+    foreach ($modes as $mode => $commands) {
+        foreach ((array) $commands as $command) {
+            expect($declared)->not->toContain($command);
+
+            $declared[] = $command;
+        }
+    }
+
+    $moduleCommands = [];
+    $files = [];
 
     foreach (AppCodeScanner::files() as $file) {
         if (! str_contains($file, '/Console/Commands/')) {
@@ -50,17 +71,54 @@ it('declares a run mode for every command that enters central mode', function ()
             continue;
         }
 
-        $usesCentral = str_contains($code, 'CentralOperations');
-        $mode = $modes[$command] ?? null;
+        $moduleCommands[] = $command;
+        $files[$command] = $code;
+    }
 
-        if ($usesCentral) {
-            // §6.7.2: both central bootstrap workers and the media
-            // discovery+fan-out sweep enter MODE_CENTRAL only through a
-            // registered operation; their declared dispatch modes differ.
-            expect($mode)->toBeIn(['central', 'discovery+fan-out']);
-            expect(str_contains($code, '->run('))->toBeTrue();
+    // EVERY module command is declared exactly once — an undeclared
+    // command fails here (row 66).
+    sort($moduleCommands);
+    $sorted = $declared;
+    sort($sorted);
+
+    expect($sorted)->toBe($moduleCommands);
+
+    // The declared mode matches what the command actually does.
+    foreach ($moduleCommands as $command) {
+        $code = $files[$command];
+
+        $mode = null;
+        foreach ($modes as $name => $commands) {
+            if (in_array($command, (array) $commands, true)) {
+                $mode = $name;
+
+                break;
+            }
+        }
+
+        $runsCentral = str_contains($code, 'CentralOperations') && str_contains($code, '->run(');
+        // Non-platform commands may resolve/iterate stores in-file OR
+        // delegate to an action whose per-tenant execution is proven by
+        // that action's tests (e.g. media:outbox:sweep → CleanupMedia
+        // WorkItemAction::runForTenant). The sanctioned entry for the
+        // central read is still required to be CentralOperations.
+        $referencesCentral = str_contains($code, 'CentralOperations');
+        $usesTenantMachinery = str_contains($code, 'TenantGatewayInterface')
+            || str_contains($code, 'TenantContext')
+            || str_contains($code, 'runForTenant')
+            || str_contains($code, 'RunsPerTenant');
+
+        if ($mode === 'central') {
+            expect($runsCentral)->toBeTrue("{$command} declares central but never runs a registry operation");
+        } elseif ($mode === 'platform') {
+            expect($referencesCentral)->toBeFalse("{$command} declares platform but references central mode")
+                ->and($usesTenantMachinery)->toBeFalse("{$command} declares platform but resolves or iterates stores");
         } else {
-            expect($mode)->toBeNull();
+            // bootstrap / tenant-fan-out / discovery+fan-out: the command
+            // enters central for its read, or resolves/iterates stores
+            // (in-file or through its delegated stage-2 action).
+            expect($referencesCentral || $usesTenantMachinery)
+                ->toBeTrue("{$command} declares {$mode} without any store resolution path");
         }
     }
 });

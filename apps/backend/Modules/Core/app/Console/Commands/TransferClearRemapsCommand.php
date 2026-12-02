@@ -31,9 +31,19 @@ class TransferClearRemapsCommand extends Command
             return self::FAILURE;
         }
 
-        $count = TransferRemap::query()
-            ->where(TransferRemapSchema::SOURCE_INSTALLATION, $source)
-            ->count();
+        // Tenant fan-out (multi-tenancy §6.10, §6.7.2): remaps are
+        // store-owned rows — the purge runs per store under its context,
+        // never as an unscoped installation-wide delete.
+        $tenants = app(\Modules\Core\Contracts\Gateways\Tenant\TenantGatewayInterface::class);
+        $context = app(\Modules\Core\Support\Tenancy\TenantContext::class);
+
+        $count = 0;
+
+        foreach ($tenants->allIds() as $tenantId) {
+            $count += $context->runForTenant($tenantId, fn (): int => TransferRemap::query()
+                ->where(TransferRemapSchema::SOURCE_INSTALLATION, $source)
+                ->count());
+        }
 
         if ((bool) $this->option('confirm') === false) {
             $this->line("Would delete <comment>{$count}</comment> remap(s) for source <comment>{$source}</comment>. Re-run with --confirm.");
@@ -41,9 +51,13 @@ class TransferClearRemapsCommand extends Command
             return self::SUCCESS;
         }
 
-        TransferRemap::query()
-            ->where(TransferRemapSchema::SOURCE_INSTALLATION, $source)
-            ->delete();
+        foreach ($tenants->allIds() as $tenantId) {
+            $context->runForTenant($tenantId, function () use ($source): void {
+                TransferRemap::query()
+                    ->where(TransferRemapSchema::SOURCE_INSTALLATION, $source)
+                    ->delete();
+            });
+        }
 
         $this->components->info("Deleted {$count} remap(s) for source {$source}.");
 

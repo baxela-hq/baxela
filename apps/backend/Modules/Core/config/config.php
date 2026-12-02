@@ -194,6 +194,13 @@ return [
                 'operation' => 'select',
                 'justification' => 'central operation: transfer-import lookup remapped through the source installation (§4.3 layer 0)',
             ],
+            // The §6.8 writer bootstrap: product id → store id, by PK,
+            // reads only — runs inside the registered central operation.
+            'Modules/Catalog/app/Actions/Search/ResolveSearchTenantAction.php::execute::catalog_products#1' => [
+                'table' => 'catalog_products',
+                'operation' => 'select',
+                'justification' => 'tenant predicate via TenantColumn::TENANT_ID (§6.8 writer bootstrap, reads only)',
+            ],
             'Modules/Catalog/app/Actions/Admin/DataTransfer/ImportCatalogDataAction.php::matchByTranslation::$table#1' => [
                 'table' => '$table',
                 'operation' => 'select',
@@ -677,20 +684,59 @@ return [
 
         // Console commands that must enter MODE_CENTRAL through the registry.
         'command_modes' => [
-            // Declared here: the commands whose own source enters central
-            // mode (the architecture test checks exactly that symmetry).
-            // The FULL §6.7.2 declaration table (dispatch-deliveries,
-            // prune, the order/media sweeps) is Phase 5 work (§8 Phase 5;
-            // Phase 2 deviation 8) — retry-delivery's central bootstrap
-            // lookup (§6.2) lands with Phase 4, so it declares itself now.
-            'tenancy:audit' => 'central',
-            'webhooks:retry-delivery' => 'central',
-            // §6.4 media coordination is declared here in Phase 4, pulled
-            // forward from the Phase 5 console-command rollout: the
-            // outbox worker is central bootstrap + per-tenant execution,
-            // the sweep is a registered read-only discovery + fan-out.
-            'media:outbox:process' => 'central',
-            'media:outbox:sweep' => 'discovery+fan-out',
+            // The full §6.7.2 declaration table (multi-tenancy §8 Phase 5).
+            // Modes: platform (installation-level tables only), central (a
+            // registry operation; reads across stores, writes only
+            // installation-level data or source-stamped rows),
+            // tenant-fan-out (iterates stores under runForTenant),
+            // bootstrap (central lookup by PK, all work under
+            // runForTenant), discovery+fan-out (central read-only
+            // discovery → tenant-scoped execution).
+            'platform' => [
+                // NB: sanctum:prune-expired is the vendor Sanctum command
+                // (scheduled in Auth, but no module file declares it — the
+                // scanner governs module-declared commands only).
+                'auth:prune-sign-in-lockouts',
+                'auth:sync-permissions',
+                'core:queue-check-backlog',
+                'currencies:sync-rates',
+                'transfer:reset-identity',
+                'catalog:search:resolve-intent',
+                'catalog:search:install',
+                'catalog:search:cleanup',
+                'catalog:search:assume-dead',
+                'erd:generate',
+                'notification:generate-vapid',
+                'notification:telegram-poll',
+                'notification:telegram-webhook',
+                'baxela:install',
+                'baxela:update',
+                'baxela:enable',
+                'baxela:disable',
+                'baxela:list',
+                'baxela:remove',
+            ],
+            'central' => [
+                'catalog:search:reconcile',
+                'catalog:reindex',
+                'media:outbox:process',
+                'tenancy:audit',
+                'webhooks:retry-delivery',
+            ],
+            'tenant-fan-out' => [
+                'order:cancel-expired',
+                'order:sweep-generating-documents',
+                'order:reconcile-refund-credit-notes',
+                'webhooks:prune',
+                'media:regenerate-variants',
+                'transfer:clear-remaps',
+            ],
+            'bootstrap' => [
+                'webhooks:dispatch-deliveries',
+            ],
+            'discovery+fan-out' => [
+                'media:outbox:sweep',
+            ],
         ],
     ],
 
