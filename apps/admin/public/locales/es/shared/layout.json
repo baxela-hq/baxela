@@ -59,7 +59,8 @@
     "invoices": "Facturas",
     "security": "Seguridad",
     "system": "Sistema",
-    "webhooks": "Webhooks"
+    "webhooks": "Webhooks",
+    "core": "Núcleo"
   },
   "dialog": {
     "sign-out": {

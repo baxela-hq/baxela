@@ -59,7 +59,8 @@
     "invoices": "الفواتير",
     "security": "الأمان",
     "system": "النظام",
-    "webhooks": "خطافات الويب"
+    "webhooks": "خطافات الويب",
+    "core": "النواة"
   },
   "dialog": {
     "sign-out": {

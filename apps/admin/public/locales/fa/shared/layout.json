@@ -62,7 +62,8 @@
     "webhooks": "وب‌هوک‌ها",
     "stores": "فروشگاه‌ها",
     "members": "اعضا",
-    "extensions": "افزونه‌ها"
+    "extensions": "افزونه‌ها",
+    "core": "هسته"
   },
   "dialog": {
     "sign-out": {

@@ -1,5 +1,5 @@
 import { hasPermission } from '@/shared/hooks/use-permissions'
-import { ArrowLeftRight, Bell, Boxes, CircleAlert, Cog, CreditCard, Images, Inbox, LayoutDashboard, Menu as MenuIcon, Newspaper, Package, Percent, ScrollText, Settings, ShieldCheck, Store, Ticket as TicketIcon, TicketPercent, Truck, Users, Webhook } from 'lucide-react'
+import { ArrowLeftRight, Bell, Boxes, CircleAlert, Cog, Component, CreditCard, Images, Inbox, LayoutDashboard, Menu as MenuIcon, Newspaper, Package, Percent, ScrollText, Settings, ShieldCheck, Store, Ticket as TicketIcon, TicketPercent, Truck, Users, Webhook } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
 import { useAppTranslation } from '@/hooks/useAppTranslation'
 import { type NavItem, type SidebarData } from '../types'
@@ -51,26 +51,32 @@ export const useSidebarData = (): SidebarData => {
             permission: '*',
           },
           {
-            title: t('sidebar.members'),
-            url: '/members',
-            icon: Users,
-            permission: 'tenant.admin.memberships.list',
-          },
-          {
             title: t('sidebar.settings'),
             url: '/settings/store',
             icon: Settings,
           },
           {
-            title: t('sidebar.extensions'),
-            url: '/extensions',
-            icon: Package,
-            permission: '*',
-          },
-          {
             title: t('sidebar.notifications-inbox'),
             url: '/notifications',
             icon: Bell,
+          },
+          {
+            title: t('sidebar.core'),
+            icon: Component,
+            items: [
+              {
+                title: t('sidebar.members'),
+                url: '/members',
+                icon: Users,
+                permission: 'tenant.admin.memberships.list',
+              },
+              {
+                title: t('sidebar.extensions'),
+                url: '/extensions',
+                icon: Package,
+                permission: '*',
+              },
+            ],
           },
           {
             title: t('sidebar.system'),
