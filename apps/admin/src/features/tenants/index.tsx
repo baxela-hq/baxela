@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Header } from '@/components/layout/header'
+import { HeaderActions } from '@/components/layout/header-actions'
+import { Search } from '@/components/search'
 import { Main } from '@/components/layout/main'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -47,7 +49,10 @@ export function TenantsList() {
 
   return (
     <>
-      <Header />
+      <Header fixed>
+        <Search />
+        <HeaderActions />
+      </Header>
       <Main>
         <div className='mb-6 flex flex-wrap items-center justify-between gap-3'>
           <div>

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { Header } from '@/components/layout/header'
+import { HeaderActions } from '@/components/layout/header-actions'
+import { Search } from '@/components/search'
 import { Main } from '@/components/layout/main'
 import { Button } from '@/components/ui/button'
 import {
@@ -81,7 +83,10 @@ export function Onboarding() {
 
   return (
     <>
-      <Header />
+      <Header fixed>
+        <Search />
+        <HeaderActions />
+      </Header>
       <Main>
         <div className='mx-auto max-w-lg'>
           <Card>

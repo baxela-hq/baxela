@@ -1,4 +1,6 @@
 import { Header } from '@/components/layout/header'
+import { HeaderActions } from '@/components/layout/header-actions'
+import { Search } from '@/components/search'
 import { Main } from '@/components/layout/main'
 import { useAppTranslation } from '@/hooks/useAppTranslation'
 import { ExtensionsSection, UpdatesSection } from './components/extensions-tab'
@@ -16,7 +18,10 @@ export function ExtensionsPage() {
 
   return (
     <>
-      <Header />
+      <Header fixed>
+        <Search />
+        <HeaderActions />
+      </Header>
       <Main>
         <h1 className='mb-6 text-2xl font-bold tracking-tight'>
           {t('extensions.title')}

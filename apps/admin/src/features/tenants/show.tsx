@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
 import { Header } from '@/components/layout/header'
+import { HeaderActions } from '@/components/layout/header-actions'
+import { Search } from '@/components/search'
 import { Main } from '@/components/layout/main'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -41,7 +43,10 @@ export function TenantShow() {
 
   return (
     <>
-      <Header />
+      <Header fixed>
+        <Search />
+        <HeaderActions />
+      </Header>
       <Main>
         <div className='mb-4'>
           <Button asChild variant='ghost' size='sm'>
