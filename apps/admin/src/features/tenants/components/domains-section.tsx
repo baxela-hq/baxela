@@ -2,6 +2,14 @@ import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -16,15 +24,26 @@ import {
 import { useAppTranslation } from '@/hooks/useAppTranslation'
 import { domainStatusClasses } from '../data/data'
 import { Locales } from '../data/routes'
-import { domainFormSchema, type DomainForm } from '../data/schema'
+import {
+  domainFormSchema,
+  type DomainChallenge,
+  type DomainForm,
+} from '../data/schema'
 import {
   useAttachDomain,
+  useChallengeDomain,
   useReleaseDomain,
+  useVerifyDomain,
 } from '../hooks/use-tenant-mutations'
 import { useTenantDomains } from '../hooks/use-tenants'
 
 interface DomainsSectionProps {
   tenantId: number
+}
+
+interface PendingChallenge {
+  domainId: number
+  challenge: DomainChallenge
 }
 
 export function DomainsSection({ tenantId }: DomainsSectionProps) {
@@ -34,12 +53,16 @@ export function DomainsSection({ tenantId }: DomainsSectionProps) {
   const { data, isLoading } = useTenantDomains(String(tenantId))
   const attach = useAttachDomain()
   const release = useReleaseDomain()
+  const challenge = useChallengeDomain()
+  const verify = useVerifyDomain()
 
   const [form, setForm] = useState<DomainForm>({
     domain: '',
     is_primary: false,
   })
   const [invalid, setInvalid] = useState(false)
+  const [pendingChallenge, setPendingChallenge] =
+    useState<PendingChallenge | null>(null)
 
   const domains = data ?? []
 
@@ -54,6 +77,17 @@ export function DomainsSection({ tenantId }: DomainsSectionProps) {
     await attach.mutateAsync({ id: tenantId, form: parsed.data })
     setForm({ domain: '', is_primary: false })
     setInvalid(false)
+  }
+
+  const issueChallenge = async (domainId: number) => {
+    const challengeData = await challenge.mutateAsync({ id: tenantId, domainId })
+    setPendingChallenge({ domainId, challenge: challengeData })
+  }
+
+  const confirmVerify = () => {
+    if (pendingChallenge === null) return
+    verify.mutate({ id: tenantId, domainId: pendingChallenge.domainId })
+    setPendingChallenge(null)
   }
 
   return (
@@ -134,18 +168,45 @@ export function DomainsSection({ tenantId }: DomainsSectionProps) {
                     {domain.is_primary ? tLabel('yes') : tLabel('no')}
                   </TableCell>
                   <TableCell>{domain.verified_at ?? '—'}</TableCell>
-                  <TableCell className='text-end'>
-                    <Button
-                      variant='ghost'
-                      size='sm'
-                      className='text-destructive'
-                      disabled={release.isPending}
-                      onClick={() =>
-                        release.mutate({ id: tenantId, domainId: domain.id })
-                      }
-                    >
-                      {tAction('release')}
-                    </Button>
+                  <TableCell>
+                    <div className='flex flex-wrap items-center justify-end gap-2'>
+                      {domain.status === 'pending' ? (
+                        <>
+                          <Button
+                            variant='ghost'
+                            size='sm'
+                            disabled={challenge.isPending}
+                            onClick={() => void issueChallenge(domain.id)}
+                          >
+                            {tAction('challenge')}
+                          </Button>
+                          <Button
+                            variant='ghost'
+                            size='sm'
+                            disabled={verify.isPending}
+                            onClick={() =>
+                              verify.mutate({
+                                id: tenantId,
+                                domainId: domain.id,
+                              })
+                            }
+                          >
+                            {tAction('verify')}
+                          </Button>
+                        </>
+                      ) : null}
+                      <Button
+                        variant='ghost'
+                        size='sm'
+                        className='text-destructive'
+                        disabled={release.isPending}
+                        onClick={() =>
+                          release.mutate({ id: tenantId, domainId: domain.id })
+                        }
+                      >
+                        {tAction('release')}
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))
@@ -153,6 +214,56 @@ export function DomainsSection({ tenantId }: DomainsSectionProps) {
           </TableBody>
         </Table>
       </div>
+
+      <Dialog
+        open={pendingChallenge !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingChallenge(null)
+        }}
+      >
+        <DialogContent className='sm:max-w-lg'>
+          <DialogHeader>
+            <DialogTitle>{tAction('challenge')}</DialogTitle>
+            <DialogDescription>{t('challenge.instructions')}</DialogDescription>
+          </DialogHeader>
+          {pendingChallenge ? (
+            <div className='space-y-3 text-sm'>
+              <div>
+                <p className='text-muted-foreground'>{t('challenge.url')}</p>
+                <code className='mt-1 block break-all rounded bg-muted p-2'>
+                  {pendingChallenge.challenge.challenge_url}
+                </code>
+              </div>
+              <div>
+                <p className='text-muted-foreground'>{t('challenge.token')}</p>
+                <code className='mt-1 block break-all rounded bg-muted p-2'>
+                  {pendingChallenge.challenge.token}
+                </code>
+              </div>
+              <p className='text-xs text-muted-foreground'>
+                {t('challenge.expires-at')}:{' '}
+                {pendingChallenge.challenge.expires_at}
+              </p>
+            </div>
+          ) : null}
+          <DialogFooter>
+            <Button
+              type='button'
+              variant='outline'
+              onClick={() => setPendingChallenge(null)}
+            >
+              {tAction('cancel')}
+            </Button>
+            <Button
+              type='button'
+              disabled={verify.isPending}
+              onClick={confirmVerify}
+            >
+              {tAction('verify')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

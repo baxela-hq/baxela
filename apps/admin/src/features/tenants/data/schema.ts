@@ -17,6 +17,14 @@ export interface TenantDomain {
   cooling_off_until: string | null
 }
 
+export interface DomainChallenge {
+  domain: string
+  token: string
+  method: string
+  challenge_url: string
+  expires_at: string
+}
+
 export interface Tenant {
   id: number
   name: string

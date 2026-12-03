@@ -47,7 +47,9 @@
       "transfer": "Transfer ownership",
       "attach": "Attach",
       "release": "Release",
-      "back": "Back"
+      "back": "Back",
+      "challenge": "Challenge",
+      "verify": "Verify"
     },
     "placeholders": {
       "name": "Store name",
@@ -68,5 +70,11 @@
       "invalid-slug": "Use lowercase letters, numbers and hyphens.",
       "invalid-domain": "Enter a valid domain name."
     }
+  },
+  "challenge": {
+    "instructions": "Publish the token at the URL below, then verify.",
+    "url": "Challenge URL",
+    "token": "Token",
+    "expires-at": "Expires at"
   }
 }

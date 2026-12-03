@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { useAppTranslation } from '@/hooks/useAppTranslation'
 import { Locales, FeatureRoutes } from '../data/routes'
 import {
+  type DomainChallenge,
   type DomainForm,
   type Tenant,
   type TenantDomain,
@@ -14,8 +15,10 @@ import {
   attachTenantDomain,
   createTenant,
   deleteTenant,
+  issueDomainChallenge,
   releaseTenantDomain,
   suspendTenant,
+  verifyTenantDomain,
   updateTenant,
 } from '../api/tenants.api'
 import { toastApiError } from '../lib/toast-api-error'
@@ -93,6 +96,48 @@ export function useAttachDomain() {
     onSuccess: async (_domain, { id }) => {
       toast.success(
         tMessage('success.record.created', { name: tLabel('domain') }),
+      )
+      await queryClient.invalidateQueries({
+        queryKey: [FeatureRoutes.DOMAINS_CACHE_KEY, String(id)],
+      })
+      await queryClient.invalidateQueries({
+        queryKey: [FeatureRoutes.CACHE_SINGLE_KEY, String(id)],
+      })
+    },
+    onError: (error) => toastApiError(error, tMessage('error.general')),
+  })
+}
+
+export function useChallengeDomain() {
+  const queryClient = useQueryClient()
+  const { tMessage } = useAppTranslation(Locales.SHARED_COMMON)
+
+  return useMutation<
+    DomainChallenge,
+    Error,
+    { id: number; domainId: number }
+  >({
+    mutationFn: ({ id, domainId }) =>
+      issueDomainChallenge(String(id), domainId),
+    onSuccess: async (_challenge, { id }) => {
+      await queryClient.invalidateQueries({
+        queryKey: [FeatureRoutes.DOMAINS_CACHE_KEY, String(id)],
+      })
+    },
+    onError: (error) => toastApiError(error, tMessage('error.general')),
+  })
+}
+
+export function useVerifyDomain() {
+  const queryClient = useQueryClient()
+  const { tMessage } = useAppTranslation(Locales.SHARED_COMMON)
+  const { tLabel } = useAppTranslation(Locales.TENANT)
+
+  return useMutation<TenantDomain, Error, { id: number; domainId: number }>({
+    mutationFn: ({ id, domainId }) => verifyTenantDomain(String(id), domainId),
+    onSuccess: async (_domain, { id }) => {
+      toast.success(
+        tMessage('success.record.updated', { name: tLabel('domain') }),
       )
       await queryClient.invalidateQueries({
         queryKey: [FeatureRoutes.DOMAINS_CACHE_KEY, String(id)],

@@ -1,6 +1,7 @@
 import { deleteRequest, getRequest, patchRequest, postRequest } from '@/shared/lib/api-client'
 import { type AllResponse, type SingleResponse } from '@/shared/types/common.types'
 import {
+  type DomainChallenge,
   type DomainForm,
   type Tenant,
   type TenantDomain,
@@ -78,4 +79,26 @@ export async function attachTenantDomain(
 
 export function releaseTenantDomain(id: string, domainId: number) {
   return deleteRequest(`${BASE_URL}/${id}/domains/${domainId}`)
+}
+
+export async function issueDomainChallenge(
+  id: string,
+  domainId: number,
+): Promise<DomainChallenge> {
+  const { data } = await postRequest<
+    SingleResponse<DomainChallenge>,
+    Record<string, never>
+  >(`${BASE_URL}/${id}/domains/${domainId}/challenge`, {})
+  return data
+}
+
+export async function verifyTenantDomain(
+  id: string,
+  domainId: number,
+): Promise<TenantDomain> {
+  const { data } = await postRequest<
+    SingleResponse<TenantDomain>,
+    Record<string, never>
+  >(`${BASE_URL}/${id}/domains/${domainId}/verify`, {})
+  return data
 }
