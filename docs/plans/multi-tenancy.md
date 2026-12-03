@@ -3325,7 +3325,9 @@ locale. One chokepoint beside `X-Cart-Token`; no `X-Tenant-Id`/`X-Forwarded-Host
 canonical/alternate URLs, Open Graph images, JSON-LD `@id`s, `robots.txt` and `sitemap.xml`
 all derive from it; the sitemap's catalog/content feed fetches and the active-currency fetch
 carry the tenant host; invoice PDF downloads and Reverb auth send `X-Tenant-Host`. Media keys
-stay relative and are absolutized against the resolved origin.
+stay relative (Phase 4) and are resolved at render time (see deviation 7): root-relative
+storefront assets against the request origin, bare storage keys against the API origin's
+`/storage/`.
 
 **Batch 3 — payment return URLs from tenant domains (backend change required).**
 `PaymentInitiateInput` gained `locale` and `return_origin`; a new
@@ -3369,6 +3371,19 @@ Deviations from the plan text:
 6. **No storefront unit-test runner.** The storefront has Playwright only; the handoff allows
    curl/HTML asserts. Row 14's storefront half, and the two-host render proof, are HTML
    asserts recorded here. The backend half is a feature test.
+7. **Relative media keys resolve against the API origin, not the storefront host.** The plan
+   says "render them against the resolved store host" (§6.4). That requires the storefront
+   host to serve `/storage`, which neither the develop stack nor the production split does —
+   the storefront and backend are separate origins (the storefront has no `/storage` proxy).
+   `lib/media-url.ts` therefore passes absolute URLs (completed variant URLs, S3/CDN)
+   through unchanged, resolves root-relative storefront assets against the request origin,
+   and maps a bare `catalog_images.url` key to `<public API origin>/storage/<key>` (the host
+   that actually serves the bytes; the public base is used even during SSR so the rendered
+   `src` is browser-reachable). This is the one place the "store host" wording is not met
+   literally; it is a follow-up if a shared-domain/CDN deployment later serves storage on the
+   store host. Verified with a bare-key product image: product page, listing and OG image all
+   render `http://localhost:8085/storage/...`, the file returns `200 image/jpeg`, and the
+   other store never shows it.
 
 Verification (both planes, final):
 
