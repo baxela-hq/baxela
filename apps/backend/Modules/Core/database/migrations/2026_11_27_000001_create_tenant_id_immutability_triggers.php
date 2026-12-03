@@ -24,7 +24,17 @@ return new class extends Migration
 
         foreach (TenantTableInventory::storeOwned() as $table) {
             if (! Schema::hasTable($table)) {
-                throw new RuntimeException("Tenant immutability table [{$table}] is missing.");
+                // Migrations here have cross-module date dependencies and must
+                // run in GLOBAL date order (`php artisan migrate:fresh`).
+                // `module:migrate-fresh` runs module-by-module instead, so a
+                // later module's tables (e.g. discount_coupons) do not exist
+                // yet when Core reaches this point — use the global command.
+                throw new RuntimeException(
+                    "Tenant immutability table [{$table}] is missing. This migration requires"
+                    ." every module's tables to exist, so it only runs under the globally"
+                    ." date-sorted `php artisan migrate:fresh` — not `module:migrate-fresh`"
+                    ." (module-by-module order leaves later modules unmigrated when Core runs)."
+                );
             }
             if (! Schema::hasColumn($table, $column)) {
                 throw new RuntimeException("Tenant immutability column [{$table}.{$column}] is missing.");

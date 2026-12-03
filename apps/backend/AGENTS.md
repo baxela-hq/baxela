@@ -213,6 +213,7 @@ Request payloads must keep a fixed shape: every key is always present — its va
 - Soft-deleted entities use `SoftDeletes` and `SoftDeleteTrait` constants.
 - Seeders are per-module under `database/seeders`; seed data for catalog uses lang files (`Modules\Catalog\lang\{en}\seeder.php`). Core seeds `languages`, `currencies`, `countries`.
 - Run migrations with `php artisan migrate`; seed individual modules with `php artisan db:seed --class="Modules\{Name}\Database\Seeders\...Seeder"`.
+- **Never `module:migrate` / `module:migrate-fresh`** — migrations carry cross-module date dependencies (e.g. the tenant-immutability triggers assert every module's tables exist) that only hold under the globally date-sorted `php artisan migrate:fresh`. Module-by-module order leaves later modules unmigrated when Core runs and fails loudly.
 
 ## Testing
 
