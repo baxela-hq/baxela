@@ -48,7 +48,12 @@ export const fetchCurrency = cache(
 export const fetchActiveCurrencies = cache(
   async (): Promise<ApiActiveCurrency[] | null> => {
     try {
-      return await api.get<ApiActiveCurrency[]>("/core/public/currencies");
+      let tenantHost: string | null = null;
+      if (typeof window === "undefined") {
+        const { headers } = await import("next/headers");
+        tenantHost = (await headers()).get("host");
+      }
+      return await api.get<ApiActiveCurrency[]>("/core/public/currencies", { tenantHost });
     } catch {
       return null;
     }

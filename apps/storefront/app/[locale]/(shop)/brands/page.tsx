@@ -4,17 +4,20 @@ import { serverApiGet } from "@/lib/api/server";
 import type { ApiBrand, Paginated } from "@/lib/api/types";
 import { Link } from "@/i18n/navigation";
 import { pageSeo } from "@/lib/seo/metadata";
+import { getRequestOrigin } from "@/lib/site-url";
 import type { Locale } from "@/lib/seo/urls";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/brands">): Promise<Metadata> {
   const { locale } = await params;
+  const origin = await getRequestOrigin();
 
   return pageSeo({
     title: "Brands — Baxela Storefront",
     locale: locale as Locale,
     path: "/brands",
+    origin,
   });
 }
 

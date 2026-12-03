@@ -16,6 +16,7 @@ import type {
 } from "@/lib/api/types";
 import { Link } from "@/i18n/navigation";
 import { pageSeo } from "@/lib/seo/metadata";
+import { getRequestOrigin } from "@/lib/site-url";
 import type { Locale } from "@/lib/seo/urls";
 
 export async function generateMetadata({
@@ -24,7 +25,7 @@ export async function generateMetadata({
   const { locale } = await params;
   // The merchant's own title/description (store settings), not the
   // platform brand — same identity rule as the JSON-LD graph.
-  const settings = await fetchSettings();
+  const [settings, origin] = await Promise.all([fetchSettings(), getRequestOrigin()]);
   const setting = (name: string) =>
     settings?.find((row) => row.name === name)?.value?.trim() || null;
 
@@ -33,6 +34,7 @@ export async function generateMetadata({
     description: setting("website_description"),
     locale: locale as Locale,
     path: "/",
+    origin,
   });
 }
 

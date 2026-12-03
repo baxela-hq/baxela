@@ -149,6 +149,9 @@ export function OrderList({ search, statusFilter }: OrderListProps) {
             headers: {
               Accept: "application/pdf",
               Authorization: `Bearer ${token}`,
+              ...(typeof window !== "undefined" && window.location.host
+                ? { "X-Tenant-Host": window.location.host }
+                : {}),
             },
           },
         );

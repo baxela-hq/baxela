@@ -12,6 +12,7 @@ import { absoluteUrl, LOCALES, type Locale } from "@/lib/seo/urls";
 export function slugsToLocaleUrls(
   basePath: string,
   slugs: Record<string, string> | undefined | null,
+  origin?: string | null,
 ): LocaleUrls {
   const urls: LocaleUrls = {};
   if (!slugs) {
@@ -20,7 +21,7 @@ export function slugsToLocaleUrls(
   for (const locale of LOCALES) {
     const slug = slugs[locale];
     if (slug) {
-      urls[locale] = absoluteUrl(`${basePath}/${encodeURIComponent(slug)}`, locale);
+      urls[locale] = absoluteUrl(`${basePath}/${encodeURIComponent(slug)}`, locale, origin);
     }
   }
   return urls;
@@ -37,10 +38,11 @@ export function canonicalOnlyLocaleUrls(
   slug: string | null | undefined,
   locale: Locale,
   fallback?: string | number,
+  origin?: string | null,
 ): LocaleUrls {
   const segment = slug ? encodeURIComponent(slug) : String(fallback ?? "");
   if (!segment) {
     return {};
   }
-  return { [locale]: absoluteUrl(`${basePath}/${segment}`, locale) };
+  return { [locale]: absoluteUrl(`${basePath}/${segment}`, locale, origin) };
 }

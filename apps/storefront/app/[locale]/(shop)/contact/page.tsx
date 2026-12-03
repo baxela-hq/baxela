@@ -3,17 +3,20 @@ import { getTranslations } from "next-intl/server";
 import { ContactForm } from "@/components/contact/contact-form";
 import { MailIcon, PhoneIcon } from "@/components/ui/icons";
 import { pageSeo } from "@/lib/seo/metadata";
+import { getRequestOrigin } from "@/lib/site-url";
 import type { Locale } from "@/lib/seo/urls";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/contact">): Promise<Metadata> {
   const { locale } = await params;
+  const origin = await getRequestOrigin();
 
   return pageSeo({
     title: "Contact — Baxela Storefront",
     locale: locale as Locale,
     path: "/contact",
+    origin,
   });
 }
 

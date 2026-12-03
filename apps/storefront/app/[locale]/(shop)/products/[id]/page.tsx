@@ -29,14 +29,16 @@ import {
   webPageLd,
 } from "@/lib/seo/schema-org";
 import { absoluteAssetUrl, absoluteUrl, type Locale } from "@/lib/seo/urls";
+import { getRequestOrigin } from "@/lib/site-url";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/products/[id]">): Promise<Metadata> {
   const { id, locale } = await params;
-  const product = await serverApiGet<ApiProductDetail>(
-    `/catalog/public/products/${id}`,
-  ).catch(() => null);
+  const [product, origin] = await Promise.all([
+    serverApiGet<ApiProductDetail>(`/catalog/public/products/${id}`).catch(() => null),
+    getRequestOrigin(),
+  ]);
 
   // Missing products render a real 404 — keep that out of the index.
   if (!product) {
@@ -48,10 +50,11 @@ export async function generateMetadata({
   // never contains a URL that doesn't resolve to this product.
   const canonicalSlug = product.slug ?? product.id.toString();
   const localeUrls = {
-    ...slugsToLocaleUrls("/products", product.slugs),
+    ...slugsToLocaleUrls("/products", product.slugs, origin),
     [locale as Locale]: absoluteUrl(
       `/products/${encodeURIComponent(canonicalSlug)}`,
       locale as Locale,
+      origin,
     ),
   };
 
@@ -61,6 +64,7 @@ export async function generateMetadata({
     locale: locale as Locale,
     localeUrls,
     imageUrl: product.images[0]?.url,
+    origin,
   });
 }
 
@@ -77,6 +81,7 @@ export default async function ProductPage({
     notFound();
   }
   const productId = product.id;
+  const origin = await getRequestOrigin();
   // Display currency for this render (per-request cached) — prices arrive
   // in the base currency and convert for display only
   const display = await resolveDisplayCurrency(locale);
@@ -109,6 +114,7 @@ export default async function ProductPage({
   const productUrl = absoluteUrl(
     `/products/${encodeURIComponent(product.slug ?? product.id)}`,
     locale as Locale,
+    origin,
   );
   const currencyCode = (await fetchCurrency())?.code ?? "USD";
   // Store pricing mode (gap-C1b D7): the "incl. VAT" marker source.
@@ -116,7 +122,7 @@ export default async function ProductPage({
   const pricesIncludeTax =
     settings?.find((setting) => setting.name === "prices_include_tax")?.value === "1";
   const imageUrls = photos
-    .map((photo) => absoluteAssetUrl(photo.url))
+    .map((photo) => absoluteAssetUrl(photo.url, origin))
     .filter((url): url is string => Boolean(url));
 
   const productGraph: object[] = [];
@@ -160,8 +166,11 @@ export default async function ProductPage({
   }
   productGraph.push(
     breadcrumbLd(productUrl, [
-      { name: tLayout("breadcrumb.links.home"), url: absoluteUrl("/", locale as Locale) },
-      { name: tLayout("header.nav.products"), url: absoluteUrl("/products", locale as Locale) },
+      { name: tLayout("breadcrumb.links.home"), url: absoluteUrl("/", locale as Locale, origin) },
+      {
+        name: tLayout("header.nav.products"),
+        url: absoluteUrl("/products", locale as Locale, origin),
+      },
       { name: product.title ?? "Product", url: productUrl },
     ]),
     webPageLd({
@@ -169,6 +178,7 @@ export default async function ProductPage({
       name: product.title ?? "Product",
       mainEntityId: `${productUrl}#product`,
       breadcrumbId: `${productUrl}#breadcrumb`,
+      origin,
     }),
   );
 

@@ -6,6 +6,7 @@ import type { ApiPage } from "@/lib/api/types";
 import { Link } from "@/i18n/navigation";
 import { canonicalOnlyLocaleUrls } from "@/lib/seo/entity-urls";
 import { pageSeo } from "@/lib/seo/metadata";
+import { getRequestOrigin } from "@/lib/site-url";
 import type { Locale } from "@/lib/seo/urls";
 
 export async function generateMetadata({
@@ -13,9 +14,10 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/pages/[slug]">): Promise<Metadata> {
   const { slug, locale: localeParam } = await params;
   const locale = localeParam as Locale;
-  const page = await serverApiGet<ApiPage>(`/content/public/pages/${slug}`).catch(
-    () => null,
-  );
+  const [page, origin] = await Promise.all([
+    serverApiGet<ApiPage>(`/content/public/pages/${slug}`).catch(() => null),
+    getRequestOrigin(),
+  ]);
 
   // The missing-page body renders inline (HTTP 200) — keep it out of
   // the index. CMS slugs are locale-scoped and the payload carries only
@@ -28,7 +30,8 @@ export async function generateMetadata({
     title: page.title || "Pages — Baxela Storefront",
     description: page.description,
     locale,
-    localeUrls: canonicalOnlyLocaleUrls("/pages", page.slug ?? slug, locale),
+    localeUrls: canonicalOnlyLocaleUrls("/pages", page.slug ?? slug, locale, undefined, origin),
+    origin,
   });
 }
 

@@ -12,7 +12,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { ThemeModeInitScript } from "@/components/theme-mode-init-script";
 import { fetchSettings } from "@/lib/api/site";
 import { resolveDisplayCurrency, toDisplayCurrencyData } from "@/lib/display-currency";
-import { SITE_URL } from "@/lib/site-url";
+import { getRequestOrigin } from "@/lib/site-url";
 import { resolveSiteTheme } from "@/lib/theme";
 import { routing } from "@/i18n/routing";
 import { localeDirection } from "@/lib/i18n";
@@ -36,13 +36,16 @@ const vazirmatn = Vazirmatn({
   subsets: ["arabic", "latin"],
 });
 
-export const metadata: Metadata = {
-  // Resolves relative metadata URLs (canonicals, OG images) against the
-  // storefront's public origin.
-  metadataBase: new URL(SITE_URL),
-  title: "Baxela Storefront",
-  description: "Baxela e-commerce storefront built from the Figma UI kit",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const origin = await getRequestOrigin();
+  return {
+    // Resolves relative metadata URLs (canonicals, OG images) against the
+    // storefront's per-request public origin.
+    metadataBase: new URL(origin),
+    title: "Baxela Storefront",
+    description: "Baxela e-commerce storefront built from the Figma UI kit",
+  };
+}
 
 // Settings-dependent markup (the site theme attribute, the announcement
 // bar) is rendered in this layout; ISR keeps prerendered pages within a
