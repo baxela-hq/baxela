@@ -3,8 +3,8 @@
  * A5). The sign-in response returns this list from `tenant_memberships` —
  * never from roles — and the admin switcher lists exactly these stores.
  *
- * The backend's `membershipsFor()` returns id/slug/name only; the primary
- * verified domain is not part of the payload (deep-links resolve it later).
+ * `membershipsFor()` also returns each store's verified domains (primary
+ * first) — the deep-link source for the header and tenant detail pages.
  */
 export interface TenantMembership {
   id: number
