@@ -16,9 +16,12 @@ use Modules\Setting\Schemas\Setting\SettingSchema;
 use Modules\Setting\Schemas\Setting\SettingTypeEnum;
 use Modules\Setting\Schemas\Translation\TranslationSchema;
 use Modules\Setting\Support\PlatformSettings;
+use Modules\Tenant\Database\Seeders\Concerns\SeedsDefaultTenant;
 
 class SettingDatabaseSeeder extends Seeder
 {
+    use SeedsDefaultTenant;
+
     /**
      * Run the database seeds.
      *
@@ -126,29 +129,34 @@ class SettingDatabaseSeeder extends Seeder
             ],
         ];
 
-        foreach ($records as $record) {
-            $setting = Setting::query()->firstOrCreate(
-                [SettingSchema::NAME => $record[SettingSchema::NAME]],
-                $record,
-            );
+        // Store-tier rows go through the scoped Setting model, so they run
+        // inside the default store's context; the platform rows seeded
+        // below stay OUTSIDE it (tenant_id NULL by design).
+        $this->inDefaultTenant(function () use ($records, $languages): void {
+            foreach ($records as $record) {
+                $setting = Setting::query()->firstOrCreate(
+                    [SettingSchema::NAME => $record[SettingSchema::NAME]],
+                    $record,
+                );
 
-            if (! $setting->wasRecentlyCreated || ! $record[SettingSchema::IS_TRANSLATABLE]) {
-                continue;
-            }
+                if (! $setting->wasRecentlyCreated || ! $record[SettingSchema::IS_TRANSLATABLE]) {
+                    continue;
+                }
 
-            $name = $record[SettingSchema::NAME]->value;
-            foreach ($languages as $language) {
-                $key = Module::NAME_LOWER.'::seeder.'.$name;
-                $value = trans($key, [], $language->code) === $key
-                    ? trans($key)
-                    : trans($key, [], $language->code);
-                Translation::query()->create([
-                    TranslationSchema::SETTING_ID => $setting->{SettingSchema::ID},
-                    TranslationSchema::LANGUAGE_ID => $language->id,
-                    TranslationSchema::VALUE => $value,
-                ]);
+                $name = $record[SettingSchema::NAME]->value;
+                foreach ($languages as $language) {
+                    $key = Module::NAME_LOWER.'::seeder.'.$name;
+                    $value = trans($key, [], $language->code) === $key
+                        ? trans($key)
+                        : trans($key, [], $language->code);
+                    Translation::query()->create([
+                        TranslationSchema::SETTING_ID => $setting->{SettingSchema::ID},
+                        TranslationSchema::LANGUAGE_ID => $language->id,
+                        TranslationSchema::VALUE => $value,
+                    ]);
+                }
             }
-        }
+        });
 
         $this->seedPlatform([
             PlatformSettingsInterface::FX_AUTO_SYNC_ENABLED => ['0', SettingGroupEnum::GENERAL, SettingTypeEnum::BOOLEAN],

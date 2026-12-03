@@ -214,6 +214,13 @@ Request payloads must keep a fixed shape: every key is always present — its va
 - Seeders are per-module under `database/seeders`; seed data for catalog uses lang files (`Modules\Catalog\lang\{en}\seeder.php`). Core seeds `languages`, `currencies`, `countries`.
 - Run migrations with `php artisan migrate`; seed individual modules with `php artisan db:seed --class="Modules\{Name}\Database\Seeders\...Seeder"`.
 - **Never `module:migrate` / `module:migrate-fresh`** — migrations carry cross-module date dependencies (e.g. the tenant-immutability triggers assert every module's tables exist) that only hold under the globally date-sorted `php artisan migrate:fresh`. Module-by-module order leaves later modules unmigrated when Core runs and fails loudly.
+- **Canonical dev reseed** (order matters — Core reference data before Media, Media before Catalog/Content):
+  ```sh
+  docker compose exec -e ADMIN_USER_PASSWORD='...' app \
+    php artisan module:seed Core Tenant Auth Media Catalog Content Tax Setting Shipping Payment User Inventory Discount Menu Cart Order Contact Notification Support
+  docker compose exec app php artisan db:seed --class='Modules\Tenant\Database\Seeders\StorefrontHostsSeeder' --force
+  ```
+  `module:seed` runs the named modules in the order given — never pick "ALL" (alphabetical order breaks the dependencies). Store-owned data seeders wrap themselves in the default tenant (`SeedsDefaultTenant`), so each is also safe to run alone after Core.
 
 ## Testing
 
