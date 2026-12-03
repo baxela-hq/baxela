@@ -1,5 +1,11 @@
 # Multi-Tenancy Phase 8 — Handoff to the implementing agent
 
+> **SUPERSEDED (2026-12-03).** Phase 8 is complete: all five batches landed and were
+> verified (security gate 11 passed / 52 assertions; admin/storefront untouched; `composer
+> analyse` exit 0; SQLite 1731 passed / 16 skipped; PostgreSQL 1747 passed / 0 failed). The finished-phase record — batches, three deviations, and
+> the gate findings — lives there (Implementation Record, Phase 8). This document remains
+> only as the historical brief; the multi-tenancy plan is **implementation complete**.
+
 You are implementing **Phase 8 (Infra, Bruno, docs, security gate)** — the final phase — of
 `docs/plans/multi-tenancy.md` (§8 Phase 8) on branch `feat/multi-tenancy`. Phases 1–7 are done,
 reviewed and pushed (HEAD at this brief: see `git log`). The whole platform is tenant-aware;

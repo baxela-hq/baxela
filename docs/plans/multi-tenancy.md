@@ -7,12 +7,13 @@ folded into §6.4; no further architecture revision is required. The architectur
 inventory base are unchanged (full code inventory taken 2026-11-24 on commit `1305e55b`, after
 the PostgreSQL migration). On 2026-11-25 the owner authorized implementation of Phases 2–8 and
 waived the between-phase review gate; each phase is still verified (static analysis and both test
-planes) before the next builds on it. **Progress: Phases 1–7 landed (2026-11-25 → 2026-12-03)
+planes) before the next builds on it. **Progress: Phases 1–8 landed (2026-11-25 → 2026-12-03)
 and independently reviewed — Phase 1 landed on 2026-11-25 (its Octane-era pieces were withdrawn
 on 2026-11-26 by the php-fpm revert, rev 6); after Phase 1 the owner moved implementation
 between agents, with each completed phase receiving an independent senior review before
-sign-off. Phase 8 (infra, Bruno, docs, final security gate) is the remaining phase** — its
-handoff brief is `docs/plans/multi-tenancy-phase8-handoff.md`. The branch `feat/multi-tenancy`
+sign-off. Phase 8 (infra, Bruno, docs, final security gate) landed on 2026-12-03; the
+multi-tenancy plan is implementation complete** — its handoff brief
+`docs/plans/multi-tenancy-phase8-handoff.md` is SUPERSEDED. The branch `feat/multi-tenancy`
 carries the work; open Phase-1 verification debts are listed at the end of the Implementation
 Record. Progress and deviations from the plan text are logged in the Implementation Record at
 the end of this document.
@@ -3591,3 +3592,69 @@ redirecting (UX-level only; the server always enforced); (2) a stale docblock in
 but reading like broken string interpolation — was rewritten with `sprintf`. All seven
 logged deviations were accepted as legitimate; deviation 7 (permission pruning is
 deploy-side) is handed to Phase 8's runbook together with the Phase 6 `return_origin` note.
+
+
+### Phase 8 — Infra, Bruno, docs, security gate (implementation record)
+
+Landed on `feat/multi-tenancy` in five batches; this closes the plan.
+
+**Batch 1 — final adversarial security gate.** New
+`Modules/Tenant/tests/Feature/Isolation/SecurityAcceptanceGateTest.php` (11 tests, 52
+assertions) runs under a production-like config (empty fallback hosts): unknown hosts 404;
+products (public + admin read; scoped update/delete), categories, order lookup, payment
+credentials, the customer address book, media, catalog exports, private channels, platform
+job records and invoice documents deny cross-store access; forged `X-Tenant-Id`,
+`X-Forwarded-Host` spoofing, suspended stores, revoked memberships and machine tokens are
+refused. It also locks the Phase 6 `return_origin` HTTP surface (no request, controller or
+route mentions it) and the Phase 7 rule that a fresh `auth:sync-permissions` creates no
+`core.admin.extensions.*` row.
+
+**Batch 2 — env + dev hosts.** Both `.env.example` files document `TENANCY_FALLBACK_HOSTS`
+(production: empty), `TENANCY_CENTRAL_HOSTS`, the domain/onboarding knobs, and mark payment
+return-URL vars as test/non-production fallbacks; the root example documents the dev
+`*.localhost` contract and `curl --resolve`.
+
+**Batch 3 — Bruno.** New `api/bruno/Tenant/` — Admin (tenants CRUD + suspend/activate,
+domain attach/challenge/verify/release, active-store membership
+list/invite/activate/suspend/transfer/roles/remove) and Onboarding (tenant-neutral
+`POST /api/v1/onboarding/tenants`, deliberately no `X-Tenant-Id`). The `Local.bru` presets
+were added to the local env file and the §7 contract is documented in the folder docs — see
+deviation 1.
+
+**Batch 4 — AGENTS + roadmap + graph.** `apps/backend/AGENTS.md` gains the Multi-Tenancy
+section; `docs/PLATFORM_GAPS_ROADMAP.md` gains an honest cross-reference; the module graph is
+regenerated (54 modules, 243 cross-module links).
+
+**Batch 5 — runbook.** `docs/runbooks/tenant-operations.md`: host contract, provisioning
+(default-tenant seed mandatory), suspension/deletion, the domain lifecycle, the Phase 7
+permission prune (SQL), tenant-aware rate limits, search reindex, dev `*.localhost`, and a
+deploy checklist.
+
+Deviations from the plan text:
+
+1. **Bruno presets live in the local env file.** `api/bruno/environments/Local.bru` is
+   gitignored (it carries a real token). The tenant presets were added there for local use;
+   the committed collection documents the §7 contract in `Tenant/Admin/folder.bru` and
+   `Tenant/Onboarding/folder.bru`. A committed `.example` env file was not added.
+2. **Search (row 55) is proven by the dedicated suite, not duplicated in the gate.** The
+   gate covers the public listing/read boundaries and the other resource classes; the
+   engine-side filter (`tenant_id` first conjunct), fail-closed-without-context and reindex
+   stamping stay in `Modules/Catalog/tests/Feature/Search/SearchTenantIsolationTest.php`
+   (rows 55–57). A real-Meilisearch query runs in the e2e workflow, not a unit plane.
+3. **Gate findings were fixtures, not production leaks.** The first run flagged a
+   cross-customer address 200 (the factory's random `user_id` collided with the test
+   customer) and a machine-token 401 (an earlier `actingAs` polluted the guard). Both were
+   test-state bugs; no product code changed. The `return_origin` and extension-permission
+   checks passed as intended.
+
+Verification (final):
+
+- Security gate: **11 passed (52 assertions)**.
+- Backend: `composer analyse` exit 0; Pint clean on touched paths.
+- SQLite plane (`sh scripts/test.sh`) — **1731 passed, 16 skipped (7072 assertions)**.
+- PostgreSQL plane (`php scripts/test-pg.php 4`) — **1747 passed (7158 assertions), 0 failed**.
+
+Fresh-clone bootstrap: `docker compose up -d` + `TenantDatabaseSeeder` serves the
+default-tenant storefront and admin with no tenant configuration (the built-in default tenant
+covers a never-seeded non-production install; production must seed). No code change was
+needed for the acceptance.
