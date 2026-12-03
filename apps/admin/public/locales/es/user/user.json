@@ -1,8 +1,8 @@
 {
   "form": {
     "labels": {
-      "user": "Usuario",
-      "users": "Usuarios",
+      "user": "Cuenta",
+      "users": "Cuentas",
       "id": "ID",
       "email": "Correo electrónico",
       "email_verified_at": "Correo verificado el",
@@ -14,14 +14,14 @@
       "updated_at": "Actualizado el"
     },
     "help_texts": {
-      "password": "déjelo en blanco si no desea cambiar la contraseña del usuario",
+      "password": "déjelo en blanco si no desea cambiar la contraseña de la cuenta",
       "roles": "Los roles otorgan acceso a capacidades de administración. Solo un superadministrador puede asignar o quitar el rol de superadministrador.",
-      "comment": "Comentario que los administradores pueden dejar para el usuario. (visible solo por los administradores)"
+      "comment": "Comentario que los administradores pueden dejar para la cuenta. (visible solo por los administradores)"
     },
     "tooltips": {
       "is_active": {
-        "active": "Cuando está activado, el usuario ha verificado su correo electrónico.",
-        "inactive": "Cuando está desactivado, el usuario aún no ha verificado su correo electrónico."
+        "active": "Cuando está activado, la cuenta ha verificado su correo electrónico.",
+        "inactive": "Cuando está desactivado, la cuenta aún no ha verificado su correo electrónico."
       }
     }
   }

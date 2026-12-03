@@ -1,8 +1,8 @@
 {
   "form": {
     "labels": {
-      "user": "User",
-      "users": "Users",
+      "user": "Account",
+      "users": "Accounts",
       "id": "ID",
       "email": "Email",
       "email_verified_at": "Email Verified At",
@@ -14,14 +14,14 @@
       "updated_at": "Updated At"
     },
     "help_texts": {
-      "password": "leave it blank, if you don't want to change the user's password",
+      "password": "leave it blank, if you don't want to change the account's password",
       "roles": "Roles grant access to admin capabilities. Only a super-admin can assign or remove the super-admin role.",
-      "comment": "Comment admins can leave for the user. (seen only by admins)"
+      "comment": "Comment admins can leave for the account. (seen only by admins)"
     },
     "tooltips": {
       "is_active": {
-        "active": "When enabled, the user has verified their email.",
-        "inactive": "When disabled, the user has not verified their email yet."
+        "active": "When enabled, the account has verified its email.",
+        "inactive": "When disabled, the account has not verified its email yet."
       }
     }
   }
