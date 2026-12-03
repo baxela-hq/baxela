@@ -1,5 +1,13 @@
 # Multi-Tenancy Phase 7 — Handoff to the implementing agent
 
+> **SUPERSEDED (2026-12-03).** Phase 7 is complete: all batches below landed and were
+> verified (admin `build`/`lint` clean; `composer analyse` exit 0; SQLite 1720 passed / 16
+> skipped; PostgreSQL parallel-per-worker 1736 passed / 0 failed). The finished-phase record —
+> batches, seven deviations, and the browser acceptance evidence — lives in
+> `docs/plans/multi-tenancy.md` (Implementation Record, Phase 7). This document remains only
+> as the historical brief — do NOT execute the "Your work, in order" section below; it is
+> done. Phase 8 (infra, Bruno, docs, security gate) is next.
+
 You are implementing **Phase 7 (Admin panel)** of `docs/plans/multi-tenancy.md` (§8
 Phase 7) on branch `feat/multi-tenancy`. Phases 1–6 are done, verified and pushed (HEAD
 at this brief: `ff19bd02`). The backend is fully tenant-aware — Phase 7 builds the admin

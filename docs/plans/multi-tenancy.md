@@ -3466,3 +3466,97 @@ ever exposed it should be constrained to the resolved tenant's verified domains.
 storefront-facing half of row 41 (limiter isolation via `X-Tenant-Host`) is covered by
 `Modules/Contact/tests/Feature/TenantRateLimitTest.php`.
 
+
+### Phase 7 — Admin panel (implementation record)
+
+Landed on `feat/multi-tenancy` in five batches. The admin panel now speaks the §7
+admin-audience contract (`X-Tenant-Id`), selects among the member's own stores (A5), and
+exposes the platform and store management surfaces the phase calls for.
+
+**Batch 1 — tenant identity.** `src/stores/tenant-store.ts` holds the sign-in
+`memberships` + `activeTenant` and is persisted like the auth snapshot; `resetSession()`
+clears both on sign-out/401. `api-client.ts` sends `X-Tenant-Id` from the active store (and
+omits it for tenant-neutral calls). The sign-in type/flow keeps `memberships`/`active_tenant`
+and initializes the store **before** the admin account gate (which itself resolves through
+the header). The template `team-switcher.tsx` became a real own-stores-only switcher.
+
+**Batch 2 — tenant & member management.** `src/features/tenants/` (canonical CRUD anatomy):
+super-admin tenant list/create/edit/suspend/activate/delete, a detail page with domain
+attach/release, the active store's members (list/invite/activate/suspend/remove/transfer
+ownership) behind `tenant.admin.memberships.list`, and self-serve onboarding through the
+tenant-neutral onboarding audience (no `X-Tenant-Id`) that activates the new store and
+re-reads the account. Routes, sidebar entries and the `tenant/tenant` en+fa namespace.
+
+**Batch 3 — domain verification.** Backend `POST .../domains/{domainId}/challenge` and
+`/verify` as registered central operations: 32-byte token stored hashed with a 48h TTL;
+HTTPS fetch of `/.well-known/baxela-verification.txt` through a public-IP resolver and a
+CURL transport pinned to the validated IP (no redirects, peer re-check), constant-time
+compare, expired/mismatched proof leaves the domain pending. Admin UI exposes
+Challenge (one-time token, URL, expiry) and Verify for pending domains.
+
+**Batch 4 — payment config + extension ownership.** Store Settings → **Payment gateway**
+keeps only the per-tenant driver credentials (scoped by `X-Tenant-Id`, so a store switch
+re-reads). Extension toggles + update availability moved to a platform `/extensions` page
+visible to the super-admin only; `api.core.admin.extensions.` is in
+`super_admin_only_routes`, so no assignable permission row exists (row 62).
+
+**Batch 5 — deep-links and switch polish.** `membershipsFor()` now returns each store's
+verified domains (primary first), so the header "View website" and the tenant detail
+"View storefront" build the storefront URL from the active tenant's primary verified domain
+(keeping `VITE_STORE_FRONT_URL`'s scheme/port). The switcher now uses
+`queryClient.resetQueries()` + `router.invalidate()` — see deviation 3.
+
+Deviations from the plan text:
+
+1. **Batch 5 added domains to `membershipsFor()`** (a backend change beyond Batch 3). The
+   sign-in payload only carried id/slug/name, so deep-links had no domain source. The
+   addition is additive; tenant selection still reads only id/slug/name.
+2. **Multi-store default selection.** When a user has several memberships, the first is
+   auto-selected so the admin account gate (an admin-audience route that needs
+   `X-Tenant-Id`) resolves; the switcher changes it afterwards. The plan left the choice to
+   the switcher; a pre-shell picker would be a larger flow.
+3. **`resetQueries()`, not `clear()`, on switch (row 16/34).** `queryClient.clear()`
+   destroys active query observers without refetching them until something re-renders the
+   page — observed as the settings form keeping the previous store's values. `resetQueries()`
+   refetches every active query immediately with the new header and cancels the in-flight
+   ones; `router.invalidate()` follows. Verified with a live switch and a rapid
+   B→A→B sequence (see the browser evidence).
+4. **Member role-assignment UI deferred.** `MembershipResource` does not expose the member's
+   current role ids, so a correct editor needs a backend resource change outside this
+   phase's allowed backend scope. Invite/activate/suspend/remove/transfer are implemented.
+5. **Domain verification is HTTPS-only.** The plan's DNS TXT alternate and the explicit
+   non-production HTTP fallback are not wired; tests inject a transport. Re-verifying a
+   verified domain requires release + a fresh attach (no force-revoke/re-challenge path).
+6. **The Settings "Extensions" tab was renamed "Payment gateway"** and now renders only the
+   driver credentials; extension management lives on the super-admin `/extensions` page.
+7. **Permission cleanup is deploy-side.** `auth:sync-permissions` creates missing rows but
+   does not prune; an installation that synced before this phase must delete any existing
+   `core.admin.extensions.*` permission rows (none existed in the dev DB). Phase 8's deploy
+   runbook should own this.
+
+Verification (final):
+
+- Admin: `pnpm --dir apps/admin build` (typecheck) and `lint` — 0 errors, 8 pre-existing
+  warnings.
+- Backend: `composer analyse` exit 0; Pint clean on touched paths.
+- SQLite plane (`sh scripts/test.sh`) — **1720 passed, 16 skipped (7020 assertions)**.
+- PostgreSQL plane (`php scripts/test-pg.php 4`) — **1736 passed (7106 assertions), 0 failed**.
+
+Browser acceptance (dev stack; `admin@baxela.com` with memberships Default / Store A /
+Store B):
+
+- The switcher listed exactly the member's own stores (Default Store, Store A, Store B)
+  plus Create store.
+- Switching to Store A set `activeTenant = store-a`, the header "View website" became
+  `http://a.localhost:3000/`, and the Settings form refetched to "Store A - Alpha" with
+  request header `X-Tenant-Id: 38`. Store B likewise produced `http://b.localhost:3000/`
+  and "Store B - Bravo" (`X-Tenant-Id: 39`).
+- A rapid B→A→B sequence ended on Store B / "Store B - Bravo"; the settings requests
+  alternated `X-Tenant-Id` 39/38/39 and the final render matched the final store.
+- The tenant detail page's "View storefront" resolved to `http://a.localhost:3000/`; the
+  Domains tab's Challenge dialog showed the `/.well-known/baxela-verification.txt` URL, the
+  one-time token and the expiry.
+- `/tenants`, `/extensions` (super-admin) and `/members` rendered with real data.
+
+The Phase 7 handoff brief (`multi-tenancy-phase7-handoff.md`) is marked SUPERSEDED at
+sign-off.
