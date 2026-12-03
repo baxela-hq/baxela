@@ -1,12 +1,11 @@
-import * as React from 'react'
-import { ChevronsUpDown, Plus } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useRouter } from '@tanstack/react-router'
+import { Check, ChevronsUpDown, Store } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import {
@@ -15,19 +14,38 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar'
+import { useDirection } from '@/context/direction-provider'
+import { useAppTranslation } from '@/hooks/useAppTranslation'
+import { useTenantStore } from '@/stores/tenant-store'
+import { type TenantMembership } from '@/shared/types/tenant.types'
 
-type TeamSwitcherProps = {
-  teams: {
-    name: string
-    logo: React.ElementType
-    plan: string
-  }[]
-}
-
-export function TeamSwitcher({ teams }: TeamSwitcherProps) {
+/**
+ * Store switcher (multi-tenancy §8 phase 7, rows 16/34). Lists ONLY the
+ * signed-in member's own stores (A5) from the sign-in memberships payload.
+ *
+ * Switching selects the store, clears the whole query cache, and
+ * invalidates the router. Every mounted list then refetches under the new
+ * `X-Tenant-Id` (the header is read at request time from the tenant store);
+ * a response that started under the previous store is discarded with the
+ * cleared cache, so rapid back-and-forth never mixes tenants (row 34).
+ */
+export function TeamSwitcher() {
   const { isMobile } = useSidebar()
-  const [activeTeamIndex, setActiveTeamIndex] = React.useState(0)
-  const activeTeam = teams[activeTeamIndex] ?? teams[0]
+  const { dir } = useDirection()
+  const { t } = useAppTranslation('tenant/tenant')
+  const queryClient = useQueryClient()
+  const router = useRouter()
+  const { memberships, activeTenant, selectTenant } = useTenantStore()
+
+  const active = activeTenant ?? memberships[0] ?? null
+
+  const handleSelect = (tenant: TenantMembership) => {
+    if (tenant.id === active?.id) return
+
+    selectTenant(tenant)
+    queryClient.clear()
+    void router.invalidate()
+  }
 
   return (
     <SidebarMenu>
@@ -39,13 +57,13 @@ export function TeamSwitcher({ teams }: TeamSwitcherProps) {
               className='data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
             >
               <div className='flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground'>
-                <activeTeam.logo className='size-4' />
+                <Store className='size-4' />
               </div>
               <div className='grid flex-1 text-start text-sm leading-tight'>
                 <span className='truncate font-semibold'>
-                  {activeTeam.name}
+                  {active?.name ?? t('switcher.empty')}
                 </span>
-                <span className='truncate text-xs'>{activeTeam.plan}</span>
+                <span className='truncate text-xs'>{t('switcher.label')}</span>
               </div>
               <ChevronsUpDown className='ms-auto' />
             </SidebarMenuButton>
@@ -53,32 +71,27 @@ export function TeamSwitcher({ teams }: TeamSwitcherProps) {
           <DropdownMenuContent
             className='w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg'
             align='start'
-            side={isMobile ? 'bottom' : 'right'}
+            side={isMobile ? 'bottom' : dir === 'rtl' ? 'left' : 'right'}
             sideOffset={4}
           >
             <DropdownMenuLabel className='text-xs text-muted-foreground'>
-              Teams
+              {t('switcher.label')}
             </DropdownMenuLabel>
-            {teams.map((team, index) => (
+            {memberships.map((tenant) => (
               <DropdownMenuItem
-                key={team.name}
-                onClick={() => setActiveTeamIndex(index)}
+                key={tenant.id}
+                onClick={() => handleSelect(tenant)}
                 className='gap-2 p-2'
               >
                 <div className='flex size-6 items-center justify-center rounded-sm border'>
-                  <team.logo className='size-4 shrink-0' />
+                  <Store className='size-4 shrink-0' />
                 </div>
-                {team.name}
-                <DropdownMenuShortcut>⌘{index + 1}</DropdownMenuShortcut>
+                <span className='flex-1 truncate'>{tenant.name}</span>
+                {tenant.id === active?.id ? (
+                  <Check className='size-4 shrink-0' />
+                ) : null}
               </DropdownMenuItem>
             ))}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className='gap-2 p-2'>
-              <div className='flex size-6 items-center justify-center rounded-md border bg-background'>
-                <Plus className='size-4' />
-              </div>
-              <div className='font-medium text-muted-foreground'>Add team</div>
-            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

@@ -1,0 +1,39 @@
+{
+  "switcher": {
+    "label": "فروشگاه‌ها",
+    "empty": "فروشگاهی وجود ندارد"
+  },
+  "page_titles": {
+    "index": "فروشگاه‌ها",
+    "create": "ایجاد فروشگاه",
+    "show": "فروشگاه"
+  },
+  "form": {
+    "labels": {
+      "store": "فروشگاه",
+      "stores": "فروشگاه‌ها",
+      "name": "نام",
+      "slug": "شناسه",
+      "email": "ایمیل",
+      "status": "وضعیت"
+    },
+    "actions": {
+      "create": "ایجاد فروشگاه",
+      "switch": "تغییر فروشگاه",
+      "save": "ذخیره",
+      "delete": "حذف",
+      "suspend": "تعلیق",
+      "activate": "فعال‌سازی"
+    },
+    "placeholders": {
+      "name": "نام فروشگاه",
+      "slug": "store-slug",
+      "email": "owner@example.com"
+    },
+    "statuses": {
+      "active": "فعال",
+      "suspended": "تعلیق‌شده"
+    },
+    "help_texts": {}
+  }
+}

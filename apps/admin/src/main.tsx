@@ -8,7 +8,7 @@ import {
 } from '@tanstack/react-query'
 import { RouterProvider, createRouter } from '@tanstack/react-router'
 import { toast } from 'sonner'
-import { useAuthStore } from '@/stores/auth-store'
+import { resetSession } from '@/shared/lib/reset-session'
 import { handleServerError, reportServerError } from '@/lib/handle-server-error'
 // Importing Sentry from lib/sentry also runs its init before any component
 // can report errors; the boundary still renders when the SDK is disabled.
@@ -63,7 +63,7 @@ const queryClient = new QueryClient({
       if (error instanceof AxiosError) {
         if (error.response?.status === 401) {
           toast.error('Session expired!')
-          useAuthStore.getState().reset()
+          resetSession()
           const redirect = `${router.history.location.href}`
           router.navigate({ to: '/sign-in', search: { redirect } })
         }

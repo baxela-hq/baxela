@@ -1,9 +1,9 @@
 import { useNavigate, useLocation } from '@tanstack/react-router'
-import { useAuthStore } from '@/stores/auth-store'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useAppTranslation } from '@/hooks/useAppTranslation'
 import { useApplyUiLanguage } from '@/shared/hooks/use-apply-ui-language'
 import { StorageUtility } from '@/shared/lib/storage-utility'
+import { resetSession } from '@/shared/lib/reset-session'
 import { postRequest } from '@/shared/lib/api-client'
 
 interface SignOutDialogProps {
@@ -13,7 +13,6 @@ interface SignOutDialogProps {
 
 export function SignOutDialog({ open, onOpenChange }: SignOutDialogProps) {
   const navigate = useNavigate()
-  const { reset } = useAuthStore()
   const location = useLocation()
   const { t } = useAppTranslation('shared/layout')
   const applyUiLanguage = useApplyUiLanguage()
@@ -28,7 +27,7 @@ export function SignOutDialog({ open, onOpenChange }: SignOutDialogProps) {
       // intentional fallthrough
     }
 
-    reset()
+    resetSession()
 
     // clear currency & language
     StorageUtility.clear()

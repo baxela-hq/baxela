@@ -1,6 +1,5 @@
 import { hasPermission } from '@/shared/hooks/use-permissions'
-import { ArrowLeftRight, Bell, Boxes, CircleAlert, Cog, CreditCard, GalleryVerticalEnd, Images, Inbox, LayoutDashboard, Menu as MenuIcon, Newspaper, Package, Percent, ScrollText, Settings, ShieldCheck, Ticket as TicketIcon, TicketPercent, Truck, Users, Webhook } from 'lucide-react'
-import { BaxelaMark } from '@/assets/logo'
+import { ArrowLeftRight, Bell, Boxes, CircleAlert, Cog, CreditCard, Images, Inbox, LayoutDashboard, Menu as MenuIcon, Newspaper, Package, Percent, ScrollText, Settings, ShieldCheck, Ticket as TicketIcon, TicketPercent, Truck, Users, Webhook } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
 import { useAppTranslation } from '@/hooks/useAppTranslation'
 import { type NavItem, type SidebarData } from '../types'
@@ -36,18 +35,6 @@ export const useSidebarData = (): SidebarData => {
       email: user?.email ?? '',
       avatar: '/avatars/shadcn.jpg',
     },
-    teams: [
-      {
-        name: 'Baxela Admin',
-        logo: BaxelaMark,
-        plan: t('sidebar.admin-panel'),
-      },
-      {
-        name: 'Acme Inc',
-        logo: GalleryVerticalEnd,
-        plan: 'Enterprise',
-      },
-    ],
     navGroups: [
       {
         title: t('sidebar.general'),

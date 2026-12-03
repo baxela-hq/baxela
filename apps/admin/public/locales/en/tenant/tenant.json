@@ -1,0 +1,39 @@
+{
+  "switcher": {
+    "label": "Stores",
+    "empty": "No store"
+  },
+  "page_titles": {
+    "index": "Stores",
+    "create": "Create store",
+    "show": "Store"
+  },
+  "form": {
+    "labels": {
+      "store": "Store",
+      "stores": "Stores",
+      "name": "Name",
+      "slug": "Slug",
+      "email": "Email",
+      "status": "Status"
+    },
+    "actions": {
+      "create": "Create store",
+      "switch": "Switch store",
+      "save": "Save",
+      "delete": "Delete",
+      "suspend": "Suspend",
+      "activate": "Activate"
+    },
+    "placeholders": {
+      "name": "Store name",
+      "slug": "store-slug",
+      "email": "owner@example.com"
+    },
+    "statuses": {
+      "active": "Active",
+      "suspended": "Suspended"
+    },
+    "help_texts": {}
+  }
+}

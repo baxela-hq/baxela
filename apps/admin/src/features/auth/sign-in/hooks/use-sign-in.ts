@@ -6,10 +6,13 @@ import { ApiError } from '@/shared/lib/api-error'
 import { StorageUtility, StorageKeys } from '@/shared/lib/storage-utility'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
+import { useTenantStore } from '@/stores/tenant-store'
+import { resetSession } from '@/shared/lib/reset-session'
 import { fetchAdminAccount } from '../api/account.api'
 import { signIn, verifyTwoFactor } from '../api/sign-in.api'
 import { Locales } from '../data/routes'
 import { type Settings, type SignInRequest } from '../types/sign-in'
+import { type TenantMembership } from '@/shared/types/tenant.types'
 import { useState } from 'react'
 
 /**
@@ -21,7 +24,7 @@ import { useState } from 'react'
  */
 export function useSignIn() {
   const navigate = useNavigate()
-  const { setUser, setAccessToken, reset } = useAuthStore()
+  const { setUser, setAccessToken } = useAuthStore()
   const applyUiLanguage = useApplyUiLanguage()
   const { tMessage } = useAppTranslation(Locales.SHARED_COMMON)
 
@@ -35,16 +38,29 @@ export function useSignIn() {
    * acknowledged.
    */
   const completeSignIn = async (
-    response: { token: string; settings: Settings },
+    response: {
+      token: string
+      settings: Settings
+      memberships?: TenantMembership[]
+      active_tenant?: TenantMembership | null
+    },
     redirectTo?: string,
   ) => {
     setAccessToken(response.token)
+
+    // Select the store BEFORE the account gate: auth/admin/account is an
+    // admin-audience route, and the backend picks the store from X-Tenant-Id.
+    // With several memberships the first is the deterministic default; the
+    // switcher changes it afterwards. No memberships => onboarding path.
+    useTenantStore
+      .getState()
+      .initialize(response.memberships ?? [], response.active_tenant ?? null)
 
     let account
     try {
       account = await fetchAdminAccount()
     } catch {
-      reset()
+      resetSession()
       toast.error(tMessage('error.forbidden'))
       return
     }
@@ -70,7 +86,7 @@ export function useSignIn() {
       const targetPath = redirectTo || '/'
       await navigate({ to: targetPath, replace: true })
     } catch (err) {
-      reset()
+      resetSession()
       toast.error(
         err instanceof Error
           ? tMessage('error.sign-in-failed', { message: err.message })
