@@ -95,7 +95,15 @@ export function TenantsList() {
               ) : (
                 tenants.map((tenant) => (
                   <TableRow key={tenant.id}>
-                    <TableCell className='font-medium'>{tenant.name}</TableCell>
+                    <TableCell className='font-medium'>
+                      <Link
+                        to='/tenants/$id'
+                        params={{ id: String(tenant.id) }}
+                        className='hover:underline'
+                      >
+                        {tenant.name}
+                      </Link>
+                    </TableCell>
                     <TableCell>{tenant.slug}</TableCell>
                     <TableCell>{tenant.email}</TableCell>
                     <TableCell>
