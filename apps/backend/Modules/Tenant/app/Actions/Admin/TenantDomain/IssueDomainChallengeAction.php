@@ -66,7 +66,11 @@ class IssueDomainChallengeAction
             'domain' => (string) $domain->{TenantDomainSchema::DOMAIN},
             'token' => $token,
             'method' => TenantDomainSchema::METHOD_HTTPS,
-            'challenge_url' => 'https://'.$domain->{TenantDomainSchema::DOMAIN}.DomainVerificationFetcher::CHALLENGE_PATH,
+            'challenge_url' => sprintf(
+                'https://%s%s',
+                (string) $domain->{TenantDomainSchema::DOMAIN},
+                DomainVerificationFetcher::CHALLENGE_PATH,
+            ),
             'expires_at' => $expiresAt->toIso8601String(),
         ];
     }
