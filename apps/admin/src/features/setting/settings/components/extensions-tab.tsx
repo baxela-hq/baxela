@@ -52,21 +52,11 @@ import {
  * rendering. Extensions and configurable drivers are independent
  * collections — never joined (F4).
  */
-export function ExtensionsTab() {
-  return (
-    <div className='grid gap-6'>
-      <ExtensionsSection />
-      <CredentialsSection />
-      <UpdatesSection />
-    </div>
-  )
-}
-
 /* ------------------------------------------------------------------ */
 /* Extensions (P5.1)                                                   */
 /* ------------------------------------------------------------------ */
 
-function ExtensionsSection() {
+export function ExtensionsSection() {
   const { t } = useAppTranslation(Locales.SETTING)
   const { tAction, tStatus, tHelpText } = useAppTranslation(
     Locales.PAYMENT_CREDENTIALS
@@ -248,7 +238,7 @@ function ExtensionRow({
 /* Credentials (P5.2)                                                  */
 /* ------------------------------------------------------------------ */
 
-function CredentialsSection() {
+export function CredentialsSection() {
   const { t } = useAppTranslation(Locales.SETTING)
   const { tAction, tStatus, tHelpText, tPlaceHolder } = useAppTranslation(
     Locales.PAYMENT_CREDENTIALS
@@ -486,7 +476,7 @@ function DriverCard({
 /* Updates (P5.3)                                                      */
 /* ------------------------------------------------------------------ */
 
-function UpdatesSection() {
+export function UpdatesSection() {
   const { t } = useAppTranslation(Locales.SETTING)
   const { tStatus, tHelpText, tAction } = useAppTranslation(
     Locales.PAYMENT_CREDENTIALS

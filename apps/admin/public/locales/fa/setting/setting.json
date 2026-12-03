@@ -15,7 +15,8 @@
       "currency": "ارز",
       "languages": "زبان‌ها",
       "identity": "هویت فروشگاه",
-      "extensions": "افزونه‌ها"
+      "extensions": "افزونه‌ها",
+      "payments": "درگاه پرداخت"
     },
     "statuses": {
       "name": {

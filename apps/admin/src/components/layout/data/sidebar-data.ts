@@ -62,6 +62,12 @@ export const useSidebarData = (): SidebarData => {
             icon: Settings,
           },
           {
+            title: t('sidebar.extensions'),
+            url: '/extensions',
+            icon: Package,
+            permission: '*',
+          },
+          {
             title: t('sidebar.notifications-inbox'),
             url: '/notifications',
             icon: Bell,

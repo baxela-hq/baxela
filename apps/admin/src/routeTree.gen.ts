@@ -27,6 +27,7 @@ import { Route as AuthenticatedNotificationsIndexRouteImport } from './routes/_a
 import { Route as AuthenticatedMembersIndexRouteImport } from './routes/_authenticated/members/index'
 import { Route as AuthenticatedMediaIndexRouteImport } from './routes/_authenticated/media/index'
 import { Route as AuthenticatedFailedJobsIndexRouteImport } from './routes/_authenticated/failed-jobs/index'
+import { Route as AuthenticatedExtensionsIndexRouteImport } from './routes/_authenticated/extensions/index'
 import { Route as AuthenticatedSettingsStoreRouteImport } from './routes/_authenticated/settings/store'
 import { Route as AuthenticatedSettingsSecurityRouteImport } from './routes/_authenticated/settings/security'
 import { Route as AuthenticatedErrorsErrorRouteImport } from './routes/_authenticated/errors/$error'
@@ -179,6 +180,12 @@ const AuthenticatedFailedJobsIndexRoute =
   AuthenticatedFailedJobsIndexRouteImport.update({
     id: '/failed-jobs/',
     path: '/failed-jobs/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedExtensionsIndexRoute =
+  AuthenticatedExtensionsIndexRouteImport.update({
+    id: '/extensions/',
+    path: '/extensions/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedSettingsStoreRoute =
@@ -525,6 +532,7 @@ export interface FileRoutesByFullPath {
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/settings/security': typeof AuthenticatedSettingsSecurityRoute
   '/settings/store': typeof AuthenticatedSettingsStoreRoute
+  '/extensions': typeof AuthenticatedExtensionsIndexRoute
   '/failed-jobs': typeof AuthenticatedFailedJobsIndexRoute
   '/media': typeof AuthenticatedMediaIndexRoute
   '/members': typeof AuthenticatedMembersIndexRoute
@@ -597,6 +605,7 @@ export interface FileRoutesByTo {
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/settings/security': typeof AuthenticatedSettingsSecurityRoute
   '/settings/store': typeof AuthenticatedSettingsStoreRoute
+  '/extensions': typeof AuthenticatedExtensionsIndexRoute
   '/failed-jobs': typeof AuthenticatedFailedJobsIndexRoute
   '/media': typeof AuthenticatedMediaIndexRoute
   '/members': typeof AuthenticatedMembersIndexRoute
@@ -673,6 +682,7 @@ export interface FileRoutesById {
   '/_authenticated/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/_authenticated/settings/security': typeof AuthenticatedSettingsSecurityRoute
   '/_authenticated/settings/store': typeof AuthenticatedSettingsStoreRoute
+  '/_authenticated/extensions/': typeof AuthenticatedExtensionsIndexRoute
   '/_authenticated/failed-jobs/': typeof AuthenticatedFailedJobsIndexRoute
   '/_authenticated/media/': typeof AuthenticatedMediaIndexRoute
   '/_authenticated/members/': typeof AuthenticatedMembersIndexRoute
@@ -749,6 +759,7 @@ export interface FileRouteTypes {
     | '/errors/$error'
     | '/settings/security'
     | '/settings/store'
+    | '/extensions'
     | '/failed-jobs'
     | '/media'
     | '/members'
@@ -821,6 +832,7 @@ export interface FileRouteTypes {
     | '/errors/$error'
     | '/settings/security'
     | '/settings/store'
+    | '/extensions'
     | '/failed-jobs'
     | '/media'
     | '/members'
@@ -896,6 +908,7 @@ export interface FileRouteTypes {
     | '/_authenticated/errors/$error'
     | '/_authenticated/settings/security'
     | '/_authenticated/settings/store'
+    | '/_authenticated/extensions/'
     | '/_authenticated/failed-jobs/'
     | '/_authenticated/media/'
     | '/_authenticated/members/'
@@ -1094,6 +1107,13 @@ declare module '@tanstack/react-router' {
       path: '/failed-jobs'
       fullPath: '/failed-jobs'
       preLoaderRoute: typeof AuthenticatedFailedJobsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/extensions/': {
+      id: '/_authenticated/extensions/'
+      path: '/extensions'
+      fullPath: '/extensions'
+      preLoaderRoute: typeof AuthenticatedExtensionsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/settings/store': {
@@ -1531,6 +1551,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedCatalogAttributesRouteRoute: typeof AuthenticatedCatalogAttributesRouteRouteWithChildren
   AuthenticatedErrorsErrorRoute: typeof AuthenticatedErrorsErrorRoute
+  AuthenticatedExtensionsIndexRoute: typeof AuthenticatedExtensionsIndexRoute
   AuthenticatedFailedJobsIndexRoute: typeof AuthenticatedFailedJobsIndexRoute
   AuthenticatedMediaIndexRoute: typeof AuthenticatedMediaIndexRoute
   AuthenticatedMembersIndexRoute: typeof AuthenticatedMembersIndexRoute
@@ -1594,6 +1615,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCatalogAttributesRouteRoute:
     AuthenticatedCatalogAttributesRouteRouteWithChildren,
   AuthenticatedErrorsErrorRoute: AuthenticatedErrorsErrorRoute,
+  AuthenticatedExtensionsIndexRoute: AuthenticatedExtensionsIndexRoute,
   AuthenticatedFailedJobsIndexRoute: AuthenticatedFailedJobsIndexRoute,
   AuthenticatedMediaIndexRoute: AuthenticatedMediaIndexRoute,
   AuthenticatedMembersIndexRoute: AuthenticatedMembersIndexRoute,

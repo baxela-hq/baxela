@@ -61,7 +61,8 @@
     "security": "امنیت",
     "webhooks": "وب‌هوک‌ها",
     "stores": "فروشگاه‌ها",
-    "members": "اعضا"
+    "members": "اعضا",
+    "extensions": "افزونه‌ها"
   },
   "dialog": {
     "sign-out": {
