@@ -1,12 +1,15 @@
 {
+  "subtitle": "Manage stores, domains and members",
   "switcher": {
     "label": "Stores",
-    "empty": "No store"
+    "empty": "No store",
+    "create": "Create store"
   },
   "page_titles": {
     "index": "Stores",
     "create": "Create store",
-    "show": "Store"
+    "show": "Store",
+    "members": "Members"
   },
   "form": {
     "labels": {
@@ -15,7 +18,19 @@
       "name": "Name",
       "slug": "Slug",
       "email": "Email",
-      "status": "Status"
+      "status": "Status",
+      "domain": "Domain",
+      "domains": "Domains",
+      "is-primary": "Primary",
+      "verified-at": "Verified at",
+      "joined-at": "Joined at",
+      "owner": "Owner",
+      "roles": "Roles",
+      "actions": "Actions",
+      "overview": "Overview",
+      "no-records": "No records",
+      "yes": "Yes",
+      "no": "No"
     },
     "actions": {
       "create": "Create store",
@@ -23,17 +38,35 @@
       "save": "Save",
       "delete": "Delete",
       "suspend": "Suspend",
-      "activate": "Activate"
+      "activate": "Activate",
+      "cancel": "Cancel",
+      "view": "View",
+      "edit": "Edit",
+      "invite": "Invite",
+      "remove": "Remove",
+      "transfer": "Transfer ownership",
+      "attach": "Attach",
+      "release": "Release",
+      "back": "Back"
     },
     "placeholders": {
       "name": "Store name",
       "slug": "store-slug",
-      "email": "owner@example.com"
+      "email": "owner@example.com",
+      "domain": "shop.example.com"
     },
     "statuses": {
       "active": "Active",
-      "suspended": "Suspended"
+      "suspended": "Suspended",
+      "pending": "Pending",
+      "verified": "Verified",
+      "released": "Released",
+      "invited": "Invited"
     },
-    "help_texts": {}
+    "errors": {
+      "invalid": "Check the highlighted fields.",
+      "invalid-slug": "Use lowercase letters, numbers and hyphens.",
+      "invalid-domain": "Enter a valid domain name."
+    }
   }
 }

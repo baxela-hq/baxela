@@ -1,5 +1,5 @@
 import { hasPermission } from '@/shared/hooks/use-permissions'
-import { ArrowLeftRight, Bell, Boxes, CircleAlert, Cog, CreditCard, Images, Inbox, LayoutDashboard, Menu as MenuIcon, Newspaper, Package, Percent, ScrollText, Settings, ShieldCheck, Ticket as TicketIcon, TicketPercent, Truck, Users, Webhook } from 'lucide-react'
+import { ArrowLeftRight, Bell, Boxes, CircleAlert, Cog, CreditCard, Images, Inbox, LayoutDashboard, Menu as MenuIcon, Newspaper, Package, Percent, ScrollText, Settings, ShieldCheck, Store, Ticket as TicketIcon, TicketPercent, Truck, Users, Webhook } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
 import { useAppTranslation } from '@/hooks/useAppTranslation'
 import { type NavItem, type SidebarData } from '../types'
@@ -43,6 +43,18 @@ export const useSidebarData = (): SidebarData => {
             title: t('sidebar.dashboard'),
             url: '/',
             icon: LayoutDashboard,
+          },
+          {
+            title: t('sidebar.stores'),
+            url: '/tenants',
+            icon: Store,
+            permission: '*',
+          },
+          {
+            title: t('sidebar.members'),
+            url: '/members',
+            icon: Users,
+            permission: 'tenant.admin.memberships.list',
           },
           {
             title: t('sidebar.settings'),

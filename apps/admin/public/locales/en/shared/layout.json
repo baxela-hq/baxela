@@ -59,7 +59,9 @@
     "transfer-data": "Data Transfer",
     "invoices": "Invoices",
     "security": "Security",
-    "webhooks": "Webhooks"
+    "webhooks": "Webhooks",
+    "stores": "Stores",
+    "members": "Members"
   },
   "dialog": {
     "sign-out": {

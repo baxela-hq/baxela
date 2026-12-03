@@ -41,6 +41,7 @@ export function useSignIn() {
     response: {
       token: string
       settings: Settings
+      user?: { email: string }
       memberships?: TenantMembership[]
       active_tenant?: TenantMembership | null
     },
@@ -55,6 +56,23 @@ export function useSignIn() {
     useTenantStore
       .getState()
       .initialize(response.memberships ?? [], response.active_tenant ?? null)
+
+    // No store yet: this is the self-serve onboarding path, not the staff
+    // gate. Keep a minimal session and let the onboarding page provision.
+    if ((response.memberships ?? []).length === 0) {
+      setUser({
+        id: undefined,
+        tenant_id: null,
+        accountNo: 'ACC001',
+        email: response.user?.email ?? '',
+        role: [],
+        permissions: [],
+        name: ' ',
+        exp: Date.now() + 30 * 24 * 60 * 60 * 1000,
+      })
+      await navigate({ to: '/onboarding', replace: true })
+      return
+    }
 
     let account
     try {

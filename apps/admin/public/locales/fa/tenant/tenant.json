@@ -1,12 +1,15 @@
 {
+  "subtitle": "مدیریت فروشگاه‌ها، دامنه‌ها و اعضا",
   "switcher": {
     "label": "فروشگاه‌ها",
-    "empty": "فروشگاهی وجود ندارد"
+    "empty": "فروشگاهی وجود ندارد",
+    "create": "ایجاد فروشگاه"
   },
   "page_titles": {
     "index": "فروشگاه‌ها",
     "create": "ایجاد فروشگاه",
-    "show": "فروشگاه"
+    "show": "فروشگاه",
+    "members": "اعضا"
   },
   "form": {
     "labels": {
@@ -15,7 +18,19 @@
       "name": "نام",
       "slug": "شناسه",
       "email": "ایمیل",
-      "status": "وضعیت"
+      "status": "وضعیت",
+      "domain": "دامنه",
+      "domains": "دامنه‌ها",
+      "is-primary": "اصلی",
+      "verified-at": "تاریخ تأیید",
+      "joined-at": "تاریخ عضویت",
+      "owner": "مالک",
+      "roles": "نقش‌ها",
+      "actions": "اقدامات",
+      "overview": "نمای کلی",
+      "no-records": "رکوردی وجود ندارد",
+      "yes": "بله",
+      "no": "خیر"
     },
     "actions": {
       "create": "ایجاد فروشگاه",
@@ -23,17 +38,35 @@
       "save": "ذخیره",
       "delete": "حذف",
       "suspend": "تعلیق",
-      "activate": "فعال‌سازی"
+      "activate": "فعال‌سازی",
+      "cancel": "انصراف",
+      "view": "مشاهده",
+      "edit": "ویرایش",
+      "invite": "دعوت",
+      "remove": "حذف عضو",
+      "transfer": "انتقال مالکیت",
+      "attach": "افزودن",
+      "release": "آزادسازی",
+      "back": "بازگشت"
     },
     "placeholders": {
       "name": "نام فروشگاه",
       "slug": "store-slug",
-      "email": "owner@example.com"
+      "email": "owner@example.com",
+      "domain": "shop.example.com"
     },
     "statuses": {
       "active": "فعال",
-      "suspended": "تعلیق‌شده"
+      "suspended": "تعلیق‌شده",
+      "pending": "در انتظار",
+      "verified": "تأییدشده",
+      "released": "آزادشده",
+      "invited": "دعوت‌شده"
     },
-    "help_texts": {}
+    "errors": {
+      "invalid": "فیلدهای مشخص‌شده را بررسی کنید.",
+      "invalid-slug": "از حروف کوچک، اعداد و خط تیره استفاده کنید.",
+      "invalid-domain": "یک نام دامنه معتبر وارد کنید."
+    }
   }
 }

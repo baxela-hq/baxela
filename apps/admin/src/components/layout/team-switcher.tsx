@@ -1,11 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useRouter } from '@tanstack/react-router'
-import { Check, ChevronsUpDown, Store } from 'lucide-react'
+import { useNavigate, useRouter } from '@tanstack/react-router'
+import { Check, ChevronsUpDown, Plus, Store } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import {
@@ -35,6 +36,7 @@ export function TeamSwitcher() {
   const { t } = useAppTranslation('tenant/tenant')
   const queryClient = useQueryClient()
   const router = useRouter()
+  const navigate = useNavigate()
   const { memberships, activeTenant, selectTenant } = useTenantStore()
 
   const active = activeTenant ?? memberships[0] ?? null
@@ -92,6 +94,18 @@ export function TeamSwitcher() {
                 ) : null}
               </DropdownMenuItem>
             ))}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              className='gap-2 p-2'
+              onClick={() => void navigate({ to: '/onboarding' })}
+            >
+              <div className='flex size-6 items-center justify-center rounded-md border bg-background'>
+                <Plus className='size-4' />
+              </div>
+              <span className='font-medium text-muted-foreground'>
+                {t('switcher.create')}
+              </span>
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

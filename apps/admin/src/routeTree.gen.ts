@@ -20,8 +20,11 @@ import { Route as authSignInRouteImport } from './routes/(auth)/sign-in'
 import { Route as AuthenticatedSettingsRouteRouteImport } from './routes/_authenticated/settings/route'
 import { Route as AuthenticatedWebhooksIndexRouteImport } from './routes/_authenticated/webhooks/index'
 import { Route as AuthenticatedTransferIndexRouteImport } from './routes/_authenticated/transfer/index'
+import { Route as AuthenticatedTenantsIndexRouteImport } from './routes/_authenticated/tenants/index'
 import { Route as AuthenticatedSettingsIndexRouteImport } from './routes/_authenticated/settings/index'
+import { Route as AuthenticatedOnboardingIndexRouteImport } from './routes/_authenticated/onboarding/index'
 import { Route as AuthenticatedNotificationsIndexRouteImport } from './routes/_authenticated/notifications/index'
+import { Route as AuthenticatedMembersIndexRouteImport } from './routes/_authenticated/members/index'
 import { Route as AuthenticatedMediaIndexRouteImport } from './routes/_authenticated/media/index'
 import { Route as AuthenticatedFailedJobsIndexRouteImport } from './routes/_authenticated/failed-jobs/index'
 import { Route as AuthenticatedSettingsStoreRouteImport } from './routes/_authenticated/settings/store'
@@ -30,6 +33,7 @@ import { Route as AuthenticatedErrorsErrorRouteImport } from './routes/_authenti
 import { Route as AuthenticatedCatalogAttributesRouteRouteImport } from './routes/_authenticated/catalog/attributes/route'
 import { Route as AuthenticatedUserUsersIndexRouteImport } from './routes/_authenticated/user/users/index'
 import { Route as AuthenticatedUserRolesIndexRouteImport } from './routes/_authenticated/user/roles/index'
+import { Route as AuthenticatedTenantsIdIndexRouteImport } from './routes/_authenticated/tenants/$id/index'
 import { Route as AuthenticatedTaxTaxRatesIndexRouteImport } from './routes/_authenticated/tax/tax-rates/index'
 import { Route as AuthenticatedTaxTaxClassesIndexRouteImport } from './routes/_authenticated/tax/tax-classes/index'
 import { Route as AuthenticatedSupportTicketsIndexRouteImport } from './routes/_authenticated/support/tickets/index'
@@ -136,16 +140,34 @@ const AuthenticatedTransferIndexRoute =
     path: '/transfer/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTenantsIndexRoute =
+  AuthenticatedTenantsIndexRouteImport.update({
+    id: '/tenants/',
+    path: '/tenants/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSettingsIndexRoute =
   AuthenticatedSettingsIndexRouteImport.update({
     id: '/',
     path: '/',
     getParentRoute: () => AuthenticatedSettingsRouteRoute,
   } as any)
+const AuthenticatedOnboardingIndexRoute =
+  AuthenticatedOnboardingIndexRouteImport.update({
+    id: '/onboarding/',
+    path: '/onboarding/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedNotificationsIndexRoute =
   AuthenticatedNotificationsIndexRouteImport.update({
     id: '/notifications/',
     path: '/notifications/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMembersIndexRoute =
+  AuthenticatedMembersIndexRouteImport.update({
+    id: '/members/',
+    path: '/members/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMediaIndexRoute = AuthenticatedMediaIndexRouteImport.update({
@@ -193,6 +215,12 @@ const AuthenticatedUserRolesIndexRoute =
   AuthenticatedUserRolesIndexRouteImport.update({
     id: '/user/roles/',
     path: '/user/roles/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedTenantsIdIndexRoute =
+  AuthenticatedTenantsIdIndexRouteImport.update({
+    id: '/tenants/$id/',
+    path: '/tenants/$id/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedTaxTaxRatesIndexRoute =
@@ -499,8 +527,11 @@ export interface FileRoutesByFullPath {
   '/settings/store': typeof AuthenticatedSettingsStoreRoute
   '/failed-jobs': typeof AuthenticatedFailedJobsIndexRoute
   '/media': typeof AuthenticatedMediaIndexRoute
+  '/members': typeof AuthenticatedMembersIndexRoute
   '/notifications': typeof AuthenticatedNotificationsIndexRoute
+  '/onboarding': typeof AuthenticatedOnboardingIndexRoute
   '/settings/': typeof AuthenticatedSettingsIndexRoute
+  '/tenants': typeof AuthenticatedTenantsIndexRoute
   '/transfer': typeof AuthenticatedTransferIndexRoute
   '/webhooks': typeof AuthenticatedWebhooksIndexRoute
   '/catalog/attributes/groups': typeof AuthenticatedCatalogAttributesGroupsRoute
@@ -542,6 +573,7 @@ export interface FileRoutesByFullPath {
   '/support/tickets': typeof AuthenticatedSupportTicketsIndexRoute
   '/tax/tax-classes': typeof AuthenticatedTaxTaxClassesIndexRoute
   '/tax/tax-rates': typeof AuthenticatedTaxTaxRatesIndexRoute
+  '/tenants/$id': typeof AuthenticatedTenantsIdIndexRoute
   '/user/roles': typeof AuthenticatedUserRolesIndexRoute
   '/user/users': typeof AuthenticatedUserUsersIndexRoute
   '/catalog/products/$id/edit': typeof AuthenticatedCatalogProductsIdEditRoute
@@ -567,8 +599,11 @@ export interface FileRoutesByTo {
   '/settings/store': typeof AuthenticatedSettingsStoreRoute
   '/failed-jobs': typeof AuthenticatedFailedJobsIndexRoute
   '/media': typeof AuthenticatedMediaIndexRoute
+  '/members': typeof AuthenticatedMembersIndexRoute
   '/notifications': typeof AuthenticatedNotificationsIndexRoute
+  '/onboarding': typeof AuthenticatedOnboardingIndexRoute
   '/settings': typeof AuthenticatedSettingsIndexRoute
+  '/tenants': typeof AuthenticatedTenantsIndexRoute
   '/transfer': typeof AuthenticatedTransferIndexRoute
   '/webhooks': typeof AuthenticatedWebhooksIndexRoute
   '/catalog/attributes/groups': typeof AuthenticatedCatalogAttributesGroupsRoute
@@ -610,6 +645,7 @@ export interface FileRoutesByTo {
   '/support/tickets': typeof AuthenticatedSupportTicketsIndexRoute
   '/tax/tax-classes': typeof AuthenticatedTaxTaxClassesIndexRoute
   '/tax/tax-rates': typeof AuthenticatedTaxTaxRatesIndexRoute
+  '/tenants/$id': typeof AuthenticatedTenantsIdIndexRoute
   '/user/roles': typeof AuthenticatedUserRolesIndexRoute
   '/user/users': typeof AuthenticatedUserUsersIndexRoute
   '/catalog/products/$id/edit': typeof AuthenticatedCatalogProductsIdEditRoute
@@ -639,8 +675,11 @@ export interface FileRoutesById {
   '/_authenticated/settings/store': typeof AuthenticatedSettingsStoreRoute
   '/_authenticated/failed-jobs/': typeof AuthenticatedFailedJobsIndexRoute
   '/_authenticated/media/': typeof AuthenticatedMediaIndexRoute
+  '/_authenticated/members/': typeof AuthenticatedMembersIndexRoute
   '/_authenticated/notifications/': typeof AuthenticatedNotificationsIndexRoute
+  '/_authenticated/onboarding/': typeof AuthenticatedOnboardingIndexRoute
   '/_authenticated/settings/': typeof AuthenticatedSettingsIndexRoute
+  '/_authenticated/tenants/': typeof AuthenticatedTenantsIndexRoute
   '/_authenticated/transfer/': typeof AuthenticatedTransferIndexRoute
   '/_authenticated/webhooks/': typeof AuthenticatedWebhooksIndexRoute
   '/_authenticated/catalog/attributes/groups': typeof AuthenticatedCatalogAttributesGroupsRoute
@@ -682,6 +721,7 @@ export interface FileRoutesById {
   '/_authenticated/support/tickets/': typeof AuthenticatedSupportTicketsIndexRoute
   '/_authenticated/tax/tax-classes/': typeof AuthenticatedTaxTaxClassesIndexRoute
   '/_authenticated/tax/tax-rates/': typeof AuthenticatedTaxTaxRatesIndexRoute
+  '/_authenticated/tenants/$id/': typeof AuthenticatedTenantsIdIndexRoute
   '/_authenticated/user/roles/': typeof AuthenticatedUserRolesIndexRoute
   '/_authenticated/user/users/': typeof AuthenticatedUserUsersIndexRoute
   '/_authenticated/catalog/products/$id/edit': typeof AuthenticatedCatalogProductsIdEditRoute
@@ -711,8 +751,11 @@ export interface FileRouteTypes {
     | '/settings/store'
     | '/failed-jobs'
     | '/media'
+    | '/members'
     | '/notifications'
+    | '/onboarding'
     | '/settings/'
+    | '/tenants'
     | '/transfer'
     | '/webhooks'
     | '/catalog/attributes/groups'
@@ -754,6 +797,7 @@ export interface FileRouteTypes {
     | '/support/tickets'
     | '/tax/tax-classes'
     | '/tax/tax-rates'
+    | '/tenants/$id'
     | '/user/roles'
     | '/user/users'
     | '/catalog/products/$id/edit'
@@ -779,8 +823,11 @@ export interface FileRouteTypes {
     | '/settings/store'
     | '/failed-jobs'
     | '/media'
+    | '/members'
     | '/notifications'
+    | '/onboarding'
     | '/settings'
+    | '/tenants'
     | '/transfer'
     | '/webhooks'
     | '/catalog/attributes/groups'
@@ -822,6 +869,7 @@ export interface FileRouteTypes {
     | '/support/tickets'
     | '/tax/tax-classes'
     | '/tax/tax-rates'
+    | '/tenants/$id'
     | '/user/roles'
     | '/user/users'
     | '/catalog/products/$id/edit'
@@ -850,8 +898,11 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/store'
     | '/_authenticated/failed-jobs/'
     | '/_authenticated/media/'
+    | '/_authenticated/members/'
     | '/_authenticated/notifications/'
+    | '/_authenticated/onboarding/'
     | '/_authenticated/settings/'
+    | '/_authenticated/tenants/'
     | '/_authenticated/transfer/'
     | '/_authenticated/webhooks/'
     | '/_authenticated/catalog/attributes/groups'
@@ -893,6 +944,7 @@ export interface FileRouteTypes {
     | '/_authenticated/support/tickets/'
     | '/_authenticated/tax/tax-classes/'
     | '/_authenticated/tax/tax-rates/'
+    | '/_authenticated/tenants/$id/'
     | '/_authenticated/user/roles/'
     | '/_authenticated/user/users/'
     | '/_authenticated/catalog/products/$id/edit'
@@ -995,6 +1047,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTransferIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/tenants/': {
+      id: '/_authenticated/tenants/'
+      path: '/tenants'
+      fullPath: '/tenants'
+      preLoaderRoute: typeof AuthenticatedTenantsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/settings/': {
       id: '/_authenticated/settings/'
       path: '/'
@@ -1002,11 +1061,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsIndexRouteImport
       parentRoute: typeof AuthenticatedSettingsRouteRoute
     }
+    '/_authenticated/onboarding/': {
+      id: '/_authenticated/onboarding/'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof AuthenticatedOnboardingIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/notifications/': {
       id: '/_authenticated/notifications/'
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof AuthenticatedNotificationsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/members/': {
+      id: '/_authenticated/members/'
+      path: '/members'
+      fullPath: '/members'
+      preLoaderRoute: typeof AuthenticatedMembersIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/media/': {
@@ -1063,6 +1136,13 @@ declare module '@tanstack/react-router' {
       path: '/user/roles'
       fullPath: '/user/roles'
       preLoaderRoute: typeof AuthenticatedUserRolesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/tenants/$id/': {
+      id: '/_authenticated/tenants/$id/'
+      path: '/tenants/$id'
+      fullPath: '/tenants/$id'
+      preLoaderRoute: typeof AuthenticatedTenantsIdIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/tax/tax-rates/': {
@@ -1453,7 +1533,10 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedErrorsErrorRoute: typeof AuthenticatedErrorsErrorRoute
   AuthenticatedFailedJobsIndexRoute: typeof AuthenticatedFailedJobsIndexRoute
   AuthenticatedMediaIndexRoute: typeof AuthenticatedMediaIndexRoute
+  AuthenticatedMembersIndexRoute: typeof AuthenticatedMembersIndexRoute
   AuthenticatedNotificationsIndexRoute: typeof AuthenticatedNotificationsIndexRoute
+  AuthenticatedOnboardingIndexRoute: typeof AuthenticatedOnboardingIndexRoute
+  AuthenticatedTenantsIndexRoute: typeof AuthenticatedTenantsIndexRoute
   AuthenticatedTransferIndexRoute: typeof AuthenticatedTransferIndexRoute
   AuthenticatedWebhooksIndexRoute: typeof AuthenticatedWebhooksIndexRoute
   AuthenticatedCatalogProductsCreateRoute: typeof AuthenticatedCatalogProductsCreateRoute
@@ -1492,6 +1575,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSupportTicketsIndexRoute: typeof AuthenticatedSupportTicketsIndexRoute
   AuthenticatedTaxTaxClassesIndexRoute: typeof AuthenticatedTaxTaxClassesIndexRoute
   AuthenticatedTaxTaxRatesIndexRoute: typeof AuthenticatedTaxTaxRatesIndexRoute
+  AuthenticatedTenantsIdIndexRoute: typeof AuthenticatedTenantsIdIndexRoute
   AuthenticatedUserRolesIndexRoute: typeof AuthenticatedUserRolesIndexRoute
   AuthenticatedUserUsersIndexRoute: typeof AuthenticatedUserUsersIndexRoute
   AuthenticatedCatalogProductsIdEditRoute: typeof AuthenticatedCatalogProductsIdEditRoute
@@ -1512,7 +1596,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedErrorsErrorRoute: AuthenticatedErrorsErrorRoute,
   AuthenticatedFailedJobsIndexRoute: AuthenticatedFailedJobsIndexRoute,
   AuthenticatedMediaIndexRoute: AuthenticatedMediaIndexRoute,
+  AuthenticatedMembersIndexRoute: AuthenticatedMembersIndexRoute,
   AuthenticatedNotificationsIndexRoute: AuthenticatedNotificationsIndexRoute,
+  AuthenticatedOnboardingIndexRoute: AuthenticatedOnboardingIndexRoute,
+  AuthenticatedTenantsIndexRoute: AuthenticatedTenantsIndexRoute,
   AuthenticatedTransferIndexRoute: AuthenticatedTransferIndexRoute,
   AuthenticatedWebhooksIndexRoute: AuthenticatedWebhooksIndexRoute,
   AuthenticatedCatalogProductsCreateRoute:
@@ -1569,6 +1656,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSupportTicketsIndexRoute: AuthenticatedSupportTicketsIndexRoute,
   AuthenticatedTaxTaxClassesIndexRoute: AuthenticatedTaxTaxClassesIndexRoute,
   AuthenticatedTaxTaxRatesIndexRoute: AuthenticatedTaxTaxRatesIndexRoute,
+  AuthenticatedTenantsIdIndexRoute: AuthenticatedTenantsIdIndexRoute,
   AuthenticatedUserRolesIndexRoute: AuthenticatedUserRolesIndexRoute,
   AuthenticatedUserUsersIndexRoute: AuthenticatedUserUsersIndexRoute,
   AuthenticatedCatalogProductsIdEditRoute:
