@@ -3,9 +3,11 @@
 namespace Modules\Payment\Tests\Feature;
 
 use Modules\Auth\Models\User;
+use Modules\Core\Contracts\Gateways\Payment\DTOs\PaymentInitiateInput;
 use Modules\Core\Support\Tenancy\TenantContext;
 use Modules\Order\Models\Order;
 use Modules\Tenant\Models\Tenant;
+use Modules\Tenant\Models\TenantDomain;
 
 /**
  * Point the process tenant context at the same default-store row the
@@ -28,6 +30,56 @@ trait HelperTrait
     public function useDefaultWebhookTenant(): void
     {
         useDefaultWebhookTenant();
+    }
+
+    /**
+     * A store with a primary verified domain and a secondary one, so the
+     * payment return-URL resolver's "primary first" assumption is
+     * exercised, not assumed.
+     *
+     * @return array{tenant: Tenant, primary: TenantDomain}
+     */
+    public function tenantWithVerifiedDomains(): array
+    {
+        $tenant = Tenant::query()->create([
+            'name' => 'Store A',
+            'slug' => 'store-a',
+            'email' => 'store-a@example.test',
+            'status' => 'active',
+        ]);
+
+        $primary = TenantDomain::query()->create([
+            'tenant_id' => $tenant->id,
+            'domain' => 'shop-a.test',
+            'status' => 'verified',
+            'is_primary' => true,
+            'verified_at' => now(),
+        ]);
+
+        TenantDomain::query()->create([
+            'tenant_id' => $tenant->id,
+            'domain' => 'www.shop-a.test',
+            'status' => 'verified',
+            'is_primary' => false,
+            'verified_at' => now(),
+        ]);
+
+        return ['tenant' => $tenant, 'primary' => $primary];
+    }
+
+    public function paymentReturnInput(string $locale = 'fa', ?string $returnOrigin = null): PaymentInitiateInput
+    {
+        return new PaymentInitiateInput(
+            payment_id: 9,
+            order_id: 4,
+            amount: 305.0,
+            method: 'stripe',
+            order_code: 'ABCD2345',
+            currency: 'USD',
+            currency_decimal_places: 2,
+            locale: $locale,
+            return_origin: $returnOrigin,
+        );
     }
 
     public function baseUrl(string $endpoint): string

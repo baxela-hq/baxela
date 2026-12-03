@@ -12,6 +12,7 @@ use Modules\Core\Contracts\Gateways\Payment\DTOs\WebhookResult;
 use Modules\Core\Contracts\Gateways\Payment\PaymentCredentialResolverInterface;
 use Modules\Core\Contracts\Gateways\Payment\RefundableDriver;
 use Modules\Payment\Exceptions\PaymentException;
+use Modules\Payment\Gateways\PaymentReturnUrl;
 use Modules\Payment\Gateways\StripeCheckout;
 use Modules\Payment\Schemas\Payment\PaymentStatusEnum;
 use Stripe\Exception\SignatureVerificationException;
@@ -54,8 +55,8 @@ class StripePaymentDriver implements ConfigurableDriver, RefundableDriver
                 'payment_id' => (string) $input->payment_id,
                 'order_id' => (string) $input->order_id,
             ],
-            'success_url' => $this->url('success_url', $input->order_code),
-            'cancel_url' => $this->url('cancel_url', $input->order_code),
+            'success_url' => $this->url('success_url', $input),
+            'cancel_url' => $this->url('cancel_url', $input, 'cancel'),
         ], $input->idempotency_key);
 
         // The session id doubles as the stored transaction_id: every webhook
@@ -136,8 +137,12 @@ class StripePaymentDriver implements ConfigurableDriver, RefundableDriver
         return (int) round($amount * (10 ** $decimalPlaces));
     }
 
-    private function url(string $key, ?string $orderCode): string
+    private function url(string $key, PaymentInitiateInput $input, string $status = ''): string
     {
-        return str_replace('{order_code}', (string) $orderCode, (string) $this->configs->credential('stripe', $key));
+        return PaymentReturnUrl::resolve(
+            $input,
+            'payment.stripe.'.$key,
+            $status,
+        );
     }
 }

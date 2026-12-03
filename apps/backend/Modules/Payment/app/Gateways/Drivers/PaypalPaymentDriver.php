@@ -13,6 +13,7 @@ use Modules\Core\Contracts\Gateways\Payment\DTOs\WebhookResult;
 use Modules\Core\Contracts\Gateways\Payment\PaymentCredentialResolverInterface;
 use Modules\Core\Contracts\Gateways\Payment\RefundableDriver;
 use Modules\Payment\Exceptions\PaymentException;
+use Modules\Payment\Gateways\PaymentReturnUrl;
 use Modules\Payment\Gateways\PaypalClient;
 use Modules\Payment\Schemas\Payment\PaymentStatusEnum;
 
@@ -45,8 +46,8 @@ class PaypalPaymentDriver implements ConfigurableDriver, RefundableDriver
                 ],
             ]],
             'application_context' => [
-                'return_url' => $this->url('return_url', $input->order_code),
-                'cancel_url' => $this->url('cancel_url', $input->order_code),
+                'return_url' => $this->url('return_url', $input),
+                'cancel_url' => $this->url('cancel_url', $input, 'cancel'),
             ],
         ], $input->idempotency_key);
 
@@ -188,8 +189,12 @@ class PaypalPaymentDriver implements ConfigurableDriver, RefundableDriver
         ];
     }
 
-    private function url(string $key, ?string $orderCode): string
+    private function url(string $key, PaymentInitiateInput $input, string $status = ''): string
     {
-        return str_replace('{order_code}', (string) $orderCode, (string) $this->configs->credential('paypal', $key));
+        return PaymentReturnUrl::resolve(
+            $input,
+            'payment.paypal.'.$key,
+            $status,
+        );
     }
 }

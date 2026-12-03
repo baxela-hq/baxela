@@ -11,6 +11,7 @@ use Modules\Core\Contracts\Gateways\Payment\PaymentCredentialResolverInterface;
 use Modules\Core\Contracts\Gateways\Payment\PaymentDriverInterface;
 use Modules\Payment\Exceptions\PaymentException;
 use Modules\Payment\Gateways\NowpaymentsClient;
+use Modules\Payment\Gateways\PaymentReturnUrl;
 use Modules\Payment\Schemas\Payment\PaymentStatusEnum;
 use RuntimeException;
 
@@ -42,8 +43,8 @@ class NowpaymentsPaymentDriver implements ConfigurableDriver, PaymentDriverInter
             // customer's crypto amount is derived on their side.
             'price_amount' => (float) number_format($input->amount, $input->currency_decimal_places ?? 2, '.', ''),
             'price_currency' => strtolower((string) $input->currency),
-            'success_url' => $this->url('success_url', $input->order_code),
-            'cancel_url' => $this->url('cancel_url', $input->order_code),
+            'success_url' => $this->url('success_url', $input),
+            'cancel_url' => $this->url('cancel_url', $input, 'cancel'),
         ];
 
         // Optional: when empty, NowPayments falls back to the account-level
@@ -112,8 +113,12 @@ class NowpaymentsPaymentDriver implements ConfigurableDriver, PaymentDriverInter
         );
     }
 
-    private function url(string $key, ?string $orderCode): string
+    private function url(string $key, PaymentInitiateInput $input, string $status = ''): string
     {
-        return str_replace('{order_code}', (string) $orderCode, (string) $this->configs->credential('nowpayments', $key));
+        return PaymentReturnUrl::resolve(
+            $input,
+            'payment.nowpayments.'.$key,
+            $status,
+        );
     }
 }

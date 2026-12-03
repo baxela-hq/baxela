@@ -14,6 +14,7 @@ use Modules\Core\Contracts\Gateways\Payment\PaymentCredentialResolverInterface;
 use Modules\Core\Contracts\Gateways\Payment\RefundableDriver;
 use Modules\Payment\Exceptions\PaymentException;
 use Modules\Payment\Gateways\MercadopagoClient;
+use Modules\Payment\Gateways\PaymentReturnUrl;
 use Modules\Payment\Schemas\Payment\PaymentStatusEnum;
 use RuntimeException;
 
@@ -48,9 +49,9 @@ class MercadopagoPaymentDriver implements ConfigurableDriver, RefundableDriver
                 'currency_id' => strtoupper((string) $input->currency),
             ]],
             'back_urls' => [
-                'success' => $this->url('success_url', $input->order_code),
-                'pending' => $this->url('pending_url', $input->order_code),
-                'failure' => $this->url('failure_url', $input->order_code),
+                'success' => $this->url('success_url', $input),
+                'pending' => $this->url('pending_url', $input),
+                'failure' => $this->url('failure_url', $input, 'cancel'),
             ],
         ];
 
@@ -233,8 +234,12 @@ class MercadopagoPaymentDriver implements ConfigurableDriver, RefundableDriver
         return $outcomes;
     }
 
-    private function url(string $key, ?string $orderCode): string
+    private function url(string $key, PaymentInitiateInput $input, string $status = ''): string
     {
-        return str_replace('{order_code}', (string) $orderCode, (string) $this->configs->credential('mercadopago', $key));
+        return PaymentReturnUrl::resolve(
+            $input,
+            'payment.mercadopago.'.$key,
+            $status,
+        );
     }
 }

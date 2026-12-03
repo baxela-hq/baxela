@@ -14,6 +14,7 @@ use Modules\Core\Contracts\Gateways\Payment\PaymentCredentialResolverInterface;
 use Modules\Core\Contracts\Gateways\Payment\RefundableDriver;
 use Modules\Payment\Exceptions\PaymentException;
 use Modules\Payment\Gateways\AdyenCheckout;
+use Modules\Payment\Gateways\PaymentReturnUrl;
 use Modules\Payment\Schemas\Payment\PaymentStatusEnum;
 use RuntimeException;
 
@@ -51,7 +52,7 @@ class AdyenPaymentDriver implements ConfigurableDriver, RefundableDriver
                 // the order currency's decimal places.
                 'value' => $this->minorUnits($input->amount, $input->currency_decimal_places ?? 2),
             ],
-            'returnUrl' => $this->url($input->order_code),
+            'returnUrl' => $this->url($input),
         ]);
 
         $url = (string) ($link->url ?? '');
@@ -201,8 +202,11 @@ class AdyenPaymentDriver implements ConfigurableDriver, RefundableDriver
         return (int) round($amount * (10 ** $decimalPlaces));
     }
 
-    private function url(?string $orderCode): string
+    private function url(PaymentInitiateInput $input): string
     {
-        return str_replace('{order_code}', (string) $orderCode, (string) $this->configs->credential('adyen', 'return_url'));
+        return PaymentReturnUrl::resolve(
+            $input,
+            'payment.adyen.return_url',
+        );
     }
 }

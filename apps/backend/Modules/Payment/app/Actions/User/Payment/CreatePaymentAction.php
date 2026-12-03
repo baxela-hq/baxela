@@ -66,6 +66,11 @@ class CreatePaymentAction
         // Initiated after the row is committed: a gateway outage must not
         // roll the payment back mid-transaction — it stays PENDING and the
         // order expiry handles the rest.
+        //
+        // The return URL's store domain comes from the request's resolved
+        // tenant (TenantContext, read inside the drivers); only the locale
+        // segment travels here. app()->getLocale() is already the request's
+        // preferred language (bootstrap/app.php sets it from Accept-Language).
         $result = $driver->initiate(new PaymentInitiateInput(
             payment_id: $payment->{PaymentSchema::ID},
             order_id: $orderId,
@@ -77,6 +82,7 @@ class CreatePaymentAction
             // §6.6: external effects reuse the same provider key after a
             // claim is reclaimed; the claim token must never appear here.
             idempotency_key: IdempotencyIdentity::providerKey($request, $method),
+            locale: app()->getLocale(),
         ));
 
         if (! is_null($result->transaction_id)) {

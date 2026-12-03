@@ -14,6 +14,7 @@ use Modules\Core\Contracts\Gateways\Payment\PaymentCredentialResolverInterface;
 use Modules\Core\Contracts\Gateways\Payment\RefundableDriver;
 use Modules\Payment\Exceptions\PaymentException;
 use Modules\Payment\Gateways\CheckoutcomClient;
+use Modules\Payment\Gateways\PaymentReturnUrl;
 use Modules\Payment\Schemas\Payment\PaymentStatusEnum;
 use RuntimeException;
 
@@ -43,7 +44,7 @@ class CheckoutcomPaymentDriver implements ConfigurableDriver, RefundableDriver
             // the order currency's decimal places.
             'amount' => $this->minorUnits($input->amount, $input->currency_decimal_places ?? 2),
             'currency' => strtoupper((string) $input->currency),
-            'return_url' => $this->url($input->order_code),
+            'return_url' => $this->url($input),
         ]);
 
         $url = (string) ($link->_links->{'payment-link'}->href ?? '');
@@ -171,8 +172,11 @@ class CheckoutcomPaymentDriver implements ConfigurableDriver, RefundableDriver
         return (int) round($amount * (10 ** $decimalPlaces));
     }
 
-    private function url(?string $orderCode): string
+    private function url(PaymentInitiateInput $input): string
     {
-        return str_replace('{order_code}', (string) $orderCode, (string) $this->configs->credential('checkoutcom', 'return_url'));
+        return PaymentReturnUrl::resolve(
+            $input,
+            'payment.checkoutcom.return_url',
+        );
     }
 }
