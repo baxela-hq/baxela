@@ -5,6 +5,9 @@ use Modules\Auth\Models\User;
 use Modules\Cart\Models\Cart;
 use Modules\Cart\Schemas\Cart\CartSchema;
 use Modules\Cart\Tests\Feature\HelperTrait;
+use Modules\Core\Support\Tenancy\TenantContext;
+use Modules\Tenant\Models\Tenant;
+use Modules\Tenant\Models\TenantDomain;
 
 uses(RefreshDatabase::class);
 uses(HelperTrait::class);
@@ -128,4 +131,78 @@ it('keeps authenticated user carts untouched by guest flows', function () {
 
     expect($userCart->items()->count())->toBe(0)
         ->and($userCart->refresh()->{CartSchema::TOKEN})->toBeNull();
+});
+
+it('gives a guest cart token from one store no access on another store host', function () {
+    config([
+        'core.tenancy.fallback_hosts' => '',
+        'core.tenancy.central_hosts' => 'api.example.test',
+    ]);
+
+    $storeA = Tenant::query()->create([
+        'name' => 'Store A',
+        'slug' => 'store-a',
+        'email' => 'store-a@example.test',
+        'status' => 'active',
+    ]);
+    TenantDomain::query()->create([
+        'tenant_id' => $storeA->id,
+        'domain' => 'shop-a.test',
+        'status' => 'verified',
+        'is_primary' => true,
+        'verified_at' => now(),
+    ]);
+
+    $storeB = Tenant::query()->create([
+        'name' => 'Store B',
+        'slug' => 'store-b',
+        'email' => 'store-b@example.test',
+        'status' => 'active',
+    ]);
+    TenantDomain::query()->create([
+        'tenant_id' => $storeB->id,
+        'domain' => 'shop-b.test',
+        'status' => 'verified',
+        'is_primary' => true,
+        'verified_at' => now(),
+    ]);
+
+    $context = app(TenantContext::class);
+    $variantA = $context->runForTenant((int) $storeA->getKey(), fn () => $this->variantWithStock(10));
+    $variantB = $context->runForTenant((int) $storeB->getKey(), fn () => $this->variantWithStock(10));
+
+    $token = $this->cartToken();
+    $cartUrl = fn (string $host, string $path): string => 'http://'.$host.'/'.$this->baseUrl($path);
+    $headers = ['X-Cart-Token' => $token];
+
+    // Mint the cart on store A's host.
+    $this->postJson($cartUrl('shop-a.test', '/public/cart-items'), [
+        'variant_id' => $variantA->id,
+        'quantity' => 2,
+    ], $headers)->assertOk();
+
+    // The very same token sees nothing on store B's host — no access to A.
+    $this->getJson($cartUrl('shop-b.test', '/public/cart-items'), $headers)
+        ->assertOk()
+        ->assertJsonCount(0, 'data');
+
+    // Adding on B mints a separate B cart for the same token.
+    $this->postJson($cartUrl('shop-b.test', '/public/cart-items'), [
+        'variant_id' => $variantB->id,
+        'quantity' => 1,
+    ], $headers)->assertOk();
+
+    // Each host keeps only its own line; the token never crosses stores.
+    $this->getJson($cartUrl('shop-a.test', '/public/cart-items'), $headers)
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.quantity', 2);
+
+    $this->getJson($cartUrl('shop-b.test', '/public/cart-items'), $headers)
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.quantity', 1);
+
+    expect($context->runForTenant((int) $storeA->getKey(), fn () => Cart::query()->where(CartSchema::TOKEN, $token)->count()))->toBe(1)
+        ->and($context->runForTenant((int) $storeB->getKey(), fn () => Cart::query()->where(CartSchema::TOKEN, $token)->count()))->toBe(1);
 });

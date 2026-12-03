@@ -68,4 +68,14 @@ it('keeps each tenant to its own product, including identical slugs', function (
     $this->getJson($this->onHost('shop-other.test', '/api/v1/catalog/public/products/'.$otherProduct->getKey()))
         ->assertOk()
         ->assertJsonPath('data.id', $otherProduct->getKey());
+
+    // Row 51: the same slug requested on each store's host resolves to that
+    // store's own product, never the other store's.
+    $this->getJson($this->onHost('shop-acme.test', '/api/v1/catalog/public/products/shared-slug'))
+        ->assertOk()
+        ->assertJsonPath('data.id', $acmeProduct->getKey());
+
+    $this->getJson($this->onHost('shop-other.test', '/api/v1/catalog/public/products/shared-slug'))
+        ->assertOk()
+        ->assertJsonPath('data.id', $otherProduct->getKey());
 });

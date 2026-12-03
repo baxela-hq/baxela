@@ -54,6 +54,43 @@ it('honors the forwarded storefront host on public routes and ignores X-Tenant-I
         ->assertJsonPath('tenant_id', (int) $acme->getKey());
 });
 
+it('never trusts X-Forwarded-Host on public or user routes', function () {
+    $acme = $this->createTenant('acme', 'shop-acme.test');
+    $other = $this->createTenant('other', 'shop-other.test');
+
+    // A forged X-Forwarded-Host alone selects nothing: the API host is not
+    // a store domain and there is no fallback, so identification fails
+    // closed instead of switching to the spoofed store.
+    $this->getJson($this->onHost('api.example.test', $this->probeContext()), [
+        'X-Forwarded-Host' => 'shop-other.test',
+    ])
+        ->assertStatus(404)
+        ->assertJsonPath('code', 'core.tenant.not_found')
+        ->assertJsonPath('meta.reason', 'unknown_host');
+
+    // The storefront-forwarded host still wins over X-Forwarded-Host.
+    $this->getJson($this->onHost('api.example.test', $this->probeContext()), [
+        'X-Tenant-Host' => 'shop-acme.test',
+        'X-Forwarded-Host' => 'shop-other.test',
+    ])
+        ->assertStatus(200)
+        ->assertJsonPath('tenant_id', (int) $acme->getKey());
+
+    // The same forgery on a user route cannot switch the resolved store.
+    Route::middleware(['api', 'auth:sanctum'])->name('api.tenant.user.probe.context')
+        ->get('/api/v1/tenant-probe/user-context', fn () => [
+            'tenant_id' => app(TenantContext::class)->tenantId(),
+        ]);
+
+    $this->actingAs($this->plainUser(), 'sanctum')
+        ->getJson($this->onHost('shop-acme.test', '/api/v1/tenant-probe/user-context'), [
+            'X-Tenant-Id' => (string) $other->getKey(),
+            'X-Forwarded-Host' => 'shop-other.test',
+        ])
+        ->assertStatus(200)
+        ->assertJsonPath('tenant_id', (int) $acme->getKey());
+});
+
 it('closes a suspended storefront', function () {
     $this->createTenant('acme', 'shop-acme.test', TenantSchema::STATUS_SUSPENDED);
 
