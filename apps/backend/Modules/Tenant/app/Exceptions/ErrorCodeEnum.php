@@ -26,6 +26,10 @@ enum ErrorCodeEnum: string implements ErrorCodeInterface
 
     case DOMAIN_COOLING_OFF = 'tenant.domain.cooling_off';
 
+    case DOMAIN_VERIFICATION_FAILED = 'tenant.domain.verification_failed';
+
+    case DOMAIN_VERIFICATION_EXPIRED = 'tenant.domain.verification_expired';
+
     case ONBOARDING_LIMIT_REACHED = 'tenant.onboarding.limit_reached';
 
     case ONBOARDING_FAILED = 'tenant.onboarding.failed';

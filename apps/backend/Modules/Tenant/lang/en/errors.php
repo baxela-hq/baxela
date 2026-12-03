@@ -21,6 +21,8 @@ return [
         'in_use' => 'This domain belongs to another store',
         'already_attached' => 'This domain is already attached to the store',
         'cooling_off' => 'This domain was released recently and cannot be attached to another store yet',
+        'verification_failed' => 'The domain could not be verified. Publish the challenge and try again',
+        'verification_expired' => 'The verification challenge expired. Issue a new challenge and try again',
     ],
     'onboarding' => [
         'limit_reached' => 'You already own the maximum number of stores',

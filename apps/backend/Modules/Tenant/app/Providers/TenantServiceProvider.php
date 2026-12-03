@@ -14,15 +14,21 @@ use Modules\Tenant\Actions\Admin\Tenant\DeleteTenantAction;
 use Modules\Tenant\Actions\Admin\Tenant\SetTenantStatusAction;
 use Modules\Tenant\Actions\Admin\Tenant\UpdateTenantAction;
 use Modules\Tenant\Actions\Admin\TenantDomain\AttachTenantDomainAction;
+use Modules\Tenant\Actions\Admin\TenantDomain\IssueDomainChallengeAction;
 use Modules\Tenant\Actions\Admin\TenantDomain\ReleaseTenantDomainAction;
+use Modules\Tenant\Actions\Admin\TenantDomain\VerifyTenantDomainAction;
+use Modules\Tenant\Contracts\DomainVerificationTransport;
 use Modules\Tenant\Gateways\StoreSelectionGateway;
 use Modules\Tenant\Gateways\TenantGateway;
 use Modules\Tenant\Operations\AttachTenantDomainOperation;
 use Modules\Tenant\Operations\CreateTenantOperation;
 use Modules\Tenant\Operations\DeleteTenantOperation;
+use Modules\Tenant\Operations\IssueDomainChallengeOperation;
 use Modules\Tenant\Operations\ReleaseTenantDomainOperation;
 use Modules\Tenant\Operations\SetTenantStatusOperation;
 use Modules\Tenant\Operations\UpdateTenantOperation;
+use Modules\Tenant\Operations\VerifyTenantDomainOperation;
+use Modules\Tenant\Support\CurlDomainVerificationTransport;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -57,6 +63,7 @@ class TenantServiceProvider extends ServiceProvider
         $this->app->bind(TenantGatewayInterface::class, fn ($app) => new TenantGateway($app->environment()));
 
         $this->app->bind(StoreSelectionGatewayInterface::class, StoreSelectionGateway::class);
+        $this->app->bind(DomainVerificationTransport::class, CurlDomainVerificationTransport::class);
 
         $this->app->register(RouteServiceProvider::class);
     }
@@ -78,6 +85,8 @@ class TenantServiceProvider extends ServiceProvider
             DeleteTenantOperation::class => [DeleteTenantAction::class, 'execute'],
             AttachTenantDomainOperation::class => [AttachTenantDomainAction::class, 'execute'],
             ReleaseTenantDomainOperation::class => [ReleaseTenantDomainAction::class, 'execute'],
+            IssueDomainChallengeOperation::class => [IssueDomainChallengeAction::class, 'execute'],
+            VerifyTenantDomainOperation::class => [VerifyTenantDomainAction::class, 'execute'],
         ];
 
         foreach ($operations as $operation => [$handler, $method]) {

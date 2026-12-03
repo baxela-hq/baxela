@@ -59,6 +59,25 @@ trait HelperTrait
         return $tenant;
     }
 
+    /**
+     * A store with one pending (unverified, inert) domain.
+     *
+     * @return array{tenant: Tenant, domain: TenantDomain}
+     */
+    public function pendingDomain(string $slug, string $domain): array
+    {
+        $tenant = $this->createTenant($slug);
+
+        $row = TenantDomain::query()->create([
+            TenantDomainSchema::TENANT_ID => $tenant->getKey(),
+            TenantDomainSchema::DOMAIN => $domain,
+            TenantDomainSchema::STATUS => TenantDomainSchema::STATUS_PENDING,
+            TenantDomainSchema::IS_PRIMARY => true,
+        ]);
+
+        return ['tenant' => $tenant, 'domain' => $row];
+    }
+
     /** An active membership, written the way the seeder and onboarding write it: under the tenant's own context. */
     public function addMembership(User $user, Tenant $tenant, bool $owner = false): TenantMembership
     {

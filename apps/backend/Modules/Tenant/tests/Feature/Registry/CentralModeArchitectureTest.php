@@ -103,7 +103,7 @@ it('registers every platform operation with an existing handler and its Action a
         ARRAY_FILTER_USE_BOTH,
     );
 
-    expect(array_keys($tenantOperations))->toHaveCount(6);
+    expect(array_keys($tenantOperations))->toHaveCount(8);
 
     foreach ($tenantOperations as $operation => $definition) {
         [$handler, $method] = $definition['handler'];

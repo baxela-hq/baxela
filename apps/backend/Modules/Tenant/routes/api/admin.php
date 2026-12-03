@@ -17,8 +17,10 @@ use Modules\Tenant\Http\Controllers\Admin\Tenant\ShowTenantController;
 use Modules\Tenant\Http\Controllers\Admin\Tenant\SuspendTenantController;
 use Modules\Tenant\Http\Controllers\Admin\Tenant\UpdateTenantController;
 use Modules\Tenant\Http\Controllers\Admin\TenantDomain\AttachTenantDomainController;
+use Modules\Tenant\Http\Controllers\Admin\TenantDomain\IssueTenantDomainChallengeController;
 use Modules\Tenant\Http\Controllers\Admin\TenantDomain\ListTenantDomainsController;
 use Modules\Tenant\Http\Controllers\Admin\TenantDomain\ReleaseTenantDomainController;
+use Modules\Tenant\Http\Controllers\Admin\TenantDomain\VerifyTenantDomainController;
 
 /*
  * Platform administration (multi-tenancy §6.5, Category 1). These routes
@@ -39,6 +41,8 @@ Route::middleware(['auth:sanctum', PermissionMiddleware::class])->prefix('admin'
     Route::get('/tenants/{id}/domains', ListTenantDomainsController::class)->name('tenants.domains.list');
     Route::post('/tenants/{id}/domains', AttachTenantDomainController::class)->name('tenants.domains.attach');
     Route::delete('/tenants/{id}/domains/{domainId}', ReleaseTenantDomainController::class)->name('tenants.domains.release');
+    Route::post('/tenants/{id}/domains/{domainId}/challenge', IssueTenantDomainChallengeController::class)->name('tenants.domains.challenge');
+    Route::post('/tenants/{id}/domains/{domainId}/verify', VerifyTenantDomainController::class)->name('tenants.domains.verify');
 
     // Member administration of the ACTIVE store (multi-tenancy §6.5,
     // Category 2): ordinary tenant operations — MODE_TENANT writes guarded
