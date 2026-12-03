@@ -4,12 +4,6 @@
       "title": "لوحة التحكم"
     }
   },
-  "top-nav": {
-    "overview": "نظرة عامة",
-    "customers": "العملاء",
-    "products": "المنتجات",
-    "settings": "الإعدادات"
-  },
   "tabs": {
     "overview": "نظرة عامة",
     "analytics": "التحليلات",

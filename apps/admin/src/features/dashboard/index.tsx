@@ -14,7 +14,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Header } from '@/components/layout/header'
 import { HeaderActions } from '@/components/layout/header-actions'
 import { Main } from '@/components/layout/main'
-import { TopNav } from '@/components/layout/top-nav'
 import { Search } from '@/components/search'
 import { Analytics } from './components/analytics'
 import { Overview } from './components/overview'
@@ -39,38 +38,10 @@ export function Dashboard() {
   const statValue = (node: ReactNode, loading: boolean) =>
     loading ? <Skeleton className='h-8 w-24' /> : node
 
-  const topNav = [
-    {
-      title: t('top-nav.overview'),
-      href: 'dashboard/overview',
-      isActive: true,
-      disabled: false,
-    },
-    {
-      title: t('top-nav.customers'),
-      href: 'dashboard/customers',
-      isActive: false,
-      disabled: true,
-    },
-    {
-      title: t('top-nav.products'),
-      href: 'dashboard/products',
-      isActive: false,
-      disabled: true,
-    },
-    {
-      title: t('top-nav.settings'),
-      href: 'dashboard/settings',
-      isActive: false,
-      disabled: true,
-    },
-  ]
-
   return (
     <>
       {/* ===== Top Heading ===== */}
       <Header>
-        <TopNav links={topNav} />
         <Search />
         <HeaderActions />
       </Header>
