@@ -65,12 +65,6 @@ export const useSidebarData = (): SidebarData => {
             icon: Component,
             items: [
               {
-                title: t('sidebar.members'),
-                url: '/members',
-                icon: Users,
-                permission: 'tenant.admin.memberships.list',
-              },
-              {
                 title: t('sidebar.extensions'),
                 url: '/extensions',
                 icon: Package,
@@ -218,6 +212,11 @@ export const useSidebarData = (): SidebarData => {
               {
                 title: t('sidebar.users'),
                 url: '/user/users',
+              },
+              {
+                title: t('sidebar.members'),
+                url: '/members',
+                permission: 'tenant.admin.memberships.list',
               },
               {
                 title: t('sidebar.roles'),
