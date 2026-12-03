@@ -7,13 +7,15 @@ folded into §6.4; no further architecture revision is required. The architectur
 inventory base are unchanged (full code inventory taken 2026-11-24 on commit `1305e55b`, after
 the PostgreSQL migration). On 2026-11-25 the owner authorized implementation of Phases 2–8 and
 waived the between-phase review gate; each phase is still verified (static analysis and both test
-planes) before the next builds on it. **Progress: Phase 1 landed on 2026-11-25 (its Octane-era
-pieces were withdrawn on 2026-11-26 by the php-fpm revert, rev 6); Phase 2 landed on 2026-11-27;
-Phases 3–8 are not started** —
-the owner stopped the work after Phase 1 and moved the implementation to another agent. The
-branch `feat/multi-tenancy` carries the phase; open Phase-1 verification debts are listed at the
-end of the Implementation Record. Progress and deviations from the plan text
-are logged in the Implementation Record at the end of this document.
+planes) before the next builds on it. **Progress: Phases 1–7 landed (2026-11-25 → 2026-12-03)
+and independently reviewed — Phase 1 landed on 2026-11-25 (its Octane-era pieces were withdrawn
+on 2026-11-26 by the php-fpm revert, rev 6); after Phase 1 the owner moved implementation
+between agents, with each completed phase receiving an independent senior review before
+sign-off. Phase 8 (infra, Bruno, docs, final security gate) is the remaining phase** — its
+handoff brief is `docs/plans/multi-tenancy-phase8-handoff.md`. The branch `feat/multi-tenancy`
+carries the work; open Phase-1 verification debts are listed at the end of the Implementation
+Record. Progress and deviations from the plan text are logged in the Implementation Record at
+the end of this document.
 
 Architecture (unchanged): **single database, `tenant_id` row scoping** · host/subdomain tenant
 resolution · global users + per-tenant memberships · spatie-permission teams keyed by `tenant_id` ·
@@ -3560,3 +3562,32 @@ Store B):
 
 The Phase 7 handoff brief (`multi-tenancy-phase7-handoff.md`) is marked SUPERSEDED at
 sign-off.
+
+**Phase 7 review (2026-12-03, independent audit):** both verification planes reproduced with
+the review's corrections applied (SQLite **1720 passed / 16 skipped** — 7020 assertions;
+PostgreSQL parallel-per-worker **1736 passed / 0 failed** — 7106 assertions; `composer
+analyse` exit 0; Pint clean; admin `lint` 0 errors / 8 pre-existing warnings, `build` —
+the typecheck — success). The domain-verification surface was audited line-by-line:
+`PublicIpResolver` mirrors the Webhooks `UrlGuard` normalize rules (IPv4-mapped collapse,
+zone-strip, `NO_PRIV|NO_RES`), and the filter combination was verified empirically to reject
+loopback, link-local/metadata (169.254.169.254), private, unspecified and mapped ranges; the
+CURL transport pins the pre-resolved public IP via `CURLOPT_RESOLVE` with the hostname
+preserved for SNI/Host, follows no redirects, re-checks the actual peer, and the token
+compares in constant time; an expired challenge throws `VerificationExpiredException` and
+leaves the row pending with no fetch (row 74); the two new operations are registered with
+their actions as the only authorized callers; the extension route names match the
+`super_admin_only_routes` prefixes exactly and the row-62 403/200 test is genuine
+(`auth:sync-permissions` verified create-only — deviation 7 is accurate); `membershipsFor()`'s
+domains addition is additive with selection still keyed on id/slug/name; sending
+`X-Tenant-Id` on platform routes is safe by the §3.2 contract (the header identifies, the
+permission layer authorizes); `resetSession()` clears both stores on sign-out and on either
+401 path; i18n en/fa parity is exact (61/61, 111/111, 52/52 keys). **Three corrections
+landed in review:** (1) the four new pages (`/tenants`, `/tenants/$id`, `/members`,
+`/extensions`) gained the app's standard `beforeLoad` `hasPermission` → `/403` guards —
+direct URL navigation by an unauthorized user previously rendered a broken page instead of
+redirecting (UX-level only; the server always enforced); (2) a stale docblock in
+`tenant.types.ts` contradicted the `domains` field the Batch-5 backend change had added;
+(3) the challenge action's `challenge_url` concatenation with a class constant — correct
+but reading like broken string interpolation — was rewritten with `sprintf`. All seven
+logged deviations were accepted as legitimate; deviation 7 (permission pruning is
+deploy-side) is handed to Phase 8's runbook together with the Phase 6 `return_origin` note.
