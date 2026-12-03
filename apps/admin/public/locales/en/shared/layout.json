@@ -62,8 +62,7 @@
     "webhooks": "Webhooks",
     "stores": "Stores",
     "members": "Members",
-    "extensions": "Extensions",
-    "core": "Core"
+    "extensions": "Extensions"
   },
   "dialog": {
     "sign-out": {

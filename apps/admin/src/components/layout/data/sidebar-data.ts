@@ -1,5 +1,5 @@
 import { hasPermission } from '@/shared/hooks/use-permissions'
-import { ArrowLeftRight, Bell, Boxes, CircleAlert, Cog, Component, CreditCard, Images, Inbox, LayoutDashboard, Menu as MenuIcon, Newspaper, Package, Percent, ScrollText, Settings, ShieldCheck, Store, Ticket as TicketIcon, TicketPercent, Truck, Users, Webhook } from 'lucide-react'
+import { ArrowLeftRight, Bell, Boxes, CircleAlert, Cog, CreditCard, Images, Inbox, LayoutDashboard, Menu as MenuIcon, Newspaper, Package, Percent, ScrollText, Settings, ShieldCheck, Store, Ticket as TicketIcon, TicketPercent, Truck, Users, Webhook } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
 import { useAppTranslation } from '@/hooks/useAppTranslation'
 import { type NavItem, type SidebarData } from '../types'
@@ -61,18 +61,6 @@ export const useSidebarData = (): SidebarData => {
             icon: Bell,
           },
           {
-            title: t('sidebar.core'),
-            icon: Component,
-            items: [
-              {
-                title: t('sidebar.extensions'),
-                url: '/extensions',
-                icon: Package,
-                permission: '*',
-              },
-            ],
-          },
-          {
             title: t('sidebar.system'),
             icon: Cog,
             items: [
@@ -104,6 +92,12 @@ export const useSidebarData = (): SidebarData => {
                 url: '/webhooks',
                 icon: Webhook,
                 permission: 'webhooks.admin.endpoints.list',
+              },
+              {
+                title: t('sidebar.extensions'),
+                url: '/extensions',
+                icon: Package,
+                permission: '*',
               },
             ],
           },
