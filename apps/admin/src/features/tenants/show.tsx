@@ -12,6 +12,7 @@ import {
   TabsTrigger,
 } from '@/components/ui/tabs'
 import { useAppTranslation } from '@/hooks/useAppTranslation'
+import { storefrontUrlForDomain } from '@/shared/lib/storefront-url'
 import { DeleteTenantDialog } from './components/delete-tenant-dialog'
 import { DomainsSection } from './components/domains-section'
 import { TenantFormDialog } from './components/tenant-form-dialog'
@@ -28,6 +29,12 @@ export function TenantShow() {
     Locales.TENANT,
   )
   const { data: tenant, isLoading } = useOneTenant(id)
+
+  const primaryDomain =
+    tenant?.domains?.find((domain) => domain.status === 'verified' && domain.is_primary)
+      ?.domain ??
+    tenant?.domains?.find((domain) => domain.status === 'verified')?.domain ??
+    null
 
   const [formOpen, setFormOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
@@ -56,6 +63,17 @@ export function TenantShow() {
                 </p>
               </div>
               <div className='flex items-center gap-2'>
+                {primaryDomain ? (
+                  <Button asChild variant='outline'>
+                    <a
+                      href={storefrontUrlForDomain(primaryDomain)}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                    >
+                      {tAction('view-storefront')}
+                    </a>
+                  </Button>
+                ) : null}
                 <Button variant='outline' onClick={() => setFormOpen(true)}>
                   {tAction('edit')}
                 </Button>

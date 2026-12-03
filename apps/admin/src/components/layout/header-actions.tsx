@@ -5,6 +5,8 @@ import { ProfileDropdown } from '@/components/profile-dropdown'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { Button } from '@/components/ui/button'
 import { useAppTranslation } from '@/hooks/useAppTranslation'
+import { storefrontUrlForDomain } from '@/shared/lib/storefront-url'
+import { useTenantStore } from '@/stores/tenant-store'
 
 /**
  * The right-side header cluster shared by every page — hoisted here so the
@@ -12,6 +14,7 @@ import { useAppTranslation } from '@/hooks/useAppTranslation'
  */
 export function HeaderActions() {
   const { t } = useAppTranslation('shared/layout')
+  const { activeTenant } = useTenantStore()
 
   return (
     <div className='ms-auto flex items-center space-x-4'>
@@ -22,7 +25,7 @@ export function HeaderActions() {
         asChild
       >
         <a
-          href={import.meta.env.VITE_STORE_FRONT_URL}
+          href={storefrontUrlForDomain(activeTenant?.domains?.[0] ?? null)}
           target='_blank'
           rel='noopener noreferrer'
         >

@@ -49,7 +49,8 @@
       "release": "آزادسازی",
       "back": "بازگشت",
       "challenge": "چالش",
-      "verify": "تأیید"
+      "verify": "تأیید",
+      "view-storefront": "مشاهده فروشگاه"
     },
     "placeholders": {
       "name": "نام فروشگاه",

@@ -10,4 +10,6 @@ export interface TenantMembership {
   id: number
   slug: string
   name: string
+  /** Verified domains, primary first (deep-link source). */
+  domains?: string[]
 }

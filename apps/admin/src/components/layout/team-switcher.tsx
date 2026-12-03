@@ -45,7 +45,12 @@ export function TeamSwitcher() {
     if (tenant.id === active?.id) return
 
     selectTenant(tenant)
-    queryClient.clear()
+
+    // resetQueries (not clear): it refetches every ACTIVE query immediately
+    // with the new X-Tenant-Id, so mounted pages re-render with their own
+    // store's data. clear() destroys the active observers without a refetch
+    // until something else re-renders the page — the stale-render bug.
+    void queryClient.resetQueries()
     void router.invalidate()
   }
 
