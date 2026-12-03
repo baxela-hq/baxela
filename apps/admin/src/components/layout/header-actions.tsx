@@ -3,7 +3,6 @@ import { ConfigDrawer } from '@/components/config-drawer'
 import { NotificationsMenu } from '@/features/notification/components/notifications-menu'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { StoreSwitcherMenu } from '@/components/layout/store-switcher-menu'
-import { ThemeSwitch } from '@/components/theme-switch'
 import { Button } from '@/components/ui/button'
 import { useAppTranslation } from '@/hooks/useAppTranslation'
 import { storefrontUrlForDomain } from '@/shared/lib/storefront-url'
@@ -36,7 +35,6 @@ export function HeaderActions() {
           <span className='sr-only'>{t('toolbar.view-website')}</span>
         </a>
       </Button>
-      <ThemeSwitch />
       <ConfigDrawer />
       <NotificationsMenu />
       <ProfileDropdown />
