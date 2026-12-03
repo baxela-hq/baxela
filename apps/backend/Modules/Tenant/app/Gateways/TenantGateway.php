@@ -105,7 +105,12 @@ class TenantGateway implements TenantGatewayInterface
     }
 
     /**
-     * @return array<int, array{id: int, slug: string, name: string}>
+     * The caller's active memberships, each with the store's verified
+     * domains (primary first) so the admin switcher can build storefront
+     * deep-links without a second round-trip. Tenant selection itself only
+     * reads id/slug/name.
+     *
+     * @return array<int, array{id: int, slug: string, name: string, domains: list<string>}>
      */
     public function membershipsFor(int $userId): array
     {
@@ -114,11 +119,15 @@ class TenantGateway implements TenantGatewayInterface
                 ->whereHas('memberships', fn ($query) => $query
                     ->where(TenantMembershipSchema::USER_ID, $userId)
                     ->where(TenantMembershipSchema::STATUS, TenantMembershipSchema::STATUS_ACTIVE))
+                ->with(['domains' => fn ($query) => $query
+                    ->where(TenantDomainSchema::STATUS, TenantDomainSchema::STATUS_VERIFIED)
+                    ->orderByDesc(TenantDomainSchema::IS_PRIMARY)])
                 ->get()
                 ->map(fn (Tenant $tenant): array => [
                     'id' => (int) $tenant->getKey(),
                     'slug' => (string) $tenant->getAttribute(TenantSchema::SLUG),
                     'name' => (string) $tenant->getAttribute(TenantSchema::NAME),
+                    'domains' => $tenant->domains->pluck(TenantDomainSchema::DOMAIN)->all(),
                 ])
                 ->all(),
         ) ?? [];

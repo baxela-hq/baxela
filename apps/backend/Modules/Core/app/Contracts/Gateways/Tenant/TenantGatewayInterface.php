@@ -37,7 +37,7 @@ interface TenantGatewayInterface
      * The user's active memberships for tenant selection (§3.1) — id and
      * slug only; authorization is never derived from this list.
      *
-     * @return list<array{id: int, slug: string, name: string}>
+     * @return list<array{id: int, slug: string, name: string, domains: list<string>}>
      */
     public function membershipsFor(int $userId): array;
 }
