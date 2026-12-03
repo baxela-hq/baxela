@@ -3306,3 +3306,129 @@ docs/plans/multi-tenancy.md
 ```
 
 </details>
+
+### Phase 6 — Storefront (implementation record)
+
+Landed on `feat/multi-tenancy` in four batches. The storefront now speaks the §7 host
+contract: it forwards the visitor's storefront host as `X-Tenant-Host`, resolves its public
+origin per request, and never forwards `X-Tenant-Id` or trusts `X-Forwarded-Host`.
+`proxy.ts` stays next-intl-only.
+
+**Batch 1 — host forwarding in the API client layer.** `lib/api/client.ts` gained a
+`tenantHost` option and sends `X-Tenant-Host` from an explicit value or
+`window.location.host`; `lib/api/server.ts` forwards the request `Host` alongside the active
+locale. One chokepoint beside `X-Cart-Token`; no `X-Tenant-Id`/`X-Forwarded-Host`.
+
+**Batch 2 — per-host rendering.** `lib/site-url.ts` resolves the origin from the request
+(SSR `headers().host` + `x-forwarded-proto`) or `location.origin` (browser), keeping
+`SITE_URL`/`NEXT_PUBLIC_SITE_URL` only as the no-request fallback. `metadataBase`,
+canonical/alternate URLs, Open Graph images, JSON-LD `@id`s, `robots.txt` and `sitemap.xml`
+all derive from it; the sitemap's catalog/content feed fetches and the active-currency fetch
+carry the tenant host; invoice PDF downloads and Reverb auth send `X-Tenant-Host`. Media keys
+stay relative and are absolutized against the resolved origin.
+
+**Batch 3 — payment return URLs from tenant domains (backend change required).**
+`PaymentInitiateInput` gained `locale` and `return_origin`; a new
+`Modules\Payment\Gateways\PaymentReturnUrl` builds
+`<origin>/<locale>/payment/return?order_code=…[&status=cancel]`, where `<origin>` is the
+request tenant's primary verified domain (first in the tenant snapshot, `is_primary desc`)
+and `<locale>` is the request locale. Every hosted driver (Stripe, PayPal, Adyen,
+NowPayments, Mercado Pago, Checkout.com, Razorpay) resolves through it;
+`CreatePaymentAction` passes `app()->getLocale()`. The handoff expected the backend "needs NO
+changes" — that was not true here, so this landed as `feat(backend/payment): …`.
+
+**Batch 4 — acceptance proofs.** Backend feature tests for rows 14/15/51 and the cross-store
+customer, plus the two-host compose evidence below.
+
+Deviations from the plan text:
+
+1. **Batch 3 touched the backend** (the handoff anticipated this). Return URLs are no longer
+   static env values; they derive from the tenant snapshot. The locale segment comes from
+   `app()->getLocale()` (set from `Accept-Language` in `bootstrap/app.php`), not a new
+   request field.
+2. **Production fails closed; dev/test keep the explicit env URL.** A served store always has
+   a verified domain in production, so a resolved tenant without one throws
+   `payment.process.gateway_unconfigured` instead of redirecting to a hardcoded localhost.
+   Outside production the built-in default tenant has no domain until seeded, so the resolver
+   falls back to the configured URL; this keeps the existing driver/feature tests (which set
+   explicit `https://shop.test/...` values) meaningful.
+3. **`SITE_URL` survives as a fallback constant.** Request-aware code uses
+   `getRequestOrigin()`/`resolveOrigin()`; the constant is used only where there is no request
+   (Playwright/e2e config and the last-resort branch). `lib/seo/urls.ts` exposes
+   `siteUrlSync()` for client/already-resolved contexts because metadata builders are
+   synchronous.
+4. **Seeding choice.** `Modules\Tenant\Database\Seeders\StorefrontHostsSeeder` (idempotent,
+   dev-only, not called by the application or the default `db:seed`) creates
+   `store-a`/`a.localhost` and `store-b`/`b.localhost` verified primary domains. Per-store
+   settings/menus/products for the render proof were seeded through the owning modules'
+   seeders (`SettingDatabaseSeeder`, `MenuDatabaseSeeder`) and the Catalog models under each
+   tenant's context; that demo content is not committed as fixtures.
+5. **Theme has one value.** The storefront registry ships only `default` (`SITE_THEMES`), so
+   per-host theme resolution is proven at the settings layer (`storefront_theme` is
+   store-scoped per host) but there is no second theme to render a visible difference.
+6. **No storefront unit-test runner.** The storefront has Playwright only; the handoff allows
+   curl/HTML asserts. Row 14's storefront half, and the two-host render proof, are HTML
+   asserts recorded here. The backend half is a feature test.
+
+Verification (both planes, final):
+
+- `pnpm --dir apps/storefront lint` — 0 errors, 3 pre-existing warnings
+  (`components/account/address-manager.tsx`, `components/ui/logo.tsx`), untouched.
+- `pnpm --dir apps/storefront build` — success (standalone output; `/[locale]/*`,
+  `/robots.txt`, `/sitemap.xml` dynamic).
+- `pnpm --dir apps/storefront exec tsc --noEmit` — clean.
+- `docker compose exec -T app nice -n 10 composer analyse` — OK, no errors.
+- SQLite plane (`sh scripts/test.sh`) — **1711 passed, 16 skipped (6948 assertions), 0
+  failed**.
+- PostgreSQL plane (`php scripts/test-pg.php 4`) — **1730 passed (7060 assertions), 0
+  failed**.
+
+New acceptance tests:
+
+- `Modules/Tenant/tests/Feature/Isolation/ResolveTenantTest.php` — "never trusts
+  X-Forwarded-Host on public or user routes" (row 14): a forged `X-Forwarded-Host` alone
+  fails closed; `X-Tenant-Host` still wins; on a user route `X-Tenant-Id` +
+  `X-Forwarded-Host` cannot switch the resolved store.
+- `Modules/Cart/tests/Feature/Public/GuestCartTest.php` — "gives a guest cart token from one
+  store no access on another store host" (row 15): a token minted on A sees an empty cart on
+  B and mints a separate B cart; neither host exposes the other's line.
+- `Modules/Catalog/tests/Feature/Tenancy/ProductTenantIsolationTest.php` — the same slug
+  `shared-slug` resolves to each store's own product over HTTP (row 51).
+- `Modules/Cart/tests/Feature/User/UserCartTenantIsolationTest.php` — one global customer's
+  carts stay per-store (Batch 4.5); order snapshots/global address book are already covered
+  by `OrderAddressTenantScopeTest`.
+- `Modules/Payment/tests/Feature/PaymentReturnUrlTest.php` — return URL from the tenant's
+  primary verified domain + locale, cancel status, explicit-origin override, and the
+  no-tenant env fallback (Batch 3).
+
+Compose evidence (dev stack, `store-a`/`store-b` seeded):
+
+API, `X-Tenant-Host` A vs B:
+
+```text
+settings A: website_title "Store A - Alpha", announcement_text "Store A ships free over $50"
+settings B: website_title "Store B - Bravo", announcement_text "Store B members save 10%"
+products A: GET /catalog/public/products/shared-slug -> id 8 "Store A Product"
+products B: GET /catalog/public/products/shared-slug -> id 9 "Store B Product"
+menu header A: menu id 1, links from id 1;  menu header B: menu id 3, links from id 35
+```
+
+SSR HTML, `Host: a.localhost:3000` vs `b.localhost:3000`:
+
+```text
+/en (A): <title>Store A - Alpha … "Store A ships free over $50" … "Store A Product"
+/en (B): <title>Store B - Bravo … "Store B members save 10%" … "Store B Product"
+/en/products/shared-slug (A): <title>Store A Product … "Store A exclusive product"
+/en/products/shared-slug (B): <title>Store B Product … "Store B exclusive product"
+robots (A): Sitemap: http://a.localhost:3000/sitemap.xml
+robots (B): Sitemap: http://b.localhost:3000/sitemap.xml
+sitemap (B): <loc>http://b.localhost:3000/en</loc>
+```
+
+Host-spoofing, storefront half: `Host: a.localhost:3000` + `X-Forwarded-Host: b.localhost`
+on `/en` still renders `<title>Store A - Alpha` and "Store A ships free over $50" — the SSR
+origin comes from the request `Host`, and the client always sends
+`location.host`/`headers().host`.
+
+The Phase 6 handoff brief (`multi-tenancy-phase6-handoff.md`) is marked SUPERSEDED at
+sign-off.

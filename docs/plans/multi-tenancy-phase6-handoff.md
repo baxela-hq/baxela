@@ -1,5 +1,13 @@
 # Multi-Tenancy Phase 6 — Handoff to the implementing agent
 
+> **SUPERSEDED (2026-12-03).** Phase 6 is complete: all batches below landed and were
+> verified (storefront lint/build/tsc clean; SQLite 1711 passed / 16 skipped; PostgreSQL
+> parallel-per-worker 1730 passed; `composer analyse` exit 0). The finished-phase record —
+> batches, six deviations, two-host compose evidence — lives in
+> `docs/plans/multi-tenancy.md` (Implementation Record, Phase 6). This document remains only
+> as the historical brief — do NOT execute the "What you build, in order" section below; it
+> is done. Phase 7 (admin panel) is next.
+
 You are implementing **Phase 6 (Storefront)** of `docs/plans/multi-tenancy.md` (§8 Phase 6)
 on branch `feat/multi-tenancy`. Phases 1–5 are done, verified and pushed (HEAD at this
 brief: `308bd1f6`). The backend is fully tenant-aware — Phase 6 teaches the Next.js
