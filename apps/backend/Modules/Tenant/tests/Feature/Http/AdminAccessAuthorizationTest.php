@@ -129,3 +129,26 @@ it('keeps the super-admin bypass working whatever the permission team is (§5)',
     $this->getJson(storeUrl(), ['X-Tenant-Id' => (string) $storeA->getKey()])
         ->assertOk();
 });
+
+it('reserves extension management for the platform super-admin (row 62)', function () {
+    $store = $this->createTenant('acme', 'shop-acme.test');
+
+    $member = User::factory()->active()->create();
+    $this->addMembership($member, $store);
+
+    $access = app(AccessGatewayInterface::class);
+    $ownerRoleId = $access->seedTenantRoles((int) $store->getKey());
+    $access->assignTenantRole((int) $member->getKey(), (int) $store->getKey(), $ownerRoleId);
+
+    // A store owner holds the module wildcards, but extension routes carry
+    // no permission row at all (super_admin_only_routes) — so the store
+    // admin can never reach the marketplace.
+    $this->actingAs($member, 'sanctum');
+    $this->getJson('api/v1/core/admin/extensions', ['X-Tenant-Id' => (string) $store->getKey()])
+        ->assertStatus(403);
+
+    // The platform super-admin passes the same route.
+    $this->actingAs($this->superAdminUser(), 'sanctum');
+    $this->getJson('api/v1/core/admin/extensions', ['X-Tenant-Id' => (string) $store->getKey()])
+        ->assertOk();
+});

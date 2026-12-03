@@ -98,6 +98,9 @@ return [
             // Covers tenants.* and tenants.domains.*; memberships.* is a
             // Category-2 tenant operation and carries permission rows.
             'api.tenant.admin.tenants.',
+            // Extension install/enable/disable is platform-wide (P3):
+            // store admins must never reach the marketplace (row 62).
+            'api.core.admin.extensions.',
         ],
 
         'domain' => [
