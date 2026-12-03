@@ -7,6 +7,7 @@ import { useAuth } from "@/context/auth-context";
 import { useCart } from "@/context/cart-context";
 import { useCurrency } from "@/context/currency-context";
 import { api, ApiError } from "@/lib/api/client";
+import { mediaUrl } from "@/lib/media-url";
 import type {
   ApiAddress,
   ApiAppliedCoupon,
@@ -746,7 +747,7 @@ export default function CheckoutPage() {
                       // so this is a plain img rather than next/image.
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={item.image_url}
+                        src={mediaUrl(item.image_url)}
                         alt=""
                         loading="lazy"
                         className="size-16 shrink-0 rounded-default border border-border object-cover"

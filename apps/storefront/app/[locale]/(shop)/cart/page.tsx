@@ -6,6 +6,7 @@ import { useAuth } from "@/context/auth-context";
 import { useCart } from "@/context/cart-context";
 import { useCurrency } from "@/context/currency-context";
 import { ApiError } from "@/lib/api/client";
+import { mediaUrl } from "@/lib/media-url";
 import type { ApiCartItem } from "@/lib/api/types";
 import { Button } from "@/components/ui/button";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
@@ -151,7 +152,7 @@ export default function CartPage() {
                         // so this is a plain img rather than next/image.
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
-                          src={item.image_url}
+                          src={mediaUrl(item.image_url)}
                           alt=""
                           loading="lazy"
                           className="block size-full object-cover"

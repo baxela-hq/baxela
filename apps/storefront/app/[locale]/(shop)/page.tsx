@@ -6,6 +6,7 @@ import ProductCard from "@/components/product-card";
 import PostCard from "@/components/blog/post-card";
 import { NewsletterForm } from "@/components/newsletter-form";
 import { fetchSettings } from "@/lib/api/site";
+import { mediaUrl } from "@/lib/media-url";
 import { serverApiGet } from "@/lib/api/server";
 import type {
   ApiBrand,
@@ -156,7 +157,7 @@ export default async function HomePage() {
                       // need remotePatterns for every storage host, so use a plain img.
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={category.image_url}
+                        src={mediaUrl(category.image_url)}
                         alt={category.title ?? ""}
                         className="size-full object-cover"
                         loading="lazy"
@@ -206,7 +207,7 @@ export default async function HomePage() {
                       // object-contain (not cover): logos must never crop.
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={brand.image_url}
+                        src={mediaUrl(brand.image_url)}
                         alt={brand.title ?? ""}
                         className="size-full object-contain p-5"
                         loading="lazy"

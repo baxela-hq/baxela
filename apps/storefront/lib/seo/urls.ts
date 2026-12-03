@@ -3,6 +3,7 @@
 // deployment on many hosts, so callers pass the resolved per-request origin.
 
 import { routing } from "@/i18n/routing";
+import { mediaUrl } from "@/lib/media-url";
 import { getClientOrigin, getRequestOrigin, resolveOrigin } from "@/lib/site-url";
 
 export type Locale = (typeof routing.locales)[number];
@@ -39,16 +40,10 @@ export function siteUrlSync(origin?: string | null): string {
   return resolveOrigin();
 }
 
-/** Make a media/API URL absolute against the storefront origin. */
+/** Make a media/API URL absolute (see lib/media-url for the rules). */
 export function absoluteAssetUrl(
   url: string | null | undefined,
   origin?: string | null,
 ): string | undefined {
-  if (!url) {
-    return undefined;
-  }
-  if (/^https?:\/\//.test(url)) {
-    return url;
-  }
-  return `${resolveOrigin(origin)}${url.startsWith("/") ? "" : "/"}${url}`;
+  return mediaUrl(url, origin);
 }

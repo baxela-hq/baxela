@@ -4,6 +4,7 @@ import { serverApiGet } from "@/lib/api/server";
 import type { ApiBrand, Paginated } from "@/lib/api/types";
 import { Link } from "@/i18n/navigation";
 import { pageSeo } from "@/lib/seo/metadata";
+import { mediaUrl } from "@/lib/media-url";
 import { getRequestOrigin } from "@/lib/site-url";
 import type { Locale } from "@/lib/seo/urls";
 
@@ -81,7 +82,7 @@ export default async function BrandsPage() {
                   {brand.image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={brand.image_url}
+                      src={mediaUrl(brand.image_url)}
                       alt={brand.title ?? ""}
                       className="h-16 w-auto max-w-full object-contain"
                     />

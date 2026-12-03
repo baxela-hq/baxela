@@ -6,6 +6,7 @@ import { useCurrency } from "@/context/currency-context";
 import { useCart } from "@/context/cart-context";
 import { ShoppingCartIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
+import { mediaUrl } from "@/lib/media-url";
 
 /**
  * Header cart entry: an icon link with a total-quantity badge and a pure-CSS
@@ -68,7 +69,7 @@ export function CartMenu() {
                           // so this is a plain img rather than next/image.
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
-                            src={item.image_url}
+                            src={mediaUrl(item.image_url)}
                             alt=""
                             loading="lazy"
                             className="block size-full object-cover"
