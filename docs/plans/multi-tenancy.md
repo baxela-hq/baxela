@@ -3447,3 +3447,22 @@ origin comes from the request `Host`, and the client always sends
 
 The Phase 6 handoff brief (`multi-tenancy-phase6-handoff.md`) is marked SUPERSEDED at
 sign-off.
+
+**Phase 6 review (2026-12-03, independent audit):** both verification planes reproduced
+(SQLite parallel 1714 passed / 16 skipped; PostgreSQL parallel-per-worker 1730 passed /
+0 failed; `composer analyse` exit 0; storefront `tsc` clean, `lint` 0 errors / 3
+pre-existing warnings, `build` success with every route dynamic). The host contract is
+conformed to at every fetch site: the browser sends `location.host`, SSR sends the
+request `Host`, `X-Tenant-Id`/`X-Forwarded-Host` are never forwarded, `proxy.ts` is
+untouched, and `site-url.ts` explicitly rejects `X-Forwarded-Host` for origin
+resolution. `PaymentReturnUrl` fails closed in production, resolves the tenant's primary
+verified domain first (`domains[0]`, ordered `is_primary desc`), sanitizes the locale
+segment, and is wired into all seven hosted drivers. Rows 14/15/51 and the cross-store
+customer proof exist as real backend feature tests. **No code corrections were
+required.** One accepted trade-off documented for Phase 8's security-gate review:
+`PaymentInitiateInput::return_origin` is client-supplied and only scheme/host-parsed —
+it is not mapped from any HTTP request today (internal callers/tests only), but if it is
+ever exposed it should be constrained to the resolved tenant's verified domains. The
+storefront-facing half of row 41 (limiter isolation via `X-Tenant-Host`) is covered by
+`Modules/Contact/tests/Feature/TenantRateLimitTest.php`.
+
