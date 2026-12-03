@@ -1,7 +1,8 @@
 # Multi-Tenancy Implementation Plan (rev 4.10 — architecture approved)
 
 Status: **architecture approved by the external review (9.7/10, eighth round); implementation
-in progress.** The review approved rev 4.10's architecture and carried one implementation-contract
+complete — Phases 1–8 landed 2026-11-25 → 2026-12-03 and independently reviewed.** The
+review approved rev 4.10's architecture and carried one implementation-contract
 clarification — reference detachment follows the same generation-first lock ordering — which is
 folded into §6.4; no further architecture revision is required. The architecture and the rev 4.2
 inventory base are unchanged (full code inventory taken 2026-11-24 on commit `1305e55b`, after
@@ -3658,3 +3659,33 @@ Fresh-clone bootstrap: `docker compose up -d` + `TenantDatabaseSeeder` serves th
 default-tenant storefront and admin with no tenant configuration (the built-in default tenant
 covers a never-seeded non-production install; production must seed). No code change was
 needed for the acceptance.
+
+**Phase 8 review (2026-12-03, independent audit — closes the plan):** every verification
+number reproduced (security gate alone **11 passed / 52 assertions**; `composer analyse`
+exit 0; SQLite **1731 passed / 16 skipped** — 7072 assertions; PostgreSQL
+parallel-per-worker **1747 passed / 0 failed** — 7158 assertions, exit 0 re-verified with a
+full-capture run). The gate was audited test-by-test: the probe routes ride the real `api`
+middleware stack (no stack bypass), `productionLikeTenancy()` genuinely empties the fallback
+list, the forged-header/suspended/revoked/machine vectors are asserted on real endpoints, and
+both carried review items are locked as regressions — the `return_origin` HTTP-surface scan
+and the fresh-sync extension-permission no-row rule. The two first-run gate findings were
+confirmed as fixture bugs (address-factory `user_id` collision; `actingAs` guard pollution)
+with no product code changed. All three deviations were accepted: row 55 stays proven in
+`SearchTenantIsolationTest.php` (rows 55–57 all present, the store filter as first conjunct),
+`Local.bru` is genuinely gitignored with the presets living only in the local file, and the
+gate-findings deviation is accurate as logged. The runbook's permission-prune SQL deletes
+the pivot rows before the permission rows (correct FK order); the AGENTS tenancy section
+matches the behavior verified across Phases 1–7; the roadmap cross-reference claims no gap
+closures; the module graph was regenerated under the required commit message. **One
+correction landed in review:** the status header's opening phrase still read "implementation
+in progress" beneath a Progress sentence that said complete — it now reads implementation
+complete (Phases 1–8, 2026-11-25 → 2026-12-03, each phase independently reviewed).
+
+---
+
+**The multi-tenancy plan is implementation complete.** All eight phases landed on
+`feat/multi-tenancy`, each verified on both test planes and independently reviewed before
+sign-off. The recorded follow-ups live where they belong: the Meilisearch e2e assertions
+(the gate's row-55 scope note), the deferred member role-assignment UI (Phase 7 deviation 4),
+the domain-verification DNS-alternate (Phase 7 deviation 5), and the Phase 6 `return_origin`
+constraint — to be applied if that DTO field is ever mapped from HTTP.
