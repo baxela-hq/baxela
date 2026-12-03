@@ -44,6 +44,41 @@ The framework boots per request:
 - Ops (pool sizing, timeout coordination, healthchecks) live in
   `infrastructure/docker/develop/README.md` and `infrastructure/docker/production/README.md`.
 
+## Multi-Tenancy
+
+The platform is multi-tenant by default. `docs/plans/multi-tenancy.md` is the authoritative
+plan; this section is the day-to-day rule set.
+
+- **Store-owned models use `TenantScopedTrait`.** Add it only to a model backed by a
+  store-owned table (§4.4's classification is the source of truth). The trait registers the
+  fail-closed global scope (reads filter by the request tenant, writes stamp `tenant_id`,
+  `MODE_INACTIVE` throws) and makes `tenant_id` immutable. Installation-level tables never
+  get it.
+- **Global / installation-level tables** (no tenant scope): `auth_users` and the
+  auth/permission pivots; the Tenant module's metadata (`tenant_tenants`, `tenant_domains`,
+  `tenant_memberships`, `tenant_languages`, `tenant_currencies`); Core reference data
+  (`core_countries`, `core_currencies`, `core_languages`, `core_regions`,
+  `core_extensions`, `core_idempotency_keys`, `core_transfer_locks`); the platform-tier rows
+  of `setting_settings` (`tenant_id` NULL); Laravel infrastructure (`migrations`, `cache`,
+  `cache_locks`, `sessions`, `password_reset_tokens`, `personal_access_tokens`, `jobs`,
+  `job_batches`, `failed_jobs`). A new table must be classified in §4.4 before it ships.
+- **`CentralOperations` is the only MODE_CENTRAL entry.** Register the exact final operation
+  class in the registry with its handler and its single authorized caller, and pass a
+  mandatory reason. Never call `TenantContext::central()` or write store-owned rows in
+  central mode. Platform operations are super-admin routes; store operations (membership
+  management) run in ordinary tenant mode.
+- **Composite foreign keys between store-owned tables in one module carry `tenant_id`**
+  (§4.3), so a cross-tenant parent/child insert is rejected by the database, not just the
+  scope.
+- **Raw query-builder chains on store-owned tables must be allowlisted** through
+  `TenantQueryScope` (writes through `TenantWriteStamp::tenantIdForWrite()`); the query-site
+  architecture test fails an unregistered chain. Prefer Eloquent with the trait.
+- **Console commands declare a run mode** in `core.tenancy.command_modes` (§6.7.2); an
+  undeclared command fails the architecture test.
+- **Host contract (§7):** public/user routes may receive `X-Tenant-Host` (the storefront
+  host); admin routes select a store with `X-Tenant-Id` only, membership-enforced. Never
+  trust `X-Forwarded-Host`; never send `X-Tenant-Id` from a storefront.
+
 ## Repository Layout
 
 ```
