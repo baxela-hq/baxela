@@ -1,0 +1,12 @@
+meta {
+  name: Domain
+  seq: 2
+}
+
+auth {
+  mode: inherit
+}
+
+docs {
+  Domain lifecycle (§9.7): attach (pending) → challenge (one-time token, 48h) → verify (HTTPS /.well-known/baxela-verification.txt) → release (cooling-off).
+}

@@ -1,0 +1,36 @@
+meta {
+  name: Invite
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/tenant/admin/memberships
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  X-Tenant-Id: {{tenantId}}
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "email": "member@example.test"
+  }
+}
+
+docs {
+  Invites by email (creates an invited membership).
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

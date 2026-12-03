@@ -1,0 +1,28 @@
+meta {
+  name: Remove
+  type: http
+  seq: 7
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/tenant/admin/memberships/{{membershipId}}
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  X-Tenant-Id: {{tenantId}}
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+docs {
+  Removes the membership; the last active owner cannot be removed.
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

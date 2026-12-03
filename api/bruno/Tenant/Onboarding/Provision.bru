@@ -1,0 +1,36 @@
+meta {
+  name: Provision
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/onboarding/tenants
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Store C",
+    "slug": "store-c"
+  }
+}
+
+docs {
+  Tenant-neutral onboarding audience (§6.5 Category 3) — deliberately NO X-Tenant-Id. Requires an authenticated global user; the creator becomes the owner. Quota: TENANCY_MAX_TENANTS_PER_USER.
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

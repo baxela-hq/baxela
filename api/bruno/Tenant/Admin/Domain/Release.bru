@@ -1,0 +1,28 @@
+meta {
+  name: Release
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/tenant/admin/tenants/{{tenantAId}}/domains/{{domainId}}
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  X-Tenant-Id: {{tenantId}}
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+docs {
+  Releases the domain and starts the cooling-off window (7 days default).
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

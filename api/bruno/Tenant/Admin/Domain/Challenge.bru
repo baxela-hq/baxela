@@ -1,0 +1,34 @@
+meta {
+  name: Challenge
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/tenant/admin/tenants/{{tenantAId}}/domains/{{domainId}}/challenge
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  X-Tenant-Id: {{tenantId}}
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {}
+}
+
+docs {
+  Issues a one-time token (returned once) with a 48h TTL. Publish it at https://{domain}/.well-known/baxela-verification.txt.
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

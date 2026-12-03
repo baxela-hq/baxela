@@ -1,0 +1,34 @@
+meta {
+  name: TransferOwnership
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/tenant/admin/memberships/{{membershipId}}/transfer-ownership
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  X-Tenant-Id: {{tenantId}}
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {}
+}
+
+docs {
+  Atomic ownership transfer; the target must be an active member.
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
