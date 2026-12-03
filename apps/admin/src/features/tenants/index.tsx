@@ -59,7 +59,7 @@ export function TenantsList() {
             <h1 className='text-2xl font-bold tracking-tight'>
               {tPageTitle('index')}
             </h1>
-            <p className='text-sm text-muted-foreground'>{tPageTitle('index')}</p>
+            <p className='text-muted-foreground'>{tPageTitle('index')}</p>
           </div>
           <Button onClick={openCreate}>{tAction('create')}</Button>
         </div>

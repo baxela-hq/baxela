@@ -86,7 +86,7 @@ export function TenantMembers() {
             <h1 className='text-2xl font-bold tracking-tight'>
               {tPageTitle('members')}
             </h1>
-            <p className='text-sm text-muted-foreground'>{t('subtitle')}</p>
+            <p className='text-muted-foreground'>{tPageTitle('subtitle')}</p>
           </div>
           {canManage ? (
             <Button onClick={() => setInviteOpen(true)}>

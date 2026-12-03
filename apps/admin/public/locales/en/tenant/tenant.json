@@ -9,7 +9,8 @@
     "index": "Stores",
     "create": "Create store",
     "show": "Store",
-    "members": "Members"
+    "members": "Members",
+    "subtitle": "Invite, suspend and manage the members of this store"
   },
   "form": {
     "labels": {
