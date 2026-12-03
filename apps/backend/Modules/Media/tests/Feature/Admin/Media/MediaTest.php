@@ -216,7 +216,29 @@ it('uploads media to root without a folder_id', function () {
     ]);
 });
 
+it('returns the published path for an upload, never the staging intermediate', function () {
+
+    Storage::fake('public');
+
+    $user = $this->adminUser();
+    $this->actingAs($user);
+
+    $response = $this->withHeaders(['Accept' => 'application/json'])->post($this->baseUrl('/media'), [
+        MediaSchema::REQ_FILE => UploadedFile::fake()->image('photo.jpg'),
+    ]);
+
+    $response->assertCreated();
+
+    // The synchronous publication must finalize this upload's own outbox row;
+    // a `.staging/…` path here means the resource would expose a URL that is
+    // never served (the original regression).
+    expect((string) $response->json('data.path'))->not->toContain('.staging')
+        ->and((string) $response->json('data.url'))->not->toContain('.staging');
+});
+
 it('uploads a csv file', function () {
+
+    Storage::fake('public');
 
     $user = $this->adminUser();
     $this->actingAs($user);

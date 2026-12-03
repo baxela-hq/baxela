@@ -18,6 +18,7 @@ use Modules\Media\Schemas\Media\MediaSchema;
 use Modules\Media\Schemas\MediaOutbox\MediaOutboxSchema;
 use Modules\Media\Support\MediaObjectKey;
 use Modules\Media\Support\MediaPublicationProcessor;
+use RuntimeException;
 use Throwable;
 
 class CreateMediaAction extends AbstractMediaAction
@@ -52,9 +53,20 @@ class CreateMediaAction extends AbstractMediaAction
             $tenantId = TenantWriteStamp::tenantIdForWrite();
 
             // Same-filesystem staging sibling (the publication's atomic
-            // rename locality); the sweep cleans abandoned staging.
-            $stagingPath = '.staging/media/'.Str::uuid()->toString().'.'.$extension;
-            Storage::disk($disk)->put($stagingPath, $contents);
+            // rename locality); the sweep cleans abandoned staging. The
+            // public disk is configured with `throw => false`, so an
+            // unwritable staging directory would otherwise fail silently and
+            // commit a media row pointing at bytes that were never written —
+            // the row would then keep this `.staging` path forever (the
+            // publication hash-check fails and the resource exposes a broken
+            // URL). Verify the write actually persisted; fail closed if not.
+            $stagingDir = '.staging/media';
+            Storage::disk($disk)->makeDirectory($stagingDir);
+            $stagingPath = $stagingDir.'/'.Str::uuid()->toString().'.'.$extension;
+
+            if (! Storage::disk($disk)->put($stagingPath, $contents)) {
+                throw new RuntimeException('media_staging_write_failed');
+            }
 
             $finalKey = MediaObjectKey::build($tenantId, $hash, $extension);
 
@@ -72,7 +84,7 @@ class CreateMediaAction extends AbstractMediaAction
                 MediaSchema::SIZE => $file->getSize(),
             ]);
 
-            DB::table(MediaOutboxSchema::TABLE)->insert([
+            $outboxId = DB::table(MediaOutboxSchema::TABLE)->insertGetId([
                 TenantColumn::TENANT_ID => $tenantId,
                 MediaOutboxSchema::MEDIA_ID => $record->getKey(),
                 MediaOutboxSchema::EXPECTED_HASH => $hash,
@@ -88,10 +100,14 @@ class CreateMediaAction extends AbstractMediaAction
             throw new CreationFailedException(previous: $t);
         }
 
-        // Latency optimization only — the outbox row is the durability;
-        // the scheduled processor is the recovery path (crash-window safe).
+        // Publish THIS entry synchronously so the returned resource carries the
+        // final key, never the `.staging` intermediate. `process()` would claim
+        // the oldest pending row instead — under a backlog (a failed or
+        // deferred earlier upload) that would leave the fresh upload staged,
+        // and its response would expose a broken `.staging` URL. The outbox row
+        // is still the durability; the scheduled processor is the recovery path.
         try {
-            app(MediaPublicationProcessor::class)->process(1);
+            app(MediaPublicationProcessor::class)->processEntry($outboxId);
         } catch (Throwable) {
             // Never fail the creation for a deferred publication.
         }
