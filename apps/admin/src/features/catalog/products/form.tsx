@@ -26,7 +26,8 @@ import { TiptapEditor } from '@/components/tiptap/tiptap-editor';
 import { SerpPreview } from '@/components/serp-preview';
 import { cn } from '@/lib/utils';
 import { MediaPickerDialog } from '@/features/media/components/media-picker-dialog';
-import { type MediaItem, getMediaUrl } from '@/features/media/data/schema';
+import { type MediaItem, getMediaReference } from '@/features/media/data/schema';
+import { resolveMediaUrl } from '@/shared/lib/media-url';
 import { FeatureRoutes, Locales } from './data/routes';
 import { fetchOneProduct } from './api/products.api';
 import { useCategoryTree } from '@/features/catalog/categories/hooks/use-categories';
@@ -188,7 +189,7 @@ export function ProductForm() {
         position: nextPosition + index + 1,
         collection: IMAGE_COLLECTION,
         media_id: item.id,
-        url: getMediaUrl(item) ?? '',
+        url: getMediaReference(item),
       }));
     if (additions.length > 0) appendImages(additions);
   };
@@ -317,7 +318,7 @@ export function ProductForm() {
                 >
                   {field.value ? (
                     <img
-                      src={field.value.url}
+                      src={resolveMediaUrl(field.value.url)}
                       alt={field.value.url.split('/').pop() ?? ''}
                       className="h-full w-full object-cover"
                     />
@@ -771,7 +772,7 @@ export function ProductForm() {
                     if (variantPickerIndex === null) return
                     form.setValue(`variants.${variantPickerIndex}.image`, {
                       media_id: item.id,
-                      url: getMediaUrl(item) ?? '',
+                      url: getMediaReference(item),
                     })
                     setVariantPickerIndex(null)
                   }}
@@ -800,7 +801,11 @@ export function ProductForm() {
                           <div key={image.id} className="space-y-1.5">
                             <button
                               type="button"
-                              onClick={() => setPreviewImage(image.url)}
+                              onClick={() =>
+                                setPreviewImage(
+                                  resolveMediaUrl(image.url) ?? null
+                                )
+                              }
                               title={tLabel('image_preview')}
                               aria-label={tLabel('image_preview')}
                               className={cn(
@@ -811,7 +816,7 @@ export function ProductForm() {
                               )}
                             >
                               <img
-                                src={image.url}
+                                src={resolveMediaUrl(image.url)}
                                 alt={image.url.split('/').pop() ?? ''}
                                 className="h-full w-full object-cover"
                               />

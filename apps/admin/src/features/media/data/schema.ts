@@ -112,6 +112,16 @@ export function getMediaUrl(item: MediaItem): string | null {
   return item.url ?? item.path ?? null
 }
 
+/**
+ * The host-independent storage key to persist on a catalog row
+ * (multi-tenancy §6.4): the media resource exposes the key as `path` and a
+ * rendered absolute `url`. Store the key, not the URL, so rows stay portable
+ * across hosts — resolve it for display with `resolveMediaUrl`.
+ */
+export function getMediaReference(item: MediaItem): string {
+  return item.path ?? item.url ?? ''
+}
+
 /** The thumb variant when generated, else the original URL. */
 export function getMediaThumbUrl(item: MediaItem): string | null {
   return item.variants?.thumb?.url ?? getMediaUrl(item)

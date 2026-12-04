@@ -10,7 +10,8 @@ import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHe
 import { Textarea } from '@/components/ui/textarea.tsx';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { MediaPickerDialog } from '@/features/media/components/media-picker-dialog';
-import { type MediaItem, getMediaUrl } from '@/features/media/data/schema';
+import { type MediaItem, getMediaReference } from '@/features/media/data/schema';
+import { resolveMediaUrl } from '@/shared/lib/media-url';
 import { Locales } from '../data/routes'
 import {
   formSchema,
@@ -64,7 +65,7 @@ export function MutateDrawer({
 
   const handleSelectImage = (item: MediaItem) => {
     form.setValue('image_media_id', item.id, { shouldDirty: true })
-    form.setValue('image_url', getMediaUrl(item), { shouldDirty: true })
+    form.setValue('image_url', getMediaReference(item), { shouldDirty: true })
   }
 
   const handleRemoveImage = () => {
@@ -149,7 +150,7 @@ export function MutateDrawer({
                       <div className='space-y-1.5'>
                         <div className='h-32 w-32 overflow-hidden rounded-md border'>
                           <img
-                            src={field.value}
+                            src={resolveMediaUrl(field.value)}
                             alt={field.value.split('/').pop() ?? ''}
                             className='h-full w-full object-cover'
                           />
