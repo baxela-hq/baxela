@@ -102,5 +102,12 @@
   "actions": {
     "title": "عملیات",
     "cancel": "لغو"
+  },
+  "slug": {
+    "edit": "ویرایش نامک",
+    "locked": "نامک قفل شده است چون این محتوا منتشر شده است.",
+    "published-warning-title": "تغییر نامک منتشرشده؟",
+    "published-warning-description": "این محتوا عمومی است. تغییر نامک باعث شکستن پیوندهای موجود به نشانی قبلی می‌شود.",
+    "published-warning-confirm": "تغییر نامک"
   }
 }

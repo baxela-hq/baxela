@@ -24,6 +24,7 @@ import { Main } from '@/components/layout/main';
 import { Search } from '@/components/search';
 import { TiptapEditor } from '@/components/tiptap/tiptap-editor';
 import { SerpPreview } from '@/components/serp-preview';
+import { SlugField } from '@/components/shared/slug-field';
 import { cn } from '@/lib/utils';
 import { MediaPickerDialog } from '@/features/media/components/media-picker-dialog';
 import { type MediaItem, getMediaReference } from '@/features/media/data/schema';
@@ -102,6 +103,7 @@ export function ProductForm() {
 
   const watchedType = form.watch('type');
   const watchedTranslations = form.watch('translations');
+  const watchedIsPublished = form.watch('is_published');
   const hasTitle = watchedTranslations?.some((t) => t.title?.trim().length > 0) ?? false;
   const availableOptions = options.filter((o) => !matrix.some((m) => m.option.id === o.id));
   const currency = getDefaultCurrency();
@@ -176,6 +178,7 @@ export function ProductForm() {
     if (field.startsWith('attribute_values')) return 'attributes';
     if (field === 'shipping' || field.startsWith('shipping')) return 'shipping';
     if (field === 'seo' || field.startsWith('seo')) return 'seo';
+    if (field.includes('.slug')) return 'seo';
     if (field === 'status' || field === 'is_published') return 'publish';
     return 'general';
   }
@@ -567,29 +570,6 @@ export function ProductForm() {
                                 />
                               </FormControl>
                               <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-
-                        {/* Slug Name Field */}
-                        <FormField
-                          control={form.control}
-                          name={`translations.${index}.slug`}
-                          render={({ field }) => (
-                            <FormItem className='grid gap-2 mb-5'>
-                              <FormLabel htmlFor={`slug-${language.code}`}>{tLabel('slug')}</FormLabel>
-                              <FormControl>
-                                <Input
-                                  id={`slug-${language.code}`}
-                                  placeholder={tPlaceHolder('input')}
-                                  {...field}
-                                  value={field.value ?? ''}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                              <FormDescription>
-                                {import.meta.env.VITE_STORE_FRONT_URL+'/product/'+language.code+'/'+(field.value ?? '')}
-                              </FormDescription>
                             </FormItem>
                           )}
                         />
@@ -1045,6 +1025,28 @@ export function ProductForm() {
 
                     {languagesSafe.map((language, index) => (
                       <TabsContent key={language.code} value={language.code} className='space-y-4'>
+                        <FormField
+                          control={form.control}
+                          name={`translations.${index}.slug`}
+                          render={({ field, fieldState }) => (
+                            <SlugField
+                              id={`slug-${language.code}`}
+                              label={tLabel('slug')}
+                              value={field.value ?? ''}
+                              onChange={field.onChange}
+                              source={watchedTranslations?.[index]?.title ?? ''}
+                              autoGenerate={
+                                id === null ||
+                                Boolean(form.formState.dirtyFields.translations?.[index]?.title)
+                              }
+                              locked={Boolean(watchedIsPublished)}
+                              previewUrl={`${import.meta.env.VITE_STORE_FRONT_URL}/${language.code}/products/${field.value ?? ''}`}
+                              placeholder={tPlaceHolder('input')}
+                              error={fieldState.error?.message}
+                            />
+                          )}
+                        />
+
                         <div className='space-y-2'>
                           <p className='text-sm font-medium text-muted-foreground'>
                             {tLabel('serp_preview')}
@@ -1058,7 +1060,7 @@ export function ProductForm() {
                               form.watch(`seo.${index}.meta_description`) ||
                               form.watch(`translations.${index}.description`)
                             }
-                            url={`${import.meta.env.VITE_STORE_FRONT_URL}/product/${language.code}/${form.watch(`translations.${index}.slug`) || ''}`}
+                            url={`${import.meta.env.VITE_STORE_FRONT_URL}/${language.code}/products/${form.watch(`translations.${index}.slug`) || ''}`}
                           />
                         </div>
 

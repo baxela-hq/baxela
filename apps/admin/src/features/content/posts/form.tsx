@@ -19,6 +19,7 @@ import { Main } from '@/components/layout/main';
 import { Search } from '@/components/search'
 import { TiptapEditor } from '@/components/tiptap/tiptap-editor'
 import { SerpPreview } from '@/components/serp-preview'
+import { SlugField } from '@/components/shared/slug-field'
 import { FeatureRoutes, Locales } from './data/routes';
 import { fetchOnePost } from './api/posts.api.ts';
 import { useSavePost } from './hooks/use-post-mutations';
@@ -62,6 +63,9 @@ export function PostForm() {
     defaultValues: buildDefaultValues(languagesSafe),
   });
 
+  const watchedTranslations = form.watch('translations')
+  const watchedStatus = form.watch('status')
+
   const [mediaPickerOpen, setMediaPickerOpen] = useState(false)
 
   const handleSelectImage = (item: MediaItem) => {
@@ -103,6 +107,7 @@ export function PostForm() {
 
   const tabForField = (field: string): string => {
     if (field === 'seo' || field.startsWith('seo')) return 'seo';
+    if (field.includes('.slug')) return 'seo';
     if (field === 'status' || field === 'published_at') return 'publish';
     if (field === 'categories') return 'categories';
     if (field === 'products') return 'products';
@@ -228,29 +233,6 @@ export function PostForm() {
                                 />
                               </FormControl>
                               <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-
-                        {/* Slug Name Field */}
-                        <FormField
-                          control={form.control}
-                          name={`translations.${index}.slug`}
-                          render={({ field }) => (
-                            <FormItem className='grid gap-2 mb-5'>
-                              <FormLabel htmlFor={`slug-${language.code}`}>{tLabel('slug')}</FormLabel>
-                              <FormControl>
-                                <Input
-                                  id={`slug-${language.code}`}
-                                  placeholder={tPlaceHolder('input')}
-                                  {...field}
-                                  value={field.value ?? ''}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                              <FormDescription>
-                                {import.meta.env.VITE_STORE_FRONT_URL+'/blog/'+language.code+'/'+(field.value ?? '')}
-                              </FormDescription>
                             </FormItem>
                           )}
                         />
@@ -439,6 +421,28 @@ export function PostForm() {
 
                     {languagesSafe.map((language, index) => (
                       <TabsContent key={language.code} value={language.code} className='space-y-4'>
+                        <FormField
+                          control={form.control}
+                          name={`translations.${index}.slug`}
+                          render={({ field, fieldState }) => (
+                            <SlugField
+                              id={`slug-${language.code}`}
+                              label={tLabel('slug')}
+                              value={field.value ?? ''}
+                              onChange={field.onChange}
+                              source={watchedTranslations?.[index]?.title ?? ''}
+                              autoGenerate={
+                                id === null ||
+                                Boolean(form.formState.dirtyFields.translations?.[index]?.title)
+                              }
+                              locked={watchedStatus === 'published'}
+                              previewUrl={`${import.meta.env.VITE_STORE_FRONT_URL}/${language.code}/blog/${field.value ?? ''}`}
+                              placeholder={tPlaceHolder('input')}
+                              error={fieldState.error?.message}
+                            />
+                          )}
+                        />
+
                         <div className='space-y-2'>
                           <p className='text-sm font-medium text-muted-foreground'>
                             {tLabel('serp_preview')}
@@ -452,7 +456,7 @@ export function PostForm() {
                               form.watch(`seo.${index}.meta_description`) ||
                               form.watch(`translations.${index}.description`)
                             }
-                            url={`${import.meta.env.VITE_STORE_FRONT_URL}/blog/${language.code}/${form.watch(`translations.${index}.slug`) || ''}`}
+                            url={`${import.meta.env.VITE_STORE_FRONT_URL}/${language.code}/blog/${form.watch(`translations.${index}.slug`) || ''}`}
                           />
                         </div>
 

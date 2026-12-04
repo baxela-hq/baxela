@@ -19,7 +19,13 @@
       "images": "Images",
       "publish": "Publish",
       "created_at": "Created At",
-      "updated_at": "Updated At"
+      "updated_at": "Updated At",
+      "seo": "SEO",
+      "serp_preview": "Google SERP preview",
+      "meta_title": "Meta Title",
+      "meta_description": "Meta Description",
+      "open_graph_title": "Open Graph Title",
+      "open_graph_description": "Open Graph Description"
     }
   }
 }

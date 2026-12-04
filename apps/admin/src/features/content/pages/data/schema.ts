@@ -20,10 +20,21 @@ export const translationSchema = z.object({
 });
 export type TranslationForm = z.infer<typeof translationSchema>
 
+export const pageSeoTranslationSchema = z.object({
+  language_id: z.number(),
+  language: z.string(),
+  meta_title: z.string().max(255).nullable(),
+  meta_description: z.string().max(255).nullable(),
+  open_graph_title: z.string().max(255).nullable(),
+  open_graph_description: z.string().max(255).nullable(),
+});
+export type PageSeoTranslation = z.infer<typeof pageSeoTranslationSchema>
+
 export const pageSchema = z.object({
   id: z.number(),
   translations: z.array(translationSchema),
   status: z.string(),
+  seo: z.array(pageSeoTranslationSchema).optional(),
   created_at: z.string(),
   updated_at: z.string(),
 })
@@ -32,6 +43,7 @@ export type Page = z.infer<typeof pageSchema>
 
 export const formSchema = z.object({
   status: _pageStatusSchema,
+  seo: z.array(pageSeoTranslationSchema),
   translations: z.array(translationSchema),
 })
 export type PageForm = z.infer<typeof formSchema>
@@ -39,6 +51,14 @@ export type PageForm = z.infer<typeof formSchema>
 export function buildDefaultValues(languages: Language[]): PageForm {
   return {
     status: '',
+    seo: languages.map((language, index) => ({
+      language_id: index,
+      language: language.code,
+      meta_title: null,
+      meta_description: null,
+      open_graph_title: null,
+      open_graph_description: null,
+    })),
     translations: languages.map((language, index) => ({
       language_id: index,
       language: language.code,
@@ -63,8 +83,20 @@ export function buildEditValues(
     })
   )
 
+  const seoMap = new Map(
+    (currentRow.seo ?? []).map((item) => {
+      return [item.language, item];
+    })
+  )
+
   return {
     status: currentRow.status,
+    seo: base.seo.map((baseSeo, index) => {
+      const existing = seoMap.get(baseSeo.language)
+      return existing
+        ? { ...baseSeo, ...existing }
+        : { ...baseSeo, language_id: index }
+    }),
     translations: base.translations.map((baseTranslation, index) => {
       const existing = translationsMap.get(baseTranslation.language)
       return existing

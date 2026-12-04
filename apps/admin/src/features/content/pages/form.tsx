@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import { useAppTranslation } from '@/hooks/useAppTranslation';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea.tsx';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -18,6 +18,8 @@ import { Main } from '@/components/layout/main';
 import { Search } from '@/components/search'
 import ImageUploader from '@/components/shared/image-uploader.tsx'
 import { TiptapEditor } from '@/components/tiptap/tiptap-editor'
+import { SerpPreview } from '@/components/serp-preview'
+import { SlugField } from '@/components/shared/slug-field'
 import { FeatureRoutes, Locales } from './data/routes';
 import { BASE_URL, fetchOnePage } from './api/pages.api.ts';
 import { useSavePage } from './hooks/use-page-mutations';
@@ -58,6 +60,9 @@ export function PageForm() {
     defaultValues: buildDefaultValues(languagesSafe),
   });
 
+  const watchedTranslations = form.watch('translations')
+  const watchedStatus = form.watch('status')
+
   useEffect(() => {
     if (languagesSafe.length > 0) {
       form.reset(buildEditValues(languagesSafe, currentRow ?? undefined))
@@ -88,6 +93,8 @@ export function PageForm() {
   }, [])
 
   const tabForField = (field: string): string => {
+    if (field === 'seo' || field.startsWith('seo')) return 'seo';
+    if (field.includes('.slug')) return 'seo';
     if (field === 'status') return 'publish';
     return 'general';
   }
@@ -165,6 +172,7 @@ export function PageForm() {
               <TabsList>
                 <TabsTrigger value="general">{tLabel('general')}</TabsTrigger>
                 <TabsTrigger value="images">{tLabel('images')}</TabsTrigger>
+                <TabsTrigger value="seo">{tLabel('seo')}</TabsTrigger>
                 <TabsTrigger value="publish">{tLabel('publish')}</TabsTrigger>
               </TabsList>
               <TabsContent value="general" className="pt-5 pb-5">
@@ -203,29 +211,6 @@ export function PageForm() {
                                 />
                               </FormControl>
                               <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-
-                        {/* Slug Name Field */}
-                        <FormField
-                          control={form.control}
-                          name={`translations.${index}.slug`}
-                          render={({ field }) => (
-                            <FormItem className='grid gap-2 mb-5'>
-                              <FormLabel htmlFor={`slug-${language.code}`}>{tLabel('slug')}</FormLabel>
-                              <FormControl>
-                                <Input
-                                  id={`slug-${language.code}`}
-                                  placeholder={tPlaceHolder('input')}
-                                  {...field}
-                                  value={field.value ?? ''}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                              <FormDescription>
-                                {import.meta.env.VITE_STORE_FRONT_URL+'/page/'+language.code+'/'+(field.value ?? '')}
-                              </FormDescription>
                             </FormItem>
                           )}
                         />
@@ -277,6 +262,146 @@ export function PageForm() {
                 <div>
                   {id && <ImageUploader createEndpoint={uploadEndpoints.a} listEndpoint={uploadEndpoints.a} updateEndpoint={uploadEndpoints.b} deleteEndpoint={uploadEndpoints.b} />}
                 </div>
+              </TabsContent>
+              <TabsContent value="seo" className="pt-5 pb-5">
+                {languagesIsLoading && (
+                  <div className='py-8 text-center text-sm text-muted-foreground'>
+                    {tMessage('info.loading')}
+                  </div>
+                )}
+
+                {!languagesIsLoading && languagesSafe.length > 0 && (
+                  <Tabs defaultValue={languagesSafe[0]?.code} className='w-full'>
+                    <TabsList>
+                      {languagesSafe.map((language) => (
+                        <TabsTrigger key={language.code} value={language.code}>
+                          {language.name}
+                        </TabsTrigger>
+                      ))}
+                    </TabsList>
+
+                    {languagesSafe.map((language, index) => (
+                      <TabsContent key={language.code} value={language.code} className='space-y-4'>
+                        <FormField
+                          control={form.control}
+                          name={`translations.${index}.slug`}
+                          render={({ field, fieldState }) => (
+                            <SlugField
+                              id={`slug-${language.code}`}
+                              label={tLabel('slug')}
+                              value={field.value ?? ''}
+                              onChange={field.onChange}
+                              source={watchedTranslations?.[index]?.title ?? ''}
+                              autoGenerate={
+                                id === null ||
+                                Boolean(form.formState.dirtyFields.translations?.[index]?.title)
+                              }
+                              locked={watchedStatus === 'published'}
+                              previewUrl={`${import.meta.env.VITE_STORE_FRONT_URL}/${language.code}/pages/${field.value ?? ''}`}
+                              placeholder={tPlaceHolder('input')}
+                              error={fieldState.error?.message}
+                            />
+                          )}
+                        />
+
+                        <div className='space-y-2'>
+                          <p className='text-sm font-medium text-muted-foreground'>
+                            {tLabel('serp_preview')}
+                          </p>
+                          <SerpPreview
+                            title={
+                              form.watch(`seo.${index}.meta_title`) ||
+                              form.watch(`translations.${index}.title`)
+                            }
+                            description={
+                              form.watch(`seo.${index}.meta_description`) ||
+                              form.watch(`translations.${index}.description`)
+                            }
+                            url={`${import.meta.env.VITE_STORE_FRONT_URL}/${language.code}/pages/${form.watch(`translations.${index}.slug`) || ''}`}
+                          />
+                        </div>
+
+                        <FormField
+                          control={form.control}
+                          name={`seo.${index}.meta_title`}
+                          render={({ field }) => (
+                            <FormItem className='grid gap-2 mb-5'>
+                              <FormLabel htmlFor={`meta-title-${language.code}`}>{tLabel('meta_title')}</FormLabel>
+                              <FormControl>
+                                <Input
+                                  id={`meta-title-${language.code}`}
+                                  placeholder={tPlaceHolder('input')}
+                                  {...field}
+                                  value={field.value ?? ''}
+                                  maxLength={255}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name={`seo.${index}.meta_description`}
+                          render={({ field }) => (
+                            <FormItem className='grid gap-2 mb-5'>
+                              <FormLabel htmlFor={`meta-description-${language.code}`}>{tLabel('meta_description')}</FormLabel>
+                              <FormControl>
+                                <Textarea
+                                  id={`meta-description-${language.code}`}
+                                  placeholder={tPlaceHolder('textarea')}
+                                  {...field}
+                                  value={field.value ?? ''}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name={`seo.${index}.open_graph_title`}
+                          render={({ field }) => (
+                            <FormItem className='grid gap-2 mb-5'>
+                              <FormLabel htmlFor={`open-graph-title-${language.code}`}>{tLabel('open_graph_title')}</FormLabel>
+                              <FormControl>
+                                <Input
+                                  id={`open-graph-title-${language.code}`}
+                                  placeholder={tPlaceHolder('input')}
+                                  {...field}
+                                  value={field.value ?? ''}
+                                  maxLength={255}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name={`seo.${index}.open_graph_description`}
+                          render={({ field }) => (
+                            <FormItem className='grid gap-2 mb-5'>
+                              <FormLabel htmlFor={`open-graph-description-${language.code}`}>{tLabel('open_graph_description')}</FormLabel>
+                              <FormControl>
+                                <Textarea
+                                  id={`open-graph-description-${language.code}`}
+                                  placeholder={tPlaceHolder('textarea')}
+                                  {...field}
+                                  value={field.value ?? ''}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </TabsContent>
+                    ))}
+                  </Tabs>
+                )}
               </TabsContent>
               <TabsContent value="publish" className="pt-5 pb-5">
 
