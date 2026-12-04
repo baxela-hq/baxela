@@ -1,0 +1,38 @@
+meta {
+  name: Update
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/tenant/admin/tenants/{{tenantAId}}
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  X-Tenant-Id: {{tenantId}}
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Store A",
+    "slug": "store-a",
+    "email": "store-a@example.test"
+  }
+}
+
+docs {
+  Slug is accepted for a fixed payload shape but never applied on update.
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

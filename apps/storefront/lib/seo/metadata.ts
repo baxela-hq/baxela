@@ -15,6 +15,8 @@ export interface PageSeoInput {
   path?: string;
   /** Explicit per-locale URLs; wins over `path` when provided. */
   localeUrls?: LocaleUrls;
+  /** Per-request storefront origin; falls back to env when absent. */
+  origin?: string | null;
   /** First image for OG/Twitter — absolutized if relative. */
   imageUrl?: string | null;
   noindex?: boolean;
@@ -23,9 +25,9 @@ export interface PageSeoInput {
 }
 
 export function pageSeo(input: PageSeoInput): Metadata {
-  const localeUrls = input.localeUrls ?? staticLocaleUrls(input.path ?? "/");
+  const localeUrls = input.localeUrls ?? staticLocaleUrls(input.path ?? "/", input.origin);
   const canonical = localeUrls[input.locale];
-  const image = absoluteAssetUrl(input.imageUrl);
+  const image = absoluteAssetUrl(input.imageUrl, input.origin);
 
   const description = input.description?.trim() || undefined;
 

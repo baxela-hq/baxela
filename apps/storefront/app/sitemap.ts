@@ -6,7 +6,7 @@ import {
   type ContentSitemapFeed,
   type SitemapEntry,
 } from "@/lib/sitemap";
-import { SITE_URL } from "@/lib/site-url";
+import { getRequestOrigin } from "@/lib/site-url";
 
 // Sitemaps must live at the host root — outside app/[locale]. The
 // proxy matcher skips dot-paths, so /sitemap.xml never hits the i18n
@@ -15,26 +15,29 @@ import { SITE_URL } from "@/lib/site-url";
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const origin = await getRequestOrigin();
+  const options = { tenantHost: new URL(origin).host };
   // api.get (not serverApiGet): there is no request locale at the root,
-  // and the feeds return every language's slug regardless.
+  // and the feeds return every language's slug regardless. tenantHost keeps
+  // the feed scoped to the storefront host (§7).
   const [products, content] = await Promise.all([
-    api.get<SitemapEntry[]>("/catalog/public/sitemap").catch(() => null),
-    api.get<ContentSitemapFeed>("/content/public/sitemap").catch(() => null),
+    api.get<SitemapEntry[]>("/catalog/public/sitemap", options).catch(() => null),
+    api.get<ContentSitemapFeed>("/content/public/sitemap", options).catch(() => null),
   ]);
 
   return [
     // Static routes (backend down ⇒ the sitemap still lists these)
-    ...staticUrls("", { priority: 1.0, changeFrequency: "daily" }),
-    ...staticUrls("/products", { priority: 0.9, changeFrequency: "daily" }),
-    ...staticUrls("/blog", { priority: 0.7, changeFrequency: "daily" }),
-    ...staticUrls("/contact", { priority: 0.5, changeFrequency: "monthly" }),
+    ...staticUrls("", { priority: 1.0, changeFrequency: "daily" }, origin),
+    ...staticUrls("/products", { priority: 0.9, changeFrequency: "daily" }, origin),
+    ...staticUrls("/blog", { priority: 0.7, changeFrequency: "daily" }, origin),
+    ...staticUrls("/contact", { priority: 0.5, changeFrequency: "monthly" }, origin),
 
     // Catalog: /[locale]/products/[slug] (categories and brands have no
     // dedicated routes — they filter /products by query params)
     ...(products ?? []).flatMap((product) =>
       entityUrls(
         product,
-        (locale, slug) => `${SITE_URL}/${locale}/products/${slug}`,
+        (locale, slug) => `${origin}/${locale}/products/${slug}`,
         { priority: 0.8, changeFrequency: "daily" },
       ),
     ),
@@ -42,7 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Content: /[locale]/blog/[slug], /[locale]/blog/cat/[slug],
     // /[locale]/pages/[slug]
     ...(content?.posts ?? []).flatMap((post) =>
-      entityUrls(post, (locale, slug) => `${SITE_URL}/${locale}/blog/${slug}`, {
+      entityUrls(post, (locale, slug) => `${origin}/${locale}/blog/${slug}`, {
         priority: 0.6,
         changeFrequency: "weekly",
       }),
@@ -50,12 +53,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(content?.post_categories ?? []).flatMap((category) =>
       entityUrls(
         category,
-        (locale, slug) => `${SITE_URL}/${locale}/blog/cat/${slug}`,
+        (locale, slug) => `${origin}/${locale}/blog/cat/${slug}`,
         { priority: 0.4, changeFrequency: "weekly" },
       ),
     ),
     ...(content?.pages ?? []).flatMap((page) =>
-      entityUrls(page, (locale, slug) => `${SITE_URL}/${locale}/pages/${slug}`, {
+      entityUrls(page, (locale, slug) => `${origin}/${locale}/pages/${slug}`, {
         priority: 0.4,
         changeFrequency: "monthly",
       }),

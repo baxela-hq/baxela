@@ -9,6 +9,7 @@ use Modules\Content\Schemas\Post\PostSchema;
 use Modules\Content\Schemas\Post\PostSeoTranslationSchema;
 use Modules\Content\Schemas\PostCategory\PostCategorySchema;
 use Modules\Content\Tests\Feature\HelperTrait;
+use Modules\Media\Models\Media;
 use Tests\TestCase;
 
 uses(RefreshDatabase::class);
@@ -95,8 +96,7 @@ it('updates a post and syncs its categories', function () {
         'categories' => [$category->id],
     ]))->assertCreated()->json('data.id');
 
-    // slug must change on update: same-slug re-saves trip the per-language
-    // unique guard, so refreshes always carry a new slug
+    // translations are recreated on update, so the slug can stay the same
     $this->patchJson($this->baseUrl('/admin/posts/'.$postId), postPayload([
         'status' => 'draft',
         'categories' => [$otherCategory->id],
@@ -119,24 +119,28 @@ it('updates a post and syncs its categories', function () {
 it('creates and updates the featured image of a post', function () {
     $this->actingAs($this->superAdminUser());
 
+    // §6.4 locks both the detached and attached generation, so the
+    // payloads must reference real store-owned media rows.
+    $firstImage = Media::factory()->create();
+    $secondImage = Media::factory()->create();
+
     $postId = $this->postJson($this->baseUrl('/admin/posts'), postPayload([
-        'image_media_id' => 3,
+        'image_media_id' => $firstImage->getKey(),
         'image_url' => '/storage/content/posts/hello-world.jpg',
     ]))
         ->assertCreated()
-        ->assertJsonPath('data.image_media_id', 3)
+        ->assertJsonPath('data.image_media_id', $firstImage->getKey())
         ->assertJsonPath('data.image_url', '/storage/content/posts/hello-world.jpg')
         ->json('data.id');
 
     $post = Post::query()->find($postId);
 
-    expect($post->{PostSchema::IMAGE_MEDIA_ID})->toBe(3)
+    expect($post->{PostSchema::IMAGE_MEDIA_ID})->toBe($firstImage->getKey())
         ->and($post->{PostSchema::IMAGE_URL})->toBe('/storage/content/posts/hello-world.jpg');
 
-    // slug must change on update: same-slug re-saves trip the per-language
-    // unique guard, so refreshes always carry a new slug
+    // translations are recreated on update, so the slug can stay the same
     $this->patchJson($this->baseUrl('/admin/posts/'.$postId), postPayload([
-        'image_media_id' => 5,
+        'image_media_id' => $secondImage->getKey(),
         'image_url' => '/storage/content/posts/hello-world-2.jpg',
         'translations' => [[
             'language' => 'en',
@@ -147,11 +151,11 @@ it('creates and updates the featured image of a post', function () {
         ]],
     ]))->assertOk();
 
-    expect($post->fresh()->{PostSchema::IMAGE_MEDIA_ID})->toBe(5)
+    expect($post->fresh()->{PostSchema::IMAGE_MEDIA_ID})->toBe($secondImage->getKey())
         ->and($post->fresh()->{PostSchema::IMAGE_URL})->toBe('/storage/content/posts/hello-world-2.jpg');
 });
 
-it('rejects a slug already taken in the same language', function () {
+it('suffixes a slug already taken in the same language', function () {
     $this->actingAs($this->superAdminUser());
 
     $this->postJson($this->baseUrl('/admin/posts'), postPayload())->assertCreated();
@@ -164,9 +168,11 @@ it('rejects a slug already taken in the same language', function () {
             'content' => 'Other content',
             'description' => null,
         ]],
-    ]))->assertStatus(422)->assertJsonPath('code', 'http.422');
+    ]))
+        ->assertCreated()
+        ->assertJsonPath('data.translations.0.slug', 'hello-world-2');
 
-    expect(Post::count())->toBe(1);
+    expect(Post::count())->toBe(2);
 });
 
 it('schedules a post by storing and clearing a publish date', function () {
@@ -185,8 +191,7 @@ it('schedules a post by storing and clearing a publish date', function () {
     expect($post->{PostSchema::PUBLISHED_AT}->getTimestamp())
         ->toBe(now()->addDay()->getTimestamp());
 
-    // slug must change on update: same-slug re-saves trip the per-language
-    // unique guard, so refreshes always carry a new slug
+    // translations are recreated on update, so the slug can stay the same
     $this->patchJson($this->baseUrl('/admin/posts/'.$postId), postPayload([
         'published_at' => null,
         'translations' => [[
@@ -220,8 +225,7 @@ it('attaches related products to a post and syncs them on update', function () {
     expect($post->products()->pluck(PostProductSchema::PRODUCT_ID)->all())
         ->toBe([$first->id, $second->id]);
 
-    // slug must change on update: same-slug re-saves trip the per-language
-    // unique guard, so refreshes always carry a new slug
+    // translations are recreated on update, so the slug can stay the same
     $this->patchJson($this->baseUrl('/admin/posts/'.$postId), postPayload([
         'products' => [$third->id],
         'translations' => [[

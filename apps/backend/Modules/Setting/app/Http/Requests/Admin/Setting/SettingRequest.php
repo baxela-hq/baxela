@@ -104,6 +104,32 @@ class SettingRequest extends FormRequest
     {
         $name = request()->input(str_replace('.'.SettingSchema::VALUE, '.'.SettingSchema::NAME, $attribute));
 
+        // Document prefixes (multi-tenancy §6.9): cosmetic but they land
+        // in PDF file names — alnum/dash only, short.
+        if ($name === SettingNameEnum::DOCUMENT_PREFIX_INVOICE->value
+            || $name === SettingNameEnum::DOCUMENT_PREFIX_CREDIT_NOTE->value) {
+            if (! is_string($value) || $value === '' || ! preg_match('/^[A-Za-z0-9-]{1,10}$/', $value)) {
+                $fail('The document prefix must be 1-10 letters, digits or dashes.');
+
+                return;
+            }
+        }
+
+        if ($name === SettingNameEnum::PLATFORM_IDENTITY->value) {
+            $identity = json_decode((string) $value, true);
+
+            if (
+                ! is_array($identity)
+                || ! isset($identity['name'], $identity['url'])
+                || ! is_string($identity['name']) || $identity['name'] === ''
+                || ! is_string($identity['url']) || $identity['url'] === ''
+            ) {
+                $fail('The platform identity must be a JSON object with a non-empty name and url.');
+            }
+
+            return;
+        }
+
         if ($name === SettingNameEnum::FX_API_KEY->value) {
             if ($value === Setting::MASKED_VALUE) {
                 $fail('The masked placeholder is not a valid API key — submit a new key, empty to keep, or clear the field.');

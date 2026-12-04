@@ -5,12 +5,14 @@ namespace Modules\Catalog\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Modules\Catalog\Operations\RepairSearchPassOperation;
 use Modules\Catalog\Schemas\Search\SearchCoordinationSchema;
-use Modules\Catalog\Search\OwnerIncarnation;
+use Modules\Catalog\Search\ProductIndexWriter;
 use Modules\Catalog\Search\SearchClientInterface;
 use Modules\Catalog\Search\SearchCursorManager;
 use Modules\Catalog\Search\SearchGenerationGuard;
 use Modules\Catalog\Search\SearchWorkerHeartbeat;
+use Modules\Core\Support\Tenancy\CentralOperations;
 use Throwable;
 
 /**
@@ -44,6 +46,7 @@ final class ReconcileCatalogSearchCommand extends Command
         SearchClientInterface $client,
         SearchGenerationGuard $guard,
         SearchCursorManager $cursors,
+        CentralOperations $central,
     ): int {
         SearchWorkerHeartbeat::upsert();
         // Maintenance: heartbeat rows of long-gone workers holding
@@ -86,25 +89,18 @@ final class ReconcileCatalogSearchCommand extends Command
 
         $this->info(sprintf('Reconciling %d drifted product(s).', count($repairIds)));
 
-        $repaired = 0;
-        $failed = 0;
+        // The repair pass is a central operation (multi-tenancy §6.7.2):
+        // drift discovery reads across stores; each repair executes under
+        // the product's resolved tenant (the writer's per-product central
+        // bootstrap).
+        /** @var array{repaired: int, failed: int} $pass */
+        $pass = $central->run(
+            new RepairSearchPassOperation($repairIds),
+            self::class.': drift-repair pass',
+        );
 
-        foreach ($repairIds as $productId) {
-            SearchWorkerHeartbeat::touch();
-
-            try {
-                // The writer is the sanctioned repair path: fresh lease,
-                // journal re-read under the lease, journal-derived submit.
-                $ok = app(\Modules\Catalog\Search\ProductIndexWriter::class)->write((int) $productId);
-                $ok ? $repaired++ : $failed++;
-            } catch (Throwable $e) {
-                $failed++;
-                Log::warning('search reconcile item failed', [
-                    'product_id' => $productId,
-                    'reason' => $e->getMessage(),
-                ]);
-            }
-        }
+        $repaired = $pass['repaired'];
+        $failed = $pass['failed'];
 
         $this->info(sprintf('Reconciled: %d repaired, %d deferred.', $repaired, $failed));
         $this->recordFailureMarker($failed);
@@ -204,5 +200,37 @@ final class ReconcileCatalogSearchCommand extends Command
     private function resetFailureMarker(): void
     {
         cache()->forget('catalog.search.reconcile.failures');
+    }
+
+    /**
+     * Runs inside CentralOperations::run() — MODE_CENTRAL for the drift
+     * discovery; every repair re-enters the product's own store through
+     * the writer's per-product tenant bootstrap (§6.8).
+     *
+     * @return array{repaired: int, failed: int}
+     */
+    public function runPass(RepairSearchPassOperation $operation): array
+    {
+        $repaired = 0;
+        $failed = 0;
+
+        foreach ($operation->productIds as $productId) {
+            SearchWorkerHeartbeat::touch();
+
+            try {
+                // The writer is the sanctioned repair path: fresh lease,
+                // journal re-read under the lease, journal-derived submit.
+                $ok = app(ProductIndexWriter::class)->write($productId);
+                $ok ? $repaired++ : $failed++;
+            } catch (Throwable $e) {
+                $failed++;
+                Log::warning('search reconcile item failed', [
+                    'product_id' => $productId,
+                    'reason' => $e->getMessage(),
+                ]);
+            }
+        }
+
+        return ['repaired' => $repaired, 'failed' => $failed];
     }
 }

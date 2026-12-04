@@ -1,6 +1,5 @@
 import { hasPermission } from '@/shared/hooks/use-permissions'
-import { ArrowLeftRight, Bell, Boxes, CircleAlert, Cog, CreditCard, GalleryVerticalEnd, Images, Inbox, LayoutDashboard, Menu as MenuIcon, Newspaper, Package, Percent, ScrollText, Settings, ShieldCheck, Ticket as TicketIcon, TicketPercent, Truck, Users, Webhook } from 'lucide-react'
-import { BaxelaMark } from '@/assets/logo'
+import { ArrowLeftRight, Bell, Boxes, CircleAlert, Cog, CreditCard, Images, Inbox, LayoutDashboard, Menu as MenuIcon, Newspaper, Package, Percent, ScrollText, Settings, ShieldCheck, Store, Ticket as TicketIcon, TicketPercent, Truck, Users, Webhook } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
 import { useAppTranslation } from '@/hooks/useAppTranslation'
 import { type NavItem, type SidebarData } from '../types'
@@ -36,18 +35,6 @@ export const useSidebarData = (): SidebarData => {
       email: user?.email ?? '',
       avatar: '/avatars/shadcn.jpg',
     },
-    teams: [
-      {
-        name: 'Baxela Admin',
-        logo: BaxelaMark,
-        plan: t('sidebar.admin-panel'),
-      },
-      {
-        name: 'Acme Inc',
-        logo: GalleryVerticalEnd,
-        plan: 'Enterprise',
-      },
-    ],
     navGroups: [
       {
         title: t('sidebar.general'),
@@ -56,6 +43,12 @@ export const useSidebarData = (): SidebarData => {
             title: t('sidebar.dashboard'),
             url: '/',
             icon: LayoutDashboard,
+          },
+          {
+            title: t('sidebar.stores'),
+            url: '/tenants',
+            icon: Store,
+            permission: '*',
           },
           {
             title: t('sidebar.settings'),
@@ -99,6 +92,12 @@ export const useSidebarData = (): SidebarData => {
                 url: '/webhooks',
                 icon: Webhook,
                 permission: 'webhooks.admin.endpoints.list',
+              },
+              {
+                title: t('sidebar.extensions'),
+                url: '/extensions',
+                icon: Package,
+                permission: '*',
               },
             ],
           },
@@ -207,6 +206,11 @@ export const useSidebarData = (): SidebarData => {
               {
                 title: t('sidebar.users'),
                 url: '/user/users',
+              },
+              {
+                title: t('sidebar.members'),
+                url: '/members',
+                permission: 'tenant.admin.memberships.list',
               },
               {
                 title: t('sidebar.roles'),

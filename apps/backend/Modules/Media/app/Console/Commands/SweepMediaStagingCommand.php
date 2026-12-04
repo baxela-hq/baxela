@@ -3,77 +3,74 @@
 namespace Modules\Media\Console\Commands;
 
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Modules\Media\Schemas\MediaOutbox\MediaOutboxSchema;
+use Modules\Core\Support\Tenancy\CentralOperations;
+use Modules\Media\Actions\Maintenance\CleanupMediaWorkItemAction;
+use Modules\Media\Operations\DiscoverMediaMaintenanceOperation;
 use Throwable;
 
 /**
- * The media staging sweep (postgres-migration §3.3.1): cleanup only —
- * NEVER publication fencing (the claim-conditioned terminal transition is
- * the authority). A staging file is deletable iff (a) its age exceeds the
- * grace window AND (b) it is not referenced by a non-terminal outbox row.
- * A live processor's in-flight staging is protected by its entry's
- * non-terminal status; an abandoned one becomes eligible only after both
- * the entry resolves (or its claim lapses past grace) and the file ages
- * out. Deletions are logged; the sweep is idempotent.
+ * Media maintenance sweep (multi-tenancy §6.7.2 `discovery+fan-out`):
+ * stage 1 is a registered read-only central discovery; stage 2 executes
+ * every hint under its own tenant, where the record is reloaded and
+ * revalidated before any filesystem cleanup. This is cleanup only — it is
+ * never the publication/deletion fencing authority (§6.4).
  */
 final class SweepMediaStagingCommand extends Command
 {
     protected $signature = 'media:outbox:sweep
+        {--reason= : Reason recorded for the central discovery operation}
         {--grace= : Staging grace window in hours (default 24)}
         {--dry : List candidates without deleting}';
 
-    protected $description = 'Delete aged, unreferenced media staging files (cleanup, not fencing)';
+    protected $description = 'Sweep aged media staging, expired leases, intents and retired trash safely';
 
-    public function handle(): int
-    {
-        $disk = (string) config('filesystems.default');
+    public function handle(
+        CentralOperations $central,
+        CleanupMediaWorkItemAction $cleanup,
+    ): int {
+        $reason = trim((string) ($this->option('reason') ?? ''));
+        $reason = $reason !== '' ? $reason : 'media maintenance discovery+fan-out sweep';
         $graceHours = max(1, (int) ($this->option('grace') ?? 24));
-        $cutoff = now()->subHours($graceHours);
+        $dry = (bool) $this->option('dry');
 
-        // Non-terminal staging paths stay untouchable, whatever their age.
-        $referenced = DB::table(MediaOutboxSchema::TABLE)
-            ->whereIn(MediaOutboxSchema::STATUS, [
-                MediaOutboxSchema::STATUS_PENDING,
-                MediaOutboxSchema::STATUS_PROCESSING,
-            ])
-            ->pluck(MediaOutboxSchema::STAGING_PATH)
-            ->flip();
+        /** @var list<array{tenant_id: int, id: int, kind: string}> $items */
+        $items = $central->run(
+            new DiscoverMediaMaintenanceOperation(limit: 200, graceHours: $graceHours),
+            $reason,
+        );
 
-        $deleted = 0;
+        $changed = 0;
+        $failures = 0;
 
-        try {
-            $files = Storage::disk($disk)->files('.staging/media');
-        } catch (Throwable) {
-            $this->warn('Staging prefix is absent — nothing to sweep.');
+        foreach ($items as $item) {
+            try {
+                $outcome = $cleanup->handle($item, $graceHours, $dry);
 
-            return self::SUCCESS;
+                if ($dry) {
+                    $this->line(sprintf(
+                        'would clean: tenant=%d kind=%s id=%d (%s)',
+                        (int) $item['tenant_id'],
+                        (string) $item['kind'],
+                        (int) $item['id'],
+                        $outcome,
+                    ));
+                } elseif ($outcome !== 'stale' && $outcome !== 'deferred') {
+                    $changed++;
+                }
+            } catch (Throwable $e) {
+                // One tenant's cleanup failure never blocks the others.
+                $failures++;
+                report($e);
+            }
         }
 
-        foreach ($files as $path) {
-            if ($referenced->has($path)) {
-                continue;
-            }
+        $this->info(sprintf(
+            'Media maintenance: %d item(s) changed, %d skipped/failed; grace %dh.',
+            $changed,
+            $failures,
+            $graceHours,
+        ));
 
-            $modified = (int) Storage::disk($disk)->lastModified($path);
-
-            if (now()->timestamp - $modified < $graceHours * 3600) {
-                continue; // Not aged out yet (covers the grace for fresh claims).
-            }
-
-            if ($this->option('dry')) {
-                $this->line("would delete: {$path}");
-
-                continue;
-            }
-
-            Storage::disk($disk)->delete($path);
-            $deleted++;
-        }
-
-        $this->info(sprintf('Swept %d staging file(s); cutoff %s.', $deleted, $cutoff->toDateTimeString()));
-
-        return self::SUCCESS;
+        return $failures === 0 ? self::SUCCESS : self::FAILURE;
     }
 }

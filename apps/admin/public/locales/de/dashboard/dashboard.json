@@ -4,12 +4,6 @@
       "title": "Dashboard"
     }
   },
-  "top-nav": {
-    "overview": "Übersicht",
-    "customers": "Kunden",
-    "products": "Produkte",
-    "settings": "Einstellungen"
-  },
   "tabs": {
     "overview": "Übersicht",
     "analytics": "Analysen",

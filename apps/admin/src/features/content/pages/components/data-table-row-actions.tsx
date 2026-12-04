@@ -15,6 +15,7 @@ import { usePages } from './provider.tsx'
 import { useNavigate } from '@tanstack/react-router'
 import { FeatureRoutes, Locales } from '../data/routes.ts'
 import { useAppTranslation } from '@/hooks/useAppTranslation';
+import { StorefrontLinkItem } from '@/components/shared/storefront-link-item'
 
 type DataTableRowActionsProps = {
   row: Row<Page>
@@ -37,7 +38,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
             <span className='sr-only'>Open menu</span>
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align='end' className='w-[160px]'>
+        <DropdownMenuContent align='end' className='w-[190px]'>
           <DropdownMenuItem
             onClick={() => {
               const redirectUrl = FeatureRoutes.EDIT.replace('$id', row.original.id.toString())
@@ -49,6 +50,11 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
               <UserPen size={16} />
             </DropdownMenuShortcut>
           </DropdownMenuItem>
+          <StorefrontLinkItem
+            translations={row.original.translations}
+            path={(slug) => `/pages/${encodeURIComponent(slug)}`}
+            enabled={row.original.status === 'published'}
+          />
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={() => {

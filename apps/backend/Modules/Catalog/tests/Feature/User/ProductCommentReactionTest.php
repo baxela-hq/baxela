@@ -148,9 +148,12 @@ it('lists the authenticated user\'s reactions for a product thread', function ()
     ]);
 
     // another user's reaction on the same thread — must not leak into mine
+    // (a real factory row: hard-coded ids collide with PostgreSQL
+    // sequences that survive rollbacks on per-worker test databases)
+    $other = User::factory()->create();
     ProductCommentReaction::query()->create([
         RSchema::PRODUCT_COMMENT_ID => $review->id,
-        RSchema::USER_ID => 99,
+        RSchema::USER_ID => $other->id,
         RSchema::REACTION => ProductCommentReactionEnum::DISLIKE,
     ]);
 

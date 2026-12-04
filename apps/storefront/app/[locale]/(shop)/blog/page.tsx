@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
 import BlogListing from "@/components/blog/blog-listing";
 import { pageSeo } from "@/lib/seo/metadata";
+import { getRequestOrigin } from "@/lib/site-url";
 import type { Locale } from "@/lib/seo/urls";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/blog">): Promise<Metadata> {
   const { locale } = await params;
+  const origin = await getRequestOrigin();
 
   return pageSeo({
     title: "Blog — Baxela Storefront",
     locale: locale as Locale,
     path: "/blog",
+    origin,
   });
 }
 

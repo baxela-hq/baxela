@@ -4,12 +4,6 @@
       "title": "Tableau de bord"
     }
   },
-  "top-nav": {
-    "overview": "Vue d'ensemble",
-    "customers": "Clients",
-    "products": "Produits",
-    "settings": "Paramètres"
-  },
   "tabs": {
     "overview": "Vue d'ensemble",
     "analytics": "Analytique",

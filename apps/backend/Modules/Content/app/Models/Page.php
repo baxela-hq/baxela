@@ -10,18 +10,24 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Content\Database\Factories\PageFactory;
 use Modules\Content\Schemas\Page\PageSchema;
 use Modules\Content\Schemas\Page\PageStatusEnum;
+use Modules\Core\Models\Traits\TenantScopedTrait;
 
 /**
  * @property int $id
  * @property PageStatusEnum $status
+ * @property int|null $image_media_id
+ * @property string|null $image_url
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
  * @property-read Collection<int, PageTranslation> $translations
+ * @property-read Collection<int, PageSeoTranslation> $seo
  */
 class Page extends Model
 {
     /** @use HasFactory<PageFactory> */
     use HasFactory;
+
+    use TenantScopedTrait;
 
     protected $table = PageSchema::TABLE;
 
@@ -30,6 +36,8 @@ class Page extends Model
      */
     protected $fillable = [
         PageSchema::STATUS,
+        PageSchema::IMAGE_MEDIA_ID,
+        PageSchema::IMAGE_URL,
     ];
 
     protected function casts(): array
@@ -48,5 +56,11 @@ class Page extends Model
     public function translations(): HasMany
     {
         return $this->hasMany(PageTranslation::class);
+    }
+
+    /** @return HasMany<PageSeoTranslation, $this> */
+    public function seo(): HasMany
+    {
+        return $this->hasMany(PageSeoTranslation::class);
     }
 }

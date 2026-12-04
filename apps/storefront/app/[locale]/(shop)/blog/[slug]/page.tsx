@@ -13,15 +13,17 @@ import { canonicalOnlyLocaleUrls } from "@/lib/seo/entity-urls";
 import { pageSeo } from "@/lib/seo/metadata";
 import { articleLd, webPageLd } from "@/lib/seo/schema-org";
 import { absoluteAssetUrl, absoluteUrl, type Locale } from "@/lib/seo/urls";
+import { getRequestOrigin } from "@/lib/site-url";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/blog/[slug]">): Promise<Metadata> {
   const { slug, locale: localeParam } = await params;
   const locale = localeParam as Locale;
-  const post = await serverApiGet<ApiPost>(`/content/public/posts/${slug}`).catch(
-    () => null,
-  );
+  const [post, origin] = await Promise.all([
+    serverApiGet<ApiPost>(`/content/public/posts/${slug}`).catch(() => null),
+    getRequestOrigin(),
+  ]);
 
   // The missing-post body renders inline (HTTP 200) — keep it out of
   // the index.
@@ -36,9 +38,10 @@ export async function generateMetadata({
     title: post.title ? `${post.title} — Blog` : "Blog — Baxela Storefront",
     description: post.description,
     locale,
-    localeUrls: canonicalOnlyLocaleUrls("/blog", post.slug ?? slug, locale),
+    localeUrls: canonicalOnlyLocaleUrls("/blog", post.slug ?? slug, locale, undefined, origin),
     imageUrl: post.image_url,
     ogType: "article",
+    origin,
   });
 }
 
@@ -69,22 +72,25 @@ export default async function BlogPostPage({
   const comments = commentsPage?.data ?? [];
   const commentsTotal = commentsPage?.meta.total ?? 0;
   const date = post.published_at ?? post.created_at;
+  const origin = await getRequestOrigin();
   const postPath = `/blog/${post.slug ?? post.id}`;
-  const postUrl = absoluteUrl(postPath, locale as Locale);
+  const postUrl = absoluteUrl(postPath, locale as Locale, origin);
 
   const postGraph = [
     articleLd({
       url: postUrl,
       name: post.title ?? "Post",
       description: post.description,
-      image: absoluteAssetUrl(post.image_url),
+      image: absoluteAssetUrl(post.image_url, origin),
       datePublished: post.published_at,
       dateModified: post.updated_at,
+      origin,
     }),
     webPageLd({
       url: postUrl,
       name: post.title ?? "Post",
       mainEntityId: `${postUrl}#webpage`,
+      origin,
     }),
   ];
 

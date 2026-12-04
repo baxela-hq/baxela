@@ -10,15 +10,20 @@ use Modules\Core\Contracts\Gateways\Payment\DTOs\PaymentRefundInput;
 use Modules\Core\Contracts\Gateways\Payment\DTOs\PaymentRefundResult;
 use Modules\Core\Contracts\Gateways\Payment\DTOs\RefundWebhookOutcome;
 use Modules\Core\Contracts\Gateways\Payment\DTOs\WebhookResult;
+use Modules\Core\Contracts\Gateways\Payment\PaymentCredentialResolverInterface;
 use Modules\Core\Contracts\Gateways\Payment\RefundableDriver;
 use Modules\Payment\Exceptions\PaymentException;
+use Modules\Payment\Gateways\PaymentReturnUrl;
 use Modules\Payment\Gateways\RazorpayClient;
 use Modules\Payment\Schemas\Payment\PaymentStatusEnum;
 use RuntimeException;
 
 class RazorpayPaymentDriver implements ConfigurableDriver, RefundableDriver
 {
-    public function __construct(protected RazorpayClient $razorpay) {}
+    public function __construct(
+        private readonly PaymentCredentialResolverInterface $configs,
+        protected RazorpayClient $razorpay,
+    ) {}
 
     public function credentialKeys(): array
     {
@@ -40,7 +45,7 @@ class RazorpayPaymentDriver implements ConfigurableDriver, RefundableDriver
             'amount' => $this->minorUnits($input->amount, $input->currency_decimal_places ?? 2),
             'currency' => strtoupper((string) $input->currency),
             // Where Razorpay returns the customer after the hosted page.
-            'callback_url' => $this->url($input->order_code),
+            'callback_url' => $this->url($input),
         ]);
 
         $url = (string) ($link->short_url ?? '');
@@ -60,7 +65,7 @@ class RazorpayPaymentDriver implements ConfigurableDriver, RefundableDriver
 
     public function handleWebhook(Request $request): WebhookResult
     {
-        if ((string) config('payment.razorpay.webhook_secret') === '') {
+        if ((string) $this->configs->credential('razorpay', 'webhook_secret') === '') {
             // Without the signing secret every event would fail
             // verification; say so instead of reporting each one as invalid.
             throw PaymentException::gatewayUnconfigured();
@@ -172,8 +177,11 @@ class RazorpayPaymentDriver implements ConfigurableDriver, RefundableDriver
         return (int) round($amount * (10 ** $decimalPlaces));
     }
 
-    private function url(?string $orderCode): string
+    private function url(PaymentInitiateInput $input): string
     {
-        return str_replace('{order_code}', (string) $orderCode, (string) config('payment.razorpay.return_url'));
+        return PaymentReturnUrl::resolve(
+            $input,
+            'payment.razorpay.return_url',
+        );
     }
 }

@@ -12,6 +12,7 @@ import type {
 } from "@/lib/api/types";
 import { Link } from "@/i18n/navigation";
 import { pageSeo } from "@/lib/seo/metadata";
+import { getRequestOrigin } from "@/lib/site-url";
 import type { Locale } from "@/lib/seo/urls";
 
 // URL sort value -> backend allowed sort
@@ -31,6 +32,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/products">): Promise<Metadata> {
   const { locale } = await params;
+  const origin = await getRequestOrigin();
 
   // Listing canonical stays the clean path — sorting/filtering/pagination
   // params never vary it (gap-B2 canonical policy).
@@ -38,6 +40,7 @@ export async function generateMetadata({
     title: "Products — Baxela Storefront",
     locale: locale as Locale,
     path: "/products",
+    origin,
   });
 }
 

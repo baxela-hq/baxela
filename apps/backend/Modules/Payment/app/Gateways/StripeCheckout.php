@@ -2,6 +2,7 @@
 
 namespace Modules\Payment\Gateways;
 
+use Modules\Core\Contracts\Gateways\Payment\PaymentCredentialResolverInterface;
 use Modules\Payment\Exceptions\PaymentException;
 use Stripe\Checkout\Session;
 use Stripe\Refund;
@@ -13,9 +14,15 @@ use Stripe\StripeClient;
  */
 class StripeCheckout
 {
-    public function createSession(array $params): Session
+    public function __construct(
+        private readonly PaymentCredentialResolverInterface $configs,
+    ) {}
+
+    public function createSession(array $params, ?string $idempotencyKey = null): Session
     {
-        return $this->client()->checkout->sessions->create($params);
+        $options = $idempotencyKey === null ? [] : ['idempotency_key' => $idempotencyKey];
+
+        return $this->client()->checkout->sessions->create($params, $options);
     }
 
     public function retrieveSession(string $id): Session
@@ -35,7 +42,7 @@ class StripeCheckout
 
     private function client(): StripeClient
     {
-        $secret = (string) config('payment.stripe.secret');
+        $secret = (string) $this->configs->credential('stripe', 'secret');
 
         if ($secret === '') {
             // Fail as a safe 400 instead of the SDK's opaque 500.

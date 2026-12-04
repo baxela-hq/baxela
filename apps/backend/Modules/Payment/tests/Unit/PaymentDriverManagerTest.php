@@ -18,6 +18,7 @@ use Modules\Payment\Gateways\Drivers\PaypalPaymentDriver;
 use Modules\Payment\Gateways\Drivers\RazorpayPaymentDriver;
 use Modules\Payment\Gateways\Drivers\StripePaymentDriver;
 use Modules\Payment\Gateways\PaymentDriverManager;
+use Modules\Payment\Support\ResolvesPaymentCredentials;
 use Modules\Payment\Tests\Feature\HelperTrait;
 
 uses(RefreshDatabase::class);
@@ -142,6 +143,10 @@ it('reports a driver configured only when its full lifecycle credentials are set
     config(['payment.mercadopago.webhook_secret' => 'mp-webhook-test']);
     config(['payment.checkoutcom.webhook_secret' => 'cko-webhook-test']);
     config(['payment.razorpay.webhook_secret' => 'rzp-webhook-test']);
+
+    // The env baseline is an immutable process snapshot (multi-tenancy
+    // §6.3): controlled test reloads re-capture it after the seeding.
+    app(ResolvesPaymentCredentials::class)->refreshEnvBaseline();
 
     expect($manager->isConfigured('stripe'))->toBeTrue()
         ->and($manager->isConfigured('paypal'))->toBeTrue()

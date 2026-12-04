@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/site-url";
+import { getRequestOrigin } from "@/lib/site-url";
 
 // Sits at app root (dot-paths bypass the i18n proxy) so crawlers find
 // it at /robots.txt and get pointed at the sitemap.
-export default function robots(): MetadataRoute.Robots {
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const origin = await getRequestOrigin();
   return {
     rules: [
       {
@@ -24,6 +25,6 @@ export default function robots(): MetadataRoute.Robots {
         ],
       },
     ],
-    sitemap: `${SITE_URL}/sitemap.xml`,
+    sitemap: `${origin}/sitemap.xml`,
   };
 }

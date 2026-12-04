@@ -9,8 +9,10 @@ use Modules\Core\Contracts\Gateways\Payment\DTOs\PaymentInitiateInput;
 use Modules\Core\Contracts\Gateways\Payment\DTOs\PaymentRefundInput;
 use Modules\Core\Contracts\Gateways\Payment\DTOs\PaymentRefundResult;
 use Modules\Core\Contracts\Gateways\Payment\DTOs\WebhookResult;
+use Modules\Core\Contracts\Gateways\Payment\PaymentCredentialResolverInterface;
 use Modules\Core\Contracts\Gateways\Payment\RefundableDriver;
 use Modules\Payment\Exceptions\PaymentException;
+use Modules\Payment\Gateways\PaymentReturnUrl;
 use Modules\Payment\Gateways\StripeCheckout;
 use Modules\Payment\Schemas\Payment\PaymentStatusEnum;
 use Stripe\Exception\SignatureVerificationException;
@@ -19,7 +21,10 @@ use UnexpectedValueException;
 
 class StripePaymentDriver implements ConfigurableDriver, RefundableDriver
 {
-    public function __construct(protected StripeCheckout $stripe) {}
+    public function __construct(
+        private readonly PaymentCredentialResolverInterface $configs,
+        protected StripeCheckout $stripe,
+    ) {}
 
     public function credentialKeys(): array
     {
@@ -50,9 +55,9 @@ class StripePaymentDriver implements ConfigurableDriver, RefundableDriver
                 'payment_id' => (string) $input->payment_id,
                 'order_id' => (string) $input->order_id,
             ],
-            'success_url' => $this->url('success_url', $input->order_code),
-            'cancel_url' => $this->url('cancel_url', $input->order_code),
-        ]);
+            'success_url' => $this->url('success_url', $input),
+            'cancel_url' => $this->url('cancel_url', $input, 'cancel'),
+        ], $input->idempotency_key);
 
         // The session id doubles as the stored transaction_id: every webhook
         // event for this checkout carries it at data.object.id.
@@ -64,7 +69,7 @@ class StripePaymentDriver implements ConfigurableDriver, RefundableDriver
 
     public function handleWebhook(Request $request): WebhookResult
     {
-        if ((string) config('payment.stripe.webhook_secret') === '') {
+        if ((string) $this->configs->credential('stripe', 'webhook_secret') === '') {
             // Without the signing secret every event would fail verification;
             // say so instead of reporting each one as invalid.
             throw PaymentException::gatewayUnconfigured();
@@ -74,7 +79,7 @@ class StripePaymentDriver implements ConfigurableDriver, RefundableDriver
             $event = Webhook::constructEvent(
                 $request->getContent(),
                 (string) $request->header('Stripe-Signature'),
-                (string) config('payment.stripe.webhook_secret'),
+                (string) $this->configs->credential('stripe', 'webhook_secret'),
             );
         } catch (SignatureVerificationException|UnexpectedValueException) {
             throw PaymentException::webhookInvalid();
@@ -132,8 +137,12 @@ class StripePaymentDriver implements ConfigurableDriver, RefundableDriver
         return (int) round($amount * (10 ** $decimalPlaces));
     }
 
-    private function url(string $key, ?string $orderCode): string
+    private function url(string $key, PaymentInitiateInput $input, string $status = ''): string
     {
-        return str_replace('{order_code}', (string) $orderCode, (string) config("payment.stripe.{$key}"));
+        return PaymentReturnUrl::resolve(
+            $input,
+            'payment.stripe.'.$key,
+            $status,
+        );
     }
 }

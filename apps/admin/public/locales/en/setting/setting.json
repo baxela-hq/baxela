@@ -15,7 +15,8 @@
       "currency": "Currency",
       "languages": "Languages",
       "identity": "Store identity",
-      "extensions": "Extensions"
+      "extensions": "Extensions",
+      "payments": "Payment gateway"
     },
     "statuses": {
       "name": {

@@ -4,12 +4,12 @@ namespace Modules\Payment\Providers;
 
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
-use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Modules\Core\Contracts\Gateways\Payment\PaymentConfigurationResolverInterface;
 use Modules\Core\Contracts\Gateways\Payment\PaymentCredentialResolverInterface;
-use Modules\Payment\Http\Middleware\ApplyDatabaseCredentials;
+use Modules\Payment\Support\ResolvesPaymentConfiguration;
 use Modules\Payment\Support\ResolvesPaymentCredentials;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
@@ -29,6 +29,7 @@ class PaymentServiceProvider extends ServiceProvider
      */
     public $bindings = [
         PaymentCredentialResolverInterface::class => ResolvesPaymentCredentials::class,
+        PaymentConfigurationResolverInterface::class => ResolvesPaymentConfiguration::class,
     ];
 
     /**
@@ -42,10 +43,13 @@ class PaymentServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->loadMigrationsFrom(module_path($this->name, 'database/migrations'));
-        $this->registerCredentialMiddleware();
 
+        // The webhook route is tenant-neutral at resolution time: the
+        // store comes from the signed {tenantSlug} path segment, and the
+        // driver from the next one (§6.12). The two together are stable
+        // across provider IP changes and cannot be spoofed by a header.
         RateLimiter::for('webhook', fn (Request $request) => Limit::perMinute((int) config('payment.rate_limit.webhook'))
-            ->by($request->ip()));
+            ->by('webhook:'.$request->route('tenantSlug').':'.$request->route('driver')));
     }
 
     /**
@@ -55,21 +59,6 @@ class PaymentServiceProvider extends ServiceProvider
     {
         $this->app->register(EventServiceProvider::class);
         $this->app->register(RouteServiceProvider::class);
-    }
-
-    /**
-     * The credential middleware runs PREPENDED in the api group: admin,
-     * user and webhook routes all see the same credential state, and the
-     * resolver's env baseline initializes inside its first resolver call
-     * — before anything else can read (let alone write) credential
-     * config in this process (marketplace P5.2 D3/F1b).
-     */
-    protected function registerCredentialMiddleware(): void
-    {
-        $this->app->booted(function (): void {
-            $this->app->make(Router::class)
-                ->prependMiddlewareToGroup('api', ApplyDatabaseCredentials::class);
-        });
     }
 
     /**

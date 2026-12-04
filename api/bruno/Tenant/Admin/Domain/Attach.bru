@@ -1,0 +1,37 @@
+meta {
+  name: Attach
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/tenant/admin/tenants/{{tenantAId}}/domains
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  X-Tenant-Id: {{tenantId}}
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "domain": "verify-a.localhost",
+    "is_primary": false
+  }
+}
+
+docs {
+  Attaches a domain as pending (inert until verified). A domain held by another store, or in cooling-off, is refused.
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

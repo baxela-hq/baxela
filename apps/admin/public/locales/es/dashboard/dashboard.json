@@ -4,12 +4,6 @@
       "title": "Panel de control"
     }
   },
-  "top-nav": {
-    "overview": "Resumen",
-    "customers": "Clientes",
-    "products": "Productos",
-    "settings": "Configuración"
-  },
   "tabs": {
     "overview": "Resumen",
     "analytics": "Analíticas",

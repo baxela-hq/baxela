@@ -2,15 +2,28 @@
 
 namespace Modules\Media\Actions\Admin\Media;
 
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Storage;
 use Modules\Core\Contracts\Events\Media\MediaDeletedEvent;
 use Modules\Core\Utils\Auth;
 use Modules\Media\Models\Media;
 use Modules\Media\Schemas\Media\MediaSchema;
+use Modules\Media\Support\MediaDeletionCoordinator;
+use Throwable;
 
 class DeleteMediaAction extends AbstractMediaAction
 {
+    public function __construct(
+        Media $model,
+        private readonly MediaDeletionCoordinator $coordinator,
+    ) {
+        parent::__construct($model);
+    }
+
+    /**
+     * Deletion is a durable intent, not an inline unlink (§6.4): the exact
+     * generation is retired and the intent commits before any filesystem
+     * work. The coordinator holds the lease row across the rename into the
+     * private trash disk, so generation/variant workers are fenced out.
+     */
     public function handle(string $id): bool
     {
         $record = $this->model->query()
@@ -18,56 +31,17 @@ class DeleteMediaAction extends AbstractMediaAction
             ->findOrFail($id);
 
         try {
-            // The per-media lock is shared with variant generation
-            // (gap-C3 D10): generate-vs-delete can never interleave. A
-            // deletion is refused while generation holds the lock — the
-            // admin retries once the (bounded, ≤ job timeout) generation
-            // finishes.
-            $lock = Cache::lock('media-variants:'.$record->getKey(), 15);
+            $deleted = $this->coordinator->requestDeletion((int) $record->getKey());
 
-            if (! $lock->get()) {
-                report(new \RuntimeException('media delete deferred: generation in progress'));
-
-                return false;
+            if ($deleted) {
+                event(MediaDeletedEvent::fill($record->toArray()));
             }
 
-            try {
-                $disk = Storage::disk($record->{MediaSchema::DISK});
-
-                $disk->delete($this->storedPaths($record));
-
-                $delete = $record->delete();
-                if ($delete) {
-                    event(MediaDeletedEvent::fill($record->toArray()));
-                }
-
-                return $delete;
-            } finally {
-                $lock->release();
-            }
-        } catch (\Throwable $t) {
+            return $deleted;
+        } catch (Throwable $t) {
             report($t);
 
             return false;
         }
-    }
-
-    /**
-     * The original plus every variant file recorded in metadata, across
-     * all generation versions.
-     *
-     * @return list<string>
-     */
-    private function storedPaths(Media $record): array
-    {
-        $paths = [(string) $record->{MediaSchema::PATH}];
-
-        foreach ((array) ($record->{MediaSchema::METADATA}['variants'] ?? []) as $variant) {
-            if (! empty($variant['path'])) {
-                $paths[] = (string) $variant['path'];
-            }
-        }
-
-        return array_values(array_unique($paths));
     }
 }

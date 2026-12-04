@@ -9,6 +9,13 @@ return [
     '500' => 'حدث خطأ ما',
     'internal_server_error' => 'حدث خطأ ما',
 
+    // Idempotency reservation outcomes (multi-tenancy §6.6).
+    'idempotency' => [
+        'in_progress' => 'طلب آخر لا يزال يعالج هذا المفتاح. يُرجى المحاولة قريبًا.',
+        'unresolved' => 'تم تأكيد هذا الطلب لكن ردّه غير متاح؛ استخدم مفتاح تكرار جديدًا.',
+        'principal_missing' => 'يتطلب هذا الطلب جلسة مسجّلة أو رمز سلة تسوّق.',
+    ],
+
     // Failed-jobs admin surface (gap-B3) — agent-drafted, pending owner review.
     'failed_jobs' => [
         'not_found' => 'المهمة الفاشلة غير موجودة',
@@ -35,5 +42,16 @@ return [
     // registry row AND the Composer package; see ExtensionsException.
     'extensions' => [
         'not_installed' => 'الإضافة :slug غير مثبتة.',
+    ],
+
+    'platform_setting' => [
+        'missing' => 'إعداد المنصة :name مفقود أو غير صالح.',
+    ],
+
+    'tenant' => [
+        'not_found' => 'لم يتم العثور على المتجر',
+        'suspended' => 'هذا المتجر غير متاح حاليًا',
+        'selection_required' => 'اختر متجرًا للمتابعة',
+        'membership_required' => 'ليس لديك صلاحية الوصول إلى أي متجر',
     ],
 ];

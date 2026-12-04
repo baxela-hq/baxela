@@ -9,6 +9,13 @@ return [
     '500' => 'Something went wrong',
     'internal_server_error' => 'Something went wrong',
 
+    // Idempotency reservation outcomes (multi-tenancy §6.6).
+    'idempotency' => [
+        'in_progress' => 'Another request is still processing this key. Retry shortly.',
+        'unresolved' => 'This request committed but its response is unavailable; retry with a new idempotency key.',
+        'principal_missing' => 'An authenticated session or a cart token is required for this request.',
+    ],
+
     // Failed-jobs admin surface (gap-B3) — nested keys resolve via
     // ExceptionHelper (core.failed_jobs.* → core::errors.failed_jobs.*).
     'failed_jobs' => [
@@ -36,5 +43,19 @@ return [
     // registry row AND the Composer package; see ExtensionsException.
     'extensions' => [
         'not_installed' => 'The extension :slug is not installed.',
+    ],
+
+    // Tenant identification (multi-tenancy §3.1) — safe client-facing
+    // outcomes. A missing context and an ownership violation are 500s and
+    // render the generic message.
+    'platform_setting' => [
+        'missing' => 'The platform setting :name is missing or invalid.',
+    ],
+
+    'tenant' => [
+        'not_found' => 'The store could not be found',
+        'suspended' => 'This store is currently unavailable',
+        'selection_required' => 'Select a store to continue',
+        'membership_required' => 'You do not have access to a store',
     ],
 ];

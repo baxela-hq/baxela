@@ -8,6 +8,7 @@ use Meilisearch\Exceptions\ApiException;
 use Meilisearch\Exceptions\CommunicationException;
 use Meilisearch\Exceptions\TimeOutException;
 use Modules\Core\Support\Money;
+use Modules\Core\Support\Tenancy\TenantWriteStamp;
 use Throwable;
 
 /**
@@ -67,11 +68,15 @@ final class MeilisearchSearchClient implements SearchClientInterface
             'attributesToRetrieve' => ['product_id'],
         ];
 
-        $filter = $this->filterExpression($query);
-
-        if ($filter !== '') {
-            $params['filter'] = $filter;
-        }
+        // The fail-closed store filter (multi-tenancy §6.8): built
+        // UNCONDITIONALLY from the context — in MODE_INACTIVE/CENTRAL
+        // tenantIdForWrite() throws before any query reaches the engine,
+        // so an unscoped search is never sent. First condition of every
+        // query; caller-supplied filters only narrow further.
+        $params['filter'] = self::storeFilter(
+            TenantWriteStamp::tenantIdForWrite(),
+            $this->filterExpression($query),
+        );
 
         if ($query->sort !== null) {
             $params['sort'] = [$query->sort];
@@ -210,6 +215,19 @@ final class MeilisearchSearchClient implements SearchClientInterface
      * price envelope, per-option OR groups, ANDed constraints — exact
      * parity with the two independent price whereHas filters.
      */
+    /**
+     * The store filter is always the first conjunct; caller-supplied
+     * conditions narrow it further.
+     */
+    public static function storeFilter(int $tenantId, string $existing): string
+    {
+        $tenantFilter = 'tenant_id = '.$tenantId;
+
+        return $existing === ''
+            ? $tenantFilter
+            : '( '.$tenantFilter.' ) AND ( '.$existing.' )';
+    }
+
     private function filterExpression(ProductSearchQuery $query): string
     {
         $conditions = [];

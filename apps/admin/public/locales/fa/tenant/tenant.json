@@ -1,0 +1,82 @@
+{
+  "subtitle": "مدیریت فروشگاه‌ها، دامنه‌ها و اعضا",
+  "switcher": {
+    "label": "فروشگاه‌ها",
+    "empty": "فروشگاهی وجود ندارد",
+    "create": "ایجاد فروشگاه"
+  },
+  "page_titles": {
+    "index": "فروشگاه‌ها",
+    "create": "ایجاد فروشگاه",
+    "show": "فروشگاه",
+    "members": "اعضا",
+    "subtitle": "اعضای این فروشگاه را دعوت، تعلیق و مدیریت کنید"
+  },
+  "form": {
+    "labels": {
+      "store": "فروشگاه",
+      "stores": "فروشگاه‌ها",
+      "name": "نام",
+      "slug": "شناسه",
+      "email": "ایمیل",
+      "status": "وضعیت",
+      "domain": "دامنه",
+      "domains": "دامنه‌ها",
+      "is-primary": "اصلی",
+      "verified-at": "تاریخ تأیید",
+      "joined-at": "تاریخ عضویت",
+      "owner": "مالک",
+      "roles": "نقش‌ها",
+      "actions": "اقدامات",
+      "overview": "نمای کلی",
+      "no-records": "رکوردی وجود ندارد",
+      "yes": "بله",
+      "no": "خیر"
+    },
+    "actions": {
+      "create": "ایجاد فروشگاه",
+      "switch": "تغییر فروشگاه",
+      "save": "ذخیره",
+      "delete": "حذف",
+      "suspend": "تعلیق",
+      "activate": "فعال‌سازی",
+      "cancel": "انصراف",
+      "view": "مشاهده",
+      "edit": "ویرایش",
+      "invite": "دعوت",
+      "remove": "حذف عضو",
+      "transfer": "انتقال مالکیت",
+      "attach": "افزودن",
+      "release": "آزادسازی",
+      "back": "بازگشت",
+      "challenge": "چالش",
+      "verify": "تأیید",
+      "view-storefront": "مشاهده فروشگاه"
+    },
+    "placeholders": {
+      "name": "نام فروشگاه",
+      "slug": "store-slug",
+      "email": "owner@example.com",
+      "domain": "shop.example.com"
+    },
+    "statuses": {
+      "active": "فعال",
+      "suspended": "تعلیق‌شده",
+      "pending": "در انتظار",
+      "verified": "تأییدشده",
+      "released": "آزادشده",
+      "invited": "دعوت‌شده"
+    },
+    "errors": {
+      "invalid": "فیلدهای مشخص‌شده را بررسی کنید.",
+      "invalid-slug": "از حروف کوچک، اعداد و خط تیره استفاده کنید.",
+      "invalid-domain": "یک نام دامنه معتبر وارد کنید."
+    }
+  },
+  "challenge": {
+    "instructions": "توکن را در نشانی زیر منتشر کنید و سپس تأیید کنید.",
+    "url": "نشانی چالش",
+    "token": "توکن",
+    "expires-at": "انقضا"
+  }
+}

@@ -1,0 +1,34 @@
+meta {
+  name: Suspend
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/tenant/admin/tenants/{{tenantAId}}/suspend
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  X-Tenant-Id: {{tenantId}}
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {}
+}
+
+docs {
+  Closes the storefront and denies staff; the platform super-admin retains access.
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

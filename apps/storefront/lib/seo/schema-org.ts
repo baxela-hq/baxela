@@ -4,19 +4,19 @@
 // invented, never empty): no offers without a real price, no ratings
 // without a valid visible aggregate, no availability when unreliable.
 
-import { siteUrl } from "@/lib/seo/urls";
+import { siteUrlSync } from "@/lib/seo/urls";
 
 const SCHEMA = "https://schema.org/";
 
 export type JsonLdNode = { "@type": string; "@id"?: string } & Record<string, unknown>;
 
 /** Stable @id fragments — one coherent graph across all pages. */
-export function organizationId(): string {
-  return `${siteUrl()}/#organization`;
+export function organizationId(origin?: string | null): string {
+  return `${siteUrlSync(origin)}/#organization`;
 }
 
-export function websiteId(): string {
-  return `${siteUrl()}/#website`;
+export function websiteId(origin?: string | null): string {
+  return `${siteUrlSync(origin)}/#website`;
 }
 
 export function pageId(url: string): string {
@@ -35,23 +35,24 @@ export function organizationLd(input: {
   name: string;
   url: string;
   logo?: string | null;
+  origin?: string | null;
 }): JsonLdNode {
   return {
     "@type": "Organization",
-    "@id": organizationId(),
+    "@id": organizationId(input.origin),
     name: input.name,
     url: input.url,
     ...(input.logo ? { logo: input.logo } : {}),
   };
 }
 
-export function websiteLd(input: { name: string; url: string }): JsonLdNode {
+export function websiteLd(input: { name: string; url: string; origin?: string | null }): JsonLdNode {
   return {
     "@type": "WebSite",
-    "@id": websiteId(),
+    "@id": websiteId(input.origin),
     name: input.name,
     url: input.url,
-    publisher: { "@id": organizationId() },
+    publisher: { "@id": organizationId(input.origin) },
   };
 }
 
@@ -60,13 +61,14 @@ export function webPageLd(input: {
   name: string;
   mainEntityId?: string;
   breadcrumbId?: string;
+  origin?: string | null;
 }): JsonLdNode {
   return {
     "@type": "WebPage",
     "@id": pageId(input.url),
     url: input.url,
     name: input.name,
-    isPartOf: { "@id": websiteId() },
+    isPartOf: { "@id": websiteId(input.origin) },
     ...(input.mainEntityId ? { mainEntity: { "@id": input.mainEntityId } } : {}),
     ...(input.breadcrumbId ? { breadcrumb: { "@id": input.breadcrumbId } } : {}),
   };
@@ -235,6 +237,7 @@ export function articleLd(input: {
   datePublished?: string | null;
   dateModified?: string | null;
   authorName?: string | null;
+  origin?: string | null;
 }): JsonLdNode {
   return {
     "@type": "Article",
@@ -245,7 +248,7 @@ export function articleLd(input: {
     ...(input.datePublished ? { datePublished: input.datePublished } : {}),
     ...(input.dateModified ? { dateModified: input.dateModified } : {}),
     ...(input.authorName ? { author: { "@type": "Person", name: input.authorName } } : {}),
-    publisher: { "@id": organizationId() },
+    publisher: { "@id": organizationId(input.origin) },
     mainEntityOfPage: { "@id": pageId(input.url) },
   };
 }

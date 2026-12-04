@@ -38,6 +38,8 @@ export interface ApiRequestOptions extends Omit<RequestInit, "body"> {
   token?: string | null;
   /** Guest cart token — sent as X-Cart-Token for /cart/public/* calls. */
   cartToken?: string | null;
+  /** Storefront host forwarded as X-Tenant-Host (backend host contract, §7). */
+  tenantHost?: string | null;
   locale?: string;
   body?: unknown;
 }
@@ -85,11 +87,20 @@ function handleExpiredSession(): void {
   );
 }
 
+function resolveTenantHost(explicit?: string | null): string | null {
+  if (explicit) return explicit;
+  if (typeof window !== "undefined") {
+    return window.location.host || null;
+  }
+  return null;
+}
+
 export async function apiFetch<T>(
   path: string,
   options: ApiRequestOptions = {},
 ): Promise<T> {
-  const { token, cartToken, locale, body, headers, ...rest } = options;
+  const { token, cartToken, tenantHost, locale, body, headers, ...rest } = options;
+  const resolvedTenantHost = resolveTenantHost(tenantHost);
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...rest,
@@ -98,6 +109,7 @@ export async function apiFetch<T>(
     headers: {
       Accept: "application/json",
       "Accept-Language": resolveLocale(locale),
+      ...(resolvedTenantHost ? { "X-Tenant-Host": resolvedTenantHost } : {}),
       ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(cartToken ? { "X-Cart-Token": cartToken } : {}),

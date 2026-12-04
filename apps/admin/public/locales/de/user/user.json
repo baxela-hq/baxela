@@ -1,8 +1,8 @@
 {
   "form": {
     "labels": {
-      "user": "Benutzer",
-      "users": "Benutzer",
+      "user": "Konto",
+      "users": "Konten",
       "id": "ID",
       "email": "E-Mail",
       "email_verified_at": "E-Mail verifiziert am",
@@ -14,14 +14,14 @@
       "updated_at": "Aktualisiert am"
     },
     "help_texts": {
-      "password": "leer lassen, wenn Sie das Passwort des Benutzers nicht ändern möchten",
+      "password": "leer lassen, wenn Sie das Passwort des Kontos nicht ändern möchten",
       "roles": "Rollen gewähren Zugriff auf Admin-Funktionen. Nur ein Super-Admin kann die Super-Admin-Rolle zuweisen oder entfernen.",
-      "comment": "Kommentar, den Admins für den Benutzer hinterlassen können. (nur für Admins sichtbar)"
+      "comment": "Kommentar, den Admins für das Konto hinterlassen können. (nur für Admins sichtbar)"
     },
     "tooltips": {
       "is_active": {
-        "active": "Wenn aktiviert, hat der Benutzer seine E-Mail verifiziert.",
-        "inactive": "Wenn deaktiviert, hat der Benutzer seine E-Mail noch nicht verifiziert."
+        "active": "Wenn aktiviert, hat das Konto seine E-Mail verifiziert.",
+        "inactive": "Wenn deaktiviert, hat das Konto seine E-Mail noch nicht verifiziert."
       }
     }
   }

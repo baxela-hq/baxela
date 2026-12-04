@@ -76,6 +76,7 @@
       "delete": "حذف",
       "edit": "ویرایش",
       "show_details": "نمایش جزئیات",
+      "view_on_storefront": "مشاهده",
       "remove": "حذف",
       "save": "ذخیره",
       "submit": "ارسال",
@@ -85,7 +86,8 @@
       "add_item": "اضافه کردن آیتم",
       "remove_item": "حذف آیتم",
       "sessions": "نشست‌ها",
-      "upload": "بارگذاری"
+      "upload": "بارگذاری",
+      "view_on_storefront_full": "مشاهده در فروشگاه"
     },
     "placeholders": {
       "input": "مقداری وارد کنید",
@@ -102,5 +104,12 @@
   "actions": {
     "title": "عملیات",
     "cancel": "لغو"
+  },
+  "slug": {
+    "edit": "ویرایش نامک",
+    "locked": "نامک قفل شده است چون این محتوا منتشر شده است.",
+    "published-warning-title": "تغییر نامک منتشرشده؟",
+    "published-warning-description": "این محتوا عمومی است. تغییر نامک باعث شکستن پیوندهای موجود به نشانی قبلی می‌شود.",
+    "published-warning-confirm": "تغییر نامک"
   }
 }

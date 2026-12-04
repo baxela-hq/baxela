@@ -27,6 +27,9 @@ final class SearchIndexSettings
         return [
             'searchableAttributes' => ['title_*'],
             'filterableAttributes' => [
+                // tenant_id first: the fail-closed store filter (§6.8) is
+                // the first condition of every query.
+                'tenant_id',
                 'category_ids', 'brand_id', 'option_value_ids',
                 'price_min', 'price_max', 'featured_position',
             ],

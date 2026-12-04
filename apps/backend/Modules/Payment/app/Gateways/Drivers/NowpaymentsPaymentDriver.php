@@ -7,9 +7,11 @@ use Modules\Core\Contracts\Gateways\Payment\ConfigurableDriver;
 use Modules\Core\Contracts\Gateways\Payment\DTOs\PaymentGatewayResult;
 use Modules\Core\Contracts\Gateways\Payment\DTOs\PaymentInitiateInput;
 use Modules\Core\Contracts\Gateways\Payment\DTOs\WebhookResult;
+use Modules\Core\Contracts\Gateways\Payment\PaymentCredentialResolverInterface;
 use Modules\Core\Contracts\Gateways\Payment\PaymentDriverInterface;
 use Modules\Payment\Exceptions\PaymentException;
 use Modules\Payment\Gateways\NowpaymentsClient;
+use Modules\Payment\Gateways\PaymentReturnUrl;
 use Modules\Payment\Schemas\Payment\PaymentStatusEnum;
 use RuntimeException;
 
@@ -17,7 +19,10 @@ class NowpaymentsPaymentDriver implements ConfigurableDriver, PaymentDriverInter
 {
     use CannotRefund;
 
-    public function __construct(protected NowpaymentsClient $nowpayments) {}
+    public function __construct(
+        private readonly PaymentCredentialResolverInterface $configs,
+        protected NowpaymentsClient $nowpayments,
+    ) {}
 
     public function credentialKeys(): array
     {
@@ -38,13 +43,13 @@ class NowpaymentsPaymentDriver implements ConfigurableDriver, PaymentDriverInter
             // customer's crypto amount is derived on their side.
             'price_amount' => (float) number_format($input->amount, $input->currency_decimal_places ?? 2, '.', ''),
             'price_currency' => strtolower((string) $input->currency),
-            'success_url' => $this->url('success_url', $input->order_code),
-            'cancel_url' => $this->url('cancel_url', $input->order_code),
+            'success_url' => $this->url('success_url', $input),
+            'cancel_url' => $this->url('cancel_url', $input, 'cancel'),
         ];
 
         // Optional: when empty, NowPayments falls back to the account-level
         // IPN callback setting.
-        $callback = (string) config('payment.nowpayments.ipn_callback_url');
+        $callback = (string) $this->configs->credential('nowpayments', 'ipn_callback_url');
 
         if ($callback !== '') {
             $params['ipn_callback_url'] = $callback;
@@ -69,7 +74,7 @@ class NowpaymentsPaymentDriver implements ConfigurableDriver, PaymentDriverInter
 
     public function handleWebhook(Request $request): WebhookResult
     {
-        if ((string) config('payment.nowpayments.ipn_secret') === '') {
+        if ((string) $this->configs->credential('nowpayments', 'ipn_secret') === '') {
             // Without the IPN secret every notification would fail
             // verification; say so instead of reporting each one as invalid.
             throw PaymentException::gatewayUnconfigured();
@@ -108,8 +113,12 @@ class NowpaymentsPaymentDriver implements ConfigurableDriver, PaymentDriverInter
         );
     }
 
-    private function url(string $key, ?string $orderCode): string
+    private function url(string $key, PaymentInitiateInput $input, string $status = ''): string
     {
-        return str_replace('{order_code}', (string) $orderCode, (string) config("payment.nowpayments.{$key}"));
+        return PaymentReturnUrl::resolve(
+            $input,
+            'payment.nowpayments.'.$key,
+            $status,
+        );
     }
 }

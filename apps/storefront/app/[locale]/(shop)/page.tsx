@@ -6,6 +6,7 @@ import ProductCard from "@/components/product-card";
 import PostCard from "@/components/blog/post-card";
 import { NewsletterForm } from "@/components/newsletter-form";
 import { fetchSettings } from "@/lib/api/site";
+import { mediaUrl } from "@/lib/media-url";
 import { serverApiGet } from "@/lib/api/server";
 import type {
   ApiBrand,
@@ -16,6 +17,7 @@ import type {
 } from "@/lib/api/types";
 import { Link } from "@/i18n/navigation";
 import { pageSeo } from "@/lib/seo/metadata";
+import { getRequestOrigin } from "@/lib/site-url";
 import type { Locale } from "@/lib/seo/urls";
 
 export async function generateMetadata({
@@ -24,7 +26,7 @@ export async function generateMetadata({
   const { locale } = await params;
   // The merchant's own title/description (store settings), not the
   // platform brand — same identity rule as the JSON-LD graph.
-  const settings = await fetchSettings();
+  const [settings, origin] = await Promise.all([fetchSettings(), getRequestOrigin()]);
   const setting = (name: string) =>
     settings?.find((row) => row.name === name)?.value?.trim() || null;
 
@@ -33,6 +35,7 @@ export async function generateMetadata({
     description: setting("website_description"),
     locale: locale as Locale,
     path: "/",
+    origin,
   });
 }
 
@@ -154,7 +157,7 @@ export default async function HomePage() {
                       // need remotePatterns for every storage host, so use a plain img.
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={category.image_url}
+                        src={mediaUrl(category.image_url)}
                         alt={category.title ?? ""}
                         className="size-full object-cover"
                         loading="lazy"
@@ -204,7 +207,7 @@ export default async function HomePage() {
                       // object-contain (not cover): logos must never crop.
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={brand.image_url}
+                        src={mediaUrl(brand.image_url)}
                         alt={brand.title ?? ""}
                         className="size-full object-contain p-5"
                         loading="lazy"

@@ -14,6 +14,9 @@ class CreateMediaOutput
 
     public string $url;
 
+    /** Exact relative storage key of the published generation (§6.4). */
+    public ?string $path = null;
+
     public ?string $collection = null;
 
     public string $filename;

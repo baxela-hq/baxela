@@ -11,6 +11,13 @@ class MediaSchema
 
     public const string TABLE = Module::DB_PREFIX.'media';
 
+    /**
+     * Private trash disk (multi-tenancy §6.4, row 121). Deliberately not a
+     * MediaDiskEnum case: no media record may ever point at trash, and no
+     * URL/serve mapping may expose the storage root.
+     */
+    public const string TRASH_DISK = 'trash';
+
     public const string USER_ID = 'user_id';
 
     public const string FOLDER_ID = 'folder_id';

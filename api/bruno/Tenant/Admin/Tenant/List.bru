@@ -1,0 +1,28 @@
+meta {
+  name: List
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/tenant/admin/tenants
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  X-Tenant-Id: {{tenantId}}
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+docs {
+  Every store (platform directory).
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

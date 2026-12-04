@@ -12,9 +12,12 @@ use Modules\Catalog\Schemas\Brand\BrandSchema;
 use Modules\Catalog\Schemas\Brand\BrandTranslationSchema as BTSchema;
 use Modules\Catalog\Schemas\FeaturedItem\FeaturedItemSchema;
 use Modules\Catalog\Schemas\Module;
+use Modules\Core\Contracts\Gateways\Auth\AccessGatewayInterface;
 use Modules\Core\Contracts\Gateways\Core\CoreGatewayInterface;
 use Modules\Core\Contracts\Gateways\Media\MediaGatewayInterface;
 use Modules\Core\Schemas\Language\LanguageSchema;
+use Modules\Core\Schemas\Shared\TenantColumn;
+use Modules\Core\Support\Tenancy\TenantWriteStamp;
 
 class BrandSeeder extends Seeder
 {
@@ -23,6 +26,9 @@ class BrandSeeder extends Seeder
     private MediaGatewayInterface $mediaGateway;
 
     private int $brandFolderId;
+
+    /** Explicit media owner for unattended seeding (K6). */
+    private int $actorId;
 
     /** @var array<string, int|null> */
     private array $languageIds = [];
@@ -37,6 +43,8 @@ class BrandSeeder extends Seeder
     {
         $this->coreGateway = App::make(CoreGatewayInterface::class);
         $this->mediaGateway = App::make(MediaGatewayInterface::class);
+        $ids = app(AccessGatewayInterface::class)->adminUserIds();
+        $this->actorId = $ids[0] ?? throw new \RuntimeException('Seeded media needs an existing staff actor.');
         $moduleKey = Module::NAME_LOWER.'::seeder.brands';
 
         $brandFolderId = $this->mediaGateway->getFolderIdByPath('Catalog/Brand');
@@ -73,7 +81,9 @@ class BrandSeeder extends Seeder
             $record = Brand::query()->create([
                 BrandSchema::POSITION => $i,
                 BrandSchema::IMAGE_MEDIA_ID => $image?->id,
-                BrandSchema::IMAGE_URL => $image?->url,
+                // §6.4: store the exact relative generation key, not a
+                // host-bound absolute URL.
+                BrandSchema::IMAGE_URL => $image !== null ? ($image->path ?? $image->url) : null,
             ]);
             $brandId = $record->{BrandSchema::ID};
 
@@ -105,7 +115,9 @@ class BrandSeeder extends Seeder
     {
         $now = now();
 
+        $tenantId = TenantWriteStamp::tenantIdForWrite();
         $rows = collect($this->featuredIds)->values()->map(fn ($id, $index) => [
+            TenantColumn::TENANT_ID => $tenantId,
             FeaturedItemSchema::FEATUREDABLE_TYPE => FeaturedItemSchema::TYPE_BRAND,
             FeaturedItemSchema::FEATUREDABLE_ID => $id,
             FeaturedItemSchema::POSITION => $index + 1,
@@ -135,6 +147,7 @@ class BrandSeeder extends Seeder
             $source,
             'catalog/brands/'.basename($source),
             $this->brandFolderId,
+            $this->actorId,
         );
     }
 

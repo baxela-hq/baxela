@@ -24,9 +24,11 @@ import { Main } from '@/components/layout/main';
 import { Search } from '@/components/search';
 import { TiptapEditor } from '@/components/tiptap/tiptap-editor';
 import { SerpPreview } from '@/components/serp-preview';
+import { SlugField } from '@/components/shared/slug-field';
 import { cn } from '@/lib/utils';
 import { MediaPickerDialog } from '@/features/media/components/media-picker-dialog';
-import { type MediaItem, getMediaUrl } from '@/features/media/data/schema';
+import { type MediaItem, getMediaReference } from '@/features/media/data/schema';
+import { resolveMediaUrl } from '@/shared/lib/media-url';
 import { FeatureRoutes, Locales } from './data/routes';
 import { fetchOneProduct } from './api/products.api';
 import { useCategoryTree } from '@/features/catalog/categories/hooks/use-categories';
@@ -101,6 +103,7 @@ export function ProductForm() {
 
   const watchedType = form.watch('type');
   const watchedTranslations = form.watch('translations');
+  const watchedIsPublished = form.watch('is_published');
   const hasTitle = watchedTranslations?.some((t) => t.title?.trim().length > 0) ?? false;
   const availableOptions = options.filter((o) => !matrix.some((m) => m.option.id === o.id));
   const currency = getDefaultCurrency();
@@ -175,6 +178,7 @@ export function ProductForm() {
     if (field.startsWith('attribute_values')) return 'attributes';
     if (field === 'shipping' || field.startsWith('shipping')) return 'shipping';
     if (field === 'seo' || field.startsWith('seo')) return 'seo';
+    if (field.includes('.slug')) return 'seo';
     if (field === 'status' || field === 'is_published') return 'publish';
     return 'general';
   }
@@ -188,7 +192,7 @@ export function ProductForm() {
         position: nextPosition + index + 1,
         collection: IMAGE_COLLECTION,
         media_id: item.id,
-        url: getMediaUrl(item) ?? '',
+        url: getMediaReference(item),
       }));
     if (additions.length > 0) appendImages(additions);
   };
@@ -317,7 +321,7 @@ export function ProductForm() {
                 >
                   {field.value ? (
                     <img
-                      src={field.value.url}
+                      src={resolveMediaUrl(field.value.url)}
                       alt={field.value.url.split('/').pop() ?? ''}
                       className="h-full w-full object-cover"
                     />
@@ -570,29 +574,6 @@ export function ProductForm() {
                           )}
                         />
 
-                        {/* Slug Name Field */}
-                        <FormField
-                          control={form.control}
-                          name={`translations.${index}.slug`}
-                          render={({ field }) => (
-                            <FormItem className='grid gap-2 mb-5'>
-                              <FormLabel htmlFor={`slug-${language.code}`}>{tLabel('slug')}</FormLabel>
-                              <FormControl>
-                                <Input
-                                  id={`slug-${language.code}`}
-                                  placeholder={tPlaceHolder('input')}
-                                  {...field}
-                                  value={field.value ?? ''}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                              <FormDescription>
-                                {import.meta.env.VITE_STORE_FRONT_URL+'/product/'+language.code+'/'+(field.value ?? '')}
-                              </FormDescription>
-                            </FormItem>
-                          )}
-                        />
-
                         {/* Description Field */}
                         <FormField
                           control={form.control}
@@ -771,7 +752,7 @@ export function ProductForm() {
                     if (variantPickerIndex === null) return
                     form.setValue(`variants.${variantPickerIndex}.image`, {
                       media_id: item.id,
-                      url: getMediaUrl(item) ?? '',
+                      url: getMediaReference(item),
                     })
                     setVariantPickerIndex(null)
                   }}
@@ -800,7 +781,11 @@ export function ProductForm() {
                           <div key={image.id} className="space-y-1.5">
                             <button
                               type="button"
-                              onClick={() => setPreviewImage(image.url)}
+                              onClick={() =>
+                                setPreviewImage(
+                                  resolveMediaUrl(image.url) ?? null
+                                )
+                              }
                               title={tLabel('image_preview')}
                               aria-label={tLabel('image_preview')}
                               className={cn(
@@ -811,7 +796,7 @@ export function ProductForm() {
                               )}
                             >
                               <img
-                                src={image.url}
+                                src={resolveMediaUrl(image.url)}
                                 alt={image.url.split('/').pop() ?? ''}
                                 className="h-full w-full object-cover"
                               />
@@ -1040,6 +1025,28 @@ export function ProductForm() {
 
                     {languagesSafe.map((language, index) => (
                       <TabsContent key={language.code} value={language.code} className='space-y-4'>
+                        <FormField
+                          control={form.control}
+                          name={`translations.${index}.slug`}
+                          render={({ field, fieldState }) => (
+                            <SlugField
+                              id={`slug-${language.code}`}
+                              label={tLabel('slug')}
+                              value={field.value ?? ''}
+                              onChange={field.onChange}
+                              source={watchedTranslations?.[index]?.title ?? ''}
+                              autoGenerate={
+                                id === null ||
+                                Boolean(form.formState.dirtyFields.translations?.[index]?.title)
+                              }
+                              locked={Boolean(watchedIsPublished)}
+                              previewUrl={`${import.meta.env.VITE_STORE_FRONT_URL}/${language.code}/products/${field.value ?? ''}`}
+                              placeholder={tPlaceHolder('input')}
+                              error={fieldState.error?.message}
+                            />
+                          )}
+                        />
+
                         <div className='space-y-2'>
                           <p className='text-sm font-medium text-muted-foreground'>
                             {tLabel('serp_preview')}
@@ -1053,7 +1060,7 @@ export function ProductForm() {
                               form.watch(`seo.${index}.meta_description`) ||
                               form.watch(`translations.${index}.description`)
                             }
-                            url={`${import.meta.env.VITE_STORE_FRONT_URL}/product/${language.code}/${form.watch(`translations.${index}.slug`) || ''}`}
+                            url={`${import.meta.env.VITE_STORE_FRONT_URL}/${language.code}/products/${form.watch(`translations.${index}.slug`) || ''}`}
                           />
                         </div>
 

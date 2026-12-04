@@ -56,6 +56,23 @@ Outbound webhooks (C.2) are the out-of-process complement to in-process extensio
 | 11 | Admin panel: zero tests; storefront: 1 e2e spec | PARTIAL | `apps/admin` (no test runner), `e2e/happy-path.spec.ts` |
 | 12 | No health-check endpoint exposed through the prod stack ⚠ | ABSENT | — |
 
+### Multi-tenancy cross-reference (2026-12-03)
+
+The multi-tenancy plan (`docs/plans/multi-tenancy.md`) is implemented (Phases 1–8). It did
+not close a gap in the register above on its own, but it changed the context every item here
+runs in:
+
+- Store-owned tables/models are tenant-scoped (fail-closed). Any gap work that adds a
+  store-owned table must classify it in the plan's §4.4 and use `TenantScopedTrait`.
+- The failed-job surface (#5) now exists as a platform-only admin surface
+  (`core/admin/failed-jobs`), not a store feature.
+- Invoices/documents (#2) are per-store: sequences and PDF artifacts are store-pathed, and
+  downloads resolve through scoped models.
+- Media and image variants (#8) are per-store (media keys under the store prefix).
+- Extension toggles moved to a platform super-admin surface (P3); payment credentials are
+  per-store.
+- Admin-panel tests (#11) remain a gap (its build is the only typecheck).
+
 ---
 
 ## Phase A — honesty & survival kit (rides along with launch; alpha.1–alpha.2)

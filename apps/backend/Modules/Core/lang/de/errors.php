@@ -9,6 +9,13 @@ return [
     '500' => 'Etwas ist schiefgelaufen',
     'internal_server_error' => 'Etwas ist schiefgelaufen',
 
+    // Idempotency reservation outcomes (multi-tenancy §6.6).
+    'idempotency' => [
+        'in_progress' => 'Eine andere Anfrage verarbeitet diesen Schlüssel noch. Bitte kurz erneut versuchen.',
+        'unresolved' => 'Diese Anfrage wurde gespeichert, aber ihre Antwort ist nicht verfügbar. Bitte einen neuen Idempotency-Schlüssel verwenden.',
+        'principal_missing' => 'Für diese Anfrage ist eine angemeldete Sitzung oder ein Warenkorb-Token erforderlich.',
+    ],
+
     // Failed-jobs admin surface (gap-B3) — agent-drafted, pending owner review.
     'failed_jobs' => [
         'not_found' => 'Der fehlgeschlagene Job wurde nicht gefunden',
@@ -35,5 +42,16 @@ return [
     // registry row AND the Composer package; see ExtensionsException.
     'extensions' => [
         'not_installed' => 'Die Erweiterung :slug ist nicht installiert.',
+    ],
+
+    'platform_setting' => [
+        'missing' => 'Die Plattformeinstellung :name fehlt oder ist ungültig.',
+    ],
+
+    'tenant' => [
+        'not_found' => 'Der Shop wurde nicht gefunden',
+        'suspended' => 'Dieser Shop ist derzeit nicht verfügbar',
+        'selection_required' => 'Wähle einen Shop, um fortzufahren',
+        'membership_required' => 'Du hast keinen Zugriff auf einen Shop',
     ],
 ];

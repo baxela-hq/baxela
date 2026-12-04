@@ -10,15 +10,20 @@ use Modules\Core\Contracts\Gateways\Payment\DTOs\PaymentRefundInput;
 use Modules\Core\Contracts\Gateways\Payment\DTOs\PaymentRefundResult;
 use Modules\Core\Contracts\Gateways\Payment\DTOs\RefundWebhookOutcome;
 use Modules\Core\Contracts\Gateways\Payment\DTOs\WebhookResult;
+use Modules\Core\Contracts\Gateways\Payment\PaymentCredentialResolverInterface;
 use Modules\Core\Contracts\Gateways\Payment\RefundableDriver;
 use Modules\Payment\Exceptions\PaymentException;
 use Modules\Payment\Gateways\CheckoutcomClient;
+use Modules\Payment\Gateways\PaymentReturnUrl;
 use Modules\Payment\Schemas\Payment\PaymentStatusEnum;
 use RuntimeException;
 
 class CheckoutcomPaymentDriver implements ConfigurableDriver, RefundableDriver
 {
-    public function __construct(protected CheckoutcomClient $checkoutcom) {}
+    public function __construct(
+        private readonly PaymentCredentialResolverInterface $configs,
+        protected CheckoutcomClient $checkoutcom,
+    ) {}
 
     public function credentialKeys(): array
     {
@@ -39,7 +44,7 @@ class CheckoutcomPaymentDriver implements ConfigurableDriver, RefundableDriver
             // the order currency's decimal places.
             'amount' => $this->minorUnits($input->amount, $input->currency_decimal_places ?? 2),
             'currency' => strtoupper((string) $input->currency),
-            'return_url' => $this->url($input->order_code),
+            'return_url' => $this->url($input),
         ]);
 
         $url = (string) ($link->_links->{'payment-link'}->href ?? '');
@@ -59,7 +64,7 @@ class CheckoutcomPaymentDriver implements ConfigurableDriver, RefundableDriver
 
     public function handleWebhook(Request $request): WebhookResult
     {
-        if ((string) config('payment.checkoutcom.webhook_secret') === '') {
+        if ((string) $this->configs->credential('checkoutcom', 'webhook_secret') === '') {
             // Without the signing secret every event would fail
             // verification; say so instead of reporting each one as invalid.
             throw PaymentException::gatewayUnconfigured();
@@ -167,8 +172,11 @@ class CheckoutcomPaymentDriver implements ConfigurableDriver, RefundableDriver
         return (int) round($amount * (10 ** $decimalPlaces));
     }
 
-    private function url(?string $orderCode): string
+    private function url(PaymentInitiateInput $input): string
     {
-        return str_replace('{order_code}', (string) $orderCode, (string) config('payment.checkoutcom.return_url'));
+        return PaymentReturnUrl::resolve(
+            $input,
+            'payment.checkoutcom.return_url',
+        );
     }
 }

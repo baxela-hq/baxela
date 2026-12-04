@@ -3,7 +3,9 @@
 namespace Modules\Catalog\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
 use Modules\Catalog\Models\Product;
+use Modules\Catalog\Operations\ReindexSearchOperation;
 use Modules\Catalog\Schemas\Product\ProductSchema;
 use Modules\Catalog\Schemas\Product\ProductStatusEnum;
 use Modules\Catalog\Search\CatalogSearchReconciler;
@@ -11,6 +13,9 @@ use Modules\Catalog\Search\ProductDocumentBuilder;
 use Modules\Catalog\Search\SearchClientInterface;
 use Modules\Catalog\Search\SearchGenerationGuard;
 use Modules\Catalog\Search\SearchMutationGate;
+use Modules\Core\Contracts\Gateways\Tenant\TenantGatewayInterface;
+use Modules\Core\Support\Tenancy\CentralOperations;
+use Modules\Core\Support\Tenancy\TenantContext;
 use Throwable;
 
 /**
@@ -46,7 +51,22 @@ class ReindexCatalogSearchCommand extends Command
         parent::__construct();
     }
 
-    public function handle(): int
+    public function handle(
+        CentralOperations $central,
+    ): int {
+        // §6.5/§6.7.2: the reindex is a central operation — its cross-store
+        // reads (per-store scan, per-product journal replay) run inside the
+        // registered operation, per-product tenant resolution included.
+        $result = $central->run(
+            new ReindexSearchOperation,
+            static::class.': nightly reindex',
+        );
+
+        return is_int($result) ? $result : self::FAILURE;
+    }
+
+    /** Runs inside CentralOperations::run(). */
+    public function runReindex(ReindexSearchOperation $operation): int
     {
         $owner = 'reindex:'.getmypid().':'.bin2hex(random_bytes(4));
 
@@ -54,49 +74,58 @@ class ReindexCatalogSearchCommand extends Command
         $uid = $build['uid'];
         $generation = $build['generation'];
 
-        $this->info("Building generation {$generation} ({$uid})…");
+        Log::info("Building generation {$generation} ({$uid})…");
 
         try {
             $this->client->ensureIndex($uid);
         } catch (Throwable $e) {
-            $this->error("ensureIndex failed: {$e->getMessage()} — serving generation untouched.");
+            Log::error("ensureIndex failed: {$e->getMessage()} — serving generation untouched.");
 
             return self::FAILURE;
         }
 
         try {
             // --- 1. Full eligible scan (fresh reads) into the new uid ---
+            // Tenant fan-out (§6.8): the one shared index gains every
+            // store's documents, each built under its own store's scope;
+            // the cutover itself stays installation-wide — a reindex is a
+            // platform event.
             $taskUids = [];
             $scanned = 0;
+            $tenants = app(TenantGatewayInterface::class);
 
-            Product::query()
-                ->where(ProductSchema::STATUS, ProductStatusEnum::IN_STOCK)
-                ->where(ProductSchema::IS_PUBLISHED, true)
-                ->with(['translations', 'categories', 'variants.optionValues', 'featuredItem'])
-                ->chunkById(500, function ($products) use ($uid, &$taskUids, &$scanned): void {
-                    $documents = $products
-                        ->map(fn ($product) => $this->documentBuilder->build($product))
-                        ->all();
+            foreach ($tenants->allIds() as $tenantId) {
+                app(TenantContext::class)->runForTenant($tenantId, function () use ($uid, &$taskUids, &$scanned): void {
+                    Product::query()
+                        ->where(ProductSchema::STATUS, ProductStatusEnum::IN_STOCK)
+                        ->where(ProductSchema::IS_PUBLISHED, true)
+                        ->with(['translations', 'categories', 'variants.optionValues', 'featuredItem'])
+                        ->chunkById(500, function ($products) use ($uid, &$taskUids, &$scanned): void {
+                            $documents = $products
+                                ->map(fn ($product) => $this->documentBuilder->build($product))
+                                ->all();
 
-                    if ($documents !== []) {
-                        $taskUids[] = $this->client->submitDocuments($uid, $documents);
-                        $scanned += count($documents);
-                    }
+                            if ($documents !== []) {
+                                $taskUids[] = $this->client->submitDocuments($uid, $documents);
+                                $scanned += count($documents);
+                            }
+                        });
                 });
+            }
 
-            $this->info("Scanned {$scanned} eligible products.");
+            Log::info("Scanned {$scanned} eligible products across all stores.");
 
             // --- 2. Journal replay (idempotent fresh reads; the applied
             //        markers are the completeness record) ---
             $replayCursor = $this->reconciler->replayInto($generation, $uid, 0, $taskUids);
-            $this->info("Journal replayed through entry {$replayCursor}.");
+            Log::info("Journal replayed through entry {$replayCursor}.");
 
             // --- 3. Final barrier: close → drain → final replay → await
             //        → completeness assert → flip → reopen ---
-            $this->info('Closing the admission gate (final barrier)…');
+            Log::info('Closing the admission gate (final barrier)…');
             $this->guard->closeAdmissions($owner);
             $this->gate->drain();
-            $this->info('Admissions drained.');
+            Log::info('Admissions drained.');
 
             $finalCursor = $this->reconciler->replayInto($generation, $uid, $replayCursor, $taskUids);
 
@@ -113,18 +142,18 @@ class ReindexCatalogSearchCommand extends Command
             $this->guard->publish($generation, $uid, $owner);
             $this->guard->openAdmissions();
 
-            $this->info("Generation {$generation} is now serving ({$uid}); admissions reopened.");
+            Log::info("Generation {$generation} is now serving ({$uid}); admissions reopened.");
 
             return self::SUCCESS;
         } catch (Throwable $e) {
             // Abort path (v14 F5): G keeps serving, journal stays retryable,
             // admissions reopen atomically, the staging uid goes
             // cleanup-pending and is never reused.
-            $this->error("Reindex aborted before the flip: {$e->getMessage()} — serving generation untouched.");
+            Log::error("Reindex aborted before the flip: {$e->getMessage()} — serving generation untouched.");
 
             $this->guard->openAdmissions();
 
-            $this->warn("Staging uid {$uid} (generation {$generation}) abandoned — cleanup-pending, number consumed permanently.");
+            Log::warning("Staging uid {$uid} (generation {$generation}) abandoned — cleanup-pending, number consumed permanently.");
 
             return self::FAILURE;
         }

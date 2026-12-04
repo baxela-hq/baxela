@@ -39,7 +39,9 @@ export function buildAlternates(
  * Locale-invariant paths (home, /products, /brands, /blog, /contact, …)
  * resolve in every locale — the full alternate set, always.
  */
-export function staticLocaleUrls(path: string): Record<Locale, string> {
-  const entries = LOCALES.map((locale) => [locale, absoluteUrl(path, locale)] as const);
+export function staticLocaleUrls(path: string, origin?: string | null): Record<Locale, string> {
+  const entries = LOCALES.map(
+    (locale) => [locale, absoluteUrl(path, locale, origin)] as const,
+  );
   return Object.fromEntries(entries) as Record<Locale, string>;
 }

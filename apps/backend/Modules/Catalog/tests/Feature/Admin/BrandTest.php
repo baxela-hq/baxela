@@ -6,6 +6,7 @@ use Modules\Catalog\Models\FeaturedItem;
 use Modules\Catalog\Schemas\Brand\BrandSchema;
 use Modules\Catalog\Schemas\FeaturedItem\FeaturedItemSchema;
 use Modules\Catalog\Tests\Feature\HelperTrait;
+use Modules\Media\Models\Media;
 
 use function Modules\Catalog\Tests\Feature\defaultLanguage;
 
@@ -48,17 +49,21 @@ it('creates a brand with translations', function () {
 it('creates a brand with a logo', function () {
     $this->actingAs($this->superAdminUser());
 
+    // §6.4 locks the attached generation before the reference write, so
+    // the payload must point at a real store-owned media row.
+    $logo = Media::factory()->create();
+
     $response = $this->postJson($this->baseUrl('/admin/brands'), brandPayload([
-        'image_media_id' => 3,
+        'image_media_id' => $logo->getKey(),
         'image_url' => '/storage/brands/urban-edge.png',
     ]))->assertCreated()
         ->assertJsonPath('data.image_url', '/storage/brands/urban-edge.png')
-        ->assertJsonPath('data.image_media_id', 3);
+        ->assertJsonPath('data.image_media_id', $logo->getKey());
 
     $brand = Brand::query()->find($response->json('data.id'));
 
     expect($brand->{BrandSchema::IMAGE_URL})->toBe('/storage/brands/urban-edge.png')
-        ->and($brand->{BrandSchema::IMAGE_MEDIA_ID})->toBe(3);
+        ->and($brand->{BrandSchema::IMAGE_MEDIA_ID})->toBe($logo->getKey());
 });
 
 it('updates the logo', function () {

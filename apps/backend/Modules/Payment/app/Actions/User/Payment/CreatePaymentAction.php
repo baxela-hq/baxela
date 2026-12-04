@@ -5,6 +5,7 @@ namespace Modules\Payment\Actions\User\Payment;
 use Modules\Core\Contracts\Events\Payment\PaymentInitiatedEvent;
 use Modules\Core\Contracts\Gateways\Order\OrderGatewayInterface;
 use Modules\Core\Contracts\Gateways\Payment\DTOs\PaymentInitiateInput;
+use Modules\Core\Support\Tenancy\IdempotencyIdentity;
 use Modules\Core\Utils\Auth;
 use Modules\Payment\DTOs\User\Payment\CreatePaymentOutput;
 use Modules\Payment\Exceptions\PaymentException;
@@ -58,11 +59,18 @@ class CreatePaymentAction
             PaymentSchema::STATUS => PaymentStatusEnum::PENDING,
             PaymentSchema::AMOUNT => $order->total_amount,
             PaymentSchema::CURRENCY_ID => $order->currency_id,
+            PaymentSchema::CURRENCY_CODE => $order->currency_code,
+            PaymentSchema::EXCHANGE_RATE => $order->display_fx_rate,
         ]);
 
         // Initiated after the row is committed: a gateway outage must not
         // roll the payment back mid-transaction — it stays PENDING and the
         // order expiry handles the rest.
+        //
+        // The return URL's store domain comes from the request's resolved
+        // tenant (TenantContext, read inside the drivers); only the locale
+        // segment travels here. app()->getLocale() is already the request's
+        // preferred language (bootstrap/app.php sets it from Accept-Language).
         $result = $driver->initiate(new PaymentInitiateInput(
             payment_id: $payment->{PaymentSchema::ID},
             order_id: $orderId,
@@ -71,6 +79,10 @@ class CreatePaymentAction
             order_code: $order->order_code,
             currency: $order->currency_code,
             currency_decimal_places: $order->currency_decimal_places,
+            // §6.6: external effects reuse the same provider key after a
+            // claim is reclaimed; the claim token must never appear here.
+            idempotency_key: IdempotencyIdentity::providerKey($request, $method),
+            locale: app()->getLocale(),
         ));
 
         if (! is_null($result->transaction_id)) {

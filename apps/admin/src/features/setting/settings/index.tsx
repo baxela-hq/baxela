@@ -27,7 +27,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useQuery } from '@tanstack/react-query'
 import { fetchTimezones } from './api/settings.api'
 import { CurrenciesTab } from './components/currencies-tab'
-import { ExtensionsTab } from './components/extensions-tab'
+import { CredentialsSection } from './components/extensions-tab'
 import { LanguagesTab } from './components/languages-tab'
 import { TimezoneSelect } from './components/timezone-select'
 import { Textarea } from '@/components/ui/textarea.tsx'
@@ -137,7 +137,7 @@ export function SettingsStore() {
             )}
             <TabsTrigger value='currency'>{tLabel('currency')}</TabsTrigger>
             <TabsTrigger value='languages'>{tLabel('languages')}</TabsTrigger>
-            <TabsTrigger value='extensions'>{tLabel('extensions')}</TabsTrigger>
+            <TabsTrigger value='payments'>{tLabel('payments')}</TabsTrigger>
           </TabsList>
 
           <Form {...form}>
@@ -589,10 +589,12 @@ export function SettingsStore() {
           <TabsContent value='languages'>
             <LanguagesTab />
           </TabsContent>
-          {/* Extensions (marketplace P5.4): toggles, credential states and
-              update badges — management surface, so outside the form. */}
-          <TabsContent value='extensions'>
-            <ExtensionsTab />
+          {/* Payment gateway credentials for the ACTIVE store (P5.2): the
+              request carries X-Tenant-Id, so switching stores re-reads these
+              rows. Extension toggles are platform-wide and live on the
+              super-admin Extensions page. */}
+          <TabsContent value='payments'>
+            <CredentialsSection />
           </TabsContent>
       </Tabs>
     </ContentSection>

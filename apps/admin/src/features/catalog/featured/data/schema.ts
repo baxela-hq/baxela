@@ -1,3 +1,4 @@
+import { resolveMediaUrl } from '@/shared/lib/media-url'
 import type { Category } from '../../categories/data/schema'
 import type { Product } from '../../products/data/schema'
 
@@ -26,5 +27,7 @@ export interface UpdateFeaturedPayload {
 export function firstProductImageUrl(product: Product): string | undefined {
   const images = product.images ?? []
 
-  return [...images].sort((a, b) => a.position - b.position)[0]?.url
+  return resolveMediaUrl(
+    [...images].sort((a, b) => a.position - b.position)[0]?.url
+  )
 }

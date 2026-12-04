@@ -1,4 +1,6 @@
 import { getRouteApi } from '@tanstack/react-router'
+import { ArrowLeftIcon, ListCheckIcon } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { Search } from '@/components/search'
@@ -18,6 +20,7 @@ export function PostComments() {
   const navigate = route.useNavigate()
   const { tPageTitle } = useAppTranslation(Locales.SHARED_COMMON)
   const { tLabel } = useAppTranslation(Locales.POST_COMMENT)
+  const { t: tLayout } = useAppTranslation('shared/layout')
   const entityName = {
     singular: tLabel('comment'),
     plural: tLabel('comments'),
@@ -43,6 +46,17 @@ export function PostComments() {
                 entity: entityName.plural.toLowerCase(),
               })}
             </p>
+          </div>
+          <div className='flex gap-2'>
+            <Button
+              variant='outline'
+              className='space-x-1'
+              onClick={() => navigate({ to: '/content/posts' })}
+            >
+              <ArrowLeftIcon size={16} />
+              <span>{tLayout('sidebar.posts')}</span>
+              <ListCheckIcon size={18} />
+            </Button>
           </div>
         </div>
         {isLoading && <SkeletonWidgetFromFile />}

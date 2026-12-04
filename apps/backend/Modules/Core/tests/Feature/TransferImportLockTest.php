@@ -64,7 +64,7 @@ it('rejects an import whose destination-module lease is held past the wait budge
     // A foreign, LIVE lease on the tax module — same destination module
     // serializes, whatever the source installation (F26).
     DB::table('core_transfer_locks')->insert([
-        'name' => 'transfer:import:tax',
+        'name' => 'transfer:import:1:tax',
         'owner_token' => '11111111-2222-3333-4444-555555555555',
         'generation' => 3,
         'heartbeat_at' => now(),
@@ -142,7 +142,7 @@ it('lets a second import reclaim the expired lease after release (F26)', functio
         app(TaxTransfer::class),
     );
 
-    $row = DB::table('core_transfer_locks')->where('name', 'transfer:import:tax')->first();
+    $row = DB::table('core_transfer_locks')->where('name', 'transfer:import:1:tax')->first();
 
     expect($summaryTwo['status'])->toBe('completed')
         // Reclamation is the only generation advance (I3): exactly one bump.

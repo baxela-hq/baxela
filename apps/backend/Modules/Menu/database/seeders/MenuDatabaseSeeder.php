@@ -17,9 +17,12 @@ use Modules\Menu\Schemas\MenuLink\MenuLinkSchema;
 use Modules\Menu\Schemas\MenuLink\MenuLinkTargetEnum;
 use Modules\Menu\Schemas\MenuLink\MenuLinkTranslationSchema as MLTSchema;
 use Modules\Menu\Schemas\Module;
+use Modules\Tenant\Database\Seeders\Concerns\SeedsDefaultTenant;
 
 class MenuDatabaseSeeder extends Seeder
 {
+    use SeedsDefaultTenant;
+
     private CoreGatewayInterface $coreGateway;
 
     /** @var array<string, int|null> */
@@ -30,26 +33,29 @@ class MenuDatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->coreGateway = App::make(CoreGatewayInterface::class);
-        $moduleKey = Module::NAME_LOWER.'::seeder';
+        $this->inDefaultTenant(function (): void {
 
-        $langs = $this->coreGateway->getActiveLanguages()->pluck(LanguageSchema::CODE)->toArray();
-        $masterLang = in_array('en', $langs, true) ? 'en' : ($langs[0] ?? 'en');
+            $this->coreGateway = App::make(CoreGatewayInterface::class);
+            $moduleKey = Module::NAME_LOWER.'::seeder';
 
-        /** @var array<string, non-empty-array<string, array{title: string, description?: string, links: array<string, array{url: string, translations: non-empty-array<string, mixed>, children?: array<string, mixed>, description?: mixed}>}>> $data */
-        $data = [];
-        foreach ($langs as $lang) {
-            $data[$lang] = Lang::get($moduleKey, [], $lang) ?? [];
-        }
+            $langs = $this->coreGateway->getActiveLanguages()->pluck(LanguageSchema::CODE)->toArray();
+            $masterLang = in_array('en', $langs, true) ? 'en' : ($langs[0] ?? 'en');
 
-        MenuLinkTranslation::query()->delete();
-        MenuTranslation::query()->delete();
-        MenuLink::query()->delete();
-        Menu::query()->delete();
+            /** @var array<string, non-empty-array<string, array{title: string, description?: string, links: array<string, array{url: string, translations: non-empty-array<string, mixed>, children?: array<string, mixed>, description?: mixed}>}>> $data */
+            $data = [];
+            foreach ($langs as $lang) {
+                $data[$lang] = Lang::get($moduleKey, [], $lang) ?? [];
+            }
 
-        foreach (array_keys($data[$masterLang] ?? []) as $location) {
-            $this->seedMenu($location, $data, $langs, $masterLang);
-        }
+            MenuLinkTranslation::query()->delete();
+            MenuTranslation::query()->delete();
+            MenuLink::query()->delete();
+            Menu::query()->delete();
+
+            foreach (array_keys($data[$masterLang] ?? []) as $location) {
+                $this->seedMenu($location, $data, $langs, $masterLang);
+            }
+        });
     }
 
     /**

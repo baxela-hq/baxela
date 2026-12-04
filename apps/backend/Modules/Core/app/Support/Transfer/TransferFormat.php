@@ -32,6 +32,11 @@ final class TransferFormat
      */
     public const string KEY_SOURCE_INSTALLATION = 'source_installation';
 
+    // The exporting store's slug (multi-tenancy §6.10): the raw-id
+    // shortcut is valid only when the source tenant equals the
+    // destination tenant, so imports must know which store exported.
+    public const string KEY_SOURCE_TENANT = 'source_tenant';
+
     public const string KEY_SECTIONS = 'sections';
 
     public const string KEY_ENTITY = 'entity';

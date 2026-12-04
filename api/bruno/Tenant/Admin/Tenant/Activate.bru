@@ -1,0 +1,34 @@
+meta {
+  name: Activate
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/tenant/admin/tenants/{{tenantAId}}/activate
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  X-Tenant-Id: {{tenantId}}
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {}
+}
+
+docs {
+  Re-opens a suspended store.
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

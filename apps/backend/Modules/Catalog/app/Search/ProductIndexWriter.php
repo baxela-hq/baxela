@@ -8,6 +8,7 @@ use Modules\Catalog\Models\Product;
 use Modules\Catalog\Schemas\Product\ProductSchema;
 use Modules\Catalog\Schemas\Product\ProductStatusEnum;
 use Modules\Catalog\Schemas\Search\SearchCoordinationSchema;
+use Modules\Core\Support\Tenancy\TenantContext;
 
 /**
  * The per-product index writer (v17 F3 ordering,
@@ -100,16 +101,36 @@ final class ProductIndexWriter
                 ->whereNull(SearchCoordinationSchema::SUPERSEDED_AT)
                 ->update([SearchCoordinationSchema::SUBMISSION_STARTED_AT => now()]);
 
-            $product = Product::query()->find($productId);
-            $eligible = $product !== null
-                && $product->{ProductSchema::STATUS} === ProductStatusEnum::IN_STOCK
-                && (bool) $product->{ProductSchema::IS_PUBLISHED};
+            // The snapshot is built under the product's own store (§6.8):
+            // the queue path inherits the payload's context; the console
+            // path (reconcile) resolves the store via the registered
+            // central lookup. A null resolution means tombstoned — the
+            // deletion below needs no tenant (product_id is
+            // installation-wide).
+            $tenantId = ResolvesSearchTenant::tenantFor($productId);
 
-            $cursor = app(SearchCursorManager::class)->cursorFor($productId);
+            $document = $tenantId === null
+                ? null
+                : app(TenantContext::class)->runForTenant($tenantId, function () use ($productId): ?array {
+                    $product = Product::query()->find($productId);
 
-            // Journal-derived payload, stamped with the per-product cursor
-            // it was built from (the reconciler's drift key).
-            $document = [...$this->builder->build($product), 'cursor' => $cursor ?? 0];
+                    // Absence is the mandatory constraint (§6.8): a missing
+                    // or ineligible product yields no document — the caller
+                    // submits the deletion.
+                    if ($product === null
+                        || $product->{ProductSchema::STATUS} !== ProductStatusEnum::IN_STOCK
+                        || ! (bool) $product->{ProductSchema::IS_PUBLISHED}) {
+                        return null;
+                    }
+
+                    $cursor = app(SearchCursorManager::class)->cursorFor($productId);
+
+                    // Journal-derived payload, stamped with the per-product
+                    // cursor it was built from (the reconciler's drift key).
+                    return [...$this->builder->build($product), 'cursor' => $cursor ?? 0];
+                });
+
+            $eligible = $document !== null;
 
             $taskUid = $eligible
                 ? $this->client->submitDocuments($targetUid, [$document])

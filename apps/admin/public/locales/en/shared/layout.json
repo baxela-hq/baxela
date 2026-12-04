@@ -40,7 +40,7 @@
     "coupons": "Coupons",
     "modules": "Modules",
     "system": "System",
-    "users": "Users",
+    "users": "Accounts",
     "roles": "Roles",
     "general": "general",
     "account": "Account",
@@ -59,7 +59,10 @@
     "transfer-data": "Data Transfer",
     "invoices": "Invoices",
     "security": "Security",
-    "webhooks": "Webhooks"
+    "webhooks": "Webhooks",
+    "stores": "Stores",
+    "members": "Members",
+    "extensions": "Extensions"
   },
   "dialog": {
     "sign-out": {

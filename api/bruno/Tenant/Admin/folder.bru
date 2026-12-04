@@ -1,0 +1,12 @@
+meta {
+  name: Admin
+  seq: 1
+}
+
+auth {
+  mode: inherit
+}
+
+docs {
+  Admin audience (§7): X-Tenant-Id is the only store-identity header here. The tenants.* platform routes ignore it; memberships operate on the active store.
+}

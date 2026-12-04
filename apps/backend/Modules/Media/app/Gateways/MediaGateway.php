@@ -3,11 +3,16 @@
 namespace Modules\Media\Gateways;
 
 use Exception;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Modules\Core\Contracts\Gateways\Media\DTOs\CreateMediaInput;
 use Modules\Core\Contracts\Gateways\Media\DTOs\CreateMediaOutput;
 use Modules\Core\Contracts\Gateways\Media\DTOs\MediaDto;
 use Modules\Core\Contracts\Gateways\Media\MediaGatewayInterface;
+use Modules\Core\Schemas\Shared\TenantColumn;
+use Modules\Core\Support\Tenancy\TenantQueryScope;
+use Modules\Core\Support\Tenancy\TenantWriteStamp;
 use Modules\Media\Actions\Admin\Media\CreateMediaAction;
 use Modules\Media\Actions\Admin\Media\DeleteMediaAction;
 use Modules\Media\DTOs\Admin\CreateMediaInput as CreateMediaInputDto;
@@ -17,9 +22,23 @@ use Modules\Media\Schemas\Folder\FolderSchema;
 use Modules\Media\Schemas\Media\MediaDiskEnum;
 use Modules\Media\Schemas\Media\MediaMimeTypeEnum;
 use Modules\Media\Schemas\Media\MediaSchema;
+use Modules\Media\Schemas\MediaObjectGeneration\MediaObjectGenerationSchema;
+use Modules\Media\Schemas\MediaOutbox\MediaOutboxSchema;
+use Modules\Media\Support\MediaDeletionCoordinator;
+use Modules\Media\Support\MediaGenerationRegistry;
+use Modules\Media\Support\MediaObjectKey;
+use Modules\Media\Support\MediaObjectLease;
+use RuntimeException;
 
 class MediaGateway implements MediaGatewayInterface
 {
+    public function __construct(
+        private readonly MediaReferenceLock $referenceLock,
+        private readonly MediaGenerationRegistry $generations,
+        private readonly MediaDeletionCoordinator $deletions,
+        private readonly MediaObjectLease $leases,
+    ) {}
+
     /**
      * @throws Exception
      */
@@ -28,9 +47,30 @@ class MediaGateway implements MediaGatewayInterface
         $action = app(CreateMediaAction::class);
         $dto = CreateMediaInputDto::fill($input->toArray());
 
-        $result = $action->handle($dto);
+        $result = $action->handle($dto)->refresh();
+        $disk = $result->{MediaSchema::DISK} instanceof MediaDiskEnum
+            ? $result->{MediaSchema::DISK}->value
+            : (string) $result->{MediaSchema::DISK};
+        $key = (string) $result->{MediaSchema::PATH};
 
-        return CreateMediaOutput::fill($result->toArray());
+        // The action publishes synchronously when it can; a deferred
+        // publication still has a durable provisional key on its outbox
+        // row. Either way callers receive a relative generation key, not
+        // a host-bound URL, plus the rendered URL for backward compatibility.
+        if (! MediaObjectKey::isValid($key)) {
+            $finalKey = TenantQueryScope::apply(DB::table(MediaOutboxSchema::TABLE)
+                ->where(MediaOutboxSchema::MEDIA_ID, $result->getKey()))
+                ->value(MediaOutboxSchema::FINAL_KEY);
+            $key = is_string($finalKey) && MediaObjectKey::isValid($finalKey) ? $finalKey : $key;
+        }
+
+        return CreateMediaOutput::fill([
+            'id' => (string) $result->getKey(),
+            'url' => Storage::disk($disk)->url($key),
+            'path' => $key,
+            'filename' => (string) $result->{MediaSchema::FILENAME},
+            'size' => (int) $result->{MediaSchema::SIZE},
+        ]);
     }
 
     /**
@@ -63,36 +103,132 @@ class MediaGateway implements MediaGatewayInterface
         ]);
     }
 
-    public function upsertLocal(string $sourcePath, string $targetPath, ?int $folderId = null): ?CreateMediaOutput
+    public function withGenerationLock(int|string $mediaId, callable $work): mixed
     {
+        return $this->referenceLock->withGenerationLock($mediaId, $work);
+    }
+
+    /**
+     * Seeders register an already-present local file under a logical target
+     * path. The file is published as an immutable per-store generation key
+     * (§6.4) and the row keeps its target path in metadata so re-seeds are
+     * idempotent. K6 owns the row: the actor is the authenticated caller or
+     * an explicit id passed by an unattended seeder; there is no user 1 default.
+     */
+    public function upsertLocal(string $sourcePath, string $targetPath, ?int $folderId = null, ?int $actorId = null): ?CreateMediaOutput
+    {
+        $actorId ??= Auth::id() === null ? null : (int) Auth::id();
+
+        if ($actorId === null) {
+            throw new RuntimeException('upsertLocal requires an authenticated or explicit actor id.');
+        }
+
         $disk = MediaDiskEnum::PUBLIC->value;
+        $contents = file_get_contents($sourcePath);
+
+        if ($contents === false) {
+            return null;
+        }
+
         $filename = basename($targetPath);
+        $hash = hash('sha256', $contents);
+        $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION) ?: 'bin');
+        $tenantId = TenantWriteStamp::tenantIdForWrite();
 
-        Storage::disk($disk)->put($targetPath, file_get_contents($sourcePath));
-
-        // Ownership mirrors the Media module's own seeder (user 1). Keying
-        // the upsert on the path keeps the media id stable across re-seeds
-        // while the stored file's metadata is refreshed. Mime types outside
-        // the stored set resolve to null and fail the insert loudly.
-        $media = Media::query()->updateOrCreate(
-            [MediaSchema::PATH => $targetPath],
-            [
-                MediaSchema::USER_ID => 1,
-                MediaSchema::FOLDER_ID => $folderId,
-                MediaSchema::DISK => $disk,
-                MediaSchema::NAME => pathinfo($filename, PATHINFO_FILENAME),
-                MediaSchema::FILENAME => $filename,
-                MediaSchema::EXTENSION => strtolower(pathinfo($filename, PATHINFO_EXTENSION)),
-                MediaSchema::MIME_TYPE => MediaMimeTypeEnum::tryFrom(mime_content_type($sourcePath) ?: '')?->value,
-                MediaSchema::SIZE => filesize($sourcePath),
-            ],
+        /** @var Media|null $existing */
+        $existing = Media::query()->get()->first(
+            static fn (Media $media): bool => ($media->{MediaSchema::METADATA}['source_path'] ?? null) === $targetPath,
         );
+
+        $reusable = $this->generations->findReusable($hash);
+
+        if (
+            $existing !== null
+            && MediaObjectKey::isValid((string) $existing->{MediaSchema::PATH}, $tenantId)
+            && ! $this->generations->isRetired((string) $existing->{MediaSchema::PATH})
+        ) {
+            $key = (string) $existing->{MediaSchema::PATH};
+        } else {
+            $key = $reusable ?? MediaObjectKey::build($tenantId, $hash, $extension);
+        }
+
+        foreach (array_filter([$reusable, $key], static fn (?string $value): bool => $value !== null) as $publishKey) {
+            if (! $this->deletions->resolveActiveIntentBeforePublication($publishKey)) {
+                return null;
+            }
+        }
+
+        if (! Storage::disk($disk)->exists($key)) {
+            Storage::disk($disk)->put($key, $contents);
+        }
+
+        $hold = $this->leases->acquire($key);
+
+        try {
+            DB::transaction(function () use ($key, $existing, $disk, $folderId, $filename, $extension, $contents, $sourcePath, $targetPath, $tenantId, $actorId): void {
+                $generation = $this->generations->lockForUpdate($key);
+
+                if ($generation !== null
+                    && $generation->{MediaObjectGenerationSchema::STATUS} === 'retired') {
+                    throw new RuntimeException('media_generation_retired');
+                }
+
+                if ($generation === null) {
+                    $this->generations->insertEligible($key);
+                }
+
+                $attributes = [
+                    MediaSchema::USER_ID => $actorId,
+                    MediaSchema::FOLDER_ID => $folderId,
+                    MediaSchema::DISK => $disk,
+                    MediaSchema::PATH => $key,
+                    MediaSchema::NAME => pathinfo($filename, PATHINFO_FILENAME),
+                    MediaSchema::FILENAME => $filename,
+                    MediaSchema::EXTENSION => $extension,
+                    MediaSchema::MIME_TYPE => MediaMimeTypeEnum::tryFrom(mime_content_type($sourcePath) ?: '')?->value,
+                    MediaSchema::SIZE => strlen($contents),
+                    MediaSchema::METADATA => [
+                        'source_path' => $targetPath,
+                        'tenant_id' => $tenantId,
+                    ],
+                ];
+
+                if ($existing !== null) {
+                    $this->referenceLock->withGenerationLock((int) $existing->getKey(), fn (): mixed => tap($existing)->update($attributes));
+
+                    return;
+                }
+
+                // The Eloquent update path casts metadata through the model;
+                // this raw insert must supply the stored JSON string itself.
+                $insert = $attributes;
+                $insert[MediaSchema::METADATA] = (string) json_encode(
+                    $insert[MediaSchema::METADATA],
+                    JSON_THROW_ON_ERROR,
+                );
+                DB::table(MediaSchema::TABLE)->insert(array_merge(
+                    [TenantColumn::TENANT_ID => $tenantId],
+                    $insert,
+                ));
+            });
+        } finally {
+            $this->leases->expireBestEffort($hold);
+        }
+
+        $media = $existing !== null
+            ? $existing->fresh()
+            : Media::query()->where(MediaSchema::PATH, $key)->first();
+
+        if ($media === null) {
+            return null;
+        }
 
         return CreateMediaOutput::fill([
             'id' => (string) $media->getKey(),
-            'url' => Storage::disk($disk)->url($targetPath),
+            'url' => Storage::disk($disk)->url($key),
+            'path' => $key,
             'filename' => $filename,
-            'size' => filesize($sourcePath),
+            'size' => strlen($contents),
         ]);
     }
 

@@ -14,6 +14,7 @@ import { type Brand } from '../data/schema'
 import { useBrands } from './provider.tsx'
 import { Locales } from '../data/routes';
 import { useAppTranslation } from '@/hooks/useAppTranslation';
+import { StorefrontLinkItem } from '@/components/shared/storefront-link-item'
 
 type DataTableRowActionsProps = {
   row: Row<Brand>
@@ -35,7 +36,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
             <span className='sr-only'>Open menu</span>
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align='end' className='w-[160px]'>
+        <DropdownMenuContent align='end' className='w-[190px]'>
           <DropdownMenuItem
             onClick={() => {
               setCurrentRow(row.original)
@@ -47,6 +48,10 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
               <UserPen size={16} />
             </DropdownMenuShortcut>
           </DropdownMenuItem>
+          <StorefrontLinkItem
+            translations={row.original.translations}
+            path={(slug) => `/brands/${encodeURIComponent(slug)}`}
+          />
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={() => {

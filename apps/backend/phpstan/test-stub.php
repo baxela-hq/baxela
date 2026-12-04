@@ -27,6 +27,7 @@ namespace Pest\PendingCalls {
      * TestCall runtime method surface (see file header).
      *
      * @method mixed actingAs(mixed ...$args)
+     * @method mixed withDefaultStoreMembership(mixed ...$args)
      * @method mixed getJson(string $uri, array<string, string> $headers = [])
      * @method mixed postJson(string $uri, mixed $data = [], array<string, string> $headers = [])
      * @method mixed patchJson(string $uri, mixed $data = [], array<string, string> $headers = [])
@@ -64,6 +65,7 @@ namespace Pest\PendingCalls {
      * @method mixed stockFor(mixed ...$args)
      * @method $this withHeaders(array<string, string> $headers)
      * @method $this withServerVariables(array<string, mixed> $server)
+     * @method $this withToken(string $token, string $type = 'Bearer')
      * @method $this withoutExceptionHandling(mixed ...$args)
      * @method $this withoutMiddleware(mixed ...$args)
      * @method $this followingRedirects()
@@ -96,6 +98,9 @@ namespace Pest\PendingCalls {
      * @method mixed make(mixed ...$args)
      * @method mixed seedOrderTransferData(mixed ...$args)
      * @method mixed seedOrderWithPayment(mixed ...$args)
+     * @method mixed tenantWithVerifiedDomains()
+     * @method mixed paymentReturnInput(mixed ...$args)
+     * @method mixed pendingDomain(mixed ...$args)
      * @method mixed exportedCartDataFile(mixed ...$args)
      * @method mixed exportedContactDataFile(mixed ...$args)
      * @method mixed exportedContentDataFile(mixed ...$args)
@@ -111,6 +116,16 @@ namespace Pest\PendingCalls {
      * @method mixed exportedTaxFile(mixed ...$args)
      * @method mixed exportedUserDataFile(mixed ...$args)
      * @method mixed webhookEndpoint(mixed ...$args)
+     * @method mixed plainUser()
+     * @method mixed createTenant(mixed ...$args)
+     * @method mixed addMembership(mixed ...$args)
+     * @method mixed machineToken(mixed ...$args)
+     * @method mixed mintMachineToken(mixed ...$args)
+     * @method mixed productionLikeTenancy()
+     * @method mixed registerProbeRoutes()
+     * @method mixed probeContext()
+     * @method mixed onHost(mixed ...$args)
+     * @method mixed assertThrowsCode(mixed ...$args)
      */
     class TestCall {}
 }
@@ -121,6 +136,7 @@ namespace Pest\Support {
      * HigherOrderTapProxy runtime method surface (see file header).
      *
      * @method mixed actingAs(mixed ...$args)
+     * @method mixed withDefaultStoreMembership(mixed ...$args)
      * @method mixed getJson(string $uri, array<string, string> $headers = [])
      * @method mixed postJson(string $uri, mixed $data = [], array<string, string> $headers = [])
      * @method mixed patchJson(string $uri, mixed $data = [], array<string, string> $headers = [])
@@ -158,6 +174,7 @@ namespace Pest\Support {
      * @method mixed stockFor(mixed ...$args)
      * @method $this withHeaders(array<string, string> $headers)
      * @method $this withServerVariables(array<string, mixed> $server)
+     * @method $this withToken(string $token, string $type = 'Bearer')
      * @method $this withoutExceptionHandling(mixed ...$args)
      * @method $this withoutMiddleware(mixed ...$args)
      * @method $this followingRedirects()
@@ -190,6 +207,9 @@ namespace Pest\Support {
      * @method mixed make(mixed ...$args)
      * @method mixed seedOrderTransferData(mixed ...$args)
      * @method mixed seedOrderWithPayment(mixed ...$args)
+     * @method mixed tenantWithVerifiedDomains()
+     * @method mixed paymentReturnInput(mixed ...$args)
+     * @method mixed pendingDomain(mixed ...$args)
      * @method mixed exportedCartDataFile(mixed ...$args)
      * @method mixed exportedContactDataFile(mixed ...$args)
      * @method mixed exportedContentDataFile(mixed ...$args)
@@ -205,6 +225,16 @@ namespace Pest\Support {
      * @method mixed exportedTaxFile(mixed ...$args)
      * @method mixed exportedUserDataFile(mixed ...$args)
      * @method mixed webhookEndpoint(mixed ...$args)
+     * @method mixed plainUser()
+     * @method mixed createTenant(mixed ...$args)
+     * @method mixed addMembership(mixed ...$args)
+     * @method mixed machineToken(mixed ...$args)
+     * @method mixed mintMachineToken(mixed ...$args)
+     * @method mixed productionLikeTenancy()
+     * @method mixed registerProbeRoutes()
+     * @method mixed probeContext()
+     * @method mixed onHost(mixed ...$args)
+     * @method mixed assertThrowsCode(mixed ...$args)
      */
     final class HigherOrderTapProxy {}
 }

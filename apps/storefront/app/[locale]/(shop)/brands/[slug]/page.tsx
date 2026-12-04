@@ -5,6 +5,7 @@ import { serverApiGet } from "@/lib/api/server";
 import type { ApiBrand } from "@/lib/api/types";
 import { canonicalOnlyLocaleUrls } from "@/lib/seo/entity-urls";
 import { pageSeo } from "@/lib/seo/metadata";
+import { getRequestOrigin } from "@/lib/site-url";
 import type { Locale } from "@/lib/seo/urls";
 
 function fetchBrand(slug: string) {
@@ -18,7 +19,7 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/brands/[slug]">): Promise<Metadata> {
   const { slug, locale: localeParam } = await params;
   const locale = localeParam as Locale;
-  const brand = await fetchBrand(slug);
+  const [brand, origin] = await Promise.all([fetchBrand(slug), getRequestOrigin()]);
 
   // The missing-brand body renders inline (HTTP 200) — keep it out of
   // the index. Brand slugs are locale-scoped and the payload carries only
@@ -30,7 +31,8 @@ export async function generateMetadata({
   return pageSeo({
     title: brand.title ? `${brand.title} — Baxela Storefront` : "Brands — Baxela Storefront",
     locale,
-    localeUrls: canonicalOnlyLocaleUrls("/brands", brand.slug ?? slug, locale),
+    localeUrls: canonicalOnlyLocaleUrls("/brands", brand.slug ?? slug, locale, undefined, origin),
+    origin,
   });
 }
 

@@ -4,11 +4,19 @@ namespace Modules\Webhooks\Providers;
 
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Http\Middleware\CheckAbilities;
+use Modules\Core\Support\Tenancy\CentralOperationRegistry;
+use Modules\Webhooks\Actions\Webhooks\DiscoverDueDeliveriesAction;
+use Modules\Webhooks\Actions\Webhooks\LookupWebhookDeliveryAction;
 use Modules\Webhooks\Console\Commands\DispatchWebhookDeliveriesCommand;
 use Modules\Webhooks\Console\Commands\PruneWebhooksCommand;
 use Modules\Webhooks\Console\Commands\RetryWebhookDeliveryCommand;
+use Modules\Webhooks\Jobs\DeliverWebhookJob;
+use Modules\Webhooks\Operations\DiscoverDueDeliveriesOperation;
+use Modules\Webhooks\Operations\LookupWebhookDeliveryOperation;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -24,8 +32,13 @@ class WebhooksServiceProvider extends ServiceProvider
     /**
      * Boot the application events.
      */
-    public function boot(): void
+    public function boot(Router $router): void
     {
+        // The machine routes declare `abilities:<ability>`. Sanctum 4
+        // ships CheckAbilities but registers no alias for it, so without
+        // this every machine request failed to resolve its middleware.
+        $router->aliasMiddleware('abilities', CheckAbilities::class);
+
         RateLimiter::for('machine', function ($request) {
             // Per-token rate limit (gap-C2 D14): keyed on the bearer token
             // so one integration cannot starve another.
@@ -36,6 +49,7 @@ class WebhooksServiceProvider extends ServiceProvider
         $this->registerCommandSchedules();
         $this->registerTranslations();
         $this->registerConfig();
+        $this->registerCentralOperations();
         $this->loadMigrationsFrom(module_path($this->name, 'database/migrations'));
     }
 
@@ -130,5 +144,34 @@ class WebhooksServiceProvider extends ServiceProvider
         $module_config = require $path;
 
         config([$key => array_replace_recursive($existing, $module_config)]);
+    }
+
+    /**
+     * The module's central operations (multi-tenancy §6.5): the bootstrap
+     * lookups of the delivery sweep and the retry path — read-only central
+     * reads; every write happens under the delivery's own tenant.
+     */
+    protected function registerCentralOperations(): void
+    {
+        $registry = $this->app->make(CentralOperationRegistry::class);
+
+        $operations = [
+            DiscoverDueDeliveriesOperation::class => [DiscoverDueDeliveriesAction::class, 'execute'],
+            LookupWebhookDeliveryOperation::class => [LookupWebhookDeliveryAction::class, 'execute'],
+        ];
+
+        foreach ($operations as $operation => [$handler, $method]) {
+            $registry->register($operation, [
+                'handler' => [$handler, $method],
+                'callers' => [
+                    DiscoverDueDeliveriesAction::class,
+                    LookupWebhookDeliveryAction::class,
+                    DeliverWebhookJob::class,
+                    DispatchWebhookDeliveriesCommand::class,
+                    RetryWebhookDeliveryCommand::class,
+                ],
+                'jobs' => [DeliverWebhookJob::class],
+            ]);
+        }
     }
 }

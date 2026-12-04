@@ -1,0 +1,38 @@
+meta {
+  name: Create
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/tenant/admin/tenants
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  X-Tenant-Id: {{tenantId}}
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Store C",
+    "slug": "store-c",
+    "email": "store-c@example.test"
+  }
+}
+
+docs {
+  Creates a store; the slug is its subdomain identity and is immutable afterwards.
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

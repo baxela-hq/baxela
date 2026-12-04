@@ -5,10 +5,11 @@ namespace Modules\Setting\Transformers\Public\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\Core\Support\ResolvesPublicLanguage;
+use Modules\Setting\Models\Setting;
 use Modules\Setting\Schemas\Setting\SettingSchema;
 use Modules\Setting\Schemas\Translation\TranslationSchema;
 
-/** @mixin \Modules\Setting\Models\Setting */
+/** @mixin Setting */
 class SettingResource extends JsonResource
 {
     use ResolvesPublicLanguage;

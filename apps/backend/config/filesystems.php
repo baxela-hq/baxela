@@ -47,6 +47,20 @@ return [
             'report' => false,
         ],
 
+        /*
+         | Private media trash (multi-tenancy §6.4, row 121): a storage root
+         | outside the public tree with no URL, no `serve` flag, no symlink
+         | and no nginx alias. Only the cleanup process accesses it through
+         | Storage::disk('trash'); it is never a MediaDiskEnum value and no
+         | media row may point at it.
+         */
+        'trash' => [
+            'driver' => 'local',
+            'root' => storage_path('app/trash'),
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

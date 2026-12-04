@@ -9,6 +9,7 @@ use Illuminate\Support\Str;
 use Modules\Core\Exceptions\Transfer\ImportFailedException;
 use Modules\Core\Exceptions\Transfer\TransferLockSessionLostException;
 use Modules\Core\Schemas\TransferLock\TransferLockSchema;
+use Modules\Core\Support\Tenancy\TenantContext;
 use PDO;
 use Throwable;
 
@@ -60,7 +61,12 @@ final class TransferImportSession
      */
     public function lockNameFor(string $module): string
     {
-        $lockName = self::LOCK_PREFIX.$module;
+        // The destination store scopes the lock (multi-tenancy §6.10):
+        // two stores can import the same module at once. The context
+        // tenant is the destination — import runs under it.
+        $tenantId = app(TenantContext::class)->tenantId();
+
+        $lockName = self::LOCK_PREFIX.($tenantId === null ? '' : $tenantId.':').$module;
 
         if (strlen($lockName) > 64) {
             // Historical MySQL named-lock cap, kept as a naming discipline.

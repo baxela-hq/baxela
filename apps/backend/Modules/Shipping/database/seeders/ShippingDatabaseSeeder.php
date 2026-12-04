@@ -16,9 +16,12 @@ use Modules\Shipping\Schemas\Method\MethodTranslationSchema;
 use Modules\Shipping\Schemas\Module;
 use Modules\Shipping\Schemas\Rate\RateSchema;
 use Modules\Shipping\Schemas\Zone\ZoneSchema;
+use Modules\Tenant\Database\Seeders\Concerns\SeedsDefaultTenant;
 
 class ShippingDatabaseSeeder extends Seeder
 {
+    use SeedsDefaultTenant;
+
     private CoreGatewayInterface $coreGateway;
 
     /** @var array<string, int|null> */
@@ -35,22 +38,25 @@ class ShippingDatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->coreGateway = App::make(CoreGatewayInterface::class);
-        $moduleKey = Module::NAME_LOWER.'::seeder';
+        $this->inDefaultTenant(function (): void {
 
-        $langs = $this->coreGateway->getActiveLanguages()->pluck(LanguageSchema::CODE)->toArray();
-        $masterLang = in_array('en', $langs, true) ? 'en' : ($langs[0] ?? 'en');
+            $this->coreGateway = App::make(CoreGatewayInterface::class);
+            $moduleKey = Module::NAME_LOWER.'::seeder';
 
-        $zones = Lang::get($moduleKey.'.zones', [], $masterLang) ?? [];
-        $methods = Lang::get($moduleKey.'.methods', [], $masterLang) ?? [];
+            $langs = $this->coreGateway->getActiveLanguages()->pluck(LanguageSchema::CODE)->toArray();
+            $masterLang = in_array('en', $langs, true) ? 'en' : ($langs[0] ?? 'en');
 
-        Rate::query()->delete();
-        MethodTranslation::query()->delete();
-        Method::query()->delete();
-        Zone::query()->delete();
+            $zones = Lang::get($moduleKey.'.zones', [], $masterLang) ?? [];
+            $methods = Lang::get($moduleKey.'.methods', [], $masterLang) ?? [];
 
-        $zoneIds = $this->seedZones($zones);
-        $this->seedMethods($methods, $zoneIds, $langs);
+            Rate::query()->delete();
+            MethodTranslation::query()->delete();
+            Method::query()->delete();
+            Zone::query()->delete();
+
+            $zoneIds = $this->seedZones($zones);
+            $this->seedMethods($methods, $zoneIds, $langs);
+        });
     }
 
     /**

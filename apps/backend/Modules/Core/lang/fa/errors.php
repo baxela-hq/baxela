@@ -9,6 +9,13 @@ return [
     '500' => 'مشکلی پیش آمده است',
     'internal_server_error' => 'مشکلی پیش آمده است',
 
+    // Idempotency reservation outcomes (multi-tenancy §6.6).
+    'idempotency' => [
+        'in_progress' => 'درخواست دیگری هنوز در حال پردازش این کلید است. کمی بعد دوباره تلاش کنید.',
+        'unresolved' => 'این درخواست ثبت شده اما پاسخ آن در دسترس نیست؛ با کلید تکرارکننده جدیدی تلاش کنید.',
+        'principal_missing' => 'برای این درخواست نشست احراز هویت یا نشانه سبد خرید لازم است.',
+    ],
+
     // Failed-jobs admin surface (gap-B3) — agent-drafted, pending owner review.
     'failed_jobs' => [
         'not_found' => 'کار ناموفق یافت نشد',
@@ -35,5 +42,16 @@ return [
     // registry row AND the Composer package; see ExtensionsException.
     'extensions' => [
         'not_installed' => 'افزونه :slug نصب نشده است.',
+    ],
+
+    'platform_setting' => [
+        'missing' => 'تنظیم پلتفرم :name وجود ندارد یا نامعتبر است.',
+    ],
+
+    'tenant' => [
+        'not_found' => 'فروشگاه یافت نشد',
+        'suspended' => 'این فروشگاه در حال حاضر در دسترس نیست',
+        'selection_required' => 'برای ادامه یک فروشگاه انتخاب کنید',
+        'membership_required' => 'شما به هیچ فروشگاهی دسترسی ندارید',
     ],
 ];

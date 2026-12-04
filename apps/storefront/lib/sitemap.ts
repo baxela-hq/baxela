@@ -4,7 +4,7 @@
 
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
-import { SITE_URL } from "@/lib/site-url";
+import { resolveOrigin } from "@/lib/site-url";
 
 /** One translated slug of an indexable entity, keyed by language code. */
 export interface SitemapTranslation {
@@ -73,11 +73,13 @@ export function entityUrls(
 export function staticUrls(
   path: string,
   options: UrlOptions,
+  origin?: string | null,
 ): MetadataRoute.Sitemap {
+  const siteUrl = resolveOrigin(origin);
   const byLocale = new Map<string, string>(
     routing.locales.map((locale) => [
       locale,
-      path === "" ? `${SITE_URL}/${locale}` : `${SITE_URL}/${locale}${path}`,
+      path === "" ? `${siteUrl}/${locale}` : `${siteUrl}/${locale}${path}`,
     ]),
   );
 

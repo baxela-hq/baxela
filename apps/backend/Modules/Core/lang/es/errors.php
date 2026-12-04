@@ -9,6 +9,13 @@ return [
     '500' => 'Algo salió mal',
     'internal_server_error' => 'Algo salió mal',
 
+    // Idempotency reservation outcomes (multi-tenancy §6.6).
+    'idempotency' => [
+        'in_progress' => 'Otra solicitud todavía está procesando esta clave. Inténtalo de nuevo en un momento.',
+        'unresolved' => 'Esta solicitud se confirmó pero su respuesta no está disponible; usa una nueva clave de idempotencia.',
+        'principal_missing' => 'Esta solicitud requiere una sesión autenticada o un token de carrito.',
+    ],
+
     // Failed-jobs admin surface (gap-B3) — agent-drafted, pending owner review.
     'failed_jobs' => [
         'not_found' => 'El trabajo fallido no se encontró',
@@ -35,5 +42,16 @@ return [
     // registry row AND the Composer package; see ExtensionsException.
     'extensions' => [
         'not_installed' => 'La extensión :slug no está instalada.',
+    ],
+
+    'platform_setting' => [
+        'missing' => 'La configuración de la plataforma :name no existe o no es válida.',
+    ],
+
+    'tenant' => [
+        'not_found' => 'No se encontró la tienda',
+        'suspended' => 'Esta tienda no está disponible actualmente',
+        'selection_required' => 'Selecciona una tienda para continuar',
+        'membership_required' => 'No tienes acceso a ninguna tienda',
     ],
 ];

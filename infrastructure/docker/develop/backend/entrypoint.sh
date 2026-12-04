@@ -34,4 +34,13 @@ fi
 # 403 for every /storage file. ../storage/app/public resolves in both.
 ln -sfn ../storage/app/public public/storage
 
+# Public uploads are staged under storage/app/public/.staging and published
+# under storage/app/public/media. Under a user-namespaced (rootless) engine the
+# bind-mounted tree is owned by the entrypoint's uid while php-fpm writes as
+# www-data, so both directories can end up unwritable and uploads then fail
+# silently on the public disk (`throw => false`). Re-assert existence and write
+# access on every start. Harmless when already correct.
+mkdir -p storage/app/public/.staging/media storage/app/public/media
+chmod -R a+rwX storage/app/public/.staging storage/app/public/media
+
 exec "$@"

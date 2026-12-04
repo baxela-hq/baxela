@@ -10,14 +10,19 @@ use Modules\Core\Contracts\Gateways\Payment\DTOs\PaymentInitiateInput;
 use Modules\Core\Contracts\Gateways\Payment\DTOs\PaymentRefundInput;
 use Modules\Core\Contracts\Gateways\Payment\DTOs\PaymentRefundResult;
 use Modules\Core\Contracts\Gateways\Payment\DTOs\WebhookResult;
+use Modules\Core\Contracts\Gateways\Payment\PaymentCredentialResolverInterface;
 use Modules\Core\Contracts\Gateways\Payment\RefundableDriver;
 use Modules\Payment\Exceptions\PaymentException;
+use Modules\Payment\Gateways\PaymentReturnUrl;
 use Modules\Payment\Gateways\PaypalClient;
 use Modules\Payment\Schemas\Payment\PaymentStatusEnum;
 
 class PaypalPaymentDriver implements ConfigurableDriver, RefundableDriver
 {
-    public function __construct(protected PaypalClient $paypal) {}
+    public function __construct(
+        private readonly PaymentCredentialResolverInterface $configs,
+        protected PaypalClient $paypal,
+    ) {}
 
     public function credentialKeys(): array
     {
@@ -41,10 +46,10 @@ class PaypalPaymentDriver implements ConfigurableDriver, RefundableDriver
                 ],
             ]],
             'application_context' => [
-                'return_url' => $this->url('return_url', $input->order_code),
-                'cancel_url' => $this->url('cancel_url', $input->order_code),
+                'return_url' => $this->url('return_url', $input),
+                'cancel_url' => $this->url('cancel_url', $input, 'cancel'),
             ],
-        ]);
+        ], $input->idempotency_key);
 
         // The PayPal order id doubles as the stored transaction_id: every
         // webhook event for this checkout resolves back to it.
@@ -56,7 +61,7 @@ class PaypalPaymentDriver implements ConfigurableDriver, RefundableDriver
 
     public function handleWebhook(Request $request): WebhookResult
     {
-        if ((string) config('payment.paypal.webhook_id') === '') {
+        if ((string) $this->configs->credential('paypal', 'webhook_id') === '') {
             // Without the webhook id the signature API cannot verify
             // anything; say so instead of reporting each event as invalid.
             throw PaymentException::gatewayUnconfigured();
@@ -184,8 +189,12 @@ class PaypalPaymentDriver implements ConfigurableDriver, RefundableDriver
         ];
     }
 
-    private function url(string $key, ?string $orderCode): string
+    private function url(string $key, PaymentInitiateInput $input, string $status = ''): string
     {
-        return str_replace('{order_code}', (string) $orderCode, (string) config("payment.paypal.{$key}"));
+        return PaymentReturnUrl::resolve(
+            $input,
+            'payment.paypal.'.$key,
+            $status,
+        );
     }
 }

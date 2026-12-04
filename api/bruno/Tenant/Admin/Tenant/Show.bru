@@ -1,0 +1,28 @@
+meta {
+  name: Show
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/tenant/admin/tenants/{{tenantAId}}
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  X-Tenant-Id: {{tenantId}}
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+docs {
+  A store with its domains.
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

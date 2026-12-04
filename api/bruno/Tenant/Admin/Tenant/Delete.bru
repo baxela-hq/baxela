@@ -1,0 +1,28 @@
+meta {
+  name: Delete
+  type: http
+  seq: 7
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/tenant/admin/tenants/{{tenantAId}}
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  X-Tenant-Id: {{tenantId}}
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+docs {
+  Soft-deletes the store (storefront closed like suspension).
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

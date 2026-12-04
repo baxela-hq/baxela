@@ -4,6 +4,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Catalog\Models\Category;
 use Modules\Catalog\Schemas\Category\CategorySchema;
 use Modules\Catalog\Tests\Feature\HelperTrait;
+use Modules\Media\Models\Media;
 
 use function Modules\Catalog\Tests\Feature\defaultLanguage;
 
@@ -47,17 +48,20 @@ it('creates a category with translations', function () {
 it('creates a category with an image', function () {
     $this->actingAs($this->superAdminUser());
 
+    // The generation-first reference lock needs a real media row.
+    $image = Media::factory()->create();
+
     $response = $this->postJson($this->baseUrl('/admin/categories'), categoryPayload([
-        'image_media_id' => 3,
+        'image_media_id' => $image->getKey(),
         'image_url' => '/storage/categories/shoes.png',
     ]))->assertCreated()
         ->assertJsonPath('data.image_url', '/storage/categories/shoes.png')
-        ->assertJsonPath('data.image_media_id', 3);
+        ->assertJsonPath('data.image_media_id', $image->getKey());
 
     $category = Category::query()->find($response->json('data.id'));
 
     expect($category->{CategorySchema::IMAGE_URL})->toBe('/storage/categories/shoes.png')
-        ->and($category->{CategorySchema::IMAGE_MEDIA_ID})->toBe(3);
+        ->and($category->{CategorySchema::IMAGE_MEDIA_ID})->toBe($image->getKey());
 });
 
 it('updates the image', function () {

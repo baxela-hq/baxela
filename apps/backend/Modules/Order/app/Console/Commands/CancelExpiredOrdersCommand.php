@@ -19,7 +19,26 @@ class CancelExpiredOrdersCommand extends Command
 
     protected $description = 'Cancel pending-payment orders past their expires_at and release their reserved stock';
 
+    use RunsPerTenant;
+
     public function handle(): int
+    {
+        // Tenant fan-out (multi-tenancy §6.9): each store's rows — and its
+        // runtime timezone, which decided expires_at at checkout — scope
+        // this pass; the body runs per store under runForTenant.
+        $cancelled = $this->perTenant(fn (): int => $this->cancelExpired());
+
+        $total = array_sum($cancelled);
+
+        if ($total > 0) {
+            Log::info('Cancelled {count} expired order(s).', ['count' => $total]);
+        }
+
+        return self::SUCCESS;
+    }
+
+    /** One store's cancellation pass (runs under its tenant context). */
+    private function cancelExpired(): int
     {
         $expiredOrders = Order::query()
             ->where(OrderSchema::STATUS, OrderStatusEnum::PENDING)
@@ -50,10 +69,6 @@ class CancelExpiredOrdersCommand extends Command
             });
         }
 
-        if ($expiredOrders->isNotEmpty()) {
-            Log::info('Cancelled {count} expired order(s).', ['count' => $expiredOrders->count()]);
-        }
-
-        return self::SUCCESS;
+        return $expiredOrders->count();
     }
 }

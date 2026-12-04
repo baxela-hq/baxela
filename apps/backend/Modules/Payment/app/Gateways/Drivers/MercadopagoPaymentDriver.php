@@ -10,15 +10,20 @@ use Modules\Core\Contracts\Gateways\Payment\DTOs\PaymentRefundInput;
 use Modules\Core\Contracts\Gateways\Payment\DTOs\PaymentRefundResult;
 use Modules\Core\Contracts\Gateways\Payment\DTOs\RefundWebhookOutcome;
 use Modules\Core\Contracts\Gateways\Payment\DTOs\WebhookResult;
+use Modules\Core\Contracts\Gateways\Payment\PaymentCredentialResolverInterface;
 use Modules\Core\Contracts\Gateways\Payment\RefundableDriver;
 use Modules\Payment\Exceptions\PaymentException;
 use Modules\Payment\Gateways\MercadopagoClient;
+use Modules\Payment\Gateways\PaymentReturnUrl;
 use Modules\Payment\Schemas\Payment\PaymentStatusEnum;
 use RuntimeException;
 
 class MercadopagoPaymentDriver implements ConfigurableDriver, RefundableDriver
 {
-    public function __construct(protected MercadopagoClient $mercadopago) {}
+    public function __construct(
+        private readonly PaymentCredentialResolverInterface $configs,
+        protected MercadopagoClient $mercadopago,
+    ) {}
 
     public function credentialKeys(): array
     {
@@ -44,14 +49,14 @@ class MercadopagoPaymentDriver implements ConfigurableDriver, RefundableDriver
                 'currency_id' => strtoupper((string) $input->currency),
             ]],
             'back_urls' => [
-                'success' => $this->url('success_url', $input->order_code),
-                'pending' => $this->url('pending_url', $input->order_code),
-                'failure' => $this->url('failure_url', $input->order_code),
+                'success' => $this->url('success_url', $input),
+                'pending' => $this->url('pending_url', $input),
+                'failure' => $this->url('failure_url', $input, 'cancel'),
             ],
         ];
 
         // Optional: when empty, the account-level webhook config applies.
-        $notification = (string) config('payment.mercadopago.notification_url');
+        $notification = (string) $this->configs->credential('mercadopago', 'notification_url');
 
         if ($notification !== '') {
             $params['notification_url'] = $notification;
@@ -59,7 +64,7 @@ class MercadopagoPaymentDriver implements ConfigurableDriver, RefundableDriver
 
         $preference = $this->mercadopago->createPreference($params);
 
-        $url = config('payment.mercadopago.sandbox')
+        $url = $this->configs->credential('mercadopago', 'sandbox')
             ? (string) ($preference->sandbox_init_point ?? '')
             : (string) ($preference->init_point ?? '');
 
@@ -78,7 +83,7 @@ class MercadopagoPaymentDriver implements ConfigurableDriver, RefundableDriver
 
     public function handleWebhook(Request $request): WebhookResult
     {
-        if ((string) config('payment.mercadopago.webhook_secret') === '') {
+        if ((string) $this->configs->credential('mercadopago', 'webhook_secret') === '') {
             // Without the signing secret every notification would fail
             // verification; say so instead of reporting each one as invalid.
             throw PaymentException::gatewayUnconfigured();
@@ -229,8 +234,12 @@ class MercadopagoPaymentDriver implements ConfigurableDriver, RefundableDriver
         return $outcomes;
     }
 
-    private function url(string $key, ?string $orderCode): string
+    private function url(string $key, PaymentInitiateInput $input, string $status = ''): string
     {
-        return str_replace('{order_code}', (string) $orderCode, (string) config("payment.mercadopago.{$key}"));
+        return PaymentReturnUrl::resolve(
+            $input,
+            'payment.mercadopago.'.$key,
+            $status,
+        );
     }
 }

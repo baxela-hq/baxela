@@ -16,10 +16,20 @@
       "description": "توضیحات",
       "status": "وضعیت",
       "general": "عمومی",
-      "images": "تصاویر",
       "publish": "انتشار",
       "created_at": "زمان ساخت",
-      "updated_at": "زمان بروزرسانی"
+      "updated_at": "زمان بروزرسانی",
+      "seo": "سئو",
+      "serp_preview": "پیش‌نمایش نتایج جستجوی گوگل",
+      "meta_title": "عنوان متا",
+      "meta_description": "توضیحات متا",
+      "open_graph_title": "عنوان اوپن گراف",
+      "open_graph_description": "توضیحات اوپن گراف",
+      "image": "تصویر",
+      "add_image": "افزودن تصویر"
+    },
+    "help_texts": {
+      "image": "تصویر جلد اختیاری که همراه این صفحه در فروشگاه نمایش داده می‌شود."
     }
   }
 }

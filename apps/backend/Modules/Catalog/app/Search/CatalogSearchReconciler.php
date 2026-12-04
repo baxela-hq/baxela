@@ -7,6 +7,7 @@ use Modules\Catalog\Models\Product;
 use Modules\Catalog\Schemas\Product\ProductSchema;
 use Modules\Catalog\Schemas\Product\ProductStatusEnum;
 use Modules\Catalog\Schemas\Search\SearchCoordinationSchema;
+use Modules\Core\Support\Tenancy\TenantContext;
 
 /**
  * Generation-scoped journal replay (v16 F1/v17 F2): drives every journal
@@ -73,14 +74,29 @@ final class CatalogSearchReconciler
         $latest = $entries[count($entries) - 1];
         $productId = (int) $latest->{SearchCoordinationSchema::PRODUCT_ID};
 
-        $product = Product::query()->find($productId);
+        // The snapshot is built under the product's own store (§6.8): the
+        // console replay resolves the store via the registered central
+        // lookup; null = tombstoned, the deletion needs no tenant.
+        $tenantId = ResolvesSearchTenant::tenantFor($productId);
 
-        $eligible = $product !== null
-            && $product->{ProductSchema::STATUS} === ProductStatusEnum::IN_STOCK
-            && (bool) $product->{ProductSchema::IS_PUBLISHED};
+        $document = $tenantId === null
+            ? null
+            : app(TenantContext::class)->runForTenant($tenantId, function () use ($productId): ?array {
+                $product = Product::query()->find($productId);
+
+                if ($product === null
+                    || $product->{ProductSchema::STATUS} !== ProductStatusEnum::IN_STOCK
+                    || ! (bool) $product->{ProductSchema::IS_PUBLISHED}) {
+                    return null;
+                }
+
+                return $this->builder->build($product);
+            });
+
+        $eligible = $document !== null;
 
         $taskUid = $eligible
-            ? $this->client->submitDocuments($targetUid, [$this->builder->build($product)])
+            ? $this->client->submitDocuments($targetUid, [$document])
             : $this->client->submitDeletion($targetUid, $productId);
 
         $taskUids[] = $taskUid;

@@ -12,6 +12,7 @@ import { useCurrency } from "@/context/currency-context";
 import { toast } from "sonner";
 import { useAuth } from "@/context/auth-context";
 import { api, ApiError, API_BASE_URL } from "@/lib/api/client";
+import { mediaUrl } from "@/lib/media-url";
 import type {
   ApiOrder,
   ApiOrderItem,
@@ -149,6 +150,9 @@ export function OrderList({ search, statusFilter }: OrderListProps) {
             headers: {
               Accept: "application/pdf",
               Authorization: `Bearer ${token}`,
+              ...(typeof window !== "undefined" && window.location.host
+                ? { "X-Tenant-Host": window.location.host }
+                : {}),
             },
           },
         );
@@ -357,7 +361,7 @@ export function OrderList({ search, statusFilter }: OrderListProps) {
                     // this is a plain img rather than next/image.
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={item.image_url}
+                      src={mediaUrl(item.image_url)}
                       alt={item.product_name_snapshot}
                       loading="lazy"
                       className="size-16 shrink-0 rounded-default border border-border object-cover"

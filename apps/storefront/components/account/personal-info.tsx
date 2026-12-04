@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { useAuth } from "@/context/auth-context";
 import { api, ApiError } from "@/lib/api/client";
+import { mediaUrl } from "@/lib/media-url";
 import type { ApiGender, ApiProfile } from "@/lib/api/types";
 import { PencilIcon } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
@@ -109,7 +110,7 @@ export function PersonalInfo({
           // host whitelisted, so render it directly.
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={profile.avatar}
+            src={mediaUrl(profile.avatar)}
             alt={displayName}
             className="size-20 rounded-full object-cover"
           />

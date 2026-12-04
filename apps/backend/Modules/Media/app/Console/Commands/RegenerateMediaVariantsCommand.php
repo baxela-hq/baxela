@@ -28,7 +28,11 @@ class RegenerateMediaVariantsCommand extends Command
     /**
      * Execute the console command.
      */
-    public function handle(GenerateMediaVariantsAction $action): int
+    public function handle(
+        GenerateMediaVariantsAction $action,
+        \Modules\Core\Contracts\Gateways\Tenant\TenantGatewayInterface $tenants,
+        \Modules\Core\Support\Tenancy\TenantContext $context,
+    ): int
     {
         $id = $this->option('id');
 
@@ -51,13 +55,20 @@ class RegenerateMediaVariantsCommand extends Command
         }
 
         if ($this->option('all')) {
-            Media::query()
-                ->whereIn(MediaSchema::MIME_TYPE, (array) config('media.images.formats'))
-                ->chunkById(100, function ($media) use ($action): void {
-                    foreach ($media as $record) {
-                        $this->regenerate($action, $record);
-                    }
+            // Tenant fan-out (multi-tenancy §6.9/§6.7.2): variants are
+            // derived from the store's originals — regeneration iterates
+            // the stores under their contexts.
+            foreach ($tenants->allIds() as $tenantId) {
+                $context->runForTenant($tenantId, function () use ($action): void {
+                    Media::query()
+                        ->whereIn(MediaSchema::MIME_TYPE, (array) config('media.images.formats'))
+                        ->chunkById(100, function ($media) use ($action): void {
+                            foreach ($media as $record) {
+                                $this->regenerate($action, $record);
+                            }
+                        });
                 });
+            }
 
             return self::SUCCESS;
         }

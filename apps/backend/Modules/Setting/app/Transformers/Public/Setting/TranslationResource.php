@@ -4,9 +4,10 @@ namespace Modules\Setting\Transformers\Public\Setting;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\Setting\Models\Translation;
 use Modules\Setting\Schemas\Translation\TranslationSchema;
 
-/** @mixin \Modules\Setting\Models\Translation */
+/** @mixin Translation */
 class TranslationResource extends JsonResource
 {
     /** @return array<string, mixed> */

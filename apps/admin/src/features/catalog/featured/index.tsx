@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { pickTranslation } from '@/shared/lib/locale'
+import { resolveMediaUrl } from '@/shared/lib/media-url'
 import { Save } from 'lucide-react'
 import { useAppTranslation } from '@/hooks/useAppTranslation'
 import { Button } from '@/components/ui/button'
@@ -96,7 +97,7 @@ export function Featured() {
 
   const categoryLabel = (category: Category) => ({
     title: pickTranslation(category.translations)?.title ?? `#${category.id}`,
-    imageUrl: category.image_url,
+    imageUrl: resolveMediaUrl(category.image_url),
   })
 
   if (isLoading) {
