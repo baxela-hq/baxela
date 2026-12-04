@@ -20,6 +20,9 @@ class ListPostCommentAction extends AbstractPostCommentAction
                 AllowedFilter::callback(Schema::USER_ID, function ($query, mixed $value): void {
                     $query->whereIn(Schema::USER_ID, $this->filterIds($value));
                 }),
+                AllowedFilter::callback(Schema::LANGUAGE_ID, function ($query, mixed $value): void {
+                    $query->whereIn(Schema::LANGUAGE_ID, $this->filterIds($value));
+                }),
                 AllowedFilter::callback(Schema::POST_ID, function ($query, mixed $value): void {
                     $query->whereIn(Schema::POST_ID, $this->filterIds($value));
                 }),
@@ -31,6 +34,7 @@ class ListPostCommentAction extends AbstractPostCommentAction
             ->select([
                 Schema::TABLE.'.'.Schema::ID,
                 Schema::TABLE.'.'.Schema::POST_ID,
+                Schema::TABLE.'.'.Schema::LANGUAGE_ID,
                 Schema::TABLE.'.'.Schema::USER_ID,
                 Schema::TABLE.'.'.Schema::PARENT_ID,
                 Schema::TABLE.'.'.Schema::BODY,

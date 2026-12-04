@@ -4,8 +4,8 @@ import { FeatureRoutes } from '../data/routes'
 import { type PostCommentListResponse } from '../data/schema'
 
 /**
- * The route search object carries the status, user and post filters alongside
- * sorting and pagination, including post filters linked from the posts table.
+ * The route search object carries status, user, post and language filters
+ * alongside sorting and pagination.
  */
 export function usePostCommentsList(search: Record<string, unknown>) {
   return useQuery<PostCommentListResponse>({

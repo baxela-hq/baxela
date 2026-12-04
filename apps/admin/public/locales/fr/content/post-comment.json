@@ -7,6 +7,7 @@
       "body": "Contenu",
       "post": "Article",
       "user": "Utilisateur",
+      "language": "Langue",
       "anonymous": "Anonyme",
       "status": "Statut",
       "created_at": "Créé le",

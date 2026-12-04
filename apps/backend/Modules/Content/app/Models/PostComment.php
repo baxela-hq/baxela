@@ -20,6 +20,7 @@ use Modules\Core\Models\Traits\TenantScopedTrait;
 /**
  * @property int $id
  * @property int $post_id
+ * @property int|null $language_id
  * @property int|null $user_id
  * @property PostCommentStatusEnum $status
  * @property string|null $body
@@ -41,6 +42,7 @@ class PostComment extends Model
 
     protected $fillable = [
         PostCommentSchema::POST_ID,
+        PostCommentSchema::LANGUAGE_ID,
         PostCommentSchema::USER_ID,
         PostCommentSchema::PARENT_ID,
         PostCommentSchema::BODY,

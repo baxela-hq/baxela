@@ -20,6 +20,7 @@ class ContentDatabaseSeeder extends Seeder
                 PageSeeder::class,
                 PostCategorySeeder::class,
                 PostSeeder::class,
+                PostCommentSeeder::class,
             ]);
         });
     }

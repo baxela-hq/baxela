@@ -16,9 +16,11 @@ class CreatePostCommentAction
     /**
      * @throws InvalidParentException|CreationFailedException
      */
-    public function handle(string $postId, array $data): PostComment
+    public function handle(string $postId, array $data, int $languageId): PostComment
     {
         $parentId = $data[Schema::PARENT_ID] ?? null;
+        $parent = null;
+
         if (! is_null($parentId)) {
             $parent = PostComment::query()->find($parentId);
             if (is_null($parent)
@@ -31,6 +33,9 @@ class CreatePostCommentAction
         try {
             $record = PostComment::query()->create([
                 Schema::POST_ID => $postId,
+                Schema::LANGUAGE_ID => $parent !== null
+                    ? $parent->{Schema::LANGUAGE_ID}
+                    : $languageId,
                 Schema::USER_ID => Auth::id(),
                 Schema::PARENT_ID => $parentId,
                 Schema::BODY => $data[Schema::BODY],

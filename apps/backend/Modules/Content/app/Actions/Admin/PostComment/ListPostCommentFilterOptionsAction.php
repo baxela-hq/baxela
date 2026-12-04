@@ -19,13 +19,14 @@ class ListPostCommentFilterOptionsAction
     /**
      * @return array{
      *     users: list<array{id: int, name: string|null}>,
-     *     posts: list<array{id: int, translations: list<array{language: string, title: string|null}>}>
+     *     posts: list<array{id: int, translations: list<array{language: string, title: string|null}>}>,
+     *     languages: list<array{id: int, code: string, name: string, native_name: string|null}>
      * }
      */
     public function handle(): array
     {
         $comments = PostComment::query()
-            ->select([Schema::USER_ID, Schema::POST_ID])
+            ->select([Schema::USER_ID, Schema::POST_ID, Schema::LANGUAGE_ID])
             ->distinct()
             ->get();
 
@@ -52,6 +53,16 @@ class ListPostCommentFilterOptionsAction
         $languageCodes = Language::query()
             ->pluck(LanguageSchema::CODE, LanguageSchema::ID)
             ->all();
+        $languageIds = $comments->pluck(Schema::LANGUAGE_ID)
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
+        $languages = Language::query()
+            ->whereIn(LanguageSchema::ID, $languageIds)
+            ->orderBy(LanguageSchema::POSITION)
+            ->orderBy(LanguageSchema::ID)
+            ->get();
 
         return [
             'users' => $users,
@@ -65,6 +76,14 @@ class ListPostCommentFilterOptionsAction
                         ])
                         ->values()
                         ->all(),
+                ])
+                ->all(),
+            'languages' => $languages
+                ->map(fn (Language $language): array => [
+                    'id' => (int) $language->getKey(),
+                    'code' => $language->{LanguageSchema::CODE},
+                    'name' => $language->{LanguageSchema::NAME},
+                    'native_name' => $language->{LanguageSchema::NATIVE_NAME},
                 ])
                 ->all(),
         ];

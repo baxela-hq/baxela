@@ -25,7 +25,7 @@ class UpdatePostCommentAction extends AbstractPostCommentAction
         $wasApproved = $record->{Schema::STATUS} === PostCommentStatusEnum::APPROVED;
 
         $parentId = $data[Schema::PARENT_ID] ?? null;
-        $this->assertValidParent($data[Schema::POST_ID], $parentId, $id);
+        $parent = $this->assertValidParent($data[Schema::POST_ID], $parentId, $id);
 
         // replies stay one level deep: a comment that has replies cannot become one itself
         if (! is_null($parentId) && $record->replies()->exists()) {
@@ -35,6 +35,9 @@ class UpdatePostCommentAction extends AbstractPostCommentAction
         try {
             $record->update([
                 Schema::POST_ID => $data[Schema::POST_ID],
+                Schema::LANGUAGE_ID => $parent !== null
+                    ? $parent->{Schema::LANGUAGE_ID}
+                    : $record->{Schema::LANGUAGE_ID},
                 Schema::PARENT_ID => $parentId,
                 Schema::BODY => $data[Schema::BODY],
                 Schema::STATUS => PostCommentStatusEnum::from($data[Schema::STATUS]),

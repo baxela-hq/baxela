@@ -13,6 +13,8 @@ class PostCommentSchema
 
     public const string POST_ID = 'post_id';
 
+    public const string LANGUAGE_ID = 'language_id';
+
     public const string USER_ID = 'user_id';
 
     public const string PARENT_ID = 'parent_id';

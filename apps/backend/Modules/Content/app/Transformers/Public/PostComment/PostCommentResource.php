@@ -18,6 +18,7 @@ class PostCommentResource extends JsonResource
     {
         return [
             Schema::ID => $this->resource->{Schema::ID},
+            Schema::LANGUAGE_ID => $this->resource->{Schema::LANGUAGE_ID},
             Schema::BODY => $this->resource->{Schema::BODY},
             Schema::CREATED_AT => $this->resource->{Schema::CREATED_AT},
             Schema::RES_USER => $this->resource->{Schema::RES_USER},

@@ -7,6 +7,7 @@
       "body": "Text",
       "post": "Beitrag",
       "user": "Benutzer",
+      "language": "Sprache",
       "anonymous": "Anonym",
       "status": "Status",
       "created_at": "Erstellt am",

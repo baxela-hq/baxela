@@ -19,11 +19,12 @@ class CreatePostCommentAction extends AbstractPostCommentAction
      */
     public function handle(array $data): PostComment
     {
-        $this->assertValidParent($data[Schema::POST_ID], $data[Schema::PARENT_ID]);
+        $parent = $this->assertValidParent($data[Schema::POST_ID], $data[Schema::PARENT_ID]);
 
         try {
             $record = PostComment::query()->create([
                 Schema::POST_ID => $data[Schema::POST_ID],
+                Schema::LANGUAGE_ID => $parent?->{Schema::LANGUAGE_ID},
                 Schema::USER_ID => Auth::id(),
                 Schema::PARENT_ID => $data[Schema::PARENT_ID],
                 Schema::BODY => $data[Schema::BODY],

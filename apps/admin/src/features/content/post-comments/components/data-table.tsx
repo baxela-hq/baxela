@@ -42,11 +42,12 @@ export function DataTable({ data, search, navigate }: DataTableProps) {
     created_at: false,
     user_id: false,
     post_id: false,
+    language_id: false,
   })
 
   const { tLabel, tStatus } = useAppTranslation(Locales.POST_COMMENT)
   const { t: tDataTable } = useAppTranslation(Locales.SHARED_DATA_TABLE)
-  const columns = Columns()
+  const columns = Columns(data.filter_options.languages)
 
   const serializeIds = (value: unknown) =>
     Array.isArray(value) ? value.map(String).join(',') : ''
@@ -84,6 +85,13 @@ export function DataTable({ data, search, navigate }: DataTableProps) {
       {
         columnId: 'post_id',
         searchKey: 'filter[post_id]',
+        type: 'array',
+        serialize: serializeIds,
+        deserialize: deserializeIds,
+      },
+      {
+        columnId: 'language_id',
+        searchKey: 'filter[language_id]',
         type: 'array',
         serialize: serializeIds,
         deserialize: deserializeIds,
@@ -133,6 +141,12 @@ export function DataTable({ data, search, navigate }: DataTableProps) {
       }
     })
     .sort((first, second) => first.label.localeCompare(second.label))
+  const languageOptions = data.filter_options.languages
+    .map((language) => ({
+      label: `${language.native_name || language.name} (${language.code})`,
+      value: String(language.id),
+    }))
+    .sort((first, second) => first.label.localeCompare(second.label))
 
   return (
     <div
@@ -143,6 +157,11 @@ export function DataTable({ data, search, navigate }: DataTableProps) {
     >
       <div className='flex items-center justify-between'>
         <div className='flex flex-1 items-center gap-x-2'>
+          <DataTableFacetedFilter
+            column={table.getColumn('language_id')}
+            title={tLabel('language')}
+            options={languageOptions}
+          />
           <DataTableFacetedFilter
             column={table.getColumn('user_id')}
             title={tLabel('user')}

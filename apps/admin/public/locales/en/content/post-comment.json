@@ -7,6 +7,7 @@
       "body": "Body",
       "post": "Post",
       "user": "User",
+      "language": "Language",
       "anonymous": "Anonymous",
       "status": "Status",
       "created_at": "Created At",

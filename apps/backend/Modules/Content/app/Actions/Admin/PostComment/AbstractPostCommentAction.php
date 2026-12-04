@@ -16,10 +16,13 @@ abstract class AbstractPostCommentAction
      *
      * @throws InvalidParentException
      */
-    protected function assertValidParent(int|string $postId, int|string|null $parentId, int|string|null $selfId = null): void
-    {
+    protected function assertValidParent(
+        int|string $postId,
+        int|string|null $parentId,
+        int|string|null $selfId = null,
+    ): ?PostComment {
         if (is_null($parentId)) {
-            return;
+            return null;
         }
 
         if (! is_null($selfId) && (int) $parentId === (int) $selfId) {
@@ -32,6 +35,8 @@ abstract class AbstractPostCommentAction
             || (int) $parent->{Schema::POST_ID} !== (int) $postId) {
             throw new InvalidParentException;
         }
+
+        return $parent;
     }
 
     protected function enrichWithUserNames(iterable $comments): void

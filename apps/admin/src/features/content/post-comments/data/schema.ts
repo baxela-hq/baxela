@@ -18,9 +18,17 @@ const postCommentPostSchema = z.object({
   translations: z.array(z.custom<PostCommentTranslation>()),
 })
 
+const postCommentLanguageSchema = z.object({
+  id: z.number(),
+  code: z.string(),
+  name: z.string(),
+  native_name: z.string().nullable(),
+})
+
 export const postCommentSchema = z.object({
   id: z.number(),
   post_id: z.number(),
+  language_id: z.number().nullable(),
   parent_id: z.number().nullable(),
   user_id: z.number(),
   body: z.string(),
@@ -45,6 +53,7 @@ export const postCommentFilterOptionsSchema = z.object({
     })
   ),
   posts: z.array(postCommentPostSchema),
+  languages: z.array(postCommentLanguageSchema),
 })
 export type PostCommentFilterOptions = z.infer<
   typeof postCommentFilterOptionsSchema
