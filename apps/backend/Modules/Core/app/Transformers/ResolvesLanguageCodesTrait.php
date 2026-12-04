@@ -13,18 +13,23 @@ trait ResolvesLanguageCodesTrait
     protected function languageCode(
         int $languageId
     ): string {
-        if (empty($this->mapCodes[$languageId])) {
+        if (! array_key_exists($languageId, $this->mapCodes)) {
             $this->mapCodes = $this->languageResolve();
         }
 
-        return $this->mapCodes[$languageId];
+        return $this->mapCodes[$languageId] ?? '';
     }
 
-    /** @return array<int, string> */
+    /**
+     * Every language code, active or not: a translation row keeps pointing at
+     * the language it was written in after that language is disabled, and the
+     * admin still has to render it. Only an unknown id resolves to no code.
+     *
+     * @return array<int, string>
+     */
     private function languageResolve(): array
     {
         return Language::query()
-            ->where(LanguageSchema::IS_ACTIVE, true)
             ->pluck(LanguageSchema::CODE, LanguageSchema::ID)
             ->toArray();
     }

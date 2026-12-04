@@ -8,8 +8,11 @@ use Modules\Catalog\Models\OptionValue;
 use Modules\Catalog\Models\Product;
 use Modules\Catalog\Schemas\Image\ImageSchema;
 use Modules\Catalog\Schemas\Product\ProductSchema;
+use Modules\Catalog\Schemas\Product\ProductStatusEnum;
 use Modules\Catalog\Schemas\Product\ProductTranslationSchema;
 use Modules\Catalog\Tests\Feature\HelperTrait;
+use Modules\Core\Models\Language;
+use Modules\Core\Schemas\Language\LanguageSchema;
 use Modules\Inventory\Models\InventoryStock;
 use Modules\Media\Models\Media;
 
@@ -246,3 +249,40 @@ it('creates two products and lists them newest-first', function () {
         ->and($ids->first())->toBe($secondId);
 });
 
+it('lists products whose translations reference a disabled language', function () {
+    $this->actingAs($this->superAdminUser());
+
+    $english = defaultLanguage();
+
+    $persian = Language::query()->create([
+        LanguageSchema::LOCALE => 'fa',
+        LanguageSchema::NAME => 'Persian',
+        LanguageSchema::CODE => 'fa',
+        LanguageSchema::CODE3 => 'fas',
+        LanguageSchema::IS_RTL => true,
+        LanguageSchema::IS_ACTIVE => false,
+        LanguageSchema::IS_DEFAULT => false,
+    ]);
+
+    $product = Product::factory()->create([
+        ProductSchema::STATUS => ProductStatusEnum::IN_STOCK,
+        ProductSchema::IS_PUBLISHED => true,
+    ]);
+
+    foreach ([[$english, 'English title'], [$persian, 'Persian title']] as [$language, $title]) {
+        $product->translations()->create([
+            ProductTranslationSchema::LANGUAGE_ID => $language->id,
+            ProductTranslationSchema::TITLE => $title,
+            ProductTranslationSchema::SLUG => str($title)->slug()->value(),
+            ProductTranslationSchema::CONTENT => 'Content',
+        ]);
+    }
+
+    $response = $this->getJson($this->baseUrl('/admin/products'))->assertOk();
+
+    $languages = collect($response->json('data.0.translations'))
+        ->pluck(ProductTranslationSchema::COL_LANGUAGE)
+        ->all();
+
+    expect($languages)->toContain('en', 'fa');
+});
