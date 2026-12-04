@@ -198,7 +198,7 @@ export default function ProductFilters({
             <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground rtl:normal-case rtl:tracking-normal">
               {t("filters.labels.category")}
             </h2>
-            <div className="mt-4 max-h-72 space-y-3 overflow-y-auto pe-1">
+            <div className="mt-4 max-h-72 space-y-3 overflow-y-auto pe-1 ps-2">
               {roots.map((category) => {
                 const children = childrenOf(category.id);
                 const expanded = expandedParents.has(category.id);
@@ -248,7 +248,7 @@ export default function ProductFilters({
               <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground rtl:normal-case rtl:tracking-normal">
                 {t("filters.labels.brand")}
               </h2>
-              <ul className="mt-4 max-h-44 space-y-3 overflow-y-auto pe-1">
+              <ul className="mt-4 max-h-44 space-y-3 overflow-y-auto pe-1 ps-2">
                 {brands.map((brand) => (
                   <li key={brand.id}>
                     <label className="flex cursor-pointer items-center gap-3 text-sm text-foreground rtl:normal-case rtl:tracking-normal">
@@ -271,7 +271,7 @@ export default function ProductFilters({
               <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground rtl:normal-case rtl:tracking-normal">
                 {group.title}
               </h2>
-              <ul className="mt-4 max-h-44 space-y-3 overflow-y-auto pe-1">
+              <ul className="mt-4 max-h-44 space-y-3 overflow-y-auto pe-1 ps-2">
                 {group.values.map((value) => (
                   <li key={value.id}>
                     <label className="flex cursor-pointer items-center gap-3 text-sm text-foreground rtl:normal-case rtl:tracking-normal">
