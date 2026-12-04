@@ -1,16 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
-import type { PaginatedResponse } from '@/shared/types/common.types'
 import { fetchPostComments } from '../api/post-comments.api'
 import { FeatureRoutes } from '../data/routes'
-import { type PostComment } from '../data/schema'
+import { type PostCommentListResponse } from '../data/schema'
 
 /**
- * Moderation queue. `search` is the route search object, so a
- * `filter[post_id]` param scoped from the posts table flows through
- * verbatim, alongside the faceted status filter, sort and pagination.
+ * The route search object carries the status, user and post filters alongside
+ * sorting and pagination, including post filters linked from the posts table.
  */
 export function usePostCommentsList(search: Record<string, unknown>) {
-  return useQuery<PaginatedResponse<PostComment>>({
+  return useQuery<PostCommentListResponse>({
     queryKey: [FeatureRoutes.CACHE_KEY, search],
     queryFn: () => fetchPostComments(search),
   })

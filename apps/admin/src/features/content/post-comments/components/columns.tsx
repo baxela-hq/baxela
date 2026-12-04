@@ -106,6 +106,18 @@ export const Columns = (): ColumnDef<PostComment>[] => {
       enableHiding: true,
     },
     {
+      accessorKey: 'user_id',
+      header: () => null,
+      enableHiding: false,
+      enableSorting: false,
+    },
+    {
+      accessorKey: 'post_id',
+      header: () => null,
+      enableHiding: false,
+      enableSorting: false,
+    },
+    {
       accessorKey: 'status',
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title={tLabel('status')} />

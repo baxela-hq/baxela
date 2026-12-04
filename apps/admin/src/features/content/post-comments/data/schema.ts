@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { type Translation } from '@/shared/types/locale.types'
+import { type PaginatedResponse } from '@/shared/types/common.types'
 
 export const postCommentStatusSchema = z.enum([
   'pending',
@@ -35,6 +36,23 @@ export const postCommentSchema = z.object({
   post: postCommentPostSchema.nullable(),
 })
 export type PostComment = z.infer<typeof postCommentSchema>
+
+export const postCommentFilterOptionsSchema = z.object({
+  users: z.array(
+    z.object({
+      id: z.number(),
+      name: z.string().nullable(),
+    })
+  ),
+  posts: z.array(postCommentPostSchema),
+})
+export type PostCommentFilterOptions = z.infer<
+  typeof postCommentFilterOptionsSchema
+>
+
+export type PostCommentListResponse = PaginatedResponse<PostComment> & {
+  filter_options: PostCommentFilterOptions
+}
 
 // admin reply: replies always target a top-level comment of a post
 export const replyRequestSchema = z.object({

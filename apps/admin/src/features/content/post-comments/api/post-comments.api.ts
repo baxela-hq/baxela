@@ -2,14 +2,14 @@ import { deleteRequest, getRequest, patchRequest, postRequest } from '@/shared/l
 import {
   type PostComment,
   type PostCommentForm,
+  type PostCommentListResponse,
   type PostCommentReplyRequest,
 } from '../data/schema'
-import { type PaginatedResponse } from '@/shared/types/common.types'
 
 const BASE_URL = 'content/admin/post-comments'
 
 export function fetchPostComments(queryParams = {}) {
-  return getRequest<PaginatedResponse<PostComment>>(BASE_URL, queryParams)
+  return getRequest<PostCommentListResponse>(BASE_URL, queryParams)
 }
 
 export function createPostComment(request: PostCommentReplyRequest): Promise<PostComment> {

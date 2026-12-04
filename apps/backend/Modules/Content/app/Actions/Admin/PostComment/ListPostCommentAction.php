@@ -17,7 +17,12 @@ class ListPostCommentAction extends AbstractPostCommentAction
         $comments = QueryBuilder::for(PostComment::class)
             ->allowedFilters(
                 AllowedFilter::exact(Schema::STATUS),
-                AllowedFilter::exact(Schema::POST_ID),
+                AllowedFilter::callback(Schema::USER_ID, function ($query, mixed $value): void {
+                    $query->whereIn(Schema::USER_ID, $this->filterIds($value));
+                }),
+                AllowedFilter::callback(Schema::POST_ID, function ($query, mixed $value): void {
+                    $query->whereIn(Schema::POST_ID, $this->filterIds($value));
+                }),
             )
             ->allowedSorts(
                 Schema::CREATED_AT,
@@ -40,5 +45,21 @@ class ListPostCommentAction extends AbstractPostCommentAction
         $this->enrichWithUserNames($comments->getCollection());
 
         return $comments;
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function filterIds(mixed $value): array
+    {
+        $values = is_array($value) ? $value : [$value];
+
+        return collect($values)
+            ->flatMap(fn ($item) => explode(',', (string) $item))
+            ->map(fn (string $id) => filter_var(trim($id), FILTER_VALIDATE_INT))
+            ->filter(fn (int|false $id) => $id !== false && $id > 0)
+            ->unique()
+            ->values()
+            ->all();
     }
 }

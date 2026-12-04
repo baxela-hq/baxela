@@ -98,6 +98,32 @@ it('filters the comment list by status and post', function () {
         ->and($response->json('data.0.post_id'))->toBe($post->id);
 });
 
+it('filters comments by user and includes user and post selector options', function () {
+    $this->actingAs($this->superAdminUser());
+    $post = commentablePost();
+    $firstUser = User::factory()->create();
+    $secondUser = User::factory()->create();
+
+    PostComment::factory()->create([
+        PostCommentSchema::POST_ID => $post->id,
+        PostCommentSchema::USER_ID => $firstUser->id,
+    ]);
+    PostComment::factory()->create([
+        PostCommentSchema::POST_ID => $post->id,
+        PostCommentSchema::USER_ID => $secondUser->id,
+    ]);
+
+    $response = $this->getJson(
+        $this->baseUrl('/admin/post-comments').'?filter[user_id]='.$firstUser->id.','.$secondUser->id
+    )->assertOk();
+
+    expect($response->json('data'))->toHaveCount(2)
+        ->and(collect($response->json('filter_options.users'))->pluck('id')->all())
+        ->toContain($firstUser->id, $secondUser->id)
+        ->and(collect($response->json('filter_options.posts'))->pluck('id')->all())
+        ->toContain($post->id);
+});
+
 it('creates an admin reply that is approved immediately', function () {
     $admin = $this->superAdminUser();
     $this->actingAs($admin);
