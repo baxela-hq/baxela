@@ -1,8 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import type { PaginatedResponse } from '@/shared/types/common.types'
 import { fetchProductComments } from '../api/product-comments.api'
 import { FeatureRoutes } from '../data/routes'
-import { type ProductComment } from '../data/schema'
+import { type ProductCommentListResponse } from '../data/schema'
 
 /**
  * Moderation queue. `search` is the route search object, so a
@@ -10,7 +9,7 @@ import { type ProductComment } from '../data/schema'
  * verbatim, alongside the faceted status filter, sort and pagination.
  */
 export function useProductCommentsList(search: Record<string, unknown>) {
-  return useQuery<PaginatedResponse<ProductComment>>({
+  return useQuery<ProductCommentListResponse>({
     queryKey: [FeatureRoutes.CACHE_KEY, search],
     queryFn: () => fetchProductComments(search),
   })

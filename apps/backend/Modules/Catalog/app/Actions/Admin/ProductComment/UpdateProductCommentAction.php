@@ -28,7 +28,7 @@ class UpdateProductCommentAction extends AbstractProductCommentAction
         $originalProductId = $record->{Schema::PRODUCT_ID};
 
         $parentId = $data[Schema::PARENT_ID] ?? null;
-        $this->assertValidParent($data[Schema::PRODUCT_ID], $parentId, $id);
+        $parent = $this->assertValidParent($data[Schema::PRODUCT_ID], $parentId, $id);
 
         // replies stay one level deep: a comment that has replies cannot become one itself
         if (! is_null($parentId) && $record->replies()->exists()) {
@@ -38,6 +38,9 @@ class UpdateProductCommentAction extends AbstractProductCommentAction
         try {
             $record->update([
                 Schema::PRODUCT_ID => $data[Schema::PRODUCT_ID],
+                Schema::LANGUAGE_ID => $parent !== null
+                    ? $parent->{Schema::LANGUAGE_ID}
+                    : $record->{Schema::LANGUAGE_ID},
                 Schema::PARENT_ID => $parentId,
                 Schema::BODY => $data[Schema::BODY],
                 // ratings belong to top-level reviews only

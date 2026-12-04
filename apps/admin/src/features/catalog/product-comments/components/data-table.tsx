@@ -22,15 +22,15 @@ import {
   DataTablePagination,
   DataTableViewOptions,
 } from '@/components/data-table'
-import { type ProductComment } from '../data/schema'
+import { type ProductCommentListResponse } from '../data/schema'
 import { DataTableBulkActions } from './data-table-bulk-actions'
 import { Columns } from './columns'
-import { type PaginatedResponse } from '@/shared/types/common.types'
 import { useAppTranslation } from '@/hooks/useAppTranslation'
 import { Locales } from '../data/routes'
+import { pickTranslation } from '@/shared/lib/locale'
 
 type DataTableProps = {
-  data: PaginatedResponse<ProductComment>
+  data: ProductCommentListResponse
   search: Record<string, unknown>
   navigate: NavigateFn
 }
@@ -40,15 +40,25 @@ export function DataTable({ data, search, navigate }: DataTableProps) {
   const [rowSelection, setRowSelection] = useState({})
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
     created_at: false,
+    user_id: false,
+    product_id: false,
   })
 
   const { tLabel, tStatus } = useAppTranslation(Locales.PRODUCT_COMMENT)
   const { t: tDataTable } = useAppTranslation(Locales.SHARED_DATA_TABLE)
-  const columns = Columns()
+  const columns = Columns(data.filter_options.languages)
+  const serializeIds = (value: unknown) =>
+    Array.isArray(value) ? value.map(String).join(',') : ''
+  const deserializeIds = (value: unknown) => {
+    const values = Array.isArray(value)
+      ? value
+      : typeof value === 'string' || typeof value === 'number'
+        ? String(value).split(',')
+        : []
 
-  // The API offers no text search for comments, so the toolbar only carries
-  // the status faceted filter; any `filter[product_id]` param coming from the
-  // products table stays in the URL and flows to the fetch verbatim.
+    return values.map(String).filter(Boolean)
+  }
+
   const {
     columnFilters,
     onColumnFiltersChange,
@@ -63,6 +73,27 @@ export function DataTable({ data, search, navigate }: DataTableProps) {
     globalFilter: { enabled: false },
     columnFilters: [
       { columnId: 'status', searchKey: 'filter[status]', type: 'array' },
+      {
+        columnId: 'user_id',
+        searchKey: 'filter[user_id]',
+        type: 'array',
+        serialize: serializeIds,
+        deserialize: deserializeIds,
+      },
+      {
+        columnId: 'product_id',
+        searchKey: 'filter[product_id]',
+        type: 'array',
+        serialize: serializeIds,
+        deserialize: deserializeIds,
+      },
+      {
+        columnId: 'language_id',
+        searchKey: 'filter[language_id]',
+        type: 'array',
+        serialize: serializeIds,
+        deserialize: deserializeIds,
+      },
     ],
     sorting: { key: 'sort' },
   })
@@ -90,6 +121,30 @@ export function DataTable({ data, search, navigate }: DataTableProps) {
   })
 
   const isFiltered = table.getState().columnFilters.length > 0
+  const userOptions = data.filter_options.users
+    .map((user) => {
+      const name = user.name?.trim()
+      return {
+        label: name ? `${name} (#${user.id})` : `#${user.id}`,
+        value: String(user.id),
+      }
+    })
+    .sort((first, second) => first.label.localeCompare(second.label))
+  const productOptions = data.filter_options.products
+    .map((product) => {
+      const title = pickTranslation(product.translations)?.title?.trim()
+      return {
+        label: title ? `${title} (#${product.id})` : `#${product.id}`,
+        value: String(product.id),
+      }
+    })
+    .sort((first, second) => first.label.localeCompare(second.label))
+  const languageOptions = data.filter_options.languages
+    .map((language) => ({
+      label: `${language.native_name || language.name} (${language.code})`,
+      value: String(language.id),
+    }))
+    .sort((first, second) => first.label.localeCompare(second.label))
 
   return (
     <div
@@ -100,6 +155,21 @@ export function DataTable({ data, search, navigate }: DataTableProps) {
     >
       <div className='flex items-center justify-between'>
         <div className='flex flex-1 items-center gap-x-2'>
+          <DataTableFacetedFilter
+            column={table.getColumn('language_id')}
+            title={tLabel('language')}
+            options={languageOptions}
+          />
+          <DataTableFacetedFilter
+            column={table.getColumn('user_id')}
+            title={tLabel('user')}
+            options={userOptions}
+          />
+          <DataTableFacetedFilter
+            column={table.getColumn('product_id')}
+            title={tLabel('product')}
+            options={productOptions}
+          />
           <DataTableFacetedFilter
             column={table.getColumn('status')}
             title={tLabel('status')}

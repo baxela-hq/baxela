@@ -6,6 +6,7 @@
       "id": "شناسه",
       "body": "متن",
       "rating": "امتیاز",
+      "language": "زبان",
       "no_rating": "بدون امتیاز",
       "rating_value": "{{rating}} / ۵",
       "reactions": "واکنش‌ها",

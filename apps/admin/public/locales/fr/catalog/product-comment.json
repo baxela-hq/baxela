@@ -6,6 +6,7 @@
       "id": "ID",
       "body": "Contenu",
       "rating": "Évaluation",
+      "language": "Langue",
       "no_rating": "Aucune évaluation",
       "rating_value": "{{rating}} / 5",
       "reactions": "Réactions",

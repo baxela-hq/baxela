@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { type Translation } from '@/shared/types/locale.types'
+import { type PaginatedResponse } from '@/shared/types/common.types'
 
 export const productCommentStatusSchema = z.enum([
   'pending',
@@ -17,9 +18,17 @@ const productCommentProductSchema = z.object({
   translations: z.array(z.custom<ProductCommentTranslation>()),
 })
 
+const productCommentLanguageSchema = z.object({
+  id: z.number(),
+  code: z.string(),
+  name: z.string(),
+  native_name: z.string().nullable(),
+})
+
 export const productCommentSchema = z.object({
   id: z.number(),
   product_id: z.number(),
+  language_id: z.number().nullable(),
   parent_id: z.number().nullable(),
   user_id: z.number(),
   body: z.string(),
@@ -38,6 +47,24 @@ export const productCommentSchema = z.object({
   product: productCommentProductSchema.nullable(),
 })
 export type ProductComment = z.infer<typeof productCommentSchema>
+
+export const productCommentFilterOptionsSchema = z.object({
+  users: z.array(
+    z.object({
+      id: z.number(),
+      name: z.string().nullable(),
+    })
+  ),
+  products: z.array(productCommentProductSchema),
+  languages: z.array(productCommentLanguageSchema),
+})
+export type ProductCommentFilterOptions = z.infer<
+  typeof productCommentFilterOptionsSchema
+>
+
+export type ProductCommentListResponse = PaginatedResponse<ProductComment> & {
+  filter_options: ProductCommentFilterOptions
+}
 
 // admin reply: replies always target a top-level comment of a product
 export const replyRequestSchema = z.object({

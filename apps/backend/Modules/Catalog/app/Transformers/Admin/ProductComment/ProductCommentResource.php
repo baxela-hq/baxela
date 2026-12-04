@@ -4,11 +4,12 @@ namespace Modules\Catalog\Transformers\Admin\ProductComment;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\Catalog\Models\ProductComment;
 use Modules\Catalog\Schemas\Product\ProductSchema as PSchema;
 use Modules\Catalog\Schemas\ProductComment\ProductCommentSchema as Schema;
 use Modules\Catalog\Transformers\Admin\Product\ProductTranslationResource;
 
-/** @mixin \Modules\Catalog\Models\ProductComment */
+/** @mixin ProductComment */
 class ProductCommentResource extends JsonResource
 {
     /**
@@ -20,6 +21,7 @@ class ProductCommentResource extends JsonResource
         return [
             Schema::ID => $this->resource->{Schema::ID},
             Schema::PRODUCT_ID => $this->resource->{Schema::PRODUCT_ID},
+            Schema::LANGUAGE_ID => $this->resource->{Schema::LANGUAGE_ID},
             Schema::PARENT_ID => $this->resource->{Schema::PARENT_ID},
             Schema::USER_ID => $this->resource->{Schema::USER_ID},
             Schema::BODY => $this->resource->{Schema::BODY},

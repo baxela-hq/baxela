@@ -19,7 +19,15 @@ class ListProductCommentAction extends AbstractProductCommentAction
         $comments = QueryBuilder::for(ProductComment::class)
             ->allowedFilters(
                 AllowedFilter::exact(Schema::STATUS),
-                AllowedFilter::exact(Schema::PRODUCT_ID),
+                AllowedFilter::callback(Schema::USER_ID, function ($query, mixed $value): void {
+                    $query->whereIn(Schema::USER_ID, $this->filterIds($value));
+                }),
+                AllowedFilter::callback(Schema::PRODUCT_ID, function ($query, mixed $value): void {
+                    $query->whereIn(Schema::PRODUCT_ID, $this->filterIds($value));
+                }),
+                AllowedFilter::callback(Schema::LANGUAGE_ID, function ($query, mixed $value): void {
+                    $query->whereIn(Schema::LANGUAGE_ID, $this->filterIds($value));
+                }),
             )
             ->allowedSorts(
                 Schema::CREATED_AT,
@@ -28,6 +36,7 @@ class ListProductCommentAction extends AbstractProductCommentAction
             ->select([
                 Schema::TABLE.'.'.Schema::ID,
                 Schema::TABLE.'.'.Schema::PRODUCT_ID,
+                Schema::TABLE.'.'.Schema::LANGUAGE_ID,
                 Schema::TABLE.'.'.Schema::USER_ID,
                 Schema::TABLE.'.'.Schema::PARENT_ID,
                 Schema::TABLE.'.'.Schema::BODY,
@@ -44,5 +53,21 @@ class ListProductCommentAction extends AbstractProductCommentAction
         $this->enrichWithUserNames($comments->getCollection());
 
         return $comments;
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function filterIds(mixed $value): array
+    {
+        $values = is_array($value) ? $value : [$value];
+
+        return collect($values)
+            ->flatMap(fn ($item) => explode(',', (string) $item))
+            ->map(fn (string $id) => filter_var(trim($id), FILTER_VALIDATE_INT))
+            ->filter(fn (int|false $id) => $id !== false && $id > 0)
+            ->unique()
+            ->values()
+            ->all();
     }
 }

@@ -2,14 +2,14 @@ import { deleteRequest, getRequest, patchRequest, postRequest } from '@/shared/l
 import {
   type ProductComment,
   type ProductCommentForm,
+  type ProductCommentListResponse,
   type ProductCommentReplyRequest,
 } from '../data/schema'
-import { type PaginatedResponse } from '@/shared/types/common.types'
 
 const BASE_URL = 'catalog/admin/product-comments'
 
 export function fetchProductComments(queryParams = {}) {
-  return getRequest<PaginatedResponse<ProductComment>>(BASE_URL, queryParams)
+  return getRequest<ProductCommentListResponse>(BASE_URL, queryParams)
 }
 
 export function createProductComment(request: ProductCommentReplyRequest): Promise<ProductComment> {

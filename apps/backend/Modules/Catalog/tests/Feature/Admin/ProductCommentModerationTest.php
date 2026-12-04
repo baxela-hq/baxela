@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Modules\Auth\Models\User;
 use Modules\Catalog\Models\Product;
 use Modules\Catalog\Models\ProductComment;
 use Modules\Catalog\Schemas\Product\ProductSchema;
@@ -8,6 +9,9 @@ use Modules\Catalog\Schemas\ProductComment\ProductCommentSchema;
 use Modules\Catalog\Schemas\ProductComment\ProductCommentStatusEnum;
 use Modules\Catalog\Support\RecalculatesProductRating;
 use Modules\Catalog\Tests\Feature\HelperTrait;
+use Modules\Core\Models\Language;
+use Modules\Core\Schemas\Language\LanguageSchema;
+use Tests\TestCase;
 
 uses(RefreshDatabase::class);
 uses(HelperTrait::class);
@@ -41,6 +45,89 @@ function moderate(ProductComment $comment, array $overrides): void
         ProductCommentSchema::STATUS => ProductCommentStatusEnum::APPROVED->value,
     ], $overrides))->assertOk();
 }
+
+it('filters product comments by user, product and language', function () {
+    $this->actingAs($this->superAdminUser());
+    $english = TestCase::defaultLanguage();
+    $persian = Language::query()->create([
+        LanguageSchema::LOCALE => 'fa',
+        LanguageSchema::NAME => 'Persian',
+        LanguageSchema::NATIVE_NAME => 'فارسی',
+        LanguageSchema::CODE => 'fa',
+        LanguageSchema::CODE3 => 'fas',
+        LanguageSchema::IS_RTL => true,
+        LanguageSchema::IS_ACTIVE => false,
+        LanguageSchema::IS_DEFAULT => false,
+    ]);
+    $firstUser = User::factory()->create();
+    $secondUser = User::factory()->create();
+    $firstProduct = $this->commentableProduct('first-product');
+    $secondProduct = $this->commentableProduct('second-product');
+
+    $matching = ProductComment::factory()->create([
+        ProductCommentSchema::PRODUCT_ID => $firstProduct->id,
+        ProductCommentSchema::USER_ID => $firstUser->id,
+        ProductCommentSchema::LANGUAGE_ID => $persian->id,
+    ]);
+    ProductComment::factory()->create([
+        ProductCommentSchema::PRODUCT_ID => $secondProduct->id,
+        ProductCommentSchema::USER_ID => $secondUser->id,
+        ProductCommentSchema::LANGUAGE_ID => $english->id,
+    ]);
+
+    $this->getJson($this->baseUrl('/admin/product-comments?filter[user_id]='.$firstUser->id
+        .'&filter[product_id]='.$firstProduct->id
+        .'&filter[language_id]='.$persian->id))
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $matching->id)
+        ->assertJsonCount(2, 'filter_options.users')
+        ->assertJsonCount(2, 'filter_options.products')
+        ->assertJsonCount(2, 'filter_options.languages');
+});
+
+it('inherits the parent language for admin replies and reassigns it when reparented', function () {
+    $this->actingAs($this->superAdminUser());
+    $english = TestCase::defaultLanguage();
+    $persian = Language::query()->create([
+        LanguageSchema::LOCALE => 'fa',
+        LanguageSchema::NAME => 'Persian',
+        LanguageSchema::NATIVE_NAME => 'فارسی',
+        LanguageSchema::CODE => 'fa',
+        LanguageSchema::CODE3 => 'fas',
+        LanguageSchema::IS_RTL => true,
+        LanguageSchema::IS_ACTIVE => false,
+        LanguageSchema::IS_DEFAULT => false,
+    ]);
+    $product = $this->commentableProduct();
+    $persianParent = ProductComment::factory()->create([
+        ProductCommentSchema::PRODUCT_ID => $product->id,
+        ProductCommentSchema::LANGUAGE_ID => $persian->id,
+    ]);
+    $englishParent = ProductComment::factory()->create([
+        ProductCommentSchema::PRODUCT_ID => $product->id,
+        ProductCommentSchema::LANGUAGE_ID => $english->id,
+    ]);
+
+    $replyId = $this->postJson($this->baseUrl('/admin/product-comments'), [
+        ProductCommentSchema::PRODUCT_ID => $product->id,
+        ProductCommentSchema::PARENT_ID => $persianParent->id,
+        ProductCommentSchema::BODY => 'Admin reply',
+    ])->assertCreated()->json('data.id');
+
+    $reply = ProductComment::query()->findOrFail($replyId);
+    expect((int) $reply->{ProductCommentSchema::LANGUAGE_ID})->toBe($persian->id);
+
+    $this->patchJson($this->baseUrl('/admin/product-comments/'.$reply->id), [
+        ProductCommentSchema::PRODUCT_ID => $product->id,
+        ProductCommentSchema::PARENT_ID => $englishParent->id,
+        ProductCommentSchema::BODY => 'Moved admin reply',
+        ProductCommentSchema::RATING => null,
+        ProductCommentSchema::STATUS => ProductCommentStatusEnum::APPROVED->value,
+    ])->assertOk();
+
+    expect((int) $reply->refresh()->{ProductCommentSchema::LANGUAGE_ID})->toBe($english->id);
+});
 
 it('recalculates the product average when a review is approved', function () {
     $this->actingAs($this->superAdminUser());

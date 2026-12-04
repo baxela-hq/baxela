@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'product_comment' => [
+        'body' => 'کیفیت محصول عالی است و ظاهر آن دقیقاً مانند تصاویر است. از خریدم بسیار راضی هستم!',
+    ],
     'categories' => [
         'mens-fashion' => [
             'translations' => [

@@ -6,6 +6,7 @@
       "id": "المعرّف",
       "body": "المحتوى",
       "rating": "التقييم",
+      "language": "اللغة",
       "no_rating": "بدون تقييم",
       "rating_value": "{{rating}} / 5",
       "reactions": "التفاعلات",

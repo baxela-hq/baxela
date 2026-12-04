@@ -8,15 +8,22 @@ import { pickTranslation } from '@/shared/lib/locale'
 import { useAppTranslation } from '@/hooks/useAppTranslation'
 import { Locales } from '../data/routes'
 import { statusBadgeVariants } from '../data/data'
-import { type ProductComment, type ProductCommentStatus } from '../data/schema'
+import {
+  type ProductComment,
+  type ProductCommentFilterOptions,
+  type ProductCommentStatus,
+} from '../data/schema'
 import { DataTableRowActions } from './data-table-row-actions'
 import { RatingStars } from './rating-stars'
 import { useFormatDateTime } from '@/shared/hooks/use-format-date-time.ts'
 
-export const Columns = (): ColumnDef<ProductComment>[] => {
+export const Columns = (
+  languages: ProductCommentFilterOptions['languages']
+): ColumnDef<ProductComment>[] => {
   const { tLabel, tStatus } = useAppTranslation(Locales.PRODUCT_COMMENT)
   const { t } = useAppTranslation(Locales.SHARED_DATA_TABLE)
   const { formatDateTime } = useFormatDateTime()
+  const languagesById = new Map(languages.map((language) => [language.id, language]))
 
   return [
     {
@@ -94,6 +101,28 @@ export const Columns = (): ColumnDef<ProductComment>[] => {
       enableHiding: true,
     },
     {
+      accessorKey: 'language_id',
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title={tLabel('language')} />
+      ),
+      cell: ({ row }) => {
+        const language =
+          row.original.language_id === null
+            ? undefined
+            : languagesById.get(row.original.language_id)
+
+        return (
+          <LongText className='max-w-36 ps-3'>
+            {language
+              ? `${language.native_name || language.name} (${language.code})`
+              : '—'}
+          </LongText>
+        )
+      },
+      enableSorting: false,
+      enableHiding: false,
+    },
+    {
       id: 'reactions',
       accessorFn: (row) =>
         `${row.likes_count ?? 0}/${row.dislikes_count ?? 0}`,
@@ -145,6 +174,18 @@ export const Columns = (): ColumnDef<ProductComment>[] => {
       ),
       enableSorting: false,
       enableHiding: true,
+    },
+    {
+      accessorKey: 'user_id',
+      header: () => null,
+      enableHiding: false,
+      enableSorting: false,
+    },
+    {
+      accessorKey: 'product_id',
+      header: () => null,
+      enableHiding: false,
+      enableSorting: false,
     },
     {
       accessorKey: 'status',

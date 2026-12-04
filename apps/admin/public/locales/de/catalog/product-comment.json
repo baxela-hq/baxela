@@ -6,6 +6,7 @@
       "id": "ID",
       "body": "Text",
       "rating": "Bewertung",
+      "language": "Sprache",
       "no_rating": "Keine Bewertung",
       "rating_value": "{{rating}} / 5",
       "reactions": "Reaktionen",

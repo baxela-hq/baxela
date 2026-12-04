@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'product_comment' => [
+        'body' => 'The quality is excellent and the product looks just like the photos. Very happy with this purchase!',
+    ],
     'categories' => [
         // 1. Men's Fashion
         'mens-fashion' => [

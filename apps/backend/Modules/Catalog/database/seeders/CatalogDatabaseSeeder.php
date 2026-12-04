@@ -34,6 +34,7 @@ class CatalogDatabaseSeeder extends Seeder
                 CategorySeeder::class,
                 BrandSeeder::class,
                 ProductSeeder::class,
+                ProductCommentSeeder::class,
             ]);
         });
     }

@@ -20,12 +20,13 @@ class CreateProductCommentAction extends AbstractProductCommentAction
     /** @param  array<string, mixed>  $data */
     public function handle(array $data): ProductComment
     {
-        $this->assertValidParent($data[Schema::PRODUCT_ID], $data[Schema::PARENT_ID]);
+        $parent = $this->assertValidParent($data[Schema::PRODUCT_ID], $data[Schema::PARENT_ID]);
 
         try {
             $record = ProductComment::query()->create([
                 Schema::PRODUCT_ID => $data[Schema::PRODUCT_ID],
                 Schema::USER_ID => Auth::id(),
+                Schema::LANGUAGE_ID => $parent?->{Schema::LANGUAGE_ID},
                 Schema::PARENT_ID => $data[Schema::PARENT_ID],
                 Schema::BODY => $data[Schema::BODY],
                 Schema::STATUS => ProductCommentStatusEnum::APPROVED,

@@ -21,6 +21,7 @@ use Modules\Core\Models\Traits\TenantScopedTrait;
  * @property int $id
  * @property int $user_id
  * @property int $product_id
+ * @property int|null $language_id
  * @property int $rating
  * @property ProductCommentStatusEnum $status
  * @property CarbonInterface|null $created_at
@@ -38,6 +39,7 @@ class ProductComment extends Model
     protected $fillable = [
         ProductCommentSchema::PRODUCT_ID,
         ProductCommentSchema::USER_ID,
+        ProductCommentSchema::LANGUAGE_ID,
         ProductCommentSchema::PARENT_ID,
         ProductCommentSchema::BODY,
         ProductCommentSchema::RATING,

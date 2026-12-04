@@ -17,9 +17,10 @@ class CreateProductCommentAction
      * @throws InvalidParentException|CreationFailedException
      */
     /** @param  array<string, mixed>  $data */
-    public function handle(string $productId, array $data): ProductComment
+    public function handle(string $productId, array $data, int $languageId): ProductComment
     {
         $parentId = $data[Schema::PARENT_ID] ?? null;
+        $parent = null;
         if (! is_null($parentId)) {
             $parent = ProductComment::query()->find($parentId);
             if (is_null($parent)
@@ -33,6 +34,9 @@ class CreateProductCommentAction
             $record = ProductComment::query()->create([
                 Schema::PRODUCT_ID => $productId,
                 Schema::USER_ID => Auth::id(),
+                Schema::LANGUAGE_ID => $parent !== null
+                    ? $parent->{Schema::LANGUAGE_ID}
+                    : $languageId,
                 Schema::PARENT_ID => $parentId,
                 Schema::BODY => $data[Schema::BODY],
                 // ratings belong to top-level reviews only

@@ -16,10 +16,10 @@ abstract class AbstractProductCommentAction
      *
      * @throws InvalidParentException
      */
-    protected function assertValidParent(int|string $productId, int|string|null $parentId, int|string|null $selfId = null): void
+    protected function assertValidParent(int|string $productId, int|string|null $parentId, int|string|null $selfId = null): ?ProductComment
     {
         if (is_null($parentId)) {
-            return;
+            return null;
         }
 
         if (! is_null($selfId) && (int) $parentId === (int) $selfId) {
@@ -32,6 +32,8 @@ abstract class AbstractProductCommentAction
             || (int) $parent->{Schema::PRODUCT_ID} !== (int) $productId) {
             throw new InvalidParentException;
         }
+
+        return $parent;
     }
 
     protected function enrichWithUserNames(iterable $comments): void
