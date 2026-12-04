@@ -7,6 +7,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\Content\Models\Page;
 use Modules\Content\Schemas\Page\PageSchema;
 use Modules\Content\Schemas\Page\PageTranslationSchema as PTSchema;
+use Modules\Core\Contracts\Gateways\Media\MediaGatewayInterface;
 use Modules\Core\Support\PicksTranslation;
 use Modules\Core\Support\ResolvesPublicLanguage;
 
@@ -26,12 +27,21 @@ class PageResource extends JsonResource
             ->firstWhere(PTSchema::LANGUAGE_ID, $this->resolvePublicLanguageId($request))
             ?? PicksTranslation::pick($this->resource->translations, $this->resolvePublicLanguageId($request));
 
+        $imageVariants = [];
+
+        if ($this->resource->{PageSchema::IMAGE_MEDIA_ID} !== null) {
+            $imageVariants = app(MediaGatewayInterface::class)
+                ->getVariantsByIds([$this->resource->{PageSchema::IMAGE_MEDIA_ID}])[$this->resource->{PageSchema::IMAGE_MEDIA_ID}] ?? [];
+        }
+
         return [
             PageSchema::ID => $this->resource->{PageSchema::ID},
             PTSchema::TITLE => $translation?->{PTSchema::TITLE},
             PTSchema::SLUG => $translation?->{PTSchema::SLUG},
             PTSchema::DESCRIPTION => $translation?->{PTSchema::DESCRIPTION},
             PTSchema::CONTENT => $translation?->{PTSchema::CONTENT},
+            PageSchema::IMAGE_URL => $this->resource->{PageSchema::IMAGE_URL},
+            'image_variants' => (object) $imageVariants,
             PageSchema::CREATED_AT => $this->resource->{PageSchema::CREATED_AT},
             PageSchema::UPDATED_AT => $this->resource->{PageSchema::UPDATED_AT},
         ];

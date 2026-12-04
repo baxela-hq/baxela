@@ -15,6 +15,8 @@ use Modules\Core\Models\Traits\TenantScopedTrait;
 /**
  * @property int $id
  * @property PageStatusEnum $status
+ * @property int|null $image_media_id
+ * @property string|null $image_url
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
  * @property-read Collection<int, PageTranslation> $translations
@@ -34,6 +36,8 @@ class Page extends Model
      */
     protected $fillable = [
         PageSchema::STATUS,
+        PageSchema::IMAGE_MEDIA_ID,
+        PageSchema::IMAGE_URL,
     ];
 
     protected function casts(): array

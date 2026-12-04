@@ -6,6 +6,7 @@ use Modules\Content\Schemas\Page\PageSchema;
 use Modules\Content\Schemas\Page\PageSeoTranslationSchema;
 use Modules\Content\Schemas\Page\PageStatusEnum;
 use Modules\Content\Tests\Feature\HelperTrait;
+use Modules\Media\Models\Media;
 use Tests\TestCase;
 
 uses(RefreshDatabase::class);
@@ -53,6 +54,38 @@ it('creates and updates a page with translations as an admin', function () {
 
     expect($page->{PageSchema::STATUS})->toBe(PageStatusEnum::DRAFT)
         ->and($page->translations()->first()->title)->toBe('About Us v2');
+});
+
+it('creates and updates the featured image of a page', function () {
+    $this->actingAs($this->superAdminUser());
+    TestCase::defaultLanguage();
+
+    // §6.4 locks both the detached and attached generation, so the
+    // payloads must reference real store-owned media rows.
+    $firstImage = Media::factory()->create();
+    $secondImage = Media::factory()->create();
+
+    $pageId = $this->postJson($this->baseUrl('/admin/pages'), pagePayload([
+        'image_media_id' => $firstImage->getKey(),
+        'image_url' => '/storage/content/pages/about-us.jpg',
+    ]))
+        ->assertCreated()
+        ->assertJsonPath('data.image_media_id', $firstImage->getKey())
+        ->assertJsonPath('data.image_url', '/storage/content/pages/about-us.jpg')
+        ->json('data.id');
+
+    $page = Page::query()->find($pageId);
+
+    expect($page->{PageSchema::IMAGE_MEDIA_ID})->toBe($firstImage->getKey())
+        ->and($page->{PageSchema::IMAGE_URL})->toBe('/storage/content/pages/about-us.jpg');
+
+    $this->patchJson($this->baseUrl('/admin/pages/'.$pageId), pagePayload([
+        'image_media_id' => $secondImage->getKey(),
+        'image_url' => '/storage/content/pages/about-us-2.jpg',
+    ]))->assertOk();
+
+    expect($page->fresh()->{PageSchema::IMAGE_MEDIA_ID})->toBe($secondImage->getKey())
+        ->and($page->fresh()->{PageSchema::IMAGE_URL})->toBe('/storage/content/pages/about-us-2.jpg');
 });
 
 it('stores seo per language, normalizing empty fields to null', function () {

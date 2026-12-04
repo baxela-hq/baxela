@@ -32,6 +32,8 @@ class PageRequest extends FormRequest
     {
         return [
             PSchema::STATUS => ['required', new Enum(PageStatusEnum::class)],
+            PSchema::IMAGE_MEDIA_ID => ['nullable', 'integer'],
+            PSchema::IMAGE_URL => ['nullable', 'string', 'max:500'],
 
             // seo
             PSchema::RES_SEO => ['nullable', 'array'],

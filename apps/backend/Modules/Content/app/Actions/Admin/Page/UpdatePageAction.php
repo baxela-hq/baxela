@@ -7,20 +7,46 @@ use Modules\Content\Models\Page;
 use Modules\Content\Models\PageTranslation;
 use Modules\Content\Schemas\Page\PageSchema;
 use Modules\Content\Schemas\Page\PageTranslationSchema as PTSchema;
+use Modules\Core\Contracts\Gateways\Media\MediaGatewayInterface;
+use Modules\Core\Support\Media\MediaReferenceLocks;
 use Modules\Core\Support\Slug;
 
 class UpdatePageAction
 {
     use FiltersPageSeoTrait;
 
+    public function __construct(private readonly MediaGatewayInterface $media) {}
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function handle(string $id, array $data): Page
     {
-        $record = DB::transaction(function () use ($id, $data): Page {
-            $record = Page::query()->findOrFail($id);
-            $body = [
+        $record = Page::query()->findOrFail($id);
+
+        $record = MediaReferenceLocks::forIds(
+            $this->media,
+            [
+                $record->{PageSchema::IMAGE_MEDIA_ID},
+                $data[PageSchema::IMAGE_MEDIA_ID] ?? null,
+            ],
+            fn (): Page => $this->update($record, $data),
+        );
+
+        return $record->load(PageSchema::RES_TRANSLATIONS, PageSchema::RES_SEO);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function update(Page $record, array $data): Page
+    {
+        return DB::transaction(function () use ($record, $data): Page {
+            $record->update([
                 PageSchema::STATUS => $data[PageSchema::STATUS],
-            ];
-            $record->update($body);
+                PageSchema::IMAGE_MEDIA_ID => $data[PageSchema::IMAGE_MEDIA_ID] ?? null,
+                PageSchema::IMAGE_URL => $data[PageSchema::IMAGE_URL] ?? null,
+            ]);
 
             $record->translations()->delete();
             $translations = $data[PageSchema::RES_TRANSLATIONS];
@@ -41,7 +67,5 @@ class UpdatePageAction
 
             return $record;
         });
-
-        return $record->load(PageSchema::RES_TRANSLATIONS, PageSchema::RES_SEO);
     }
 }
