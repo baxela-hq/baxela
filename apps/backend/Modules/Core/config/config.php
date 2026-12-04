@@ -361,7 +361,7 @@ return [
             ],
             'Modules/Media/app/Actions/Admin/Media/CreateMediaAction.php::handle::media_media_outbox#1' => [
                 'table' => 'media_media_outbox',
-                'operation' => 'insert',
+                'operation' => 'insertGetId',
                 'justification' => 'tenant-stamped write (§4.3 layer 0)',
             ],
             'Modules/Media/app/Actions/Maintenance/DiscoverPendingMediaOutboxAction.php::execute::media_media_outbox#1' => [
