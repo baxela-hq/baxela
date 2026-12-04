@@ -9,6 +9,8 @@ class ShowPageAction extends AbstractPageAction
 {
     public function handle(string $id): Model
     {
-        return $this->model->query()->with(PageSchema::RES_TRANSLATIONS)->findOrFail($id);
+        return $this->model->query()
+            ->with([PageSchema::RES_TRANSLATIONS, PageSchema::RES_SEO])
+            ->findOrFail($id);
     }
 }

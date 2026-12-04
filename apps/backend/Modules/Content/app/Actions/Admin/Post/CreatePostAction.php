@@ -5,10 +5,13 @@ namespace Modules\Content\Actions\Admin\Post;
 use Illuminate\Support\Facades\DB;
 use Modules\Content\Exceptions\Post\CreationFailedException;
 use Modules\Content\Models\Post;
+use Modules\Content\Models\PostTranslation;
 use Modules\Content\Schemas\Post\PostProductSchema;
 use Modules\Content\Schemas\Post\PostSchema;
+use Modules\Content\Schemas\Post\PostTranslationSchema as PTSchema;
 use Modules\Core\Contracts\Gateways\Media\MediaGatewayInterface;
 use Modules\Core\Support\Media\MediaReferenceLocks;
+use Modules\Core\Support\Slug;
 use Throwable;
 
 class CreatePostAction
@@ -51,6 +54,12 @@ class CreatePostAction
             $record->categories()->attach($data[PostSchema::RES_CATEGORIES] ?? []);
 
             foreach ($data[PostSchema::RES_TRANSLATIONS] as $translation) {
+                $translation[PTSchema::SLUG] = Slug::unique(
+                    $translation[PTSchema::SLUG],
+                    PostTranslation::class,
+                    PTSchema::SLUG,
+                    [PTSchema::LANGUAGE_ID => $translation[PTSchema::LANGUAGE_ID]],
+                );
                 $record->translations()->create($translation);
             }
 

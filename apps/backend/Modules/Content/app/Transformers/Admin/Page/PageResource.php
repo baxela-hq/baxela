@@ -22,6 +22,7 @@ class PageResource extends JsonResource
             PageSchema::CREATED_AT => $this->{PageSchema::CREATED_AT},
             PageSchema::UPDATED_AT => $this->{PageSchema::UPDATED_AT},
             PageSchema::RES_TRANSLATIONS => PageTranslationResource::collection($this->whenLoaded(PageSchema::RES_TRANSLATIONS)),
+            PageSchema::RES_SEO => PageSeoTranslationResource::collection($this->whenLoaded(PageSchema::RES_SEO)),
         ];
     }
 }

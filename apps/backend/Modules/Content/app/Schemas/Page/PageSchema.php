@@ -14,4 +14,6 @@ class PageSchema
     public const string STATUS = 'status';
 
     public const string RES_TRANSLATIONS = 'translations';
+
+    public const string RES_SEO = 'seo';
 }

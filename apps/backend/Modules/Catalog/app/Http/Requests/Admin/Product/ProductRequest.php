@@ -29,8 +29,8 @@ use Modules\Catalog\Schemas\Product\WeightUnitEnum;
 use Modules\Catalog\Schemas\Variant\VariantSchema as VSchema;
 use Modules\Core\Contracts\Gateways\Tax\TaxGatewayInterface;
 use Modules\Core\Http\Requests\ResolvesLanguagesTrait;
-use Modules\Core\Rules\LanguageUniquePair;
 use Modules\Core\Rules\LowercaseUniquePair;
+use Modules\Core\Rules\NotReservedSlug;
 use Modules\Core\Rules\ScopedExists;
 
 class ProductRequest extends FormRequest
@@ -71,8 +71,9 @@ class ProductRequest extends FormRequest
         // per-variant values are only known at validation time.
         $rules[Schema::RES_VARIANTS.'.*.'.VSchema::SKU][] =
             new LowercaseUniquePair(VSchema::TABLE, VSchema::SKU, is_null($id) ? null : (int) $id, VSchema::PRODUCT_ID);
-        $rules[Schema::RES_TRANSLATIONS.'.*.'.PTSchema::SLUG][] =
-            new LanguageUniquePair(PTSchema::TABLE, PTSchema::SLUG, $this->languageMap, $id, PTSchema::PRODUCT_ID);
+        // Duplicate slugs are suffixed (-2, -3, …) when the record is saved;
+        // only platform-reserved words are rejected here.
+        $rules[Schema::RES_TRANSLATIONS.'.*.'.PTSchema::SLUG][] = new NotReservedSlug;
         $rules[PAVSchema::REQ_ATTRIBUTE_VALUES.'.*.'.PAVSchema::ATTRIBUTE_ID][] =
             new ScopedExists(AttributeSchema::TABLE, AttributeSchema::ID);
         $rules[PAVSchema::REQ_ATTRIBUTE_VALUES.'.*.'.PAVSchema::ATTRIBUTE_VALUE_ID][] =

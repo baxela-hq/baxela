@@ -20,6 +20,29 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Slugs
+    |--------------------------------------------------------------------------
+    |
+    | Slugs that collide with a platform route are rejected before save.
+    | Compared after slugification, so casing and separator differences
+    | cannot bypass the list.
+    |
+    */
+    'slugs' => [
+        'reserved' => [
+            'admin',
+            'api',
+            'account',
+            'cart',
+            'checkout',
+            'edit',
+            'new',
+            'search',
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Trusted Proxies (S.3)
     |--------------------------------------------------------------------------
     |

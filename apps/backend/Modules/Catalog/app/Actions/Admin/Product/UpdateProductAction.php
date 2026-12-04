@@ -6,16 +6,19 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Models\Image;
 use Modules\Catalog\Models\Product;
+use Modules\Catalog\Models\ProductTranslation;
 use Modules\Catalog\Schemas\Image\ImageCollectionEnum;
 use Modules\Catalog\Schemas\Image\ImageSchema;
 use Modules\Catalog\Schemas\Product\ProductAttributeValueSchema;
 use Modules\Catalog\Schemas\Product\ProductSchema;
+use Modules\Catalog\Schemas\Product\ProductTranslationSchema as PTSchema;
 use Modules\Catalog\Schemas\Variant\VariantSchema as VSchema;
 use Modules\Catalog\Search\SearchCursorManager;
 use Modules\Core\Contracts\Events\Catalog\ProductUpdatedEvent;
 use Modules\Core\Contracts\Gateways\Inventory\InventoryGatewayInterface;
 use Modules\Core\Contracts\Gateways\Media\MediaGatewayInterface;
 use Modules\Core\Support\Media\MediaReferenceLocks;
+use Modules\Core\Support\Slug;
 
 class UpdateProductAction
 {
@@ -62,6 +65,12 @@ class UpdateProductAction
 
             $record->translations()->delete();
             foreach ($data[ProductSchema::RES_TRANSLATIONS] as $translation) {
+                $translation[PTSchema::SLUG] = Slug::unique(
+                    $translation[PTSchema::SLUG],
+                    ProductTranslation::class,
+                    PTSchema::SLUG,
+                    [PTSchema::LANGUAGE_ID => $translation[PTSchema::LANGUAGE_ID]],
+                );
                 $record->translations()->create($translation);
             }
 

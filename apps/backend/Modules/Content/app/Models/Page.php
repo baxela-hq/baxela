@@ -18,6 +18,7 @@ use Modules\Core\Models\Traits\TenantScopedTrait;
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
  * @property-read Collection<int, PageTranslation> $translations
+ * @property-read Collection<int, PageSeoTranslation> $seo
  */
 class Page extends Model
 {
@@ -51,5 +52,11 @@ class Page extends Model
     public function translations(): HasMany
     {
         return $this->hasMany(PageTranslation::class);
+    }
+
+    /** @return HasMany<PageSeoTranslation, $this> */
+    public function seo(): HasMany
+    {
+        return $this->hasMany(PageSeoTranslation::class);
     }
 }

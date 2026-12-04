@@ -107,6 +107,40 @@ it('rejects duplicate language pairs in translations', function () {
     expect(Product::count())->toBe(0);
 });
 
+it('suffixes a duplicate slug instead of rejecting it', function () {
+    $this->actingAs($this->superAdminUser());
+
+    $this->postJson($this->baseUrl('/admin/products'), productPayload())->assertCreated();
+
+    $this->postJson($this->baseUrl('/admin/products'), productPayload([
+        'translations' => [[
+            'language' => 'en',
+            'title' => 'Test Product',
+            'slug' => 'test-product',
+            'content' => 'Long-form content',
+            'description' => null,
+        ]],
+    ]))
+        ->assertCreated()
+        ->assertJsonPath('data.translations.0.slug', 'test-product-2');
+});
+
+it('rejects a platform-reserved slug', function () {
+    $this->actingAs($this->superAdminUser());
+
+    $response = $this->postJson($this->baseUrl('/admin/products'), productPayload([
+        'translations' => [[
+            'language' => 'en',
+            'title' => 'Checkout',
+            'slug' => 'checkout',
+            'content' => 'Long-form content',
+            'description' => null,
+        ]],
+    ]))->assertStatus(422);
+
+    expect($response->json('errors')['translations.0.slug'])->not->toBeEmpty();
+});
+
 it('updates a product and its translations', function () {
     $this->actingAs($this->superAdminUser());
 
@@ -280,9 +314,10 @@ it('lists products whose translations reference a disabled language', function (
 
     $response = $this->getJson($this->baseUrl('/admin/products'))->assertOk();
 
-    $languages = collect($response->json('data.0.translations'))
-        ->pluck(ProductTranslationSchema::COL_LANGUAGE)
-        ->all();
+    $languages = array_column(
+        $response->json('data.0.translations'),
+        ProductTranslationSchema::COL_LANGUAGE,
+    );
 
     expect($languages)->toContain('en', 'fa');
 });
