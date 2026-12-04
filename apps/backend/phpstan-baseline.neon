@@ -1021,22 +1021,10 @@ parameters:
 			path: Modules/Content/app/Actions/Admin/Featured/UpdateFeaturedAction.php
 
 		-
-			message: '#^Method Modules\\Content\\Actions\\Admin\\Page\\CreatePageAction\:\:handle\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: Modules/Content/app/Actions/Admin/Page/CreatePageAction.php
-
-		-
 			message: '#^Method Modules\\Content\\Actions\\Admin\\Page\\ListPageAction\:\:handle\(\) return type with generic class Illuminate\\Pagination\\LengthAwarePaginator does not specify its types\: TKey, TValue$#'
 			identifier: missingType.generics
 			count: 1
 			path: Modules/Content/app/Actions/Admin/Page/ListPageAction.php
-
-		-
-			message: '#^Method Modules\\Content\\Actions\\Admin\\Page\\UpdatePageAction\:\:handle\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: Modules/Content/app/Actions/Admin/Page/UpdatePageAction.php
 
 		-
 			message: '#^Method Modules\\Content\\Actions\\Admin\\Post\\ListPostAction\:\:handle\(\) return type with generic class Illuminate\\Pagination\\LengthAwarePaginator does not specify its types\: TKey, TValue$#'
