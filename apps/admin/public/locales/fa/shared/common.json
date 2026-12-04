@@ -76,6 +76,7 @@
       "delete": "حذف",
       "edit": "ویرایش",
       "show_details": "نمایش جزئیات",
+      "view_on_storefront": "مشاهده",
       "remove": "حذف",
       "save": "ذخیره",
       "submit": "ارسال",
@@ -85,7 +86,8 @@
       "add_item": "اضافه کردن آیتم",
       "remove_item": "حذف آیتم",
       "sessions": "نشست‌ها",
-      "upload": "بارگذاری"
+      "upload": "بارگذاری",
+      "view_on_storefront_full": "مشاهده در فروشگاه"
     },
     "placeholders": {
       "input": "مقداری وارد کنید",

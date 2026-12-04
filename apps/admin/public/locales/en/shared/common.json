@@ -76,6 +76,7 @@
       "delete": "Delete",
       "edit": "Edit",
       "show_details": "Show Details",
+      "view_on_storefront": "View",
       "remove": "Remove",
       "save": "Save",
       "submit": "Submit",
@@ -85,7 +86,8 @@
       "add_item": "Add Item",
       "remove_item": "Remove Item",
       "sessions": "Sessions",
-      "upload": "Upload"
+      "upload": "Upload",
+      "view_on_storefront_full": "View on storefront"
     },
     "placeholders": {
       "input": "Enter a value here",

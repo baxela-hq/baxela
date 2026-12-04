@@ -34,6 +34,8 @@ export const pageSchema = z.object({
   id: z.number(),
   translations: z.array(translationSchema),
   status: z.string(),
+  image_media_id: z.number().nullable(),
+  image_url: z.string().nullable(),
   seo: z.array(pageSeoTranslationSchema).optional(),
   created_at: z.string(),
   updated_at: z.string(),
@@ -43,6 +45,8 @@ export type Page = z.infer<typeof pageSchema>
 
 export const formSchema = z.object({
   status: _pageStatusSchema,
+  image_media_id: z.number().nullable(),
+  image_url: z.string().nullable(),
   seo: z.array(pageSeoTranslationSchema),
   translations: z.array(translationSchema),
 })
@@ -51,6 +55,8 @@ export type PageForm = z.infer<typeof formSchema>
 export function buildDefaultValues(languages: Language[]): PageForm {
   return {
     status: '',
+    image_media_id: null,
+    image_url: null,
     seo: languages.map((language, index) => ({
       language_id: index,
       language: language.code,
@@ -91,6 +97,8 @@ export function buildEditValues(
 
   return {
     status: currentRow.status,
+    image_media_id: currentRow.image_media_id ?? null,
+    image_url: currentRow.image_url ?? null,
     seo: base.seo.map((baseSeo, index) => {
       const existing = seoMap.get(baseSeo.language)
       return existing

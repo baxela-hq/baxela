@@ -4,24 +4,26 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from '@tanstack/react-router';
 import { useLanguages } from '@/features/core/languages/hooks/use-languages'
-import { ListCheckIcon, LoaderIcon, SaveIcon, ArrowLeftIcon } from 'lucide-react';
+import { ListCheckIcon, LoaderIcon, SaveIcon, ArrowLeftIcon, ImagePlusIcon, XIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAppTranslation } from '@/hooks/useAppTranslation';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea.tsx';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
 import { Search } from '@/components/search'
-import ImageUploader from '@/components/shared/image-uploader.tsx'
 import { TiptapEditor } from '@/components/tiptap/tiptap-editor'
 import { SerpPreview } from '@/components/serp-preview'
 import { SlugField } from '@/components/shared/slug-field'
+import { MediaPickerDialog } from '@/features/media/components/media-picker-dialog';
+import { type MediaItem, getMediaReference } from '@/features/media/data/schema';
+import { resolveMediaUrl } from '@/shared/lib/media-url';
 import { FeatureRoutes, Locales } from './data/routes';
-import { BASE_URL, fetchOnePage } from './api/pages.api.ts';
+import { fetchOnePage } from './api/pages.api.ts';
 import { useSavePage } from './hooks/use-page-mutations';
 import { Provider } from './components/provider.tsx';
 import { formSchema, statuses, buildDefaultValues, buildEditValues, type PageForm, type Page } from './data/schema';
@@ -35,7 +37,7 @@ export function PageForm() {
   const [currentRow, setCurrentRow] = useState<Page | null>(null)
   const [activeTab, setActiveTab] = useState('general')
   const { tAction,tPageTitle, tPlaceHolder, tMessage } = useAppTranslation(Locales.SHARED_COMMON)
-  const { tLabel, tStatus } = useAppTranslation(Locales.PAGE)
+  const { tLabel, tStatus, tHelpText } = useAppTranslation(Locales.PAGE)
 
   const entityName = {
     singular: tLabel("page"),
@@ -50,11 +52,6 @@ export function PageForm() {
 
   const busy = isLoading || savePage.isPending
 
-  const uploadEndpoints = {
-    a: `${BASE_URL}/${id}/images`,
-    b: `${BASE_URL}/${id}/images/$id`,
-  }
-
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: buildDefaultValues(languagesSafe),
@@ -62,6 +59,18 @@ export function PageForm() {
 
   const watchedTranslations = form.watch('translations')
   const watchedStatus = form.watch('status')
+
+  const [mediaPickerOpen, setMediaPickerOpen] = useState(false)
+
+  const handleSelectImage = (item: MediaItem) => {
+    form.setValue('image_media_id', item.id, { shouldDirty: true })
+    form.setValue('image_url', getMediaReference(item), { shouldDirty: true })
+  }
+
+  const handleRemoveImage = () => {
+    form.setValue('image_media_id', null, { shouldDirty: true })
+    form.setValue('image_url', null, { shouldDirty: true })
+  }
 
   useEffect(() => {
     if (languagesSafe.length > 0) {
@@ -95,6 +104,7 @@ export function PageForm() {
   const tabForField = (field: string): string => {
     if (field === 'seo' || field.startsWith('seo')) return 'seo';
     if (field.includes('.slug')) return 'seo';
+    if (field.startsWith('image')) return 'image';
     if (field === 'status') return 'publish';
     return 'general';
   }
@@ -171,7 +181,7 @@ export function PageForm() {
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList>
                 <TabsTrigger value="general">{tLabel('general')}</TabsTrigger>
-                <TabsTrigger value="images">{tLabel('images')}</TabsTrigger>
+                <TabsTrigger value="image">{tLabel('image')}</TabsTrigger>
                 <TabsTrigger value="seo">{tLabel('seo')}</TabsTrigger>
                 <TabsTrigger value="publish">{tLabel('publish')}</TabsTrigger>
               </TabsList>
@@ -258,10 +268,56 @@ export function PageForm() {
                 )}
 
               </TabsContent>
-              <TabsContent value="images" className="pt-5 pb-5">
-                <div>
-                  {id && <ImageUploader createEndpoint={uploadEndpoints.a} listEndpoint={uploadEndpoints.a} updateEndpoint={uploadEndpoints.b} deleteEndpoint={uploadEndpoints.b} />}
-                </div>
+              <TabsContent value="image" className="pt-5 pb-5">
+                <FormField
+                  control={form.control}
+                  name='image_url'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{tLabel('image')}</FormLabel>
+                      <div className='flex flex-wrap items-start gap-4'>
+                        <button
+                          type='button'
+                          onClick={() => setMediaPickerOpen(true)}
+                          className='flex h-32 w-32 flex-col items-center justify-center gap-2 rounded-md border border-dashed text-muted-foreground transition-colors hover:border-primary hover:bg-muted/50 hover:text-foreground'
+                        >
+                          <ImagePlusIcon size={24} />
+                          <span className='px-2 text-center text-xs font-medium'>
+                            {tLabel('add_image')}
+                          </span>
+                        </button>
+                        {field.value && (
+                          <div className='space-y-1.5'>
+                            <div className='h-32 w-32 overflow-hidden rounded-md border'>
+                              <img
+                                src={resolveMediaUrl(field.value)}
+                                alt={field.value.split('/').pop() ?? ''}
+                                className='h-full w-full object-cover'
+                              />
+                            </div>
+                            <div className='flex items-center justify-center'>
+                              <Button
+                                type='button'
+                                variant='outline'
+                                size='icon'
+                                className='h-7 w-7 text-destructive hover:text-destructive'
+                                onClick={handleRemoveImage}
+                                title={tAction('remove')}
+                                aria-label={tAction('remove')}
+                              >
+                                <XIcon size={14} />
+                              </Button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                      <FormDescription>
+                        {tHelpText('image')}
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </TabsContent>
               <TabsContent value="seo" className="pt-5 pb-5">
                 {languagesIsLoading && (
@@ -439,6 +495,13 @@ export function PageForm() {
 
           </form>
         </Form>
+
+        <MediaPickerDialog
+          open={mediaPickerOpen}
+          onOpenChange={setMediaPickerOpen}
+          accept='image/*'
+          onSelect={handleSelectImage}
+        />
       </Main>
 
     </Provider>
