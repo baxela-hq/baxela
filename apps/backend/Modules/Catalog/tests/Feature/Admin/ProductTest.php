@@ -3,6 +3,8 @@
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Catalog\Models\Category;
 use Modules\Catalog\Models\Image;
+use Modules\Catalog\Models\Option;
+use Modules\Catalog\Models\OptionValue;
 use Modules\Catalog\Models\Product;
 use Modules\Catalog\Schemas\Image\ImageSchema;
 use Modules\Catalog\Schemas\Product\ProductSchema;
@@ -61,6 +63,28 @@ it('creates a product with translations, variant and stock', function () {
     // The variant's quantity landed in inventory
     $variant = $product->variants()->first();
     expect((int) InventoryStock::query()->where('variant_id', $variant->id)->value('quantity'))->toBe(5);
+});
+
+it('creates a variable product with per-variant option values', function () {
+    $this->actingAs($this->superAdminUser());
+
+    $option = Option::query()->create(['position' => 1]);
+    $small = OptionValue::query()->create(['option_id' => $option->id, 'position' => 1]);
+    $large = OptionValue::query()->create(['option_id' => $option->id, 'position' => 2]);
+
+    $response = $this->postJson($this->baseUrl('/admin/products'), productPayload([
+        'type' => 'variable',
+        'variants' => [
+            ['sku' => 'VAR-S', 'price' => '10.00', 'quantity' => 5, 'is_default' => true, 'option_value_ids' => [$small->id]],
+            ['sku' => 'VAR-L', 'price' => '10.00', 'quantity' => 5, 'is_default' => false, 'option_value_ids' => [$large->id]],
+        ],
+    ]))->assertCreated();
+
+    $product = Product::query()->find($response->json('data.id'));
+    $variant = $product->variants()->where('sku', 'VAR-S')->first();
+
+    expect($product->variants()->count())->toBe(2)
+        ->and($variant->optionValues()->pluck('id')->all())->toBe([$small->id]);
 });
 
 it('rejects duplicate language pairs in translations', function () {
@@ -221,3 +245,4 @@ it('creates two products and lists them newest-first', function () {
     expect($ids)->toContain($firstId)->toContain($secondId)
         ->and($ids->first())->toBe($secondId);
 });
+

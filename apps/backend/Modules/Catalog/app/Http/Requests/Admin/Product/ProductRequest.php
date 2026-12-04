@@ -79,7 +79,7 @@ class ProductRequest extends FormRequest
             new ScopedExists(AttributeValueSchema::TABLE, AttributeValueSchema::ID);
         // Pivot option values carry no tenant_id; validate every id before
         // the variant actions attach them (§4.3, layer 2).
-        $rules[Schema::RES_VARIANTS.'.*.'.VSchema::REQ_OPTION_VALUE_IDS.'*'][] =
+        $rules[Schema::RES_VARIANTS.'.*.'.VSchema::REQ_OPTION_VALUE_IDS.'.*'][] =
             new ScopedExists(OptionValueSchema::TABLE, OptionValueSchema::ID);
 
         return $rules;
@@ -140,7 +140,7 @@ class ProductRequest extends FormRequest
             Schema::RES_VARIANTS.'.*.'.VSchema::IS_DEFAULT => ['required', 'boolean'],
             Schema::RES_VARIANTS.'.*.'.VSchema::REQ_OPTION_VALUE_IDS => [
                 Rule::requiredIf($isVariable), 'array', Rule::when($isVariable, ['min:1'])],
-            Schema::RES_VARIANTS.'.*.'.VSchema::REQ_OPTION_VALUE_IDS.'*' => [
+            Schema::RES_VARIANTS.'.*.'.VSchema::REQ_OPTION_VALUE_IDS.'.*' => [
                 Rule::requiredIf($isVariable), Rule::when($isVariable, ['integer'])],
             // variant photo (nullable object, like shipping above)
             Schema::RES_VARIANTS.'.*.'.VSchema::RES_IMAGE => ['nullable', 'array'],
