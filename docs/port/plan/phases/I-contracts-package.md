@@ -1,0 +1,31 @@
+# Phase I — Contracts package & drift alarm
+
+Written against MASTER v0.1 · Track: Contracts · Executor: agent · Depends on: H · Parallel with: J onward (regen runs inside every later module phase)
+
+## Goal
+
+Create `packages/contracts` (`@baxela/contracts`): API types generated from the NestJS swagger export via openapi-typescript, plus the drift alarm that keeps them honest. Establishes the codegen pipeline that AJ/AK later consume and that every module phase's step 15 invokes.
+
+## Steps
+
+1. Workspace package `packages/contracts` with generated output dir `src/generated/` + thin hand-written `index.ts` re-exports + `package.json` (`@baxela/contracts`, types entry, `exports` map). No hand-edits inside `generated/` — enforced by a header comment + lint rule.
+2. **Codegen pipeline:** script `pnpm --filter @baxela/contracts gen` that (a) boots the Nest app in a scratch process with swagger enabled, (b) exports the OpenAPI JSON to a temp artifact, (c) runs openapi-typescript → `src/generated/api-types.ts`, (d) formats + writes a manifest (source swagger hash, generator version, date) into the file header. No network, no running-server dependency.
+3. **Drift alarm:** `pnpm --filter @baxela/contracts check` — regenerate to a temp copy; if it differs from the committed file → fail with instructions ("run gen + commit with the feature that changed the API"). Wire into turbo `build` dependency chain for `api` (contracts regen is part of every module phase's exit).
+4. First real output: Contact + Core reference endpoints included (from H/F). Sanity-check generated types: response envelope unwrapping matches the transformers' actual JSON (if openapi-typescript output fights the envelope shape, adjust the swagger response decorators in `apps/api` — never the generator).
+5. **Scramble baseline (OQ-12):** export Laravel's Scramble OpenAPI (run the Laravel app, `GET /docs/api/api.json` — exact path from `config/scramble.php`) and commit as `packages/parity/goldens/openapi-laravel-baseline.json` + a `pnpm parity:openapi-diff` script (openapi-diff or equivalent) comparing Nest swagger vs the baseline with an accepted-diff list file (initially: everything not-yet-ported is accepted-missing; the list shrinks per module and must be EMPTY at AO).
+6. README (consumption rules for apps: import only via `@baxela/contracts`, no deep imports; versioning: the package tracks main, no independent semver until cutover). Commit: `feat(contracts): generated API types package + drift alarm + openapi baseline diff`.
+
+## Verification
+
+- `gen` twice in a row → no diff (deterministic output; no timestamps beyond the manifest hash).
+- Drift alarm: mutate a DTO in a scratch branch → `check` fails; revert → passes.
+- openapi-diff correctly reports Contact+Core as present, everything else accepted-missing.
+
+## Acceptance criteria
+
+- [ ] Package, pipeline, alarm, baseline diff all green and documented.
+- [ ] Loop step 15 in every later phase = `gen` + `check` + update accepted-diff list.
+
+## Ported log
+
+(executing agent fills this in.)

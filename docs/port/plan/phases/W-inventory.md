@@ -1,0 +1,30 @@
+# Phase W — Inventory module
+
+Written against MASTER v0.1 · Track: Commerce ε · Executor: agent · Depends on: S, P · Parallel with: T/U/V
+
+## Goal
+
+Port Inventory (1,058 prod LOC, 9 controllers, 6 actions, 1 model, 1 migration, 1 request, 9 routes): stock rows per variant, adjustments, reservations (checkout holds), InventoryGateway.
+
+Laravel source: `apps/backend/Modules/Inventory/**`; reservation semantics also visible in Order's checkout/cancellation listeners (read both sides before writing).
+
+## Steps
+
+1. Loop 0–4: stock table (tenant-scoped, keyed to variants via CatalogGateway-compatible references), entities, DDL parity.
+2. Stock operations: adjust (admin), reserve/release (internal, called from checkout), availability checks; concurrency behavior — extract how Laravel guards oversell (locks? atomic increments? `lockForUpdate`?) and replicate the mechanism, not just the outcome; document `concurrency.md`.
+3. InventoryGateway impl: checkAvailability, reserve, release, restore-on-cancel — the exact surface Order/Y consumes (from B's gateway catalog).
+4. Wire the no-op preview from S to the real service; routes (9) via loop 5–13; stock events per B's catalog.
+5. Loop 14 matrix: adjust/reserve/release happy+error (insufficient stock error parity — code AND message), availability edge (zero, backorder semantics if present), admin CRUD validation.
+6. Loop 15–16.
+
+## Verification
+
+- Parity matrix green; concurrency doc reviewed; oversell guard proven (two concurrent reserve specs in the harness).
+
+## Acceptance criteria
+
+- [ ] Gateway surface final (Y depends on it); matrix green; freeze logged.
+
+## Ported log
+
+(executing agent fills this in.)
