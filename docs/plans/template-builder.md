@@ -1,12 +1,12 @@
-# Template Builder — Implementation Plan (rev 9 — targeted corrections, not yet approved)
+# Template Builder — Implementation Plan (rev 10 — targeted corrections, not yet approved)
 
 **Created:** 2026-12-05 · **Owner:** solo maintainer · **Status:** **not approved.** Rev 1 was
 reviewed at 6.4/10 (F1–F23), rev 2 at 7.6/10 (F24–F36), rev 3 at 8.2/10 (F37–F47), rev 4 with
-findings F48–F57, rev 5 with F59–F63, rev 6 with F64–F68, rev 7 with F69–F73, and rev 8 at
-8.9/10 with F74–F80. Rev 9 answers F74–F80 and supersedes rev 8 in full. It changes no decision.
-The architecture and the owner's settled decisions are those of rev 8 (§13). Nothing in the plan
-is implemented. This file, kept in the repository on the branch `docs/template-builder-plan`, is
-the only thing committed for the plan.
+findings F48–F57, rev 5 with F59–F63, rev 6 with F64–F68, rev 7 with F69–F73, rev 8 at
+8.9/10 with F74–F80, and rev 9 at 9.2/10 with F81–F82. Rev 10 answers F81 and F82 and
+supersedes rev 9 in full. It changes no decision. The architecture and the owner's settled
+decisions are those of rev 8 (§13). Nothing in the plan is implemented. This file, kept in the
+repository on the branch `docs/template-builder-plan`, is the only thing committed for the plan.
 
 **This file is the whole plan.** There is no separate short version. Every contract the plan
 relies on is written out below, in the sections listed in §0.
@@ -33,22 +33,16 @@ gates in the owner's blocks-marketplace plan. This slice is Phase 0 (block contr
 
 ---
 
-## 0. How rev 9 answers review v8
+## 0. How rev 10 answers review v9
 
-Review v8 scored rev 8 at 8.9/10 and asked for targeted corrections only. Class: **F** is a
-defect of rev 8 that is fixed, **D** a missing implementation detail added, **C** a correction
-of a claim. No architecture is redesigned. Every settled owner decision and the D11 gate are
-unchanged (§13).
+Review v9 scored rev 9 at 9.2/10, marked F74 to F80 as resolved, and asked for two targeted
+corrections. Class: **F** is a defect of rev 9 that is fixed, **C** a correction of a claim. No
+architecture is redesigned. Every settled owner decision and the D11 gate are unchanged (§13).
 
 | ID | Finding | Class | Resolution | Section |
 |---|---|---|---|---|
-| F74 | Request envelopes against the JSON contract | F | Rev 8 said two things that cannot both hold: the endpoints take an envelope such as `{ "revision", "layout" }`, and `fromJson()` is given the raw body. The decoding is now written out in six steps. One decoder in Core decodes the envelope with objects kept, takes the `layout` member alone, encodes that member as text and hands the text to `fromJson()`. The other members are validated from the same decoded envelope. The framework's request helpers are never used on these endpoints. | §1.65, §3.5, §4.5, §6.1, §8.1, §8.2, §12 |
-| F75 | Deadline algorithm against its own test | F | The limit was computed before the installation round trip, so a slow installation let a statement run past the deadline. Rev 9 installs two statements before each provider statement. The first is a 25 ms guard. The limit is computed after it, and the second statement, which installs the limit, runs under the guard: PostgreSQL cancels it at 25 ms. The implementation, the tests and the wording now state one guarantee, with its one remainder named. | §3.4, §12 |
-| F76 | Builder CSP and media origins | D | Media URLs come from the storage disk and can be on an S3 or CDN origin. The builder gets a build-time allow-list of media origins, `BUILDER_MEDIA_ORIGINS`. Each entry is validated and added to `img-src`. A backend command prints the origins the backend will actually use. The editor reports a blocked origin at once. Tested with a media origin that is neither the API nor the storefront origin. | §1.66, §1.67, §8.6, §10.3, §12 |
-| F77 | Admin to Builder URL in the build | D | `VITE_BUILDER_URL` was in the plan but not in the admin Dockerfile or in the develop service. It is now listed for the production Dockerfile, as `ARG` and `ENV` before the build, for both compose files, for both env example files and for the admin documentation. Without the variable the link is not rendered. A test builds the admin image and looks for the origin in the bundle. | §1.68, §7.1, §10.3, §12 |
-| F78 | Null and absent layout on import | D | Three cases are defined. A JSON string replaces or creates the destination layout. An explicit `null` deletes it. An absent key, which only an older export has, leaves it untouched. The dry run reports the same three outcomes. | §5.2, §7.4, §13, §12 |
-| F79 | What tests W4 and W5 prove | C | They run a child process of the test runner. That shows what a dead request leaves in the database, not how PHP-FPM behaves. The claims are corrected. PHP request state is reset at the end of each request. The PHP-FPM worker normally stays alive and is reused. The request's connection is closed with the request. A new series sends the failing requests and then normal ones through one real php-fpm worker. | §1.69, §3.4, §12 |
-| F80 | Currency exactness range | C | The claim "exact below 2^53" was too wide. Formatting stops being exact above 2^52 minor units. The first wrong values were measured. The block money function now refuses amounts from 2^51 upward and currencies with more than eight decimal places, and returns `null` with a reported reason. | §1.70, §3.7, §12 |
+| F81 | Money failure reported with the wrong reason, and twice | F | `createMoney()` took every `null` for a well-formed amount as `overflow`. So a currency with nine decimal places was reported as `precision` by `resolveMoneyContext()` and as `overflow` by `createMoney()`, once per amount. One function now gives the verdict for an amount that cannot be shown: `amount_malformed`, `precision` or `overflow`, in that order. Each reason has one reporter. `resolveMoneyContext()` reports the rate and the currency, and `createMoney()` reports only `overflow`, and only when the verdict says so. A malformed amount returns `null` and reports nothing. Each host passes one reporter to both calls, which the storefront code of rev 9 did not. The tests go through `createMoney()` with that one reporter. | §3.7, §9.2, §12 |
+| F82 | The 2,500 ms deadline does not bound the request | C | Rev 9 called it an aggregate deadline and wrote that the web layer ends a request whose database stops answering. Nothing ends such a request (§1.71). The budget also leaves the start of a transaction, its first timeout installation and its commit without a limit (§1.72, §1.73). Rev 10 keeps the mechanism and narrows the claim. The 2,500 ms is a budget for the statements of the providers, not a limit on how long the request takes. Every step of a request is listed as inside or outside it, with what bounds each. When the database answers, the response leaves by 2,500 ms plus three round trips. When it does not, the request waits like any other request of the API. The wording that said otherwise is removed. A hard limit on the duration of a request is recorded in §14 as the owner's infrastructure decision, with what it would take. | §3.4, §8.6, §12, §14 |
 
 **D11 is unchanged (F54, F61, F65, F68).** It is open and not approved. Step A4 stays blocked.
 The approval summary in §13 reads as in rev 8, with one sentence added, because F78 lets an
@@ -56,18 +50,25 @@ import delete a layout in one case. A yes to D11 authorises the whole of §7.4, 
 signature that every one of the thirteen standard Transfer exports gains. The raw-id behaviour
 of other modules is not changed by this plan, and §13 says so.
 
-**Where each contract added or corrected in rev 9 is written out.**
+**Where each contract added or corrected in rev 10 is written out.**
 
 | Item | Section |
 |---|---|
-| The six decoding steps and the request decoder | §4.5 |
-| The two statements installed before each provider statement, the guard, and the guarantee | §3.4 |
-| What tests W4 and W5 show, the three things that are easy to confuse, and the php-fpm series | §3.4, §12 |
-| The media-origin allow-list, the command that prints the origins, and the report of a blocked origin | §8.6 |
-| `VITE_BUILDER_URL` in the admin image, the compose files and the env examples | §10.3 |
-| The three import cases and the lock sequence of a deletion | §5.2, §7.4 |
-| The money bound, its reason and its measurement | §1.70, §3.7 |
-| Tests, by identifier: E1–E14, N1–N6, W1–W9, H1–H6, L1–L21, X1–X14, J1–J21, Q1–Q22, Y1–Y17, V1–V29, T1–T19, M1–M18 | §12 |
+| The verdict for an amount that cannot be shown, which function reports each reason, and the one reporter a host passes to both calls | §3.7, §9.2 |
+| The budget for the statements of the providers: every step of a request inside or outside it, what bounds each, and what becomes of a request when the database does not answer | §3.4 |
+| Tests, by identifier: E1–E17, N1–N6, W1–W9, H1–H6, L1–L21, X1–X14, J1–J21, Q1–Q22, Y1–Y22, V1–V29, T1–T19, M1–M18 | §12 |
+
+**F74–F80 were answered in rev 9 and are kept:**
+
+| ID | Finding | Answer | Section |
+|---|---|---|---|
+| F74 | Request envelopes against the JSON contract | One decoder in Core decodes the envelope with objects kept, takes the `layout` member alone and hands it to `fromJson()` as text. The framework's request helpers are never used on these endpoints. | §4.5 |
+| F75 | Deadline algorithm against its own test | Two statements before each provider statement: a 25 ms guard, then the limit, which is computed after the guard and installed under it. Rev 10 states the result as a budget for provider statements (F82). | §3.4 |
+| F76 | Builder CSP and media origins | A build-time allow-list, `BUILDER_MEDIA_ORIGINS`. A command prints the origins the backend will use. | §8.6 |
+| F77 | Admin to Builder URL in the build | `VITE_BUILDER_URL` is in the admin Dockerfile, both compose files, both env example files and the admin documentation. | §10.3 |
+| F78 | Null and absent layout on import | Three cases. A string replaces or creates, `null` deletes, an absent key leaves untouched. | §5.2, §7.4 |
+| F79 | What tests W4 and W5 prove | Command-line tests, labelled as such. The H series sends dead and normal requests through one real php-fpm worker. | §3.4, §12 |
+| F80 | Currency exactness range | The money function refuses amounts from 2^51 upward and currencies with more than eight decimal places. Rev 10 gives each refusal its own reason (F81). | §3.7 |
 
 **Where the contracts written out since rev 5 are.** They are unchanged by this revision, apart
 from the rows named above.
@@ -113,10 +114,10 @@ from the rows named above.
 | ID | Finding | Answer | Section |
 |---|---|---|---|
 | F59 | Trusted media provenance | A signature over the whole export file. | §7.4 |
-| F60 | Enforceable aggregate deadline | The time still left is applied to every SQL statement of a provider. | §3.4 |
+| F60 | Enforceable aggregate deadline | The time still left is applied to every SQL statement of a provider. That bounds the statements, not the request (F82, rev 10). | §3.4 |
 | F61 | D11 approval gate | §7.4 is a proposal. Step A4 is blocked until the owner approves D11. | §7.4, §11, §13 |
 | F62 | Complete media-lock matrix | One matrix for every reference kind and state. | §3.6 |
-| F63 | Currency failure and precision | Rate source, parsing, conversion and rounding order defined. | §3.7 |
+| F63 | Currency failure and precision | Rate source, parsing, conversion and rounding order defined. Each reason has one reporter since rev 10 (F81). | §3.7 |
 
 **F48–F57 were answered in rev 5 and are kept:**
 
@@ -124,7 +125,7 @@ from the rows named above.
 |---|---|---|---|
 | F48 | Cross-store media identity | A raw number is admitted only for the same installation and the same store, and only for a signed file. | §7.4 |
 | F49 | Retired media references | An old reference that is missing or retired never blocks an operation and never reaches the strict lock. | §3.6 |
-| F50 | Editor binding deadline | A per-provider timeout and a request deadline. | §3.4 |
+| F50 | Editor binding deadline | A per-provider timeout and a request deadline. Since rev 10 the latter is stated as a budget for the statements of the providers (F82). | §3.4 |
 | F51 | Provider contract verification | All four providers checked against their endpoints and written out. | §3.4 |
 | F52 | Preview side effects | The canvas and preview use the inert capability provider. | §3.7 |
 | F53 | Currency contract | Prices are base-currency strings. | §3.7 |
@@ -480,7 +481,8 @@ revision are marked with that revision.
     (dynamic, 5 children)" (`infrastructure/docker/production/backend/php-fpm-pool.conf:9–11`).
     The develop image uses the base image's default pool. No pool has a status page. PHP's
     `max_execution_time` (30 s) owns the request limit in production
-    (`infrastructure/docker/production/README.md:96–98`).
+    (`infrastructure/docker/production/README.md:96–98`). That is the time the script itself
+    runs. A wait for the database is not counted (§1.71, rev 10).
 70. **Where number formatting stops being exact (rev 9).** The storefront's
     `currencyNumberOptions()` sets both fraction limits to the currency's decimal places
     (`apps/storefront/lib/currency.ts:49–61`), and `convertAmount()` returns a JavaScript number
@@ -494,6 +496,70 @@ revision are marked with that revision.
     (`Modules/Core/database/migrations/2026_05_27_141758_create_currencies_table.php:21`), so the
     column allows 0 to 255. `Money::convert()` hands a product that does not fit in 64 bits to
     bcmath (`Modules/Core/app/Support/Money.php:95–150`).
+71. **Nothing ends a request that waits for the database (rev 10).** The API runs as PHP-FPM
+    behind nginx (§1.7). No layer of that has a limit for a request that is waiting.
+    - Neither pool sets `request_terminate_timeout`. Its default is 0, which is off. The
+      manual, under the pool options: "The timeout for serving a single request after which
+      the worker process will be killed. This option should be used when the 'max_execution_time'
+      ini option does not stop script execution for some reason. A value of '0' means 'Off'."
+      The production pool sets only `clear_env`
+      (`infrastructure/docker/production/backend/php-fpm-pool.conf:12–13`). The develop image
+      copies only `php.ini` and `entrypoint.sh`
+      (`infrastructure/docker/develop/backend/Dockerfile:61–62`), so it uses the base image's pool.
+    - Neither `php.ini` sets `max_execution_time`. Neither
+      `infrastructure/docker/production/backend/php.ini` nor
+      `infrastructure/docker/develop/backend/php.ini` names it. PHP's default of 30 s applies.
+      `php-fpm -i` reports 30 in both local images.
+    - That limit counts the time the script itself runs. The manual, on the page of
+      `set_time_limit()`: "The set_time_limit() function and the configuration directive
+      max_execution_time only affect the execution time of the script itself. Any time spent on
+      activity that happens outside the execution of the script such as system calls using
+      system(), stream operations, database queries, etc. is not included when determining the
+      maximum time that the script has been running. This is not true on Windows where the
+      measured time is real."
+    - Measured in the develop `app` container (PHP 8.4.28). With `set_time_limit(1)`,
+      `SELECT pg_sleep(3)` completed after 3.10 s. A loop that only computes was stopped after
+      1 s with "Maximum execution time of 1 second exceeded".
+    - nginx sets no `fastcgi_read_timeout` on the php-fpm location
+      (`infrastructure/docker/production/backend/nginx-app.conf:28–41`) and no
+      `proxy_read_timeout` on the API location
+      (`infrastructure/docker/production/backend/nginx.conf:33–42`). Its default for both is
+      60 s: "If the FastCGI server does not transmit anything within this time, the connection
+      is closed." The only proxy timeout in the repository, 300 s, is on the Reverb websocket
+      location (`nginx.conf:46–58`).
+    - Measured with a throwaway pool of one worker, on the develop backend image, behind an
+      `nginx:stable-bookworm` container with its defaults. A request whose script slept 70 s
+      was answered with a 504 at 60.1 s. A fast request sent at 62 s then waited until 70 s,
+      when the worker came free, and one sent at 82 s was answered at once. The timeout of
+      nginx closes the connection, not the worker.
+    - The pgsql connection has no connect timeout and no options
+      (`config/database.php:46–59`). No statement timeout is configured anywhere (§1.34).
+    - The production README says that `max_execution_time` (30 s) "owns the request limit"
+      (`infrastructure/docker/production/README.md:96–98`). That is true of the time the script
+      itself runs, not of a wait for the database.
+
+72. **The start, the commit and the rollback of a transaction do not pass the callback
+    (rev 10).** The framework starts a transaction with `$this->getPdo()->beginTransaction()`
+    (`vendor/laravel/framework/src/Illuminate/Database/Connection.php:1697–1700`, reached
+    through `Concerns/ManagesTransactions.php:124–139`). It commits with
+    `$this->getPdo()->commit()` (`ManagesTransactions.php:49–55`) and rolls back with
+    `$pdo->rollBack()` (`:300–307`). None of the three goes through `run()`, where the
+    `beforeExecuting` callbacks run (`Connection.php:806–811`, §1.40). The callback of the
+    budget therefore never sees them, and no `SET LOCAL` is issued before them. The start
+    calls `reconnectIfMissingConnection()` before it sends `BEGIN`
+    (`ManagesTransactions.php:150–154`). The framework has a hook for that moment,
+    `Connection::beforeStartingTransaction()` (`Connection.php:1104–1107`), which
+    `beginTransaction()` runs (`ManagesTransactions.php:126–128`). This plan does not use it.
+
+73. **The limit left in a transaction does not cancel its commit (rev 10, measured).** On the
+    develop PostgreSQL 18.7, a session began a transaction, created a temporary table and a
+    deferred trigger that sleeps one second per row, inserted three rows, and ran
+    `SET LOCAL statement_timeout = 50ms`. `COMMIT` completed after 3,010 ms. In the same
+    session, the same limit had cancelled `SELECT pg_sleep(1)` after 50 ms. Afterwards
+    `statement_timeout` was 0 again, so the transaction had ended. Nothing was left in the
+    database. So the limit of a provider's last statement covers the statements after it and
+    none of the commit. The manual describes the limit as "measured from the time a command
+    arrives at the server until it is completed by the server" and does not mention the commit.
 
 ---
 
@@ -995,7 +1061,7 @@ signals passed to `fetch`, which `apiFetch` forwards whenever a signal is given
 cancelled, not merely ignored. Twelve distinct sources make at most two waves. Worst-case added
 latency is 3 s. Resolution is wrapped in React `cache()`.
 
-#### Editor endpoint budget (F44, F50, F60, F66, F69, F71, F75, F79)
+#### Editor endpoint budget (F44, F50, F60, F66, F69, F71, F75, F79, F82)
 
 `POST /api/v1/builder/admin/bindings/resolve` is a separate entry point, so it has its own
 limits, enforced before any provider runs:
@@ -1008,6 +1074,8 @@ limits, enforced before any provider runs:
   items.
 - Two time limits bound the work. Both are configuration:
   `builder.bindings.provider_timeout_ms` is 1,500 and `builder.bindings.deadline_ms` is 2,500.
+  They bound the statements of the providers. They are not a limit on how long the request
+  takes (F82, "What the 2,500 ms is, and what it is not").
 - The clock starts when the endpoint's controller is entered, after authentication and the
   permission check.
 
@@ -1090,6 +1158,7 @@ statements does not get ten timeouts.
 | Cost | Two extra `SET LOCAL` round trips per provider statement. Measured on the develop stack: median 0.38 ms each, at most 2.9 ms each (§1.64). They happen only inside this endpoint's provider transactions. |
 | Not interrupted | Pure PHP that never touches the database. None of the four providers does that. The rules below keep it so. |
 | SQLite | Has no statement timeout. There the limit is soft: the callback stops the next statement and a late result is discarded, but one long statement runs to its end. |
+| Beginning and ending a provider's transaction | Not covered. `BEGIN` and the commit are each one round trip when the database answers. Nothing cuts them short when it does not (F82). |
 
 **How `SET LOCAL` is issued without recursion (F71).**
 
@@ -1122,18 +1191,62 @@ trips so that no such case is left.
 
 **The guarantee.** No provider statement starts after its provider's deadline. A provider
 statement ends by that deadline plus 1 ms, unless more than 25 ms pass in the web request between
-its last clock reading and its arrival at the database.
+its last clock reading and its arrival at the database. It is a guarantee about provider
+statements, not about the request as a whole (F82).
 
 **Why it holds.** The limit `N` is computed after round trip 1, so the time round trip 1 took is
 already taken off. Round trip 2 runs under the 25 ms limit, so it is either quick or cancelled.
 What remains outside is the time PHP spends between the clock reading and sending the statement,
 after both round trips. In practice that is a few function calls.
 
-**What is not bounded.** The time a request waits for round trip 1 to be answered. It is paid
-from the budget: once it has used the budget up, the statement is not sent. It can delay a
-response. It cannot extend a statement. A database that stops answering altogether is outside
-the guarantee. The web layer ends the request, and the plan does not claim 2,500 ms for that
-case.
+**What the 2,500 ms is, and what it is not (F82).** Rev 9 called it an aggregate deadline and
+wrote that the web layer ends a request whose database stops answering. The first is wider than
+what the mechanism does, and the second is not true of this repository: nothing ends such a
+request (§1.71). Rev 10 keeps the mechanism and states its guarantee exactly.
+`builder.bindings.deadline_ms` is a **budget for the statements of the providers** in one
+request. It is not a bound on the duration of the request. The name of the setting stays.
+
+| Step of a request | In the budget? | What bounds its wait for the database |
+|---|---|---|
+| Authentication, the store check and the permission check | No. They run before the clock starts. | Nothing specific to this endpoint. They wait as those of any other endpoint wait. |
+| Getting a database connection, or reconnecting a lost one | No. | None is configured. The pgsql connection has no connect timeout (`config/database.php:46–59`). |
+| `BEGIN`, at the start of a provider's transaction | No. It is sent before the budget is active, and the callback never sees it (§1.72). | Nothing. The session default, which is no limit (§1.34). |
+| The first `SET LOCAL` of a provider, the guard | Yes, in part. Its time is taken off what the statement gets. It is not cut short. | Nothing, for the first statement of a provider. For a later statement, the limit left by the statement before it. |
+| The second `SET LOCAL` | Yes. | The 25 ms guard, which PostgreSQL enforces. |
+| Every provider statement | Yes. | Its limit: the time left, less 25 ms. |
+| `COMMIT`, or the `ROLLBACK` after a failure | No. The provider's `finally` has removed the budget, and the callback never sees either. The limit left by the last statement does not cancel the commit either (§1.73). | Nothing that this plan sets. |
+| Converting at most 24 rows and validating the output | After the provider's last statement. | No database access. The clock is checked once more, and a late result is discarded. |
+| Writing the response | After the last source. | No database access. |
+
+**When the database answers.** Of the steps outside the limits, three reach the database:
+`BEGIN`, the first guard, and the commit or rollback of the last provider transaction. Each is
+one round trip when the connection is already open. If a lost connection has to be reopened,
+that wait comes on top. So the response leaves the endpoint by 2,500 ms plus three round
+trips, plus the small remainders named in the guarantee, plus authentication before the clock
+and the writing of the response after the last source. On the develop stack a round trip is
+0.38 ms at the median and 2.9 ms at most (§1.64). That is the "about 2.5 seconds" the plan
+claims, and E2 asserts it with the usual margin.
+
+**When the database does not answer.** The request waits, and nothing ends it.
+
+- Not the budget. It is spent on statements only. No limit is in the session before the first
+  `SET LOCAL` of a provider, and none covers `BEGIN` or the commit.
+- Not PHP. `max_execution_time` is 30 s, and it counts only the time the script itself runs. A
+  wait for the database is not counted (§1.71).
+- Not PHP-FPM. `request_terminate_timeout` is not set in either pool, and its default is off
+  (§1.71).
+- Not nginx. The embedded server and the outer proxy each wait 60 s for the layer behind them,
+  their default. Then the client gets a 504. The worker is not released by that. It stays in
+  the database call until the database answers or the connection is dropped, and PHP notices
+  the closed client only when the script next writes its output (§1.71).
+- The editor has stopped waiting before any of this. Its client gives up at 5,000 ms and shows
+  the badge (§8.6).
+
+So a database that stops answering holds every request that is waiting on it, from this
+endpoint as from any other, for as long as it stays silent. Production has five workers
+(§1.69). That is a failure of the whole API, and it belongs to the infrastructure. A hard limit
+on the duration of a request is recorded in §14 as the owner's decision, with what it would
+take. This plan does not build it, and does not claim 2,500 ms for that case.
 
 **Cost.** Two round trips per provider statement instead of one. On the develop stack that is
 about 0.8 ms per statement at the median and at most 5.8 ms (§1.64). A provider with twenty
@@ -1176,7 +1289,7 @@ request is what holds when they do not run.
 
 | Exit path | The statement limit | The budget | The next statement on this connection |
 |---|---|---|---|
-| The provider returns normally | Expires with the commit. | Removed by the provider's `finally`. | Runs with the session's own default. |
+| The provider returns normally | Does not cover the commit (§1.73). Ends with the commit. | Removed by the provider's `finally`. | Runs with the session's own default. |
 | A statement is cancelled, `57014` | Expires with the rollback. | Removed by the provider's `finally`. | The same. The connection stays open. |
 | The provider throws another exception | Expires with the rollback. | Removed by the provider's `finally`. | The same. |
 | The callback throws before a statement is sent | Nothing was set for that statement. | Removed by the provider's `finally`. | The same. |
@@ -1203,16 +1316,21 @@ php-fpm worker, and check that the same worker handled all of them.
 - The import's own hook is never active at the same time. Imports run on the data endpoints and
   never call the binding resolver.
 
-**What the deadline is, stated exactly (F60, F71, F75):**
+**What the budget guarantees, stated exactly (F60, F71, F75, F82):**
 
 - No provider statement starts after its provider's deadline.
 - No provider statement runs past that deadline by more than 1 ms, unless more than 25 ms pass
   in the web request between its last clock reading and its arrival at the database.
-- It is not a bound on how long a request can wait for a `SET LOCAL` to be answered, not a limit
-  on pure PHP execution, and not a limit on a database that stops answering.
-- When the database answers, the endpoint's total response time is the deadline plus two things
-  outside it: authentication before the clock starts, and converting the last rows and writing
-  the response after the last statement. The plan claims "about 2.5 seconds", not exactly 2.5.
+- The 2,500 ms is the time the providers of one request may spend on their statements. It is
+  not a limit on how long the request takes.
+- When the database answers, the response leaves the endpoint by 2,500 ms plus three round
+  trips to it, plus authentication before the clock and the writing of the response after the
+  last source. The plan claims "about 2.5 seconds", not exactly 2.5.
+- When the database stops answering, the request waits as every other request of the API waits,
+  and nothing ends it (§1.71). The plan does not claim 2,500 ms for that case, and it does not
+  claim that the request ends.
+- It is no limit on how long a request can wait for the first `SET LOCAL` of a provider to be
+  answered, and no limit on pure PHP execution.
 
 **Why not the other two mechanisms:**
 
@@ -1225,7 +1343,8 @@ php-fpm worker, and check that the same worker handled all of them.
 - Response: `{ results: [{ source, status, items, reason }] }`, with the same four statuses as the
   storefront.
 - Rate limit: 60 requests per minute per user. Permission: `builder.admin.bindings.resolve`.
-- The tests of this section are E1 to E14, N1 to N6, W1 to W9 and H1 to H6 in §12.
+- The tests of this section are E1 to E17, N1 to N6, W1 to W9 and H1 to H6 in §12. E15 to E17
+  are the tests of F82.
 
 #### Failure isolation
 
@@ -1752,9 +1871,9 @@ Rules:
 | No usable rate | The money context has no rate. Nothing is converted. The display currency is the base currency, and the formatter is given the base currency. The host is told once and logs one warning with the two currency codes and no amount. |
 | Backend unreachable, or no active currencies | Both settings are the static USD fallback of `resolveDisplayCurrency()`, the rate is 1 and nothing is converted. |
 | Supported amount | Exact while the amount in minor units of the currency being formatted is at most 2^51 − 1, which is 2,251,799,813,685,247. From 2^51 upward `formatMoney` returns `null`. The host is told once, with the reason `overflow`. |
-| Supported decimal places | From 0 to 8. With more, `formatMoney` returns `null` for every amount. The host is told once, with the reason `precision`. |
+| Supported decimal places | 0 to 8, of the currency being formatted: `context.display` in both kinds. With a value outside 0 to 8, `formatMoney` returns `null` for every amount. The host is told once, with the reason `precision`. |
 | Blocks | Never receive an exchange rate, and never convert or format money in any other way. |
-| Editor canvas and preview | The base currency is also the display currency, and the rate is `"1"`. The amount is shown with the store's symbol, symbol side and decimal places from the context endpoint (§8.2). When the store has no default currency, both codes are empty strings and `formatMoney` returns the decimal string unchanged. |
+| Editor canvas and preview | The base currency is also the display currency, and the rate is `"1"`. The amount is shown with the store's symbol, symbol side and decimal places from the context endpoint (§8.2). When the store has no default currency, the settings are `code: ""`, `symbol: ""`, `isSymbolRight: false` and `decimalPlaces: 2`. Both codes are empty strings, and `formatMoney` returns the amount with two decimals and no symbol, which is the decimal string unchanged for an amount of two decimals. |
 
 **Why the bound is 2^51 (F80).** The host formatter divides the minor units by `10^d` and hands
 the result, a JavaScript number, to the number formatter, which rounds to `d` digits. A
@@ -1780,7 +1899,24 @@ export type MoneyContext =
   | { kind: "convert"; base: MoneySettings; display: MoneySettings; rate: string }
   | { kind: "base";   base: MoneySettings; display: MoneySettings };
 
-/** Called once per request. In the "base" kind, display is the same object as base. */
+/** What a host is told about money: a reason and the two currency codes. Never an amount. */
+export interface MoneyEvent {
+  reason: "missing" | "malformed" | "zero" | "precision" | "overflow";
+  base: string;
+  display: string;
+}
+
+/** Why an amount cannot be shown. One verdict for one amount. */
+export type DisplayAmount =
+  | { ok: true; minorUnits: number }
+  | { ok: false; reason: "amount_malformed" | "precision" | "overflow" };
+
+/**
+ * Called once per context: once per request in the storefront, once per editing session in
+ * the editor. In the "base" kind, display is the same object as base. Reports what is wrong
+ * with the rate, or with the decimal places of the currency being formatted. It never
+ * reports an amount.
+ */
 export function resolveMoneyContext(
   base: MoneySettings,
   display: MoneySettings,
@@ -1795,18 +1931,44 @@ export function resolveMoneyContext(
 /** The largest amount the money function handles, in minor units. */
 export const MAX_MONEY_MINOR = 2 ** 51 - 1;
 
-/** 0 to 8. resolveMoneyContext reports a currency outside the range once, as `precision`,
- *  and toDisplayMinor returns null for it. */
+/** The decimal places a currency may have: a whole number from 0 to this. */
 const MAX_DECIMAL_PLACES = 8;
 
-/** True for an amount that follows the decimal parsing row of the table. */
-function isWellFormedAmount(amount: string | null): boolean;
+/** The amount as minor units at two decimals, read from its digits. Null when malformed. */
+function parseAmount(amount: string | null): bigint | null;
 
 /**
- * The amount in minor units of the display currency, or null. Null for an amount that is
- * malformed or above MAX_MONEY_MINOR, and for a currency outside the supported decimal places.
+ * The conversion rule and the rounding order of the table, in exact integers. In the "base"
+ * kind it only moves the amount from two decimals to the base currency's decimal places.
  */
-export function toDisplayMinor(context: MoneyContext, amount: string | null): number | null;
+function toMinor(baseMinor: bigint, context: MoneyContext): bigint;
+
+/**
+ * The only function that decides why an amount cannot be shown. It reports nothing.
+ * The checks run in a fixed order: the form of the amount, then the decimal places
+ * of the currency, then the size.
+ */
+export function toDisplayAmount(context: MoneyContext, amount: string | null): DisplayAmount {
+  const baseMinor = parseAmount(amount);        // null for anything but a decimal string with
+  if (baseMinor === null) {                     // one or two fraction digits and no sign
+    return { ok: false, reason: "amount_malformed" };
+  }
+  const places = context.display.decimalPlaces; // the currency being formatted
+  if (!Number.isInteger(places) || places < 0 || places > MAX_DECIMAL_PLACES) {
+    return { ok: false, reason: "precision" };
+  }
+  const displayMinor = toMinor(baseMinor, context);
+  if (displayMinor > MAX_MONEY_MINOR) {         // a BigInt against a small integer: exact
+    return { ok: false, reason: "overflow" };
+  }
+  return { ok: true, minorUnits: Number(displayMinor) };   // exact: at most 2^51 − 1
+}
+
+/** The minor units, or null. For a caller that does not need the reason. */
+export function toDisplayMinor(context: MoneyContext, amount: string | null): number | null {
+  const result = toDisplayAmount(context, amount);
+  return result.ok ? result.minorUnits : null;
+}
 
 export interface Money {
   baseCurrency: string;
@@ -1814,42 +1976,75 @@ export interface Money {
   formatMoney: (amount: string | null) => string | null;
 }
 
-/** The only way a host builds the money values of a BlockContext. */
+/**
+ * The only way a host builds the money values of a BlockContext.
+ * Reports `overflow`, at most once per context, and only when toDisplayAmount says so.
+ */
 export function createMoney(
   context: MoneyContext,
   format: (minorUnits: number, currency: MoneySettings) => string,
-  report?: (event: {
-    reason: "overflow" | "precision";
-    base: string;
-    display: string;
-  }) => void,
+  report?: (event: { reason: "overflow"; base: string; display: string }) => void,
 ): Money {
+  let overflowReported = false;
   return {
     baseCurrency: context.base.code,
     displayCurrency: context.display.code,
     formatMoney: (amount) => {
-      const minor = toDisplayMinor(context, amount);
-      if (minor === null) {
-        // A well-formed amount that yields null is too large. Reported once per context.
-        if (isWellFormedAmount(amount)) {
+      const result = toDisplayAmount(context, amount);
+      if (!result.ok) {
+        if (result.reason === "overflow" && !overflowReported) {
+          overflowReported = true;      // set before the call, so it holds if the reporter throws
           report?.({ reason: "overflow", base: context.base.code, display: context.display.code });
         }
         return null;
       }
-      return format(minor, context.display);   // always this currency
+      return format(result.minorUnits, context.display);   // always this currency
     },
   };
 }
 ```
 
 - The rate is examined exactly once, in `resolveMoneyContext`.
-- On the `base` kind, `toDisplayMinor` has no rate to apply. It only moves the amount from two
-  decimals to the decimal places of the base currency, which rounds half-up when that currency
-  has fewer than two.
+- **One function classifies, and the others obey it (F81).** `toDisplayAmount` is the only
+  place that decides why an amount cannot be shown. `createMoney` never draws a reason from a
+  `null`. It reads the verdict, and reports `overflow` only when the verdict says `overflow`.
+- **The checks run in a fixed order:** the form of the amount, then the decimal places of the
+  currency, then the size. An amount with two problems gets the first. So a currency with nine
+  decimal places and an amount above the limit is `precision`, and no `overflow` is reported
+  for it (Y15).
+- `toDisplayMinor` is the same verdict without the reason. It exists for the parity fixtures
+  and for a caller that needs only the number.
+- `parseAmount` follows the decimal parsing row of the table. `toMinor` follows the conversion
+  row and the rounding order. On the `base` kind, `toMinor` has no rate to apply. It only moves
+  the amount from two decimals to the decimal places of the base currency, which rounds half-up
+  when that currency has fewer than two.
+- Both compute with `BigInt`, because neither the amount nor the rate is bounded. The size on
+  which `overflow` is decided is therefore exact. A number leaves `toDisplayAmount` only after
+  it has been found to be at most 2^51 − 1, and every number that small is exact.
 - `formatMoney` always hands `context.display` to the host's formatter.
 - A host sets the money values of a `BlockContext` only through `createMoney`.
 - The type makes the claim checkable. The `convert` kind is the only one that has a `rate`, so
   the conversion code cannot be reached without a usable rate.
+
+| Reason | What it means | Classified by | Reported by | How often |
+|---|---|---|---|---|
+| `missing` | The rate is absent or `null` | `resolveMoneyContext` | `resolveMoneyContext` | Once per context |
+| `malformed` | The rate is present and is not a usable string | `resolveMoneyContext` | `resolveMoneyContext` | Once per context |
+| `zero` | The rate is a usable string whose value is zero | `resolveMoneyContext` | `resolveMoneyContext` | Once per context |
+| `precision` | The currency being formatted has decimal places outside 0 to 8 | `resolveMoneyContext`, and `toDisplayAmount` for each amount | `resolveMoneyContext` | Once per context |
+| `overflow` | A well-formed amount whose minor units in the currency being formatted exceed 2^51 − 1 | `toDisplayAmount` | `createMoney` | Once per context |
+| `amount_malformed` | The amount is not a decimal string with one or two fraction digits and no sign. `null` included | `toDisplayAmount` | Nobody | Never |
+
+- Each reason has one reporter (F81). The two reporter parameters have different types:
+  `resolveMoneyContext` accepts the four reasons of the rate and the currency, and
+  `createMoney` only `overflow`. Neither function can report the other's reasons.
+- `amount_malformed` is a verdict and not an event. A `null` amount is normal: `compare_price`
+  is `null` for a product that has no compare price and no live promotion (§3.4). A malformed
+  amount therefore returns `null`, and nothing is logged (Y19).
+- **One reporter per request (F81).** A host creates one reporter and passes it to both calls.
+  One problem is then logged once, whichever function found it. The reporter logs one warning
+  per event, with the reason and the two currency codes and never an amount. It never throws:
+  a log line must not break a page.
 
 | Concern | Why it cannot happen |
 |---|---|
@@ -1858,6 +2053,9 @@ export function createMoney(
 | A label that disagrees with the figure | `displayCurrency` and `formatMoney` read the same `context.display` object. |
 | Two decisions that differ | The rate is examined once. `formatMoney` never looks at it. |
 | A block formatting money its own way | A CI check fails if `packages/blocks` contains `Intl.NumberFormat`, a `format.number` call or a currency style. The only money API a block has is `ctx.formatMoney`. |
+| A refused amount reported with the wrong reason | The reason comes from `toDisplayAmount` alone, in a fixed order. `createMoney` reports only on an `overflow` verdict. Tests Y14, Y15, Y18 to Y21 |
+| One problem reported twice | Each reason has one reporter (F81). Tests Y18, Y20, Y21 |
+| A host that passes its reporter to one call only | A scan of both apps fails the build. Test Y22 |
 
 **Hosts.**
 
@@ -1877,9 +2075,19 @@ export function createMoney(
 - The existing product card skips conversion silently when a rate is malformed (§1.46). The
   block function does not.
 
+**One reporter and one context per host (F81).**
+
+- The storefront builds one context per request, in the page's server tree. It passes
+  `reportCurrencyFailure` to both calls (§9.2). The reporter logs one warning per event.
+- The editor builds one context per editing session, when `admin/context` has answered, and
+  keeps it for the session. A re-render of the canvas reports nothing new. Its reporter writes
+  one `console.warn` per event and sends nothing.
+
 **Which block paths show money.** In v1 one block formats money: ProductGrid, for `price` and
-`compare_price`. The tests Y1 to Y12 (§12) go through `createMoney`, through both host
-formatters, and through ProductGrid rendered in the storefront, the canvas and the preview.
+`compare_price`. A figure that `formatMoney` refuses is left out: the item is shown without
+it. The tests Y1 to Y22 (§12) go through `createMoney`, through both host formatters, and
+through ProductGrid rendered in the storefront, the canvas and the preview. Y14, Y15 and Y18 to
+Y22 pass one reporter to both calls, as the hosts do.
 
 **Currency parity fixtures (F63).** `contracts/fixtures/currency.json` is read by a Pest test,
 which runs `Money::fromDecimal()`, `Money::convert()` and `Money::toDecimal()`, and by a Vitest
@@ -2998,7 +3206,7 @@ resolveApiBaseUrl(raw, nodeEnv) -> URL
 |---|---|
 | Headers on every request | `Authorization: Bearer <token>`, `X-Tenant-Id` (the selected store), `Accept-Language` (`en` or `fa`), `Accept: application/json`, and `Content-Type: application/json` when there is a body. |
 | Cookies | None. `credentials` is `omit`. The backend has `supports_credentials` set to false (§1.58). |
-| Timeouts | 15,000 ms by default, the storefront's value. 5,000 ms for `bindings/resolve`, whose server deadline is 2,500 ms. Each request carries an `AbortController`. |
+| Timeouts | 15,000 ms by default, the storefront's value. 5,000 ms for `bindings/resolve`, whose budget for provider statements is 2,500 ms (§3.4). The client's timeout is what ends the editor's wait when the server does not answer. Each request carries an `AbortController`. |
 | Retries | None. A write is never sent twice. |
 | Network failure | A `TypeError` from `fetch` becomes the message "The API at `<origin>` could not be reached", with the origin shown. A wrong base URL and a missing CORS entry both end here, and the message says which origin was tried. |
 | 401 | Clears the session and returns to sign-in (§8.4). |
@@ -3072,12 +3280,15 @@ A CI check fails the build if `@baxela/block-kit` or `@baxela/blocks` depends on
 const currency = await resolveDisplayCurrency(locale);
 const resolved = await resolveBindings({ document: page.layout, tenantHost, locale });
 
-// One constructor builds baseCurrency, displayCurrency and formatMoney (§3.7).
+// One reporter per request, and one constructor that builds baseCurrency, displayCurrency
+// and formatMoney (§3.7). Both calls get the reporter (F81).
+const report = reportCurrencyFailure;
 const money = createMoney(
   resolveMoneyContext(toSettings(currency.base), toSettings(currency.currency), currency.rate,
-                      reportCurrencyFailure),
+                      report),
   (minorUnits, target) =>
     format.number(minorUnits / 10 ** target.decimalPlaces, currencyNumberOptions(target)),
+  report,
 );
 
 return (
@@ -3108,7 +3319,8 @@ function canvasRender(Block) {
 }
 // The canvas tree is wrapped once in <InertBlockCapabilitiesProvider> and in the
 // editor's navigation guard, which cancels clicks on links (§3.7). The canvas
-// context gets its money values from createMoney() too, with the rate "1".
+// context gets its money values from createMoney() too, with the rate "1" and the editor's
+// reporter passed to both calls. It is built once per editing session (§3.7).
 ```
 
 ### 9.3 Caching
@@ -3504,9 +3716,15 @@ bound category was deleted can still be saved, and the block shows its empty sta
 null `content` renders as legacy and goes through the existing page transfer, which the test
 asserts carries no `layout` key, as in G1.
 
-**Binding endpoint (F60, F71).** The stub provider is registered only in tests. Timings are
+**Binding endpoint (F60, F71, F82).** The stub provider is registered only in tests. Timings are
 measured on PostgreSQL 18 and asserted with a margin of 300 ms. The margin covers the 25 ms
-reserve, the time of an installation and scheduling.
+reserve, the time of an installation and scheduling. The test double of E12 to E17 is a subclass
+of the connection. The test registers it with `DB::extend()` under the connection's name and
+calls `DB::purge()`, so that the next use of the connection builds the subclass
+(`DatabaseManager.php:197–199`, `:307–312`, `:439–442`). It overrides `statement()` and
+`beginTransaction()`. For E17 the test also sets, through `setPdo()` (`Connection.php:1416`), a
+subclass of `Pdo\Pgsql` whose `commit()` waits first. Both can be done on PHP 8.4, which the
+images run.
 
 | ID | Setup | Expected |
 |---|---|---|
@@ -3524,12 +3742,18 @@ reserve, the time of an installation and scheduling.
 | E12 | A test double delays the first `SET LOCAL` of a statement by 200 ms. Case A: 300 ms are left when the callback starts. Case B: 100 ms are left | A: the statement is sent with a limit of 75 ms, computed after the delay, so it ends by the deadline. B: `provider_timeout`, and the statement is never sent |
 | E13 | Installation time is paid from the budget. A test double delays each `SET LOCAL` by 100 ms. The stub runs three statements of 100 ms, then six | Three statements: `ready`, in about 900 ms. Six statements: `provider_timeout`. Six statements without the delay are `ready` |
 | E14 | The guard is enforced by PostgreSQL. A test double replaces the second `SET LOCAL` of a statement with `SELECT pg_sleep(1)` | Cancelled after 25 ms with SQLSTATE `57014`. The source is `provider_timeout`, the provider statement is never sent, and the request moves on within about 25 ms, not 1 s |
+| E15 | The double makes the transaction's `beginTransaction()` wait 300 ms before it starts. One source. The stub runs six statements of `pg_sleep(0.5)`, as in E1 | The double's own record reads `beginTransaction()`, then two `SET LOCAL`, then the provider statement. No `SET LOCAL` comes before the transaction starts, and nothing cuts the 300 ms wait. The first limit is about 1,175 ms, which is 1,500 − 300 − 25: the wait is paid from the provider's budget. The source is `provider_timeout` about 1,800 ms after the request began, not 1,500 ms |
+| E16 | The double makes the first `SET LOCAL` of the first source wait 2,900 ms, then lets it through. Two sources. The stub would run six statements of `pg_sleep(0.5)` | During the wait nothing else is sent: no statement and no second `SET LOCAL`. When the wait ends, the callback measures the time left, finds that the provider's deadline has passed, and throws. The provider statement is never sent. Source 1 is `provider_timeout` and source 2 is `deadline_exceeded`. The response is 200 and arrives about 2,900 ms after the request began. The request outlived its budget, and nothing cut the wait |
+| E17 | The double makes the commit of the provider transaction wait 200 ms. One source. The stub runs one fast statement | The callback runs three times in all: for the statement and for its two `SET LOCAL`. It does not run for `BEGIN` or for the commit, and no limit is issued for either. The source is `ready`. The response arrives about 200 ms after the request began. The commit's time is not taken from any budget |
 
 E1 is the case rev 5 did not cover: several slow statements inside one provider. E4 and E11 are
 the re-entrancy test of F71: two `SET LOCAL` before each provider statement, in a fixed order, and
 no recursion. E12 is the case of F75: a limit computed after the delay cannot overrun. E14 shows
 that the 25 ms guard is enforced by the database and not assumed. E13 shows that both round trips
-are paid from the budget.
+are paid from the budget. E15 to E17 are the tests of F82. They pin the three waits that no limit
+covers, the start of the transaction, its first guard and its commit. E15 shows that the start is
+waited for in full and paid from the budget. E16 shows a request that outlives its 2,500 ms while
+it waits, with nothing sent. E17 shows that the commit is outside the budget.
 
 **Connection isolation (F66).** Each N test runs two or more requests in one PHP process, on one
 connection object. That is what a persistent worker would give, whatever the application server
@@ -3619,17 +3843,23 @@ that no other environment uses.
 | Y8 | Canvas and preview. Store currency USD, price `"10.00"` | `$10.00` in both, with the store's symbol and two decimals |
 | Y9 | Backend unreachable | `$10.00`, and both codes are `USD` |
 | Y10 | Base currency with two decimals and a usable rate | `formatMoney("19.99")` equals the product card's figure |
-| Y11 | `formatMoney(null)`, `formatMoney("abc")`, `formatMoney("-1.00")`, `formatMoney("1.005")` | `null` |
+| Y11 | `formatMoney(null)`, `formatMoney("abc")`, `formatMoney("-1.00")`, `formatMoney("1.005")` | `null` for each. The reporter receives nothing |
 | Y12 | A scan of `packages/blocks` | No `Intl.NumberFormat`, no `format.number` call, no currency style |
 | Y13 | Display minor units of 2^51 − 1, two decimal places, through the storefront formatter | `22,517,998,136,852.47`, exactly |
-| Y14 | Display minor units of 2^51 | `formatMoney` returns `null`. One `overflow` event |
-| Y15 | A display currency with 9 decimal places | `null` for every amount. One `precision` event |
+| Y14 | Display minor units of 2^51. One recorder is passed to both calls | `formatMoney` returns `null`. The recorder holds exactly one event, `overflow`, and nothing else |
+| Y15 | A display currency with 9 decimal places. One recorder is passed to both calls | `null` for every amount. The recorder holds exactly one event, `precision`, received when the context was built. `createMoney` reports nothing, also for the amount of Y14 |
 | Y16 | 100,000 seeded random amounts below 2^51, at 0, 1, 2, 3, 4 and 8 decimal places, through `toDisplayMinor` and the storefront formatter | Every figure equals the one built from the digits of the amount. This is the measurement of §1.70, kept in the suite |
 | Y17 | The fixtures M15 to M18 on both sides | As the fixture table says |
+| Y18 | One recorder, passed to both calls. USD to EUR, rate `"1.00000000"`. `formatMoney` is called with `"22517998136852.48"`, `"99999999.99"`, the first again, `"0.01"`, `"abc"` and `null` | `null`, `"€99,999,999.99"`, `null`, `"€0.01"`, `null`, `null`. One event in all, `overflow`. A context reports it once, however many amounts it refuses |
+| Y19 | The amounts `null`, `"abc"`, `"-1.00"`, `"1.005"`, `"1"`, `" 1.00"`, `"1e2"` and `""`, on a supported currency and on one with 9 decimal places | `formatMoney` returns `null` for each, and `toDisplayAmount` says `amount_malformed` for each, on both currencies. The recorder is empty for the first. For the second it holds the one `precision` event and nothing else |
+| Y20 | The `base` kind with two problems: rate `"abc"` and two decimal places. Then `formatMoney("22517998136852.48")`, `formatMoney("10.00")` and `formatMoney("abc")` | `null`, `"$10.00"`, `null`. The recorder holds two events, in this order: `malformed`, when the context was built, then `overflow`. Each once |
+| Y21 | Every context of a fixed list with every amount of a fixed list, one recorder each time. Contexts: a usable rate, no rate, a malformed rate, a zero rate, 8 decimal places and 9. Amounts: well formed below the limit and above it, a 30-digit amount, malformed and `null` | For each context, no reason appears twice. `overflow` appears only when the amount is well formed, the currency has 0 to 8 decimal places and the minor units are above 2^51 − 1. `precision` appears only when a currency has decimal places outside 0 to 8. `missing`, `malformed` and `zero` appear only from the rate. This is the reason table of §3.7, checked at runtime |
+| Y22 | The hosts. A storefront page with two ProductGrid blocks, where the provider returns `"22517998136852.48"` as the price of one item in each. The same document in the canvas, re-rendered ten times. A scan of `apps/storefront` and `apps/builder` | Storefront: `reportCurrencyFailure` is called once in the request, with `overflow` and the page's two currency codes. Both items are shown without a price. Canvas: the editor's reporter is called once in the ten renders. Scan: every `resolveMoneyContext(` call and every `createMoney(` call names a reporter, and each pair names the same one |
 
 Y1 to Y5 go through `resolveMoneyContext`, `toDisplayMinor` and `createMoney`. Y6 to Y8 go
-through ProductGrid in each of the three hosts. Y1 to Y5 and Y11 to Y17 run in CI for both
-packages. Y13 to Y17 are the boundaries of F80.
+through ProductGrid in each of the three hosts. Y11 to Y21 run in CI for both packages. Y13 to
+Y17 are the boundaries of F80. Y14, Y15 and Y18 to Y22 are the tests of F81. Each passes one
+recorder to `resolveMoneyContext` and to `createMoney`, as the hosts do.
 
 **Capabilities (F52, F55).**
 
@@ -3890,6 +4120,30 @@ store language; publishing the block SDK to npm.
 - aligning the product card's conversion with the block money function for a base currency with
   a number of decimal places other than two (§3.7).
 
+**Deferred since rev 10: a hard limit on the duration of a request (F82).** It is the owner's
+decision, and it is not part of this plan. The budget of §3.4 bounds the statements of the
+providers. It leaves the waits before a provider's first statement and after its last without a
+limit. A limit on the whole request would cover them, and it would apply to every endpoint of
+the API. What it would take:
+
+- a connect timeout on the pgsql connection, which has none (`config/database.php:46–59`);
+- a limit in the session before the first statement of a request, so that authentication,
+  `BEGIN` and the first statements are covered. The framework has a hook for the start of a
+  transaction, `beforeStartingTransaction` (§1.72). Such a limit is not `SET LOCAL`, so it
+  needs a reset that cannot be forgotten. That is the isolation problem of F66 again;
+- `request_terminate_timeout` in both php-fpm pools, above that limit. It is off today
+  (§1.71). `max_execution_time` cannot stand in for it, because it does not count a wait for
+  the database;
+- `fastcgi_read_timeout` in the embedded nginx and `proxy_read_timeout` in the outer proxy,
+  set to agree with it. The timeouts of the edge proxy are outside this repository;
+- a way to make the database stop answering in CI, and tests for a stalled connection, a
+  stalled transaction start, a stalled first installation and a stalled commit. Each is
+  followed by a request on the same worker;
+- a review of the long requests of the API, such as imports, exports and PDFs, since the limit
+  would apply to them too, and a way to exempt them;
+- a correction of the production README, which says that `max_execution_time` owns the request
+  limit (`infrastructure/docker/production/README.md:96–98`).
+
 | Risk | Handling |
 |---|---|
 | Puck at runtime is verified only through its type definitions and its bundled source | Step 0 is a hard gate |
@@ -3903,12 +4157,12 @@ store language; publishing the block SDK to npm.
 | No media importer exists | Images in a file from another store or installation are emptied with a warning. Recorded in D11, which is open |
 | D11 is not decided | Step A4 is blocked until it is, and the gate test G1 enforces that. Builder is not released before A4 |
 | The signature changes the export file of thirteen modules | One optional key, listed in §7.4. Older files and older readers are covered by tests U1 and U2. Built only with D11 |
-| A provider that waits on the database holds the binding endpoint | The time left is applied to every statement (§3.4). Tested with several slow statements and several slow providers |
+| A provider that waits on the database holds the binding endpoint | The time left is applied to every statement (§3.4). Tested with several slow statements and several slow providers. Tests E1 to E17 |
 | A provider that loops without touching the database | Not interrupted. No provider does it; a rule and a test keep it so |
 | A statement limit leaking to another request | `SET LOCAL` ends with the transaction, the budget lives on the request object, and the endpoint clears it in `finally`. The callback is inert without a budget. Tests N1 to N6 and W1 to W9 |
 | A fatal error or a disconnect inside a provider | `finally` may not run. The budget is on the request object, which is discarded with the request, and the open transaction ends with the connection. Nothing process-wide holds a budget. Tests W2, H3 and H4. The backend uses PHP-FPM (§1.7) |
 | A slow installation of the statement limit lets a statement overrun | The limit is computed after the first round trip, and the second runs under a 25 ms guard that PostgreSQL enforces. Tests E4, E12, E13 and E14 |
-| A database that stops answering, even the `SET LOCAL` | Not covered by the deadline. The web layer ends the request. Stated in §3.4 |
+| A database that stops answering | Not covered, and not claimed. Nothing in the application, in PHP-FPM or in the repository's nginx configuration ends such a request (§1.71). It holds a worker as every other endpoint does. The editor stops waiting at 5,000 ms. A hard limit is the owner's decision (§14). Tests E15 to E17 pin what the budget covers |
 | An empty object in `props` comes back as an array | No cast, JSON text in and out, objects kept in memory. Tests J1 to J16 and V23 to V28 |
 | A layout in a transfer file loses its empty objects | It travels as JSON text (§7.4). Tests T11 to T13. Built with D11 |
 | A staging or legacy medium is deleted or published while a layout is saved | Its media row is locked `FOR UPDATE`. Tests X6 to X14 |
@@ -3922,6 +4176,8 @@ store language; publishing the block SDK to npm.
 | The lifecycle tests are read as proof about PHP-FPM | W4 and W5 are labelled as command-line tests. H1 to H6 run against the real server |
 | The preview shows base-currency prices | Accepted and documented in §3.7 |
 | A rate that is missing or malformed shows a wrong currency label | One constructor builds the label and the formatter, and without a usable rate the context has no rate (§3.7). Tests Y1 to Y12 |
+| A refused amount is reported with the wrong reason, or one problem is reported twice | One function gives the verdict, in a fixed order, and each reason has one reporter (§3.7). Tests Y14, Y15, Y18 to Y21 |
+| A host passes its reporter to one of the two calls only | A scan of both apps fails the build. Test Y22 |
 | `jsdom` and browsers parse HTML differently | Strict allow-list and URI rule; the cross-environment sanitizer test |
 | For other modules, the transfer standard trusts an unsigned identity | Outside this plan. Raised in §0 for the owner |
 | A third frontend repeats sign-in, 2FA, store switching and a media picker | Accepted for the separate-app decision |
