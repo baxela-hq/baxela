@@ -5,7 +5,8 @@ work (Steps A1–A3 of `docs/plans/template-builder.md`, rev 11) without re-deri
 This note supplements the plan; where they disagree, the plan wins.
 
 **State (current, after round 2):** committed on **`feat/template-builder`**
-(5 commits; `main` untouched at `86c84c1a`; nothing pushed). Gates: `composer
+(nine Phase A commits through `ec54051f`, then the `.npmrc` fix and Step B
+migration commits; `main` untouched at `86c84c1a`; nothing pushed). Gates: `composer
 analyse` clean, pint clean, full container SQLite suite **1920 passed / 52 skipped /
 0 failed**, PostgreSQL legs green except the two known pre-existing
 `StoreIdentitySettingsTest` failures (and the pre-existing PostSeederTest
