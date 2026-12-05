@@ -4,9 +4,15 @@
 work (Steps A1–A3 of `docs/plans/template-builder.md`, rev 11) without re-deriving it.
 This note supplements the plan; where they disagree, the plan wins.
 
-**State:** Implemented in order A1 → A2 → A3 on branch `main`, **uncommitted**
-(no commits were requested). Step A4 (§7.4 transfer) remains **blocked on owner
-decision D11** — nothing of it was built; gate test G1 enforces this and is green.
+**State (current, after round 2):** committed on **`feat/template-builder`**
+(5 commits; `main` untouched at `86c84c1a`; nothing pushed). Gates: `composer
+analyse` clean, pint clean, full container SQLite suite **1920 passed / 52 skipped /
+0 failed**, PostgreSQL legs green except the two known pre-existing
+`StoreIdentitySettingsTest` failures (and the pre-existing PostSeederTest
+tenant-sequence flake documented in the round 2 addendum). Gate test G1 green.
+Step A4 (§7.4 transfer) remains **blocked on owner decision D11** — nothing of it
+was built. The round 1 record below (including its gate table) is kept as the
+first-round history; the round 2 addendum at the end is current.
 
 ---
 
@@ -106,7 +112,7 @@ legacy lock-free — hence A2 row locks), missing → `ModelNotFoundException`, 
 
 ---
 
-## 2. Gate results (as run)
+## 2. Gate results (round 1 record, as run)
 
 | Check | Result |
 |---|---|
