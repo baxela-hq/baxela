@@ -190,3 +190,80 @@ Note: inside the app container, `contracts/` must also exist at `/var/contracts`
   media gateway methods. A3 additionally: Builder endpoints, binding gateways,
   `builder.admin.*` wildcard.
 - No commits made; branch/merge decisions are the owner's.
+
+---
+
+## Round 2 addendum (completion per `template-builder-phase-a-round-2-handoff.md`)
+
+Work is committed on **`feat/template-builder`** (4 commits: docs, A1–A3 bundle,
+E/N/W tests, contracts/goldens/Core move + generator fix). Nothing pushed;
+`main` untouched since branching.
+
+### Task 1 — missing §12 series (now complete)
+- **E2, E10–E21** implemented verbatim from §12 in
+  `Modules/Builder/tests/Feature/BindingBudgetExtendedTest.php` with the prescribed
+  doubles: `DelayedPgsqlConnection` (`DB::extend` + `DB::purge`, overriding
+  `statement()`/`beginTransaction()`) and `WaitingPgsqlPdo` (`setPdo()`, from E17).
+  All pass on PostgreSQL 18 with the 300 ms margins (E1/E4/E5 unchanged and green).
+  Notes for the reviewer: events are recorded **after** execution so the callback's
+  SET LOCALs precede the guarded statement (E4/E18 reading); statements the callback
+  itself stopped are not recorded, PostgreSQL-cancelled (57014) ones are.
+- **N1–N6** (`BindingConnectionIsolationTest`) and **W1–W7**
+  (`WorkerLifecycleTest` + `Modules/Builder/tests/Support/WorkerLifecycle` harness:
+  kernel-driven requests, one connection object) implemented and green on PG.
+  W4/W5 fork real children (memory fatal → non-zero exit; `exit()` → 0) and assert
+  the child session vanishes from `pg_stat_activity` with no other
+  idle-in-transaction session. W3 uses the resolver's `provider_error` fault mode.
+- Test-only probes were added to `BindingBudgets`
+  (`$beforeStatementProbeForTests`, `$installProbeForTests`) behind the same
+  test-only discipline as the existing clock probe — worth a look.
+- E, N, W series are now complete; H1–H6 remain built-and-skipping locally (CI-only).
+
+### Task 2 — `contracts/` in the container
+Chosen mechanism: read-only compose mount `./contracts:/var/contracts:ro` on the dev
+`app` service, so the existing `base_path('../../contracts')` resolution works
+unchanged on host and in container. The manual `/var/contracts` copy is gone (the
+container was recreated; sync-manifests verified against the mount). Documented in
+`Modules/Builder/README.md`. Production images do not need the mount (PHP projections
+are committed; contracts are a build/test-time source only).
+
+### Task 3 — golden fixtures from live endpoints
+New command `builder:generate-binding-fixtures [--output-dir=]` (mode:
+`tenant-fan-out`): seeds canonical rows in one transaction, renders each provider
+through the real binding gateways with a frozen clock, writes
+`contracts/fixtures/responses/*.json`, rolls back. **Run it once against a freshly
+migrated database** — PG sequences advance across rollbacks, so repeat runs drift ids.
+Semantic diffs vs the hand-authored files (endpoint wins): fresh-DB sequence ids
+(1, not 501/88/15/7); product `rating_avg: null`, `rating_count: 0` (no reviews are
+seeded); product `image_url` is the full deterministic object key; post `image_url:
+null` (the column, not the media) with variants populated; post content
+`<p>Guide body</p>`; 4-space pretty-print. O1–O11 and BindingsTest pass against the
+generated files on both engines. One course-correction during the task: the generator
+initially used raw `DB::table` updates for timestamps, which the query-site
+architecture test rightly rejected — it now uses model writes.
+
+### Task 4 — `LayoutMediaReferences` to Core
+Moved to `Modules/Core/app/Contracts/Gateways/Layout/`; all Content/Builder callers
+repointed; Builder no longer imports from Content. The class still defaults to
+loading Builder's committed `block-manifests.php` projection by path (no class
+dependency) — flag if you would rather inject manifests at every call site.
+
+### New gate numbers (round 2)
+`composer analyse` clean (baseline regenerated for the new test-support files);
+pint clean on touched paths; Builder+Content+Tenant-registry PostgreSQL legs green
+(262 passed in the combined Builder+Content run after fixing the two findings below);
+full container SQLite suite: **1920 passed / 52 skipped / 0 failed** (the 26
+additional PG-only E/N/W tests skip on SQLite, on top of the 26 round-1 skips).
+G1 still green.
+
+### Findings during round 2 (for the reviewer)
+1. **PostSeederTest PostgreSQL flake is pre-existing, mechanism identified:** any
+   earlier test in the process that creates a Tenant row inside its transaction
+   (e.g. `withDefaultStoreMembership`, used by Audit tests) advances the tenant
+   sequence; `PostSeeder` then writes under tenant 2+ while the test counts under
+   tenant 1 → 0 posts. Reproduced with `AuditLogTest` alone (no Builder tests):
+   identical failure. Same family as the two known Setting PG failures; left alone.
+2. The §12 test double cannot live in a namespace that resolves `DB::` unqualified —
+   trait closures in test namespaces need FQCN facades (round-2 tests do this).
+3. Frozen manifests untouched (rich-text, category-showcase, brand-row,
+   featured-posts, promo-banner, faq still await owner confirmation).
