@@ -6,3 +6,11 @@ allowBuilds:
   "@swc/core": true
   sharp: false
   unrs-resolver: false
+
+# Network tolerance for installs on the owner's network (mirrors the
+# root .npmrc; pnpm 11 reads these keys from the workspace file).
+fetchRetries: 5
+fetchRetryMintimeout: 20000
+fetchRetryMaxtimeout: 180000
+timeout: 600000
+strictSsl: false
