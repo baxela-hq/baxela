@@ -1001,8 +1001,9 @@ tenant **key** column — machine-token ownership on `personal_access_tokens`, s
   the customer (rev 4.3, B4: the address book is user-scoped only, §2.1; a store's view of a
   customer's address is the `order_addresses` snapshot, which is store-owned).
 
-**Store-owned — 94 tables: 85 gain `tenant_id` (82 existing tables + the three new media
-coordination tables, created with it), 9 pivots inherit it from their parent.**
+**Store-owned — 97 tables: 85 gain `tenant_id` (82 existing tables + the three new media
+coordination tables, created with it), 9 pivots inherit it from their parent, and the
+3 Builder tables are created with `tenant_id` by the Template Builder plan (§4.4).**
 
 | Module | Tables |
 |---|---|
@@ -1025,6 +1026,7 @@ coordination tables, created with it), 9 pivots inherit it from their parent.**
 | Tax (2) | tax_classes, tax_rates |
 | User (1) | wishlist items |
 | Webhooks (3) | webhook endpoints, events, deliveries |
+| Builder (3) | builder documents, builder blocks, builder templates (added by the Template Builder plan §4.4) |
 
 Names are as declared by each module's Schema (prefix `catalog_`, `content_`, … omitted for
 readability). `catalog_search_*` rows stay installation-level because they coordinate writers of
