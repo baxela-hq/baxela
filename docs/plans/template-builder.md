@@ -1,12 +1,13 @@
-# Template Builder — Implementation Plan (rev 10 — targeted corrections, not yet approved)
+# Template Builder — Implementation Plan (rev 11 — targeted corrections, not yet approved)
 
 **Created:** 2026-12-05 · **Owner:** solo maintainer · **Status:** **not approved.** Rev 1 was
 reviewed at 6.4/10 (F1–F23), rev 2 at 7.6/10 (F24–F36), rev 3 at 8.2/10 (F37–F47), rev 4 with
 findings F48–F57, rev 5 with F59–F63, rev 6 with F64–F68, rev 7 with F69–F73, rev 8 at
-8.9/10 with F74–F80, and rev 9 at 9.2/10 with F81–F82. Rev 10 answers F81 and F82 and
-supersedes rev 9 in full. It changes no decision. The architecture and the owner's settled
-decisions are those of rev 8 (§13). Nothing in the plan is implemented. This file, kept in the
-repository on the branch `docs/template-builder-plan`, is the only thing committed for the plan.
+8.9/10 with F74–F80, rev 9 at 9.2/10 with F81–F82, and rev 10 at 9.3/10 with F83. Rev 11
+answers F83 and supersedes rev 10 in full. It changes no decision. The architecture and the
+owner's settled decisions are those of rev 8 (§13). Nothing in the plan is implemented. This
+file, kept in the repository on the branch `docs/template-builder-plan`, is the only thing
+committed for the plan.
 
 **This file is the whole plan.** There is no separate short version. Every contract the plan
 relies on is written out below, in the sections listed in §0.
@@ -33,16 +34,16 @@ gates in the owner's blocks-marketplace plan. This slice is Phase 0 (block contr
 
 ---
 
-## 0. How rev 10 answers review v9
+## 0. How rev 11 answers review v10
 
-Review v9 scored rev 9 at 9.2/10, marked F74 to F80 as resolved, and asked for two targeted
-corrections. Class: **F** is a defect of rev 9 that is fixed, **C** a correction of a claim. No
-architecture is redesigned. Every settled owner decision and the D11 gate are unchanged (§13).
+Review v10 scored rev 10 at 9.3/10, marked F81 and F82 as resolved, and asked for one targeted
+correction. Class: **C** is a correction of a claim, **D** a missing implementation detail
+added. No architecture is redesigned. Every settled owner decision and the D11 gate are
+unchanged (§13).
 
 | ID | Finding | Class | Resolution | Section |
 |---|---|---|---|---|
-| F81 | Money failure reported with the wrong reason, and twice | F | `createMoney()` took every `null` for a well-formed amount as `overflow`. So a currency with nine decimal places was reported as `precision` by `resolveMoneyContext()` and as `overflow` by `createMoney()`, once per amount. One function now gives the verdict for an amount that cannot be shown: `amount_malformed`, `precision` or `overflow`, in that order. Each reason has one reporter. `resolveMoneyContext()` reports the rate and the currency, and `createMoney()` reports only `overflow`, and only when the verdict says so. A malformed amount returns `null` and reports nothing. Each host passes one reporter to both calls, which the storefront code of rev 9 did not. The tests go through `createMoney()` with that one reporter. | §3.7, §9.2, §12 |
-| F82 | The 2,500 ms deadline does not bound the request | C | Rev 9 called it an aggregate deadline and wrote that the web layer ends a request whose database stops answering. Nothing ends such a request (§1.71). The budget also leaves the start of a transaction, its first timeout installation and its commit without a limit (§1.72, §1.73). Rev 10 keeps the mechanism and narrows the claim. The 2,500 ms is a budget for the statements of the providers, not a limit on how long the request takes. Every step of a request is listed as inside or outside it, with what bounds each. When the database answers, the response leaves by 2,500 ms plus three round trips. When it does not, the request waits like any other request of the API. The wording that said otherwise is removed. A hard limit on the duration of a request is recorded in §14 as the owner's infrastructure decision, with what it would take. | §3.4, §8.6, §12, §14 |
+| F83 | Round trips counted for one transaction instead of one per source | C, D | The resolver wraps every source in a transaction of its own. So `BEGIN`, the first guard and the commit or rollback happen once per source that reaches the database: up to 12 transactions and 36 such round trips in a request. Rev 10 wrote that three round trips reach the database. Rev 11 counts them per transaction and states what bounds each. A `BEGIN` and the first guard of a transaction are bounded by nothing, because a new transaction starts with the session default. A later guard runs under the duration installed for the statement before it, which PostgreSQL starts afresh. That is not the time the statement had left. The latency estimate is now derived, with its assumptions: a source starts only while time is left, and after the deadline the callback issues nothing. So all those round trips fall inside the 2,500 ms except at most two, and the response leaves by 2,500 ms plus two round trips, the one in flight and the rollback or commit after it, for any number of sources. What the 36 round trips cost the providers is stated too. Tests E18 and E19 use twelve sources and record the transaction boundaries. E20 and E21 pin the rules for guards. One expectation of E2 was wrong by the algorithm and is corrected. | §3.4, §12 |
 
 **D11 is unchanged (F54, F61, F65, F68).** It is open and not approved. Step A4 stays blocked.
 The approval summary in §13 reads as in rev 8, with one sentence added, because F78 lets an
@@ -50,13 +51,19 @@ import delete a layout in one case. A yes to D11 authorises the whole of §7.4, 
 signature that every one of the thirteen standard Transfer exports gains. The raw-id behaviour
 of other modules is not changed by this plan, and §13 says so.
 
-**Where each contract added or corrected in rev 10 is written out.**
+**Where each contract added or corrected in rev 11 is written out.**
 
 | Item | Section |
 |---|---|
-| The verdict for an amount that cannot be shown, which function reports each reason, and the one reporter a host passes to both calls | §3.7, §9.2 |
-| The budget for the statements of the providers: every step of a request inside or outside it, what bounds each, and what becomes of a request when the database does not answer | §3.4 |
-| Tests, by identifier: E1–E17, N1–N6, W1–W9, H1–H6, L1–L21, X1–X14, J1–J21, Q1–Q22, Y1–Y22, V1–V29, T1–T19, M1–M18 | §12 |
+| The round trips of each provider transaction that no limit covers: how many, what bounds each, which fall inside the 2,500 ms, and the estimate of a request's duration with its assumptions | §3.4 |
+| Tests, by identifier: E1–E21, N1–N6, W1–W9, H1–H6, L1–L21, X1–X14, J1–J21, Q1–Q22, Y1–Y22, V1–V29, T1–T19, M1–M18 | §12 |
+
+**F81 and F82 were answered in rev 10 and are kept:**
+
+| ID | Finding | Answer | Section |
+|---|---|---|---|
+| F81 | Money failure reported with the wrong reason, and twice | One function gives the verdict for a refused amount, each reason has one reporter, and each host passes one reporter to both calls. | §3.7, §9.2 |
+| F82 | The 2,500 ms deadline does not bound the request | A budget for the statements of the providers, not a limit on the request. Every step of a request is listed as inside or outside it. Rev 11 counts its round trips per transaction (F83). | §3.4, §8.6, §14 |
 
 **F74–F80 were answered in rev 9 and are kept:**
 
@@ -560,6 +567,15 @@ revision are marked with that revision.
     database. So the limit of a provider's last statement covers the statements after it and
     none of the commit. The manual describes the limit as "measured from the time a command
     arrives at the server until it is completed by the server" and does not mention the commit.
+74. **A duration for each statement, and none in a new transaction (rev 11, measured).** On the
+    develop PostgreSQL 18.7, a transaction ran `SET LOCAL statement_timeout = 300ms`. Two
+    statements of `pg_sleep(0.2)` both completed, after 202 ms each, 404 ms in all. A third,
+    `pg_sleep(0.35)`, was cancelled after 300 ms. After `ROLLBACK`, a new transaction of the
+    same session showed `statement_timeout` 0, and `pg_sleep(0.35)` completed. So the value
+    installed for one statement is a duration that each later statement gets in full. It is not
+    a countdown. And a new transaction starts with the session default, whatever the one before
+    installed. The manual says the same: the timeout "is applied to each statement separately"
+    (§1.42).
 
 ---
 
@@ -1061,7 +1077,7 @@ signals passed to `fetch`, which `apiFetch` forwards whenever a signal is given
 cancelled, not merely ignored. Twelve distinct sources make at most two waves. Worst-case added
 latency is 3 s. Resolution is wrapped in React `cache()`.
 
-#### Editor endpoint budget (F44, F50, F60, F66, F69, F71, F75, F79, F82)
+#### Editor endpoint budget (F44, F50, F60, F66, F69, F71, F75, F79, F82, F83)
 
 `POST /api/v1/builder/admin/bindings/resolve` is a separate entry point, so it has its own
 limits, enforced before any provider runs:
@@ -1070,8 +1086,8 @@ limits, enforced before any provider runs:
   language.
 - Sources are validated against the provider manifests (422 on failure), then normalised and
   de-duplicated, so identical sources cost one provider call.
-- Sources are resolved one after another inside the request. Each provider returns at most 24
-  items.
+- Sources are resolved one after another inside the request, each in a transaction of its own
+  (F83). Each provider returns at most 24 items.
 - Two time limits bound the work. Both are configuration:
   `builder.bindings.provider_timeout_ms` is 1,500 and `builder.bindings.deadline_ms` is 2,500.
   They bound the statements of the providers. They are not a limit on how long the request
@@ -1158,7 +1174,8 @@ statements does not get ten timeouts.
 | Cost | Two extra `SET LOCAL` round trips per provider statement. Measured on the develop stack: median 0.38 ms each, at most 2.9 ms each (§1.64). They happen only inside this endpoint's provider transactions. |
 | Not interrupted | Pure PHP that never touches the database. None of the four providers does that. The rules below keep it so. |
 | SQLite | Has no statement timeout. There the limit is soft: the callback stops the next statement and a late result is discarded, but one long statement runs to its end. |
-| Beginning and ending a provider's transaction | Not covered. `BEGIN` and the commit are each one round trip when the database answers. Nothing cuts them short when it does not (F82). |
+| Beginning and ending each provider transaction | Not covered. Each transaction has three round trips that no limit covers: its `BEGIN`, its first guard and its commit or rollback. Up to 36 in a request (F83). Each is one round trip when the database answers, and nothing cuts them short when it does not (F82). |
+| A guard that is slow to return | Not held to any deadline. Nothing bounds the first guard of a transaction. A later one is bounded by the duration installed for the statement before it, which PostgreSQL starts afresh. When a guard returns, the callback sends nothing unless 26 ms at least are left. Tests E20 and E21 |
 
 **How `SET LOCAL` is issued without recursion (F71).**
 
@@ -1186,18 +1203,63 @@ trips so that no such case is left.
 
 | Statement of the callback | What it does | What bounds it |
 |---|---|---|
-| 1. `SET LOCAL statement_timeout = 25` | Puts a 25 ms limit on the session, for the next statement. | Nothing above it, for the first statement of a provider. For a later statement, the limit left by the previous provider statement. |
+| 1. `SET LOCAL statement_timeout = 25` | Puts a 25 ms limit on the session, for the next statement. | Nothing above it for the first guard of a transaction, which starts with the session default. For a later guard of the same transaction, the duration installed for the statement before it, which PostgreSQL starts afresh. That is not the time the statement had left (F83). |
 | 2. `SET LOCAL statement_timeout = N` | Installs the limit of the provider statement. | The 25 ms limit from statement 1. PostgreSQL cancels it if it takes longer. |
 
 **The guarantee.** No provider statement starts after its provider's deadline. A provider
 statement ends by that deadline plus 1 ms, unless more than 25 ms pass in the web request between
 its last clock reading and its arrival at the database. It is a guarantee about provider
-statements, not about the request as a whole (F82).
+statements, not about the request as a whole (F82). The two `SET LOCAL` statements are not
+provider statements, and no guarantee is made about how long a guard takes (F83).
 
 **Why it holds.** The limit `N` is computed after round trip 1, so the time round trip 1 took is
 already taken off. Round trip 2 runs under the 25 ms limit, so it is either quick or cancelled.
 What remains outside is the time PHP spends between the clock reading and sending the statement,
 after both round trips. In practice that is a few function calls.
+
+**Three round trips in every provider transaction that no limit covers (F83).** The resolver
+wraps every source in a transaction of its own: `DB::transaction` runs once per source that
+reaches the database. So `BEGIN`, the first guard and the commit or rollback happen once per
+transaction, not once per request. With twelve distinct sources there are twelve transactions
+and 36 such round trips. Rev 10 wrote that three round trips reach the database and named
+those of the last transaction. That read as one transaction per request, and it left out where
+the time of the other transactions goes.
+
+| Round trip | How many in a request | What bounds it |
+|---|---|---|
+| `BEGIN` | One per transaction, so at most 12 | Nothing (§1.72) |
+| The first guard of a transaction | One per transaction, so at most 12 | Nothing. The transaction before has ended, and with it its `SET LOCAL`. This transaction starts with the session default (§1.74) |
+| A later guard: before the second statement of a transaction and before each one after it | One per provider statement after the first | The duration installed for the statement before it, which PostgreSQL starts afresh for the guard (§1.74). That is not the time the statement had left, so this guard can run past the provider's deadline |
+| The second `SET LOCAL` | One per provider statement | The 25 ms guard, which PostgreSQL enforces |
+| A provider statement | As many as the provider makes | Its limit: the time left, less 25 ms |
+| `COMMIT`, or the `ROLLBACK` after a failure | One per transaction, so at most 12 | Nothing that this plan sets (§1.73) |
+
+Three rules follow. Tests E18 to E21 pin them.
+
+- **A guard is held to no deadline.** The guarantee is about provider statements. When a guard
+  returns, the callback measures the time left and sends nothing unless 26 ms at least are
+  left. A late guard therefore costs time and nothing else: the statement it was for is not
+  sent. E20 is a later guard that outlives the provider's deadline. E21 is a first guard that
+  runs with no limit after a transaction that had one.
+- **All of the 3S uncovered round trips are paid from the 2,500 ms, except at most two.** S is
+  the number of sources that reach the database. A source is started only while time is left,
+  so every transaction but the last one to reach the database has ended before the deadline.
+  Its three round trips have taken time from the sources after it and nothing else. After the
+  deadline the callback issues nothing. One round trip of that last transaction can be in
+  flight when the deadline passes. When it returns, the transaction sends its rollback or its
+  commit, and nothing else. E18 counts the round trips of twelve transactions. E19 shows, with
+  twelve sources, where they end.
+- **So the response leaves the endpoint by 2,500 ms plus two round trips.** The two are the one
+  in flight at the deadline and the rollback or commit after it. The remainders named in the
+  guarantee, authentication before the clock and the writing of the response come on top. This
+  holds for any number of sources. It rests on two assumptions: that every round trip returns,
+  and that the time PHP spends between two round trips is small, a few function calls.
+
+What the uncovered round trips cost the providers is a separate matter. With S sources there
+are 3S of them, at most 36. On the develop stack a round trip is 0.38 ms at the median and
+2.9 ms at most (§1.64), so 36 take about 14 ms at the median and 104 ms at most. On a link
+where a round trip takes 10 ms, they take 360 ms of the 2,500 ms, and the providers get the
+rest. They are spent inside the 2,500 ms. They do not add to it.
 
 **What the 2,500 ms is, and what it is not (F82).** Rev 9 called it an aggregate deadline and
 wrote that the web layer ends a request whose database stops answering. The first is wider than
@@ -1210,27 +1272,31 @@ request. It is not a bound on the duration of the request. The name of the setti
 |---|---|---|
 | Authentication, the store check and the permission check | No. They run before the clock starts. | Nothing specific to this endpoint. They wait as those of any other endpoint wait. |
 | Getting a database connection, or reconnecting a lost one | No. | None is configured. The pgsql connection has no connect timeout (`config/database.php:46–59`). |
-| `BEGIN`, at the start of a provider's transaction | No. It is sent before the budget is active, and the callback never sees it (§1.72). | Nothing. The session default, which is no limit (§1.34). |
-| The first `SET LOCAL` of a provider, the guard | Yes, in part. Its time is taken off what the statement gets. It is not cut short. | Nothing, for the first statement of a provider. For a later statement, the limit left by the statement before it. |
+| `BEGIN`, at the start of each provider transaction. One per source that reaches the database, at most 12 | No. It is sent before the budget is active, and the callback never sees it (§1.72). | Nothing. The session default, which is no limit (§1.34). |
+| The first guard of a transaction. One per transaction, at most 12 | Yes, in part. Its time is taken off what the first statement gets. It is not cut short. | Nothing. A new transaction starts with the session default, because the one before has ended its `SET LOCAL` (F83). |
+| A later guard of the same transaction | Yes, in part. Its time is taken off what the next statement gets. It is not cut short. | The duration installed for the statement before it, which PostgreSQL starts afresh. That is not the time the statement had left (F83). |
 | The second `SET LOCAL` | Yes. | The 25 ms guard, which PostgreSQL enforces. |
 | Every provider statement | Yes. | Its limit: the time left, less 25 ms. |
-| `COMMIT`, or the `ROLLBACK` after a failure | No. The provider's `finally` has removed the budget, and the callback never sees either. The limit left by the last statement does not cancel the commit either (§1.73). | Nothing that this plan sets. |
+| `COMMIT`, or the `ROLLBACK` after a failure. One per transaction, at most 12 | No. The provider's `finally` has removed the budget, and the callback never sees either. The limit left by the last statement does not cancel the commit either (§1.73). | Nothing that this plan sets. |
 | Converting at most 24 rows and validating the output | After the provider's last statement. | No database access. The clock is checked once more, and a late result is discarded. |
 | Writing the response | After the last source. | No database access. |
 
-**When the database answers.** Of the steps outside the limits, three reach the database:
-`BEGIN`, the first guard, and the commit or rollback of the last provider transaction. Each is
-one round trip when the connection is already open. If a lost connection has to be reopened,
-that wait comes on top. So the response leaves the endpoint by 2,500 ms plus three round
-trips, plus the small remainders named in the guarantee, plus authentication before the clock
-and the writing of the response after the last source. On the develop stack a round trip is
-0.38 ms at the median and 2.9 ms at most (§1.64). That is the "about 2.5 seconds" the plan
-claims, and E2 asserts it with the usual margin.
+**When the database answers.** Each provider transaction has three round trips that no limit
+covers: its `BEGIN`, its first guard and its commit or rollback. With S sources there are 3S,
+at most 36. All are paid from the 2,500 ms except at most two, which the last transaction that
+reaches the database can leave until after the deadline. So the response leaves the endpoint
+by 2,500 ms plus two round trips, plus the small remainders named in the guarantee, plus
+authentication before the clock and the writing of the response after the last source. The
+counting is written out before this subsection (F83). It assumes that the connection is
+already open. If a lost connection has to be reopened, that wait comes on top. On the develop
+stack a round trip is 0.38 ms at the median and 2.9 ms at most (§1.64). That is the "about
+2.5 seconds" the plan claims. E2 and E19 assert it with the usual margin.
 
 **When the database does not answer.** The request waits, and nothing ends it.
 
-- Not the budget. It is spent on statements only. No limit is in the session before the first
-  `SET LOCAL` of a provider, and none covers `BEGIN` or the commit.
+- Not the budget. It is spent on statements only. No limit covers a `BEGIN`, the first guard of
+  a transaction, or a commit. A request with twelve sources has 36 such round trips, and a
+  database that stops answering can hold any of them (F83).
 - Not PHP. `max_execution_time` is 30 s, and it counts only the time the script itself runs. A
   wait for the database is not counted (§1.71).
 - Not PHP-FPM. `request_terminate_timeout` is not set in either pool, and its default is off
@@ -1250,7 +1316,8 @@ take. This plan does not build it, and does not claim 2,500 ms for that case.
 
 **Cost.** Two round trips per provider statement instead of one. On the develop stack that is
 about 0.8 ms per statement at the median and at most 5.8 ms (§1.64). A provider with twenty
-statements spends about 15 ms of its 1,500 ms on them.
+statements spends about 15 ms of its 1,500 ms on them. A transaction adds three round trips
+that no limit covers: its `BEGIN`, its first guard and its commit (F83).
 
 **Where the budget lives (F69).** Rev 7 kept the budget in a registry keyed by connection, and
 cleared it in `finally`. A request in which `finally` does not run would have left it there.
@@ -1316,21 +1383,31 @@ php-fpm worker, and check that the same worker handled all of them.
 - The import's own hook is never active at the same time. Imports run on the data endpoints and
   never call the binding resolver.
 
-**What the budget guarantees, stated exactly (F60, F71, F75, F82):**
+**What the budget guarantees, stated exactly (F60, F71, F75, F82, F83):**
 
 - No provider statement starts after its provider's deadline.
 - No provider statement runs past that deadline by more than 1 ms, unless more than 25 ms pass
   in the web request between its last clock reading and its arrival at the database.
+- A guard is not a provider statement. Nothing bounds the first guard of a transaction. A later
+  guard is bounded by the duration installed for the statement before it, which PostgreSQL
+  starts afresh. When a guard returns, the callback sends nothing unless 26 ms at least are
+  left.
 - The 2,500 ms is the time the providers of one request may spend on their statements. It is
   not a limit on how long the request takes.
-- When the database answers, the response leaves the endpoint by 2,500 ms plus three round
-  trips to it, plus authentication before the clock and the writing of the response after the
-  last source. The plan claims "about 2.5 seconds", not exactly 2.5.
+- Each provider transaction has three round trips that no limit covers: its `BEGIN`, its first
+  guard and its commit or rollback. With S sources that reach the database there are 3S, at
+  most 36.
+- When the database answers, all of them are paid from the 2,500 ms except at most two, which
+  the last transaction that reaches the database can leave until after the deadline. So the
+  response leaves the endpoint by 2,500 ms plus two round trips at most, for any number of
+  sources: the one in flight when the deadline passes and the rollback or commit after it. The
+  remainders named in the guarantee, authentication before the clock and the writing of the
+  response come on top. The plan claims "about 2.5 seconds", not exactly 2.5.
 - When the database stops answering, the request waits as every other request of the API waits,
   and nothing ends it (§1.71). The plan does not claim 2,500 ms for that case, and it does not
   claim that the request ends.
-- It is no limit on how long a request can wait for the first `SET LOCAL` of a provider to be
-  answered, and no limit on pure PHP execution.
+- It is no limit on how long a request can wait for a guard to be answered, and no limit on
+  pure PHP execution.
 
 **Why not the other two mechanisms:**
 
@@ -1343,8 +1420,8 @@ php-fpm worker, and check that the same worker handled all of them.
 - Response: `{ results: [{ source, status, items, reason }] }`, with the same four statuses as the
   storefront.
 - Rate limit: 60 requests per minute per user. Permission: `builder.admin.bindings.resolve`.
-- The tests of this section are E1 to E17, N1 to N6, W1 to W9 and H1 to H6 in §12. E15 to E17
-  are the tests of F82.
+- The tests of this section are E1 to E21, N1 to N6, W1 to W9 and H1 to H6 in §12. E15 to E17
+  are the tests of F82 and E18 to E21 those of F83.
 
 #### Failure isolation
 
@@ -3716,20 +3793,21 @@ bound category was deleted can still be saved, and the block shows its empty sta
 null `content` renders as legacy and goes through the existing page transfer, which the test
 asserts carries no `layout` key, as in G1.
 
-**Binding endpoint (F60, F71, F82).** The stub provider is registered only in tests. Timings are
-measured on PostgreSQL 18 and asserted with a margin of 300 ms. The margin covers the 25 ms
-reserve, the time of an installation and scheduling. The test double of E12 to E17 is a subclass
+**Binding endpoint (F60, F71, F82, F83).** The stub provider is registered only in tests. Timings
+are measured on PostgreSQL 18 and asserted with a margin of 300 ms. The margin covers the 25 ms
+reserve, the time of an installation and scheduling. The test double of E12 to E21 is a subclass
 of the connection. The test registers it with `DB::extend()` under the connection's name and
 calls `DB::purge()`, so that the next use of the connection builds the subclass
 (`DatabaseManager.php:197–199`, `:307–312`, `:439–442`). It overrides `statement()` and
-`beginTransaction()`. For E17 the test also sets, through `setPdo()` (`Connection.php:1416`), a
-subclass of `Pdo\Pgsql` whose `commit()` waits first. Both can be done on PHP 8.4, which the
-images run.
+`beginTransaction()`. From E17 on, the test also sets, through `setPdo()` (`Connection.php:1416`),
+a subclass of `Pdo\Pgsql` whose `commit()` and `rollBack()` can wait and be recorded. Both can
+be done on PHP 8.4, which the images run. In E18 and E19 the double and the query listener
+record every call with its time.
 
 | ID | Setup | Expected |
 |---|---|---|
 | E1 | One source. The stub runs six statements of `SELECT pg_sleep(0.5)` | `unavailable` with `provider_timeout` after about 1,500 ms, not 3,000 ms |
-| E2 | Four sources. The stub runs three statements of 300 ms each, about 1,000 ms per source | The request ends within 2,500 ms plus the margin. Sources 1 and 2 are `ready`; source 3 is `provider_timeout`; source 4 is `deadline_exceeded` |
+| E2 | Four sources. The stub runs three statements of 300 ms each, about 900 ms per source | Sources 1 and 2 are `ready`. Source 3 is `provider_timeout`: its third statement is cancelled about 25 ms before the deadline. Source 4 starts a fourth transaction with about 20 ms left, and the callback throws before its first guard: `provider_timeout`. The request ends within 2,500 ms plus the margin. Four transactions in all, with four `BEGIN` and four commits or rollbacks |
 | E3 | The stub runs three statements, with 200 ms of PHP waiting before each | `provider_timeout`, thrown by the callback before a statement is sent |
 | E4 | A query listener records every statement of E1 | In order: `SET LOCAL`, `SET LOCAL`, provider statement, and so on. Twelve `SET LOCAL` and six provider statements. Before each provider statement there are exactly two `SET LOCAL`: first `statement_timeout = 25`, then `statement_timeout = N`. None is missing and none is doubled. Within a source, N never increases and never exceeds the time left when it was installed |
 | E5 | After the request | `SHOW statement_timeout` on the connection returns the session default |
@@ -3745,6 +3823,10 @@ images run.
 | E15 | The double makes the transaction's `beginTransaction()` wait 300 ms before it starts. One source. The stub runs six statements of `pg_sleep(0.5)`, as in E1 | The double's own record reads `beginTransaction()`, then two `SET LOCAL`, then the provider statement. No `SET LOCAL` comes before the transaction starts, and nothing cuts the 300 ms wait. The first limit is about 1,175 ms, which is 1,500 − 300 − 25: the wait is paid from the provider's budget. The source is `provider_timeout` about 1,800 ms after the request began, not 1,500 ms |
 | E16 | The double makes the first `SET LOCAL` of the first source wait 2,900 ms, then lets it through. Two sources. The stub would run six statements of `pg_sleep(0.5)` | During the wait nothing else is sent: no statement and no second `SET LOCAL`. When the wait ends, the callback measures the time left, finds that the provider's deadline has passed, and throws. The provider statement is never sent. Source 1 is `provider_timeout` and source 2 is `deadline_exceeded`. The response is 200 and arrives about 2,900 ms after the request began. The request outlived its budget, and nothing cut the wait |
 | E17 | The double makes the commit of the provider transaction wait 200 ms. One source. The stub runs one fast statement | The callback runs three times in all: for the statement and for its two `SET LOCAL`. It does not run for `BEGIN` or for the commit, and no limit is issued for either. The source is `ready`. The response arrives about 200 ms after the request began. The commit's time is not taken from any budget |
+| E18 | Twelve distinct sources, all for the stub provider. The stub runs one fast statement for each. The query listener records each statement with its time. The double records `beginTransaction()`, and its PDO subclass records `commit()` and `rollBack()`, with theirs | Both records read, twelve times over: `beginTransaction()`, `SET LOCAL` with 25, `SET LOCAL` with `N`, one provider statement, `commit()`. Nothing else. Twelve transactions and 60 round trips. 36 are covered by no limit: 12 `BEGIN`, 12 first guards and 12 commits. 24 are covered: 12 second `SET LOCAL` and 12 provider statements. Every source is `ready`. The response leaves well inside 2,500 ms |
+| E19 | Twelve distinct sources. The double makes every `BEGIN`, every first guard, every commit and every rollback wait 100 ms, in place of a round trip of 100 ms. The stub runs one statement of 160 ms for each source. Everything is recorded with its time | Sources 1 to 5 are `ready`. Each of their transactions takes about 465 ms, and the fifth ends at about 2,320 ms. The sixth transaction starts before the deadline and does not finish before it. Source 6 is `provider_timeout`. No transaction starts for sources 7 to 12: they are `deadline_exceeded`. In the usual run the sixth transaction's first guard is sent at about 2,420 ms and is in flight when the deadline passes. After the deadline the double sees at most two round trips, both of that transaction: the one in flight and then the rollback. Of the 18 uncovered round trips, 16 end before the deadline. The response is 200 and arrives at about 2,620 ms, and by 2,700 ms at the latest, which is the deadline plus two round trips, with the margin |
+| E20 | One source. The stub's first statement is `SELECT pg_sleep(0.7)`. The double replaces the guard before the second statement with `SELECT pg_sleep(1)`. Case B: `SELECT pg_sleep(2)` instead | The first statement runs under a limit of about 1,475 ms. Case A: the guard is not cancelled. It runs for 1 s, although only about 775 ms were left when it began, because PostgreSQL starts the 1,475 ms afresh. It returns about 1,700 ms after the provider started. The callback finds no time left and throws. The second statement is never sent, and the source is `provider_timeout`, about 200 ms after the provider's deadline. Case B: the guard is cancelled after about 1,475 ms with SQLSTATE `57014`. The duration of the statement before it is what bounds it |
+| E21 | Two sources. In the first, the stub runs one statement of 100 ms under a limit of about 1,475 ms, and the transaction commits. The double replaces the first guard of the second source's transaction with `SELECT pg_sleep(1)` | The guard is not cancelled. It runs for 1 s with no limit, because the first transaction's commit ended its `SET LOCAL`. The callback then finds about 500 ms left and installs a limit of about 475 ms. The statement takes 100 ms. Both sources are `ready`, the second about 1,100 ms after it started. E14 is the contrast inside one transaction, where the second `SET LOCAL` is cancelled at 25 ms |
 
 E1 is the case rev 5 did not cover: several slow statements inside one provider. E4 and E11 are
 the re-entrancy test of F71: two `SET LOCAL` before each provider statement, in a fixed order, and
@@ -3753,7 +3835,11 @@ that the 25 ms guard is enforced by the database and not assumed. E13 shows that
 are paid from the budget. E15 to E17 are the tests of F82. They pin the three waits that no limit
 covers, the start of the transaction, its first guard and its commit. E15 shows that the start is
 waited for in full and paid from the budget. E16 shows a request that outlives its 2,500 ms while
-it waits, with nothing sent. E17 shows that the commit is outside the budget.
+it waits, with nothing sent. E17 shows that the commit is outside the budget. E18 to E21 are the
+tests of F83. E18 counts the round trips of twelve transactions. E19 shows, again with twelve
+sources, that the uncovered round trips before the deadline are paid from the 2,500 ms and that
+at most two end after it. E20 shows that a later guard gets the duration of the statement before
+it afresh. E21 shows that a new transaction starts with the session default.
 
 **Connection isolation (F66).** Each N test runs two or more requests in one PHP process, on one
 connection object. That is what a persistent worker would give, whatever the application server
@@ -4122,8 +4208,9 @@ store language; publishing the block SDK to npm.
 
 **Deferred since rev 10: a hard limit on the duration of a request (F82).** It is the owner's
 decision, and it is not part of this plan. The budget of §3.4 bounds the statements of the
-providers. It leaves the waits before a provider's first statement and after its last without a
-limit. A limit on the whole request would cover them, and it would apply to every endpoint of
+providers. It leaves three round trips of every provider transaction without a limit, its
+`BEGIN`, its first guard and its commit or rollback: up to 36 in a request (F83).
+A limit on the whole request would cover them, and it would apply to every endpoint of
 the API. What it would take:
 
 - a connect timeout on the pgsql connection, which has none (`config/database.php:46–59`);
@@ -4157,12 +4244,13 @@ the API. What it would take:
 | No media importer exists | Images in a file from another store or installation are emptied with a warning. Recorded in D11, which is open |
 | D11 is not decided | Step A4 is blocked until it is, and the gate test G1 enforces that. Builder is not released before A4 |
 | The signature changes the export file of thirteen modules | One optional key, listed in §7.4. Older files and older readers are covered by tests U1 and U2. Built only with D11 |
-| A provider that waits on the database holds the binding endpoint | The time left is applied to every statement (§3.4). Tested with several slow statements and several slow providers. Tests E1 to E17 |
+| A provider that waits on the database holds the binding endpoint | The time left is applied to every statement (§3.4). Tested with several slow statements and several slow providers. Tests E1 to E21 |
 | A provider that loops without touching the database | Not interrupted. No provider does it; a rule and a test keep it so |
 | A statement limit leaking to another request | `SET LOCAL` ends with the transaction, the budget lives on the request object, and the endpoint clears it in `finally`. The callback is inert without a budget. Tests N1 to N6 and W1 to W9 |
 | A fatal error or a disconnect inside a provider | `finally` may not run. The budget is on the request object, which is discarded with the request, and the open transaction ends with the connection. Nothing process-wide holds a budget. Tests W2, H3 and H4. The backend uses PHP-FPM (§1.7) |
 | A slow installation of the statement limit lets a statement overrun | The limit is computed after the first round trip, and the second runs under a 25 ms guard that PostgreSQL enforces. Tests E4, E12, E13 and E14 |
 | A database that stops answering | Not covered, and not claimed. Nothing in the application, in PHP-FPM or in the repository's nginx configuration ends such a request (§1.71). It holds a worker as every other endpoint does. The editor stops waiting at 5,000 ms. A hard limit is the owner's decision (§14). Tests E15 to E17 pin what the budget covers |
+| Round trips are counted for one transaction when every source has its own | Counted per transaction, up to 36. All are paid from the 2,500 ms except at most two after the deadline, because a source starts only while time is left and the callback issues nothing after the deadline (§3.4). Tests E18 and E19 |
 | An empty object in `props` comes back as an array | No cast, JSON text in and out, objects kept in memory. Tests J1 to J16 and V23 to V28 |
 | A layout in a transfer file loses its empty objects | It travels as JSON text (§7.4). Tests T11 to T13. Built with D11 |
 | A staging or legacy medium is deleted or published while a layout is saved | Its media row is locked `FOR UPDATE`. Tests X6 to X14 |
