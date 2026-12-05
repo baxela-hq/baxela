@@ -21,8 +21,10 @@ yarn-error.log*
 pnpm-debug.log*
 *.log
 
-# pnpm content store created by the develop compose frontend containers
-# (their source is bind-mounted, so pnpm keeps its store in the workdir)
+# pnpm workspace (root install) and content store created by the develop
+# compose frontend containers (their source is bind-mounted, so pnpm keeps
+# its store in the workdir)
+node_modules/
 **/.pnpm-store/
 
 # --- Bruno API client ---

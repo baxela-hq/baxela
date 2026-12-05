@@ -1,0 +1,8 @@
+packages:
+  - "apps/storefront"
+
+allowBuilds:
+  "@parcel/watcher": true
+  "@swc/core": true
+  sharp: false
+  unrs-resolver: false
