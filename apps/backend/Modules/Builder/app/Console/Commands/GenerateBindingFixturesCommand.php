@@ -25,7 +25,10 @@ use Modules\Media\Support\MediaObjectKey;
  * binding gateways (plan §12): canonical rows are created inside one
  * transaction, rendered through the actual provider paths with a
  * frozen clock, written out, and rolled back — the database is left
- * exactly as it was. Local/testing environments only.
+ * exactly as it was. Run it ONCE against a freshly migrated database:
+ * PostgreSQL sequences advance even for rolled-back inserts, so a
+ * second run on the same database drifts the ids in the output.
+ * Local/testing environments only.
  */
 class GenerateBindingFixturesCommand extends Command
 {
@@ -169,8 +172,8 @@ class GenerateBindingFixturesCommand extends Command
             'url' => 'https://cdn.example.com/'.$mediaPath,
             'position' => 0,
         ]);
-        DB::table('catalog_products')->where('id', $product->getKey())
-            ->update(['created_at' => '2026-11-02 09:30:00']);
+        $product->timestamps = false;
+        $product->forceFill(['created_at' => '2026-11-02 09:30:00'])->save();
 
         $promotion = Promotion::factory()->create([
             'scope' => 'specific',
@@ -204,10 +207,11 @@ class GenerateBindingFixturesCommand extends Command
             'description' => 'A short guide.',
         ]);
         $post->categories()->attach($postCategory->getKey());
-        DB::table('content_posts')->where('id', $post->getKey())->update([
+        $post->timestamps = false;
+        $post->forceFill([
             'created_at' => '2026-10-19 15:12:00',
             'updated_at' => '2026-10-20 07:55:00',
-        ]);
+        ])->save();
 
         return [$product->refresh(), $category, $brand, $post->refresh()];
     }

@@ -1,5 +1,5 @@
 {
-    "id": 3,
+    "id": 1,
     "title": "How linen is made",
     "slug": "how-linen-is-made",
     "description": "A short guide.",
@@ -17,7 +17,7 @@
     "updated_at": "2026-10-20T07:55:00.000000Z",
     "categories": [
         {
-            "id": 3,
+            "id": 1,
             "parent_id": null,
             "position": 1,
             "title": "Guides",

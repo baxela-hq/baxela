@@ -1,17 +1,17 @@
 {
-    "id": 3,
+    "id": 1,
     "title": "Linen shirt",
     "slug": "linen-shirt",
     "description": "Relaxed fit.",
     "price": "41.65",
     "compare_price": "49.00",
     "brand": {
-        "id": 3,
+        "id": 1,
         "title": "Northwind",
         "slug": "northwind"
     },
     "promotion": {
-        "id": 3,
+        "id": 1,
         "type": "percent",
         "value": "15.00",
         "ends_at": "2026-12-31T23:59:59+00:00"
