@@ -4,6 +4,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Modules\Auth\Schemas\Token\PersonalAccessTokenSchema;
+use Modules\Builder\Schemas\BuilderBlock\BuilderBlockSchema;
+use Modules\Builder\Schemas\BuilderDocument\BuilderDocumentSchema;
+use Modules\Builder\Schemas\BuilderTemplate\BuilderTemplateSchema;
 use Modules\Catalog\Schemas\Category\CategoryProductSchema;
 use Modules\Catalog\Schemas\Product\ProductSchema;
 use Modules\Catalog\Schemas\Variant\VariantOptionValueSchema;
@@ -32,6 +35,9 @@ it('lists the expected store-owned tables and excludes tenant metadata, pivots a
         MediaDeletionIntentSchema::TABLE,
         MediaObjectGenerationSchema::TABLE,
         MediaObjectLockSchema::TABLE,
+        BuilderDocumentSchema::TABLE,
+        BuilderBlockSchema::TABLE,
+        BuilderTemplateSchema::TABLE,
     ];
 
     $excluded = [
@@ -89,6 +95,9 @@ it('creates immutability triggers only on store-owned tables', function () {
         MediaDeletionIntentSchema::TABLE,
         MediaObjectGenerationSchema::TABLE,
         MediaObjectLockSchema::TABLE,
+        BuilderDocumentSchema::TABLE,
+        BuilderBlockSchema::TABLE,
+        BuilderTemplateSchema::TABLE,
     ];
     $excluded = [
         TenantSchema::TABLE,

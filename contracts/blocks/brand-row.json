@@ -1,0 +1,18 @@
+{
+  "type": "brand-row",
+  "label": "Brand row",
+  "category": "commerce",
+  "contractVersion": 1,
+  "schemas": [
+    {
+      "version": 1,
+      "fields": {
+        "heading": { "kind": "text", "role": "content", "required": false, "maxLength": 200 },
+        "align": { "kind": "select", "role": "presentation", "required": false, "options": ["start", "center", "end"], "default": "start" }
+      }
+    }
+  ],
+  "bindings": {
+    "brands": ["catalog.brands"]
+  }
+}

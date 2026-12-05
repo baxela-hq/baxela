@@ -3,10 +3,13 @@
 namespace Modules\Content\Actions\Admin\Page;
 
 use Illuminate\Support\Facades\DB;
+use Modules\Builder\Layout\LayoutMediaReferences;
 use Modules\Content\Models\Page;
 use Modules\Content\Models\PageTranslation;
 use Modules\Content\Schemas\Page\PageSchema;
 use Modules\Content\Schemas\Page\PageTranslationSchema as PTSchema;
+use Modules\Core\Contracts\Gateways\Layout\LayoutGatewayInterface;
+use Modules\Core\Contracts\Gateways\Layout\LayoutTarget;
 use Modules\Core\Contracts\Gateways\Media\MediaGatewayInterface;
 use Modules\Core\Support\Media\MediaReferenceLocks;
 use Modules\Core\Support\Slug;
@@ -15,57 +18,87 @@ class UpdatePageAction
 {
     use FiltersPageSeoTrait;
 
-    public function __construct(private readonly MediaGatewayInterface $media) {}
+    public function __construct(
+        private readonly MediaGatewayInterface $media,
+        private readonly LayoutGatewayInterface $layouts,
+        private readonly LayoutMediaReferences $mediaReferences,
+    ) {}
 
     /**
+     * Re-ordered under the one lock order (plan §5.1, §5.2): the page
+     * row is locked first; the featured image change and the layouts
+     * of removed languages go through the reference-change rule in
+     * one sorted lock set.
+     *
      * @param  array<string, mixed>  $data
      */
     public function handle(string $id, array $data): Page
     {
-        $record = Page::query()->findOrFail($id);
+        return DB::transaction(function () use ($id, $data): Page {
+            $record = Page::query()->lockForUpdate()->findOrFail($id);
 
-        $record = MediaReferenceLocks::forIds(
-            $this->media,
-            [
-                $record->{PageSchema::IMAGE_MEDIA_ID},
-                $data[PageSchema::IMAGE_MEDIA_ID] ?? null,
-            ],
-            fn (): Page => $this->update($record, $data),
-        );
+            $submittedLanguageIds = collect($data[PageSchema::RES_TRANSLATIONS] ?? [])
+                ->pluck(PTSchema::LANGUAGE_ID)
+                ->map(fn ($languageId): int => (int) $languageId)
+                ->all();
 
-        return $record->load(PageSchema::RES_TRANSLATIONS, PageSchema::RES_SEO);
-    }
+            /** @var list<int> $existingLanguageIds */
+            $existingLanguageIds = $record->translations()
+                ->pluck(PTSchema::LANGUAGE_ID)
+                ->map(fn ($languageId): int => (int) $languageId)
+                ->all();
 
-    /**
-     * @param  array<string, mixed>  $data
-     */
-    private function update(Page $record, array $data): Page
-    {
-        return DB::transaction(function () use ($record, $data): Page {
-            $record->update([
-                PageSchema::STATUS => $data[PageSchema::STATUS],
-                PageSchema::IMAGE_MEDIA_ID => $data[PageSchema::IMAGE_MEDIA_ID] ?? null,
-                PageSchema::IMAGE_URL => $data[PageSchema::IMAGE_URL] ?? null,
-            ]);
+            $removedLanguageIds = array_values(array_diff($existingLanguageIds, $submittedLanguageIds));
 
-            $record->translations()->delete();
-            $translations = $data[PageSchema::RES_TRANSLATIONS];
-            foreach ($translations as $translation) {
-                $translation[PTSchema::SLUG] = Slug::unique(
-                    $translation[PTSchema::SLUG],
-                    PageTranslation::class,
-                    PTSchema::SLUG,
-                    [PTSchema::LANGUAGE_ID => $translation[PTSchema::LANGUAGE_ID]],
-                );
-                $record->translations()->create($translation);
+            $oldRefs = [];
+            $currentFeatured = $record->{PageSchema::IMAGE_MEDIA_ID};
+            if ($currentFeatured !== null) {
+                $oldRefs[] = (int) $currentFeatured;
+            }
+            foreach ($removedLanguageIds as $languageId) {
+                $document = $this->layouts->find(LayoutTarget::pageLanguage((int) $record->getKey(), $languageId));
+                $oldRefs = array_merge($oldRefs, $this->mediaReferences->extract($document));
             }
 
-            $record->seo()->delete();
-            foreach ($this->filterPageSeo($data[PageSchema::RES_SEO] ?? []) as $seo) {
-                $record->seo()->create($seo);
-            }
+            $newFeatured = $data[PageSchema::IMAGE_MEDIA_ID] ?? null;
 
-            return $record;
+            $updated = MediaReferenceLocks::forReferenceChange(
+                $this->media,
+                $oldRefs,
+                $newFeatured !== null && $newFeatured !== '' ? [(int) $newFeatured] : [],
+                function () use ($record, $data, $removedLanguageIds): Page {
+                    $record->update([
+                        PageSchema::STATUS => $data[PageSchema::STATUS],
+                        PageSchema::IMAGE_MEDIA_ID => $data[PageSchema::IMAGE_MEDIA_ID] ?? null,
+                        PageSchema::IMAGE_URL => $data[PageSchema::IMAGE_URL] ?? null,
+                    ]);
+
+                    $record->translations()->delete();
+                    $translations = $data[PageSchema::RES_TRANSLATIONS];
+                    foreach ($translations as $translation) {
+                        $translation[PTSchema::SLUG] = Slug::unique(
+                            $translation[PTSchema::SLUG],
+                            PageTranslation::class,
+                            PTSchema::SLUG,
+                            [PTSchema::LANGUAGE_ID => $translation[PTSchema::LANGUAGE_ID]],
+                        );
+                        $record->translations()->create($translation);
+                    }
+
+                    $record->seo()->delete();
+                    foreach ($this->filterPageSeo($data[PageSchema::RES_SEO] ?? []) as $seo) {
+                        $record->seo()->create($seo);
+                    }
+
+                    foreach ($removedLanguageIds as $languageId) {
+                        $this->layouts->delete(LayoutTarget::pageLanguage((int) $record->getKey(), $languageId));
+                    }
+
+                    return $record;
+                }
+            );
+
+            return $updated->load(PageSchema::RES_TRANSLATIONS, PageSchema::RES_SEO);
         });
     }
 }

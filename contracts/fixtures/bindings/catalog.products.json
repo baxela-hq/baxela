@@ -1,0 +1,195 @@
+[
+ {
+  "id": "P1",
+  "verdict": "valid",
+  "query": {
+   "pick": "featured",
+   "category_id": null,
+   "brand_id": null,
+   "limit": 8
+  }
+ },
+ {
+  "id": "P2",
+  "verdict": "valid",
+  "query": {
+   "pick": "latest",
+   "category_id": null,
+   "brand_id": null,
+   "limit": 24
+  }
+ },
+ {
+  "id": "P3",
+  "verdict": "valid",
+  "query": {
+   "pick": "category",
+   "category_id": 15,
+   "brand_id": null,
+   "limit": 12
+  }
+ },
+ {
+  "id": "P4",
+  "verdict": "valid",
+  "query": {
+   "pick": "brand",
+   "category_id": null,
+   "brand_id": 7,
+   "limit": 4
+  }
+ },
+ {
+  "id": "P5",
+  "verdict": "invalid",
+  "query": {
+   "pick": "latest",
+   "category_id": 15,
+   "brand_id": null,
+   "limit": 8
+  },
+  "error": "query.rule:category_id"
+ },
+ {
+  "id": "P6",
+  "verdict": "invalid",
+  "query": {
+   "pick": "category",
+   "category_id": null,
+   "brand_id": null,
+   "limit": 8
+  },
+  "error": "query.rule:category_id"
+ },
+ {
+  "id": "P7",
+  "verdict": "invalid",
+  "query": {
+   "pick": "brand",
+   "category_id": null,
+   "brand_id": 7,
+   "limit": 0
+  },
+  "error": "query.rule:limit"
+ },
+ {
+  "id": "P8",
+  "verdict": "invalid",
+  "query": {
+   "pick": "brand",
+   "category_id": null,
+   "brand_id": 7,
+   "limit": 25
+  },
+  "error": "query.rule:limit"
+ },
+ {
+  "id": "P9",
+  "verdict": "invalid",
+  "query": {
+   "pick": "featured",
+   "category_id": null,
+   "limit": 8
+  },
+  "error": "query.missing_key:brand_id"
+ },
+ {
+  "id": "P10",
+  "verdict": "invalid",
+  "query": {
+   "pick": null,
+   "category_id": null,
+   "brand_id": null,
+   "limit": 8
+  },
+  "error": "query.null_not_allowed:pick"
+ },
+ {
+  "id": "P11",
+  "verdict": "invalid",
+  "query": {
+   "pick": "featured",
+   "category_id": null,
+   "brand_id": null,
+   "limit": 8,
+   "sort": "price"
+  },
+  "error": "query.unknown_key:sort"
+ },
+ {
+  "id": "P12",
+  "verdict": "invalid",
+  "query": {
+   "pick": "featured",
+   "category_id": null,
+   "brand_id": null,
+   "limit": "8"
+  },
+  "error": "query.type:limit"
+ },
+ {
+  "id": "P13",
+  "verdict": "valid",
+  "query": {
+   "pick": "featured",
+   "category_id": null,
+   "brand_id": null,
+   "limit": 8.0
+  }
+ },
+ {
+  "id": "P14",
+  "verdict": "invalid",
+  "query": {
+   "pick": "featured",
+   "category_id": null,
+   "brand_id": null,
+   "limit": 8.5
+  },
+  "error": "query.type:limit"
+ },
+ {
+  "id": "P15",
+  "verdict": "invalid",
+  "query": {
+   "pick": "category",
+   "category_id": -1,
+   "brand_id": null,
+   "limit": 8
+  },
+  "error": "query.rule:category_id"
+ },
+ {
+  "id": "P16",
+  "verdict": "invalid",
+  "query": {
+   "pick": "category",
+   "category_id": 9007199254740992,
+   "brand_id": null,
+   "limit": 8
+  },
+  "error": "query.rule:category_id"
+ },
+ {
+  "id": "P17",
+  "verdict": "invalid",
+  "query": {
+   "pick": "sale",
+   "category_id": null,
+   "brand_id": null,
+   "limit": 8
+  },
+  "error": "query.rule:pick"
+ },
+ {
+  "id": "P18",
+  "verdict": "invalid",
+  "query": [],
+  "error": "query.not_an_object"
+ },
+ {
+  "id": "P19",
+  "raw": "{\"pick\":\"featured\",\"category_id\":null,\"brand_id\":null,\"limit\":8,\"limit\":4}",
+  "verdict": "valid"
+ }
+]

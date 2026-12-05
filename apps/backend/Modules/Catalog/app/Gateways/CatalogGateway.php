@@ -3,6 +3,7 @@
 namespace Modules\Catalog\Gateways;
 
 use Illuminate\Support\Collection;
+use Modules\Catalog\Models\Brand;
 use Modules\Catalog\Models\Category;
 use Modules\Catalog\Models\Product;
 use Modules\Catalog\Models\ProductTranslation;
@@ -65,6 +66,11 @@ class CatalogGateway implements CatalogGatewayInterface
     public function categoryExists(int $categoryId): bool
     {
         return Category::query()->whereKey($categoryId)->exists();
+    }
+
+    public function brandExists(int $brandId): bool
+    {
+        return Brand::query()->whereKey($brandId)->exists();
     }
 
     /** @return Collection<int, VariantSummary> */

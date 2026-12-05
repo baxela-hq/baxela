@@ -53,7 +53,7 @@ class PageRequest extends FormRequest
             // Duplicate slugs are suffixed when the page is saved; reserved
             // words are rejected before the action runs.
             PSchema::RES_TRANSLATIONS.'.*.'.PTSchema::SLUG => ['required', 'string', new NotReservedSlug],
-            PSchema::RES_TRANSLATIONS.'.*.'.PTSchema::CONTENT => ['required', 'string'],
+            PSchema::RES_TRANSLATIONS.'.*.'.PTSchema::CONTENT => ['nullable', 'string'],
             PSchema::RES_TRANSLATIONS.'.*.'.PTSchema::DESCRIPTION => ['nullable', 'string', 'max:255'],
         ];
     }

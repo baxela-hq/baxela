@@ -606,7 +606,10 @@ class ContentTransfer implements ModuleTransferInterface
             PageSchema::RES_TRANSLATIONS.'.*.'.PageTranslationSchema::COL_LANGUAGE => ['required', 'string', 'distinct', 'size:2'],
             PageSchema::RES_TRANSLATIONS.'.*.'.PageTranslationSchema::TITLE => ['required', 'string', 'max:255'],
             PageSchema::RES_TRANSLATIONS.'.*.'.PageTranslationSchema::SLUG => ['required', 'string', 'max:255'],
-            PageSchema::RES_TRANSLATIONS.'.*.'.PageTranslationSchema::CONTENT => ['required', 'string'],
+            // Nullable since the layout migration (plan §7.2): a page
+            // whose content is null exports and imports. No layout key
+            // is carried here — that is Step A4 (§7.4, blocked on D11).
+            PageSchema::RES_TRANSLATIONS.'.*.'.PageTranslationSchema::CONTENT => ['nullable', 'string'],
             PageSchema::RES_TRANSLATIONS.'.*.'.PageTranslationSchema::DESCRIPTION => ['nullable', 'string', 'max:255'],
         ];
     }

@@ -1,0 +1,18 @@
+{
+  "type": "featured-posts",
+  "label": "Featured posts",
+  "category": "content",
+  "contractVersion": 1,
+  "schemas": [
+    {
+      "version": 1,
+      "fields": {
+        "heading": { "kind": "text", "role": "content", "required": false, "maxLength": 200 },
+        "columns": { "kind": "number", "role": "presentation", "required": false, "integer": true, "min": 1, "max": 4, "default": 3 }
+      }
+    }
+  ],
+  "bindings": {
+    "posts": ["content.posts"]
+  }
+}

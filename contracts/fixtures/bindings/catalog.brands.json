@@ -1,0 +1,37 @@
+[
+ {
+  "id": "B1",
+  "verdict": "valid",
+  "query": {
+   "featured": false,
+   "limit": 24
+  }
+ },
+ {
+  "id": "B2",
+  "verdict": "invalid",
+  "query": {
+   "featured": false,
+   "limit": 0
+  },
+  "error": "query.rule:limit"
+ },
+ {
+  "id": "B3",
+  "verdict": "invalid",
+  "query": {
+   "featured": true,
+   "limit": 5,
+   "parent_id": 1
+  },
+  "error": "query.unknown_key:parent_id"
+ },
+ {
+  "id": "B4",
+  "verdict": "invalid",
+  "query": {
+   "limit": 5
+  },
+  "error": "query.missing_key:featured"
+ }
+]

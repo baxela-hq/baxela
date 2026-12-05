@@ -1,0 +1,21 @@
+{
+  "provider": "catalog.categories",
+  "maxResults": 24,
+  "endpoint": "GET /api/v1/catalog/public/categories",
+  "query": {
+    "featured": { "type": "boolean", "required": true, "nullable": false },
+    "limit": { "type": "integer", "required": true, "nullable": false, "min": 1, "max": 24 }
+  },
+  "requestMapping": {
+    "per_page": "limit",
+    "featured": { "when": { "featured": true }, "value": true }
+  },
+  "output": {
+    "id": { "type": "integer" },
+    "parent_id": { "type": "integer_or_null" },
+    "position": { "type": "integer_or_null" },
+    "image_url": { "type": "string_or_null" },
+    "title": { "type": "string_or_null" },
+    "slug": { "type": "string_or_null" }
+  }
+}

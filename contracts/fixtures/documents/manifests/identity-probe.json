@@ -1,0 +1,29 @@
+{
+  "type": "identity-probe",
+  "label": "Identity probe (test only)",
+  "category": "test",
+  "contractVersion": 1,
+  "schemas": [
+    {
+      "version": 1,
+      "fields": {
+        "tags": { "kind": "array", "role": "content", "required": false, "items": { "kind": "text" } },
+        "matrix": { "kind": "array", "role": "content", "required": false, "items": { "kind": "array", "items": { "kind": "text" } } },
+        "items": { "kind": "array", "role": "content", "required": false, "items": { "kind": "object", "fields": {
+          "label": { "kind": "text", "required": false },
+          "image": { "kind": "image", "required": false }
+        } } },
+        "box": { "kind": "object", "role": "content", "required": false, "fields": {
+          "title": { "kind": "text", "required": false },
+          "inner": { "kind": "object", "required": false, "fields": {
+            "note": { "kind": "text", "required": false }
+          } }
+        } },
+        "body": { "kind": "textarea", "role": "content", "required": false },
+        "count": { "kind": "number", "role": "content", "required": false, "integer": true },
+        "ratio": { "kind": "number", "role": "content", "required": false }
+      }
+    }
+  ],
+  "bindings": {}
+}
