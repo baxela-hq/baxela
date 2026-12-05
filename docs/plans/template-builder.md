@@ -1,11 +1,12 @@
-# Template Builder — Implementation Plan (rev 8 — targeted corrections, not yet approved)
+# Template Builder — Implementation Plan (rev 9 — targeted corrections, not yet approved)
 
 **Created:** 2026-12-05 · **Owner:** solo maintainer · **Status:** **not approved.** Rev 1 was
 reviewed at 6.4/10 (F1–F23), rev 2 at 7.6/10 (F24–F36), rev 3 at 8.2/10 (F37–F47), rev 4 with
-findings F48–F57, rev 5 with F59–F63, rev 6 with F64–F68 and rev 7 with F69–F73. Rev 8 answers
-F69–F73 and supersedes rev 7 in full. The architecture of rev 7 and the owner's settled decisions
-are unchanged (§13). Nothing is implemented and nothing is committed. This revision changed no
-repository file.
+findings F48–F57, rev 5 with F59–F63, rev 6 with F64–F68, rev 7 with F69–F73, and rev 8 at
+8.9/10 with F74–F80. Rev 9 answers F74–F80 and supersedes rev 8 in full. It changes no decision.
+The architecture and the owner's settled decisions are those of rev 8 (§13). Nothing in the plan
+is implemented. This file, kept in the repository on the branch `docs/template-builder-plan`, is
+the only thing committed for the plan.
 
 **This file is the whole plan.** There is no separate short version. Every contract the plan
 relies on is written out below, in the sections listed in §0.
@@ -32,39 +33,44 @@ gates in the owner's blocks-marketplace plan. This slice is Phase 0 (block contr
 
 ---
 
-## 0. How rev 8 answers review v7
+## 0. How rev 9 answers review v8
 
-Class: **F** is a defect of rev 7 that is fixed, **D** a missing implementation detail added,
-**C** a clarification. The architecture of rev 7 and every settled owner decision are unchanged
-(§13).
+Review v8 scored rev 8 at 8.9/10 and asked for targeted corrections only. Class: **F** is a
+defect of rev 8 that is fixed, **D** a missing implementation detail added, **C** a correction
+of a claim. No architecture is redesigned. Every settled owner decision and the D11 gate are
+unchanged (§13).
 
 | ID | Finding | Class | Resolution | Section |
 |---|---|---|---|---|
-| F69 | Runtime and request lifecycle | C, D | The runtime was checked again against the repository's own runtime documents. It is PHP-FPM behind nginx, and the Octane and RoadRunner runtime was removed by two revert commits. Rev 7 cited only the two images. §1.7 now cites the backend guide, the README, the commits and the plan that records the revert. The binding budget no longer lives in a process-wide registry. It is stored on the request object it was created for, so a request that ends by a fatal error or an abort cannot leave a budget where a later request would find one. The endpoint also clears it at its own end, in a `finally` block. The worker lifecycle is tested the way a persistent worker imposes it: one process, one application, one connection, many requests, with a fatal error and an `exit()` in child processes. | §1.7, §3.4, §12 |
-| F70 | JSON object/array persistence | F | Rev 7 cast `builder_blocks.props` to `array`. That cast decodes every JSON object into a PHP array, so an empty object came back as an empty array. The cast is removed. A block's `props` is stored, read and returned as JSON text, and the backend works on the decoded text with objects kept as objects. The rule, its three entry points and the tests are written out for both engines, for the HTTP API and for the transfer file. | §4.1, §4.5, §7.4, §12 |
-| F71 | beforeExecuting re-entrancy | D | The callback issues `SET LOCAL` through the connection, which runs the callbacks a second time. A flag on the budget makes that second run return at once. A test counts exactly one `SET LOCAL` before each provider statement. The installation round trip is now part of the stated guarantee, with a measured cost and a reserve. | §1.64, §3.4, §12 |
-| F72 | Legacy media locking | F | Rev 7 called staging and legacy media locked. They were not. The existing lock helper runs the caller's work for them without any lock (§1.11). Every active reference now has a real lock. Media with a generation are locked on the generation row, as before. Staging and legacy media are locked on the media row itself, through one new method. The matrix names the lock of each reference, and nine tests cover a concurrent deletion or publication of such media. | §1.60, §1.61, §3.6, §5.1, §12 |
-| F73 | Builder API origin | D | The builder calls the backend's own origin, cross-origin, as the admin panel and the storefront's browser code do. No Baxela environment has a same-origin API proxy (§1.56). The contract names the one variable, its format, how it is resolved in development and in production, the headers, the timeouts, the CSP, the two compose files and the two images, with tests. | §1.56–§1.59, §8.6, §10.3, §12 |
+| F74 | Request envelopes against the JSON contract | F | Rev 8 said two things that cannot both hold: the endpoints take an envelope such as `{ "revision", "layout" }`, and `fromJson()` is given the raw body. The decoding is now written out in six steps. One decoder in Core decodes the envelope with objects kept, takes the `layout` member alone, encodes that member as text and hands the text to `fromJson()`. The other members are validated from the same decoded envelope. The framework's request helpers are never used on these endpoints. | §1.65, §3.5, §4.5, §6.1, §8.1, §8.2, §12 |
+| F75 | Deadline algorithm against its own test | F | The limit was computed before the installation round trip, so a slow installation let a statement run past the deadline. Rev 9 installs two statements before each provider statement. The first is a 25 ms guard. The limit is computed after it, and the second statement, which installs the limit, runs under the guard: PostgreSQL cancels it at 25 ms. The implementation, the tests and the wording now state one guarantee, with its one remainder named. | §3.4, §12 |
+| F76 | Builder CSP and media origins | D | Media URLs come from the storage disk and can be on an S3 or CDN origin. The builder gets a build-time allow-list of media origins, `BUILDER_MEDIA_ORIGINS`. Each entry is validated and added to `img-src`. A backend command prints the origins the backend will actually use. The editor reports a blocked origin at once. Tested with a media origin that is neither the API nor the storefront origin. | §1.66, §1.67, §8.6, §10.3, §12 |
+| F77 | Admin to Builder URL in the build | D | `VITE_BUILDER_URL` was in the plan but not in the admin Dockerfile or in the develop service. It is now listed for the production Dockerfile, as `ARG` and `ENV` before the build, for both compose files, for both env example files and for the admin documentation. Without the variable the link is not rendered. A test builds the admin image and looks for the origin in the bundle. | §1.68, §7.1, §10.3, §12 |
+| F78 | Null and absent layout on import | D | Three cases are defined. A JSON string replaces or creates the destination layout. An explicit `null` deletes it. An absent key, which only an older export has, leaves it untouched. The dry run reports the same three outcomes. | §5.2, §7.4, §13, §12 |
+| F79 | What tests W4 and W5 prove | C | They run a child process of the test runner. That shows what a dead request leaves in the database, not how PHP-FPM behaves. The claims are corrected. PHP request state is reset at the end of each request. The PHP-FPM worker normally stays alive and is reused. The request's connection is closed with the request. A new series sends the failing requests and then normal ones through one real php-fpm worker. | §1.69, §3.4, §12 |
+| F80 | Currency exactness range | C | The claim "exact below 2^53" was too wide. Formatting stops being exact above 2^52 minor units. The first wrong values were measured. The block money function now refuses amounts from 2^51 upward and currencies with more than eight decimal places, and returns `null` with a reported reason. | §1.70, §3.7, §12 |
 
 **D11 is unchanged (F54, F61, F65, F68).** It is open and not approved. Step A4 stays blocked.
-§13 now carries the approval summary the owner would read. A yes to D11 authorises the whole of
-§7.4, including the signature that every one of the thirteen standard Transfer exports gains.
-The raw-id behaviour of other modules is not changed by this plan, and §13 says so.
+The approval summary in §13 reads as in rev 8, with one sentence added, because F78 lets an
+import delete a layout in one case. A yes to D11 authorises the whole of §7.4, including the
+signature that every one of the thirteen standard Transfer exports gains. The raw-id behaviour
+of other modules is not changed by this plan, and §13 says so.
 
-**Where each contract added or corrected in rev 8 is written out.**
+**Where each contract added or corrected in rev 9 is written out.**
 
 | Item | Section |
 |---|---|
-| Runtime sources, and the two process kinds that outlive a request | §1.7 |
-| Where the binding budget lives, how it is cleared, and what a fatal or aborted request can leave behind | §3.4 |
-| The callback with its re-entrancy guard, the reserve and the exact deadline guarantee | §3.4 |
-| Media states with the lock each one gets, and the two new contract methods | §3.6, §6.1 |
-| JSON identity of `props`: storage, decoding, encoding, entry points and corrupt text | §4.5 |
-| Layouts in a transfer file as JSON text | §7.4 |
-| Builder API base URL, client, environments, compose files and images | §8.6, §10.3 |
-| Tests, by identifier: E1–E13, N1–N6, W1–W9, L1–L21, X1–X14, J1–J16, Q1–Q15, V23–V28, T11–T13 | §12 |
+| The six decoding steps and the request decoder | §4.5 |
+| The two statements installed before each provider statement, the guard, and the guarantee | §3.4 |
+| What tests W4 and W5 show, the three things that are easy to confuse, and the php-fpm series | §3.4, §12 |
+| The media-origin allow-list, the command that prints the origins, and the report of a blocked origin | §8.6 |
+| `VITE_BUILDER_URL` in the admin image, the compose files and the env examples | §10.3 |
+| The three import cases and the lock sequence of a deletion | §5.2, §7.4 |
+| The money bound, its reason and its measurement | §1.70, §3.7 |
+| Tests, by identifier: E1–E14, N1–N6, W1–W9, H1–H6, L1–L21, X1–X14, J1–J21, Q1–Q22, Y1–Y17, V1–V29, T1–T19, M1–M18 | §12 |
 
-**Where the contracts written out since rev 5 are.** They are unchanged by this revision.
+**Where the contracts written out since rev 5 are.** They are unchanged by this revision, apart
+from the rows named above.
 
 | Item | Section |
 |---|---|
@@ -75,18 +81,30 @@ The raw-id behaviour of other modules is not changed by this plan, and §13 says
 | Sanitizer configuration: the tag list, the attributes, the URI rule and the editor options that match it | §3.7 |
 | Validation contract: document rules, field rules for each of the twelve kinds, rich-text rules, link rules, error codes | §3.5 |
 | Money contract and its constructor | §3.7 |
-| Media-lock matrix, concurrent deletion, lock order and transaction boundaries | §3.6, §5.1 |
+| Media states, the lock of each, the media-lock matrix, concurrent deletion, lock order and transaction boundaries | §3.6, §5.1 |
+| JSON identity of `props` | §4.5 |
 | Export-signature trust model and its place in the shared export format | §7.4 |
-| Parity fixtures: 34 query cases, 11 output cases, 28 document cases, 14 money cases, 24 rich-text cases | §3.4, §3.5, §3.7 |
+| Builder API base URL, client and environments | §8.6 |
+| Parity fixtures: 34 query cases, 11 output cases, 29 document cases, 18 money cases, 24 rich-text cases | §3.4, §3.5, §3.7 |
 | Tests, by identifier | §12 |
+
+**F69–F73 were answered in rev 8 and are kept:**
+
+| ID | Finding | Answer | Section |
+|---|---|---|---|
+| F69 | Runtime and request lifecycle | PHP-FPM behind nginx. The binding budget lives on the request object. Rev 9 corrects what tests W4 and W5 prove (F79). | §1.7, §3.4 |
+| F70 | JSON object/array persistence | No cast. `props` is stored and read as JSON text. Rev 9 adds the request envelope (F74). | §4.5, §7.4 |
+| F71 | beforeExecuting re-entrancy | A guard flag stops the second run of the callback. Rev 9 corrects the limit computation (F75). | §3.4 |
+| F72 | Legacy media locking | Staging and legacy media are locked on the media row. | §3.6 |
+| F73 | Builder API origin | One absolute base URL, called cross-origin. Rev 9 adds the media origins of the CSP (F76). | §8.6 |
 
 **F64–F68 were answered in rev 7 and are kept:**
 
 | ID | Finding | Answer | Section |
 |---|---|---|---|
-| F64 | Export-signature trust establishment | A raw number is admitted only for a file of the importing installation itself, so the only signer an importer trusts is itself. The key is derived from the importer's own application key and identity, and from nothing in the file. | §7.4 |
+| F64 | Export-signature trust establishment | A raw number is admitted only for a file of the importing installation itself. The key is derived from the importer's own application key and identity. | §7.4 |
 | F65 | Shared Transfer scope and compatibility | Every module exported through the standard runner gains one optional key. The thirteen modules are listed, their importers do not change, and verification runs before the first write. | §1.50–§1.55, §7.4 |
-| F66 | Persistent connection timeout isolation | The premise did not match the repository: PHP-FPM, no persistent connection. The limit is installed with `SET LOCAL`, which ends with the transaction. Rev 8 adds where the budget lives (F69). | §1.7, §3.4 |
+| F66 | Persistent connection timeout isolation | The limit is installed with `SET LOCAL`, which ends with the transaction. | §1.7, §3.4 |
 | F67 | Atomic currency fallback | The three money values a block receives come from one constructor. | §3.7, §9.2 |
 | F68 | D11 gate across all implementation paths | Every transfer-related item is in Step A4. The gate test G1 fails the suite if one appears earlier. | §11, §12 |
 
@@ -94,10 +112,10 @@ The raw-id behaviour of other modules is not changed by this plan, and §13 says
 
 | ID | Finding | Answer | Section |
 |---|---|---|---|
-| F59 | Trusted media provenance | The identity keys of an export are unsigned today. Rev 6 added a signature over the whole file; rev 7 stated whom the signature can be trusted by (F64). | §7.4 |
+| F59 | Trusted media provenance | A signature over the whole export file. | §7.4 |
 | F60 | Enforceable aggregate deadline | The time still left is applied to every SQL statement of a provider. | §3.4 |
 | F61 | D11 approval gate | §7.4 is a proposal. Step A4 is blocked until the owner approves D11. | §7.4, §11, §13 |
-| F62 | Complete media-lock matrix | One matrix for every reference kind and state. Rev 8 corrects the lock column (F72). | §3.6 |
+| F62 | Complete media-lock matrix | One matrix for every reference kind and state. | §3.6 |
 | F63 | Currency failure and precision | Rate source, parsing, conversion and rounding order defined. | §3.7 |
 
 **F48–F57 were answered in rev 5 and are kept:**
@@ -138,6 +156,8 @@ The raw-id behaviour of other modules is not changed by this plan, and §13 says
   the outbox row in opposite orders. A deadlock there is detected by PostgreSQL and ends one of
   the two. This is existing behaviour, and no layout operation takes an outbox row, so it is
   outside this plan.
+- The binding endpoint's own body, `{ "sources", "locale" }`, is not decoded by the new request
+  decoder. Its query values are scalars, so nothing in it needs objects kept apart.
 
 F37–F47 were answered in rev 4, F24–F36 in rev 3 and F1–F23 in rev 2. All are kept.
 
@@ -431,6 +451,49 @@ revision are marked with that revision.
     round trips between the backend container and the develop PostgreSQL 18.7: median 0.38 ms,
     99th percentile 2.8 ms, maximum 2.9 ms. A `SELECT 1` round trip in the same run measured the
     same. After the rollback, `SHOW statement_timeout` returned `0`, the session default.
+65. **The framework's request helpers decode into associative arrays (rev 9).** `Request::json()`
+    builds its input bag from `json_decode(…, true)`
+    (`vendor/laravel/framework/src/Illuminate/Http/Request.php:466–471`), and `getInputSource()`
+    returns that bag for every JSON request (`:487–492`). So `$request->json()`,
+    `$request->input()` and `$request->all()` all lose the difference between `{}` and `[]`.
+66. **Media URLs come from the storage disk (rev 9).** `config/filesystems.php` selects the
+    default disk with `FILESYSTEM_DISK` (`:16`) and defines four disks. `public` builds its URL
+    from `APP_URL` plus `/storage` (`:41–44`). `s3` uses `AWS_URL` and `AWS_ENDPOINT`
+    (`:64–75`). `MediaDiskEnum` has `LOCAL`, `PUBLIC` and `S3`. Every media URL is built with
+    `Storage::disk($disk)->url(…)` (`Modules/Media/app/Gateways/MediaGateway.php:69,228,270–279`),
+    so it can be on an origin that is neither the API's nor the storefront's.
+67. **How the storefront and the admin panel treat image origins today (rev 9).** The
+    storefront's CSP allows `img-src 'self' data: https: <API origin>` in production and adds
+    `http:` in development, under the comment "Backend-served product/category images may live
+    on any https host" (`apps/storefront/next.config.ts:50–54`). The admin panel sends no CSP.
+    It resolves stored keys against the API origin
+    (`apps/admin/src/shared/lib/media-url.ts:43–51`).
+68. **The admin panel's build arguments (rev 9).** The production Dockerfile declares and exports
+    seven `VITE_*` arguments before `pnpm build`
+    (`infrastructure/docker/production/admin/Dockerfile:20–36`). The develop compose passes them
+    as environment (`docker-compose.yml:152–164`). They are documented in
+    `apps/admin/README.md:62–65`, `apps/admin/.env.example:1–2`, `.env.example:51,53` and
+    `.env.production.example:100–101`, and typed in `apps/admin/src/vite-env.d.ts:3–10`. None of
+    them is a builder URL. A compose build argument that the Dockerfile does not declare never
+    reaches the build.
+69. **The php-fpm process manager (rev 9).** Production keeps "the stock process manager …
+    (dynamic, 5 children)" (`infrastructure/docker/production/backend/php-fpm-pool.conf:9–11`).
+    The develop image uses the base image's default pool. No pool has a status page. PHP's
+    `max_execution_time` (30 s) owns the request limit in production
+    (`infrastructure/docker/production/README.md:96–98`).
+70. **Where number formatting stops being exact (rev 9).** The storefront's
+    `currencyNumberOptions()` sets both fraction limits to the currency's decimal places
+    (`apps/storefront/lib/currency.ts:49–61`), and `convertAmount()` returns a JavaScript number
+    (`:68–103`). Formatting `minor / 10^d` with `d` fraction digits was measured on Node 22.22.2
+    with ICU 78.2: one million uniform random values per precision between 2^48 and 2^56, and
+    every value in windows of 800,001 around the boundaries. Every value below 2^52 minor units
+    was exact. The first inexact values were at 2^52.29 for four decimal places, 2^52.32 for one,
+    2^52.58 for eight, 2^52.64 for two, 2^52.97 for three and 2^53.00 for zero. Every value within
+    1,000,000 of 2^51 was exact at one, two, three, four and eight decimal places.
+    `currencies.decimal_places` is an `unsignedTinyInteger`
+    (`Modules/Core/database/migrations/2026_05_27_141758_create_currencies_table.php:21`), so the
+    column allows 0 to 255. `Money::convert()` hands a product that does not fit in 64 bits to
+    bcmath (`Modules/Core/app/Support/Money.php:95–150`).
 
 ---
 
@@ -932,7 +995,7 @@ signals passed to `fetch`, which `apiFetch` forwards whenever a signal is given
 cancelled, not merely ignored. Twelve distinct sources make at most two waves. Worst-case added
 latency is 3 s. Resolution is wrapped in React `cache()`.
 
-#### Editor endpoint budget (F44, F50, F60, F66, F69, F71)
+#### Editor endpoint budget (F44, F50, F60, F66, F69, F71, F75, F79)
 
 `POST /api/v1/builder/admin/bindings/resolve` is a separate entry point, so it has its own
 limits, enforced before any provider runs:
@@ -982,9 +1045,9 @@ resolver:
       result = validate(items):  ready, empty or invalid
 ```
 
-**The time still left reaches every statement (F60).** `BindingBudgets::installOnce()` registers
-one callback per connection object, and the framework runs it before each statement on that
-connection (§1.40). This is all the callback does:
+**The time still left reaches every statement (F60, F75).** `BindingBudgets::installOnce()`
+registers one callback per connection object, and the framework runs it before each statement on
+that connection (§1.40). This is all the callback does:
 
 ```
 budget = BindingBudgets::activeFor($connection)       // one lookup, on the request
@@ -995,75 +1058,90 @@ if $connection->transactionLevel() === 0:
                                                     // provider's transaction
 
 left = budget.deadline − now()
-if left <= 0:   throw BindingProviderTimeout     // nothing is sent
-limit = ceil(left) − INSTALL_RESERVE_MS          // INSTALL_RESERVE_MS is 25
-if limit < 1:   throw BindingProviderTimeout     // too little left to start a statement
+if left <= 0:        throw BindingProviderTimeout     // nothing is sent
+if left − 25 < 1:    throw BindingProviderTimeout     // too little left for any statement
 
 budget.installing = true
 try:
-    on PostgreSQL: SET LOCAL statement_timeout = limit   // an integer literal. It ends with
-                                                        // the transaction
+    if PostgreSQL:
+        SET LOCAL statement_timeout = 25                  // 1. the guard (F75)
+        left = budget.deadline − now()                    // 2. measured after the guard
+        if left − 25 < 1:  throw BindingProviderTimeout   //    the statement is never sent
+        SET LOCAL statement_timeout = ceil(left) − 25     // 3. the limit. It runs under the
+                                                         //    guard, so it is cancelled at 25 ms
 finally:
     budget.installing = false
 
-if now() >= budget.deadline:  throw BindingProviderTimeout   // the installation used up the rest
+if now() >= budget.deadline:  throw BindingProviderTimeout
 ```
 
-Each statement may therefore run only as long as the provider's own limit and the request
-deadline still allow. A provider that makes ten statements does not get ten timeouts.
+Each provider statement may therefore run only as long as the provider's own limit and the
+request deadline still allow at the moment its limit is installed. A provider that makes ten
+statements does not get ten timeouts.
 
 | Question | Answer |
 |---|---|
 | One slow statement | Cancelled when it has used up what was left. |
-| Several statements in a row | Each is limited to what is left before it starts. The statement that crosses the limit is cancelled. Their total cannot exceed the budget. |
+| Several statements in a row | Each is limited to what is left when its limit is installed. The statement that crosses the limit is cancelled. Their total cannot exceed the budget. |
 | A provider that waits between statements | The next statement is never sent: the callback throws first. |
 | A statement that waits for a lock | Covered. The limit counts from the moment the statement reaches the server (§1.42). |
 | Cancellation | PostgreSQL cancels the statement with SQLSTATE `57014`. The framework transaction rolls back and rethrows, and makes one attempt only (§1.41). The connection stays open. The source is `provider_timeout`. |
 | Work after the provider's last statement | Converting at most 24 rows. Checked by the clock: a late result is discarded. |
-| Cost | One extra `SET LOCAL` round trip per provider statement. Measured on the develop stack: median 0.38 ms, at most 2.9 ms (§1.64). It happens only inside this endpoint's provider transactions. |
+| Cost | Two extra `SET LOCAL` round trips per provider statement. Measured on the develop stack: median 0.38 ms each, at most 2.9 ms each (§1.64). They happen only inside this endpoint's provider transactions. |
 | Not interrupted | Pure PHP that never touches the database. None of the four providers does that. The rules below keep it so. |
 | SQLite | Has no statement timeout. There the limit is soft: the callback stops the next statement and a late result is discarded, but one long statement runs to its end. |
 
 **How `SET LOCAL` is issued without recursion (F71).**
 
-- The callback sends `SET LOCAL` through `$connection->statement()`. That call goes through the
-  framework's `run()` a second time, which invokes the callbacks again (§1.40).
-- The second run finds the same budget with `installing` set and returns at its second line. It
+- The callback sends each `SET LOCAL` through `$connection->statement()`. Each call goes through
+  the framework's `run()` a second time, which invokes the callbacks again (§1.40).
+- Each second run finds the same budget with `installing` set and returns at its second line. It
   issues nothing.
-- The flag belongs to the budget of one provider call, not to the process. It is reset in a
-  `finally` block, so a `SET LOCAL` that fails cannot leave it set for a later statement.
-- The value is an integer the callback computes from the clock. It is written as an integer
-  literal, so there is no binding and no input to inject.
+- The flag belongs to the budget of one provider call, not to the process. It is set before the
+  first `SET LOCAL` and reset after the second, in a `finally` block, so a `SET LOCAL` that
+  fails cannot leave it set for a later statement.
+- The values are integers the callback computes from the clock. They are written as integer
+  literals, so there is no binding and no input to inject.
 - The transfer import's own callback (`TransferGuardRegistry`, §1.54) sees the `SET LOCAL`
-  statement too. It is inert, because no import is active (last row of the rules below).
-- Result: exactly one `SET LOCAL` before each provider statement, and none before the `SET LOCAL`
-  itself. Test E4 counts them and E11 counts the runs of the callback.
+  statements too. It is inert, because no import is active (last rule below).
+- Result: exactly two `SET LOCAL` before each provider statement, in a fixed order, and none
+  before a `SET LOCAL` itself. Test E4 counts the statements and E11 counts the runs of the
+  callback.
 
-**Installation cost and the exact guarantee (F71).** Installing the limit is a round trip that
-the limit itself does not cover. It is accounted for in three ways.
+**Installation cost and the exact guarantee (F71, F75).** Every provider statement is preceded
+by two statements of the callback's own, and each is a round trip that no limit covers on its
+own. Rev 8 computed the limit before the one round trip it made. With 300 ms left and a round
+trip of 200 ms, it installed a limit of 275 ms when 100 ms remained, and the statement could run
+175 ms past the deadline. Its 25 ms reserve was a hope, not a bound. Rev 9 orders the two round
+trips so that no such case is left.
 
-1. **It is paid out of the budget.** The clock is not stopped while the `SET LOCAL` travels. The
-   next statement's `left` is computed after it, so a slow installation leaves less for the
-   statement that follows.
-2. **A reserve keeps one statement inside the deadline.** The installed limit is the time left
-   minus 25 ms. A statement starts only after its installation, so it ends by
-   `deadline + max(0, d − 25 ms) + 1 ms`, where `d` is the time its own installation took. On the
-   develop stack `d` is at most 2.9 ms (§1.64), well inside the reserve. There a statement ends by
-   the deadline.
-3. **An installation that uses up the rest sends nothing.** If the clock has passed the deadline
-   when the `SET LOCAL` returns, the callback throws and the provider's statement is not sent.
+| Statement of the callback | What it does | What bounds it |
+|---|---|---|
+| 1. `SET LOCAL statement_timeout = 25` | Puts a 25 ms limit on the session, for the next statement. | Nothing above it, for the first statement of a provider. For a later statement, the limit left by the previous provider statement. |
+| 2. `SET LOCAL statement_timeout = N` | Installs the limit of the provider statement. | The 25 ms limit from statement 1. PostgreSQL cancels it if it takes longer. |
 
-The overrun does not add up over statements, because every statement is given what is left at
-its own start. A provider with twenty statements spends about 8 ms of its 1,500 ms on
-installations at the measured median.
+**The guarantee.** No provider statement starts after its provider's deadline. A provider
+statement ends by that deadline plus 1 ms, unless more than 25 ms pass in the web request between
+its last clock reading and its arrival at the database.
 
-What this does **not** cover is a database that does not answer the `SET LOCAL` itself. No limit
-set inside the session can cut that. The request is then ended by the web layer, and the plan
-does not claim the 2,500 ms deadline for that case.
+**Why it holds.** The limit `N` is computed after round trip 1, so the time round trip 1 took is
+already taken off. Round trip 2 runs under the 25 ms limit, so it is either quick or cancelled.
+What remains outside is the time PHP spends between the clock reading and sending the statement,
+after both round trips. In practice that is a few function calls.
+
+**What is not bounded.** The time a request waits for round trip 1 to be answered. It is paid
+from the budget: once it has used the budget up, the statement is not sent. It can delay a
+response. It cannot extend a statement. A database that stops answering altogether is outside
+the guarantee. The web layer ends the request, and the plan does not claim 2,500 ms for that
+case.
+
+**Cost.** Two round trips per provider statement instead of one. On the develop stack that is
+about 0.8 ms per statement at the median and at most 5.8 ms (§1.64). A provider with twenty
+statements spends about 15 ms of its 1,500 ms on them.
 
 **Where the budget lives (F69).** Rev 7 kept the budget in a registry keyed by connection, and
 cleared it in `finally`. A request in which `finally` does not run would have left it there.
-Rev 8 moves it.
+Since rev 8 it lives on the request.
 
 | Item | Rule |
 |---|---|
@@ -1078,13 +1156,21 @@ Rev 8 moves it.
 | How the limit is reset | By PostgreSQL. `SET LOCAL` lasts until the end of its transaction, on commit and on rollback alike. The plan issues no reset of its own, so there is no reset that could be forgotten. |
 | The application server | PHP-FPM, so a connection lives for one request (§1.7). Nothing in the design depends on that. Under a persistent worker the connection and its registered callback would outlive the request, and every rule in this table still holds. |
 
-**Why a fatal or aborted request cannot leave a budget behind.** A budget exists in exactly one
-place, the attribute bag of the request that created it. A later request has a request object of
-its own, without that attribute. Under PHP-FPM the request and its attributes are destroyed when
-the request ends, however it ended (§1.7). Under a persistent worker the runtime binds a new
-request object for every request and releases the old one. In both cases the next request finds
-nothing. The two `finally` blocks are the first line of cleanup. The storage on the request is
-what holds when they do not run.
+**Why a fatal or aborted request cannot leave a budget behind (F69, F79).** Three things are
+easy to confuse here.
+
+1. **PHP request state is reset when the request ends.** That holds on every server, and it does
+   not depend on the process ending. A budget lives in the attribute bag of one request object,
+   which is request memory. The next request starts with none of it.
+2. **The process may well stay alive.** A PHP-FPM worker normally finishes the request, after a
+   fatal error or an `exit()` alike, and then handles the next one. The plan does not depend on
+   a worker being replaced. It depends on the first point.
+3. **The request's database connection is closed with the request**, because the connection is
+   not persistent (§1.44). That is what ends a transaction left open, and its `SET LOCAL`.
+
+So a budget exists in exactly one place, and the next request cannot reach it, whatever became
+of the process. The two `finally` blocks are the first line of cleanup. The storage on the
+request is what holds when they do not run.
 
 **Every exit path (F66, F69).**
 
@@ -1097,15 +1183,15 @@ what holds when they do not run.
 | The deadline passes between two sources | No transaction is open. | None is active. | The same. |
 | The resolver throws after a provider | A transaction still open is rolled back by the framework. | Removed by the controller's `sweep()`. | The same. |
 | The client disconnects | PHP notices a disconnected client when the script writes its output. That is after the controller has returned. | Removed by `sweep()`, which has already run. | The same. |
-| A fatal error inside the provider | `finally` does not run. The open transaction is rolled back when the connection closes. | `finally` does not run. The budget was on the request object, which is discarded with the request. Nothing process-wide holds it. | Under PHP-FPM a new connection. Test W4. |
-| `exit()` inside the provider | The same. | The same. | The same. Test W5. |
+| A fatal error inside the provider | `finally` does not run. The open transaction is rolled back when the connection closes. | `finally` does not run. The budget was on the request object, which is released when the request ends. Nothing process-wide holds it. | Under PHP-FPM a new connection. The worker can be reused. Tests W4 and H3. |
+| `exit()` inside the provider | The same. | The same. | The same. Tests W5 and H4. |
 
-A PHP fatal error ends the process it happens in. Under Octane with Swoole or RoadRunner a request
-runs in a worker process, so a fatal error or an `exit()` replaces the worker, and nothing in the
-process survives either. The one thing a request that dies inside a transaction can leave on a
-connection that outlives it is the open transaction itself. That is not specific to this
-endpoint. A worker that keeps connections has to end every request with a rollback or a
-reconnect anyway. The backend does not run such a worker (§1.7).
+**What the tests of this show, and what they do not (F79).** Tests W1 to W3 send several requests
+through one process. They are defensive. They show the cleanup when `finally` runs. Tests W4 and
+W5 run a child process of the test runner, which dies as a command-line process does. They show
+what a dead request leaves in the database, which is nothing. They are not a test of PHP-FPM.
+Tests H1 to H6 are. They send a request that dies and then normal requests through one real
+php-fpm worker, and check that the same worker handled all of them.
 
 **Rules that make it hold:**
 
@@ -1117,15 +1203,16 @@ reconnect anyway. The backend does not run such a worker (§1.7).
 - The import's own hook is never active at the same time. Imports run on the data endpoints and
   never call the binding resolver.
 
-**What the deadline is, stated exactly (F60, F71):**
+**What the deadline is, stated exactly (F60, F71, F75):**
 
-- It is hard for database work. The time spent in the statements of a provider never exceeds that
-  provider's budget by more than one installation beyond the reserve, and no provider starts
-  after the deadline.
-- It is not a limit on pure PHP execution, and not a limit on a database that stops answering.
-- The endpoint's total response time is the deadline plus two things outside it: authentication
-  before the clock starts, and converting the last rows and writing the response after the last
-  statement. The plan claims "about 2.5 seconds", not exactly 2.5.
+- No provider statement starts after its provider's deadline.
+- No provider statement runs past that deadline by more than 1 ms, unless more than 25 ms pass
+  in the web request between its last clock reading and its arrival at the database.
+- It is not a bound on how long a request can wait for a `SET LOCAL` to be answered, not a limit
+  on pure PHP execution, and not a limit on a database that stops answering.
+- When the database answers, the endpoint's total response time is the deadline plus two things
+  outside it: authentication before the clock starts, and converting the last rows and writing
+  the response after the last statement. The plan claims "about 2.5 seconds", not exactly 2.5.
 
 **Why not the other two mechanisms:**
 
@@ -1138,7 +1225,7 @@ reconnect anyway. The backend does not run such a worker (§1.7).
 - Response: `{ results: [{ source, status, items, reason }] }`, with the same four statuses as the
   storefront.
 - Rate limit: 60 requests per minute per user. Permission: `builder.admin.bindings.resolve`.
-- The tests of this section are E1 to E13, N1 to N6 and W1 to W9 in §12.
+- The tests of this section are E1 to E14, N1 to N6, W1 to W9 and H1 to H6 in §12.
 
 #### Failure isolation
 
@@ -1200,8 +1287,8 @@ with one error per finding.
 | Rule | Error code |
 |---|---|
 | `version` is 1 | `layout.version` |
-| The request body is JSON | `layout.malformed_json` |
-| `layout` is present and is an object | `layout.blocks` |
+| The request body is JSON and its top level is an object | `request.malformed_json` |
+| `layout` is present and is an object | `layout.type` |
 | `blocks` is an array of at most 300 objects, and the document has no other key | `layout.blocks` |
 | The document is at most 1 MiB of JSON | `layout.too_large` |
 | A block has exactly `id`, `type`, `schemaVersion` and `props` | `layout.block_shape` |
@@ -1234,7 +1321,7 @@ JSON type.
 | `text` | string | 1 to `maxLength` code points, 500 by default. No line break and no control character. Leading and trailing whitespace is kept as typed. |
 | `textarea` | string | Up to `maxLength` code points, 5,000 by default. Tab and line break are the only control characters allowed. |
 | `richtext` | string | HTML inside the rich-text contract (table below), up to 50,000 code points. |
-| `number` | number | Finite. Within `min` and `max` when the manifest gives them. Integral when the manifest says `integer`. |
+| `number` | number | Finite, and at most 2^53 − 1 in absolute value. Within `min` and `max` when the manifest gives them. Integral when the manifest says `integer`. |
 | `boolean` | boolean | |
 | `select` | string | One of the manifest's `options`. |
 | `radio` | string | One of the manifest's `options`. |
@@ -1326,10 +1413,12 @@ dangling reference saveable.
 | V26 | `identity-probe` with `matrix: [[], ["a"]]` | valid |
 | V27 | `identity-probe` with `tags: {}` | invalid, `props.type:tags` |
 | V28 | `identity-probe` with `box: []` | invalid, `props.type:box` |
+| V29 | `identity-probe` with `ratio: 9007199254740992` | invalid, `props.rule:ratio` |
 
-V23 to V28 use the test-only manifest described in §12 (F70). V27 and V28 are the two
+V23 to V29 use the test-only manifest described in §12 (F70). V27 and V28 are the two
 verdicts that associative decoding gets wrong, because it sees one value where JSON has two,
-an empty object and an empty array.
+an empty object and an empty array. V29 is the smallest number that JavaScript cannot hold as
+an integer (F74).
 
 ### 3.6 Media
 
@@ -1662,9 +1751,19 @@ Rules:
 | Formatting | The display minor units are shown with exactly the decimal places of the currency the formatter is given, which is the precision the conversion already rounded to. Formatting never rounds again. |
 | No usable rate | The money context has no rate. Nothing is converted. The display currency is the base currency, and the formatter is given the base currency. The host is told once and logs one warning with the two currency codes and no amount. |
 | Backend unreachable, or no active currencies | Both settings are the static USD fallback of `resolveDisplayCurrency()`, the rate is 1 and nothing is converted. |
-| Exact range | Exact while the converted amount in display minor units is below 2^53. The largest realistic case, 1,000,000.00 in base units at a rate of 1,000,000, stays far inside it. |
+| Supported amount | Exact while the amount in minor units of the currency being formatted is at most 2^51 − 1, which is 2,251,799,813,685,247. From 2^51 upward `formatMoney` returns `null`. The host is told once, with the reason `overflow`. |
+| Supported decimal places | From 0 to 8. With more, `formatMoney` returns `null` for every amount. The host is told once, with the reason `precision`. |
 | Blocks | Never receive an exchange rate, and never convert or format money in any other way. |
 | Editor canvas and preview | The base currency is also the display currency, and the rate is `"1"`. The amount is shown with the store's symbol, symbol side and decimal places from the context endpoint (§8.2). When the store has no default currency, both codes are empty strings and `formatMoney` returns the decimal string unchanged. |
+
+**Why the bound is 2^51 (F80).** The host formatter divides the minor units by `10^d` and hands
+the result, a JavaScript number, to the number formatter, which rounds to `d` digits. A
+JavaScript number carries 53 bits of precision, and the `d` fraction digits of the result take
+some of them. So an amount can be formatted exactly only while its minor units stay below about
+2^52. Rev 8 said 2^53, which was too wide. The limit was measured (§1.70): formatting is exact
+for every value below 2^52, and the first wrong values appear just above it, the earliest at
+four decimal places. The function refuses everything from 2^51 upward, which keeps a factor of
+two as margin. The largest amount of the product contract is far below it (M7).
 
 **One constructor for all three money values (F67).** A block receives three money values in
 its context: `baseCurrency`, `displayCurrency` and `formatMoney`. They are built by one function
@@ -1686,10 +1785,27 @@ export function resolveMoneyContext(
   base: MoneySettings,
   display: MoneySettings,
   rate: string | null | undefined,
-  report?: (event: { reason: "missing" | "malformed" | "zero"; base: string; display: string }) => void,
+  report?: (event: {
+    reason: "missing" | "malformed" | "zero" | "precision";
+    base: string;
+    display: string;
+  }) => void,
 ): MoneyContext;
 
-/** The amount in minor units of the display currency, or null. */
+/** The largest amount the money function handles, in minor units. */
+export const MAX_MONEY_MINOR = 2 ** 51 - 1;
+
+/** 0 to 8. resolveMoneyContext reports a currency outside the range once, as `precision`,
+ *  and toDisplayMinor returns null for it. */
+const MAX_DECIMAL_PLACES = 8;
+
+/** True for an amount that follows the decimal parsing row of the table. */
+function isWellFormedAmount(amount: string | null): boolean;
+
+/**
+ * The amount in minor units of the display currency, or null. Null for an amount that is
+ * malformed or above MAX_MONEY_MINOR, and for a currency outside the supported decimal places.
+ */
 export function toDisplayMinor(context: MoneyContext, amount: string | null): number | null;
 
 export interface Money {
@@ -1702,13 +1818,25 @@ export interface Money {
 export function createMoney(
   context: MoneyContext,
   format: (minorUnits: number, currency: MoneySettings) => string,
+  report?: (event: {
+    reason: "overflow" | "precision";
+    base: string;
+    display: string;
+  }) => void,
 ): Money {
   return {
     baseCurrency: context.base.code,
     displayCurrency: context.display.code,
     formatMoney: (amount) => {
       const minor = toDisplayMinor(context, amount);
-      return minor === null ? null : format(minor, context.display);   // always this currency
+      if (minor === null) {
+        // A well-formed amount that yields null is too large. Reported once per context.
+        if (isWellFormedAmount(amount)) {
+          report?.({ reason: "overflow", base: context.base.code, display: context.display.code });
+        }
+        return null;
+      }
+      return format(minor, context.display);   // always this currency
     },
   };
 }
@@ -1774,11 +1902,17 @@ amount in display minor units.
 | M12 | `10.00` | `0.00000000` | 2 | Backend gives 0. The money context is `base`. |
 | M13 | `10.00` | missing | 2 | The money context is `base`. |
 | M14 | `10.00` | `1e1` | 2 | Backend throws. The money context is `base`. |
+| M15 | `22517998136852.47` | `1.00000000` | 2 | 2251799813685247, on both sides. The largest supported amount: 2^51 − 1 |
+| M16 | `22517998136852.48` | `1.00000000` | 2 | 2251799813685248 on the backend. The money function returns `null` and reports `overflow` |
+| M17 | `10.00` | `1.00000000` | 9 | 10000000000 on the backend. The money function returns `null` and reports `precision` |
+| M18 | `10.00` | `1000000.00000000` | 2 | 1000000000 on both sides. The product exceeds 64 bits, so the backend takes its bcmath path |
 
 M3 and M4 are exactly halfway, so they tell half-up from half-even. M9 rounds to a display
 currency without decimals. M2 uses every digit of the rate, and M10 rounds a repeating
 fraction. M7 is the largest amount the product contract allows. M11 to M14 are the cases with
-no usable rate, on which both sides return the original amount.
+no usable rate, on which both sides return the original amount. M15 to M18 are the boundaries
+of F80: the largest supported amount, the first refused amount, an unsupported number of
+decimal places, and a product the backend can only compute in arbitrary precision.
 
 #### Rich text (F56)
 
@@ -2025,14 +2159,55 @@ validator accepted could have come back as one it rejects, with `props.type`.
 | Decoding | `LayoutDocument::fromJson(string $json): LayoutDocument`. It is the only way a document enters the backend. Text that is not JSON throws `InvalidLayoutException` with `layout.malformed_json`. |
 | Encoding | `LayoutDocument::toJson(): string`. `json_encode` with `JSON_UNESCAPED_SLASHES`, `JSON_UNESCAPED_UNICODE`, `JSON_PRESERVE_ZERO_FRACTION` and `JSON_THROW_ON_ERROR`. Each block row stores this encoding of its `props`. |
 | Key order | Kept. Nothing sorts keys. |
-| The three callers of `fromJson()` | The layout endpoints, on the raw request body. The gateway, on the stored text of each block row. The transfer import, on the `layout` text of a row (§7.4). |
-| The raw request body | The layout endpoints read `$request->getContent()` and decode it with objects kept. They do not use `$request->input()` or `$request->json()`, which decode into associative arrays. |
+| The three callers of `fromJson()` | The request decoder, on the `layout` member of a request envelope (below). The gateway, on the stored text of each block row. The transfer import, on the `layout` text of a row (§7.4). |
+| Laravel's request helpers | `$request->json()`, `$request->input()` and `$request->all()` are never used by a layout endpoint. They decode into associative arrays (§1.65). |
 | Responses | A resource returns the decoded tree, objects included. Laravel's JSON response keeps `{}` and `[]` apart. |
 | A corrupt row | A stored text that does not decode, or that fails the validator, makes the read fail with `builder.layout.corrupted`. That is a server error and it is reported. A layout is never shown as empty because a row could not be read. |
 
+**Request envelopes (F74).**
+A layout never arrives as the whole body. The page endpoint takes `{ "revision", "layout" }`
+and the template endpoints take `{ "name", "status", "thumbnail_media_id", "revision", "layout" }`
+(§8.1, §8.2). Rev 8 said the endpoints hand the raw body to `fromJson()`. That would have sent
+the envelope to the document validator. One decoder in Core now does it in six steps:
+
+```php
+// Modules\Core\Support\Layout\LayoutRequestDecoder
+final class LayoutRequestDecoder
+{
+    /** Steps 1 and 2. Throws InvalidLayoutException with `request.malformed_json`. */
+    public function envelope(Request $request): stdClass;
+
+    /** Steps 3 to 5. Throws InvalidLayoutException with `layout.type`. */
+    public function document(stdClass $envelope): LayoutDocument;
+}
+```
+
+| Step | What happens | On failure |
+|---|---|---|
+| 1 | The raw body is read with `$request->getContent()`. | |
+| 2 | It is decoded once, with `json_decode($body, false, 512, JSON_THROW_ON_ERROR)`. The top level must be an object. | 422 `request.malformed_json` |
+| 3 | The member `layout` is taken out. It must be present and be an object. No other member is passed on. | 422 `layout.type` |
+| 4 | That member alone is encoded with the canonical options of the table above. This is where the document becomes text. | |
+| 5 | `LayoutDocument::fromJson()` receives that text. | The document rules of §3.5 |
+| 6 | The other members are read from the same decoded envelope and validated by the request class: `revision`, `name`, `status`, `thumbnail_media_id`. | 422, naming the member |
+
+- Step 6 comes first in time. A request with a bad `revision` or `name` is answered before any
+  document is decoded.
+- The members of step 6 are integers, strings or `null`. No object can be lost in them.
+- Step 4 cannot change a type. An object decoded in step 2 is an object when it is encoded, and
+  a list is a list.
+- A `number` in a document is at most 2^53 − 1 (§3.5). So every number PHP decodes in step 2 is
+  decoded exactly, and step 4 writes it back exactly.
+- Both modules use the one decoder, so a page layout and a template layout cannot be decoded two
+  ways. It is in the contract inventory (§6.1).
+- The framework's helpers are left alone on purpose. `$request->json()`, `$request->input()` and
+  `$request->all()` all decode into associative arrays (§1.65), and one of them is what
+  `getInputSource()` returns for every JSON request.
+
 **Three places that could have lost the types again.**
 
-1. **The request.** Covered by the table: the raw body, decoded once, with objects kept.
+1. **The request.** Covered by "Request envelopes" above: the envelope is decoded once, with
+   objects kept, and the `layout` member alone becomes the document text.
 2. **The transfer file.** The export reader decodes the whole file into associative arrays
    (§1.62). A layout written as a nested object in that file would lose its empty objects on
    import. §7.4 therefore carries each layout as JSON text, and the import hands that text to
@@ -2187,14 +2362,18 @@ COMMIT
 ```
 
 **Import pages or templates** (`ContentTransfer`, `BuilderTransfer`). This sequence belongs to
-Step A4 (§11) and is built only after D11 is decided.
+Step A4 (§11) and is built only after D11 is decided. The `layout` member of a row follows the
+three-case rule of §7.4.
 
 ```
 BEGIN (one per row)
  1  resolve the page or template, and lock its row when it exists
  2  resolve every store-scoped id: media, category ids, brand ids, post-category slugs (§7.4)
  3  MediaReferenceLocks::forReferenceChange(refs(existing layout), refs(resolved layout) ∪ {thumbnail}):
- 4      write the page or template and its layouts
+ 4      write the page or template
+ 5      layout is JSON text:  save the resolved layout, which replaces the existing one
+        layout is null:        LayoutGateway::delete(target)        // the new set of step 3 is empty
+        layout is absent:      nothing
 COMMIT
 ```
 
@@ -2226,6 +2405,7 @@ step of §11 that builds the row. Step A4 waits for D11.
 |---|---|---|---|---|---|---|
 | Layout storage | `Layout\LayoutGatewayInterface` | `find`, `save`, `delete`, `deleteAll`, `mediaReferences` | required for `save`, `delete`, `deleteAll` | Builder | Content, Builder | A1 |
 | Value objects | `Layout\LayoutOwner`, `Layout\LayoutTarget`, `Layout\LayoutDocument`, `Layout\LayoutOwnerKind` | | | Core | both | A1 |
+| Request decoding | `Layout\LayoutRequestDecoder`, a support class in Core | `envelope`, `document` | not required | Core | Content, Builder | A1 |
 | Page layout access | `Content\ContentGatewayInterface` | `lockPageLayout` | required | Content | Builder | A2 |
 | Template access | `Builder\TemplateGatewayInterface` | `lockDocument` | required | Builder | Content | A3 |
 | Binding data, catalog | `Bindings\CatalogBindingGatewayInterface` | `listProductsForBinding`, `listCategoriesForBinding`, `listBrandsForBinding` | not required | Catalog | Builder | A3 |
@@ -2339,7 +2519,9 @@ A test asserts the first rule for all four methods.
 - The entity in every URL and route is the **Content page id**.
 - The language is explicit: `?lang=en` in the builder, `/{language}` in the layout endpoints.
 - The editor edits one language at a time.
-- Admin deep link: `VITE_BUILDER_URL/pages/{pageId}/edit?lang={code}`.
+- Admin deep link: `VITE_BUILDER_URL/pages/{pageId}/edit?lang={code}`. The variable is wired into
+  both admin builds (§10.3, F77). When it is absent, the admin panel renders no "Open in Builder"
+  link, so an unwired build loses the link instead of producing a broken one.
 
 ### 7.2 Lifecycle, nullable content and languages
 
@@ -2405,13 +2587,37 @@ Builder participates in the existing standard (D5); no second format is introduc
 - Export (`ContentTransfer::exportPages`): each translation row gains `layout`. It is a JSON
   string that holds the document, or null. The document is read through `LayoutGateway::find()`
   and written with `LayoutDocument::toJson()`. Languages are codes.
-- Import (`ContentTransfer::importPages`): after the page is created or matched, each
-  translation with a non-null layout is decoded with `LayoutDocument::fromJson()` and saved
-  through the page layout action, with the revision read under the page lock. Page and
-  layouts are one transaction per row.
+- Import (`ContentTransfer::importPages`): after the page is created or matched, the `layout` of
+  each translation row follows the three-case rule below, inside the row's transaction and with
+  the page row locked.
 - Ownership is rebuilt from the page the import just created or matched, so identity survives
   different database ids.
 - Block instance ids are preserved; they are document-internal.
+
+**Three cases on import (F78).** Whether the key is there matters as much as what it holds.
+
+| The translation row's `layout` | What the import does | Run summary |
+|---|---|---|
+| A JSON string | Decoded with `fromJson()`, its ids resolved, validated and saved. It replaces the destination layout of that page and language, or creates it. | `layout_saved` |
+| Explicitly `null` | The destination layout of that page and language is deleted, if there is one. | `layout_deleted` |
+| Absent, which only an export made before layouts existed is | The destination layout is left exactly as it is. | `layout_untouched` |
+
+- Absent and `null` are told apart with `array_key_exists('layout', $payload)`. A current export
+  writes the key for every translation row, so only an older file lacks it.
+- Why `null` deletes: an export is the state of its store. A language whose layout was never
+  saved exports `null`. Importing that into a store that has a layout for the language has to
+  reproduce the exported state, or a restore would keep a layout the store no longer had.
+- Why absent keeps: an older file says nothing about layouts. Reading its silence as an order
+  to delete would make every restore of an old export drop layouts.
+- The rule applies when the row is created or updated. With the `skip` strategy and an existing
+  page or template, nothing is touched in any of the three cases.
+- A deletion takes the same locks as any layout change (§5.2): the references of the existing
+  layout are locked, the new set is empty, and then the layout is deleted. A dangling image in
+  it does not block the deletion.
+- The dry run reads the same rows, reports the same three outcomes, and writes nothing.
+- A translation row that fails for another reason leaves its layout untouched in all three
+  cases.
+- The template section follows the same rule for the `layout` member of a template payload.
 
 **Templates are a `BuilderTransfer` section**, registered in the Builder module config.
 
@@ -2616,7 +2822,7 @@ that changes.
 | Tenant isolation | The import runs in the store's tenant mode; every write is tenant-stamped |
 
 Builder's data endpoints get `builder.admin.data.*` permissions, and Builder is added after
-Content in the recommended whole-install order. The tests of this section are T1 to T13, K1
+Content in the recommended whole-install order. The tests of this section are T1 to T19, K1
 to K9 and U1 to U8 in §12.
 
 ---
@@ -2644,6 +2850,10 @@ name without `api.`.
 `media` is the map of media id to `{ url, variants }` for every image the layout references.
 Ids that no longer resolve, because they are missing or retired, are absent from it.
 
+- The two bodies that carry a layout are envelopes, and `layout` is decoded as written in §4.5.
+  `revision` is an integer of 0 or more, and 0 is right only for a language that was never saved.
+  A stale `revision` gives 409 and a malformed one 422, before any document is decoded.
+
 ### 8.2 Builder module (`/api/v1/builder`)
 
 | Method and path | Route name | Body | Result |
@@ -2659,7 +2869,9 @@ Ids that no longer resolve, because they are missing or retired, are absent from
 | POST `admin/templates/from-page` | `builder.admin.templates.from-page` | `{ name, thumbnail_media_id, page_id, language }` | template |
 | `admin/data/*` (Step A4) | `builder.admin.data.*` | | transfer endpoints, built with §7.4 |
 
-- One `TemplateRequest` serves create and update; `revision` is null on create.
+- One `TemplateRequest` serves create and update. `revision` is null on create and an integer of
+  0 or more on update. `name`, `status` and `thumbnail_media_id` are validated from the decoded
+  envelope, before the document (§4.5).
 - The context endpoint gives the editor what it needs to build `ctx` for the canvas and the
   preview (§3.7): the store's name and its default currency, read through
   `CoreGatewayInterface::getDefaultCurrency()`. The editor loads it once per session. It exists
@@ -2803,13 +3015,34 @@ origin is added in both environments:
 The browser sends a preflight before every write, because of the `Authorization` and `X-Tenant-Id`
 headers. `allowed_headers` is `['*']`, so the preflight answers them.
 
-**Content Security Policy.** The builder sets its own headers in `next.config.ts`, as the
-storefront does. `connect-src` is the API origin. `img-src` is the API origin and the
-storefront's origin, for media URLs. `frame-ancestors` is `'none'`.
+**Content Security Policy (F73, F76).** The builder sets its own headers in `next.config.ts`,
+as the storefront does. The storefront allows any `https:` host for images
+(`apps/storefront/next.config.ts:50–54`, §1.67). The builder is an internal editor behind a
+sign-in, so it allows less: only the origins it is configured with.
+
+| Directive | Value |
+|---|---|
+| `default-src` | `'self'` |
+| `connect-src` | `'self'` and the API origin |
+| `img-src` | `'self'`, `data:`, `blob:`, the API origin, the storefront origin, and every origin of `BUILDER_MEDIA_ORIGINS` |
+| `frame-ancestors` | `'none'` |
+
+**Media origins (F76).** The image URLs of a layout come from the backend's storage disk, and
+the backend supports an S3 disk (`config/filesystems.php:64–75`, §1.66). So an image can be on
+an origin that is neither the API's nor the storefront's.
+
+| Item | Rule |
+|---|---|
+| Variable | `BUILDER_MEDIA_ORIGINS`, a comma-separated list of exact origins. It is read at build time, because Next.js bakes the headers into the build. |
+| Validation | Each entry is parsed by the function that checks the storefront origin. A wildcard, a bare scheme such as `https:`, a path, a query or credentials fail the build, and the message names the entry. |
+| Development | Empty by default. The API origin is always in `img-src`, which covers a store on the `public` disk when `APP_URL` has the origin of the API. |
+| Production | One entry for each origin that the store's media URLs use. |
+| How the origins are found | `php artisan builder:media-origins`. For each disk the Media module can use, it prints the origin of the URL that `Storage::disk($disk)->url()` returns. That is the call the gateway makes (§1.66), so the answer cannot drift from the real URLs. |
+| If an origin is missing | The editor listens for the browser's `securitypolicyviolation` event. It shows a banner with the blocked origin and the sentence "Add it to `BUILDER_MEDIA_ORIGINS` and rebuild the builder", and reports `media_origin_blocked` through the diagnostics channel. A missing origin is seen on first use, not as a silent broken image. |
 
 **Compose files and images.** Written out in §10.3.
 
-**Tests.** Q1 to Q15 in §12.
+**Tests.** Q1 to Q22 in §12.
 
 ---
 
@@ -2946,13 +3179,19 @@ lockfile. The root `.gitignore` gains `node_modules/`.
 | File | Change |
 |---|---|
 | `infrastructure/docker/production/storefront/Dockerfile` and its ignore file | Admit the root manifests and `packages/**`; install at the root; `pnpm --filter storefront build`; copy `.next/standalone/apps/storefront/…`; run `node apps/storefront/server.js` |
-| `infrastructure/docker/production/builder/` | New `Dockerfile` and ignore file on the storefront pattern: repo-root context, `ARG NEXT_PUBLIC_API_BASE_URL` and `ARG NEXT_PUBLIC_STOREFRONT_URL`, standalone output, `node apps/builder/server.js`, port 3000, non-root user |
+| `infrastructure/docker/production/builder/` | New `Dockerfile` and ignore file on the storefront pattern: repo-root context, `ARG NEXT_PUBLIC_API_BASE_URL`, `ARG NEXT_PUBLIC_STOREFRONT_URL` and `ARG BUILDER_MEDIA_ORIGINS`, standalone output, `node apps/builder/server.js`, port 3000, non-root user |
 | `infrastructure/docker/develop/{storefront,builder}/` | Mount the repo root; stamp check against the root lockfile; anonymous volumes for each `node_modules` |
-| `docker-compose.yml` | `storefront` and new `builder` services (`frontend` profile). `builder` publishes `${BUILDER_DEV_PORT:-3001}:3000` and receives `NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:${BACKEND_APP_PORT:-8085}/api/v1}` and `NEXT_PUBLIC_STOREFRONT_URL`. It depends on `web`. |
-| `docker-compose.prod.yml` | New `builder` service: image `baxela/builder:production`, build argument `NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL}`, which is the variable the storefront image uses, and port `${BUILDER_PORT:-8083}:3000`. It is reached through the operator's reverse proxy, like the other three ports. `VITE_BUILDER_URL` build argument for admin. |
+| `docker-compose.yml` | `storefront` and new `builder` services (`frontend` profile). `builder` publishes `${BUILDER_DEV_PORT:-3001}:3000` and receives `NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:${BACKEND_APP_PORT:-8085}/api/v1}`, `NEXT_PUBLIC_STOREFRONT_URL` and `BUILDER_MEDIA_ORIGINS`. It depends on `web`. The `admin` service's `environment` gains `VITE_BUILDER_URL: ${VITE_BUILDER_URL:-http://localhost:${BUILDER_DEV_PORT:-3001}}`. |
+| `docker-compose.prod.yml` | New `builder` service: image `baxela/builder:production`, build arguments `NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL}`, which is the variable the storefront image uses, and `BUILDER_MEDIA_ORIGINS: ${BUILDER_MEDIA_ORIGINS:-}`, and port `${BUILDER_PORT:-8083}:3000`. It is reached through the operator's reverse proxy, like the other three ports. The `admin` service's `build.args` gains `VITE_BUILDER_URL: ${VITE_BUILDER_URL}`. |
+| `infrastructure/docker/production/admin/Dockerfile` | `ARG VITE_BUILDER_URL` and `ENV VITE_BUILDER_URL=$VITE_BUILDER_URL`, beside the seven existing arguments and before `pnpm build` (`:20–36`). Without these two lines the compose argument never reaches Vite (§1.68). |
 | `apps/backend/.env.example`, and `apps/backend/.env` on each development machine | `CORS_ALLOWED_ORIGINS` gains `http://localhost:3001` and `http://127.0.0.1:3001` |
-| `infrastructure/docker/develop/README.md`, `infrastructure/docker/production/README.md` | The URL tables gain the builder row. The production note on `CORS_ALLOWED_ORIGINS` gains the builder origin. |
-| `apps/builder/.env.example` | `NEXT_PUBLIC_API_BASE_URL=http://localhost:8085/api/v1` and `NEXT_PUBLIC_STOREFRONT_URL=http://localhost:3000` |
+| `infrastructure/docker/develop/README.md`, `infrastructure/docker/production/README.md` | The URL tables gain the builder row. The production note on `CORS_ALLOWED_ORIGINS` gains the builder origin. The production README gains a paragraph on `BUILDER_MEDIA_ORIGINS` that names `builder:media-origins` as the way to find the values. |
+| `apps/builder/.env.example` | `NEXT_PUBLIC_API_BASE_URL=http://localhost:8085/api/v1`, `NEXT_PUBLIC_STOREFRONT_URL=http://localhost:3000` and `BUILDER_MEDIA_ORIGINS=` |
+| `.env.example`, `.env.production.example` | Gain `VITE_BUILDER_URL`, as `http://localhost:3001` and `https://builder.example.com`, and the production example gains `BUILDER_MEDIA_ORIGINS=` |
+| `apps/admin/.env.example`, `apps/admin/README.md`, `apps/admin/src/vite-env.d.ts` | Gain `VITE_BUILDER_URL`: the example line, the row of the variable table and the type declaration |
+| `apps/admin/src/shared/lib/builder-url.ts` | New, on the pattern of `storefront-url.ts`. Reads `VITE_BUILDER_URL`, strips trailing slashes and builds `/pages/{pageId}/edit?lang={code}`. Without the variable it returns `undefined`, and the link is not rendered. |
+| `.github/workflows/ci.yml`, `e2e.yml` | Root install for storefront; jobs for builder and packages; the admin job is unchanged. One step builds the production builder image without `NEXT_PUBLIC_API_BASE_URL` and expects the build to fail (Q12). One builds the production admin image with `VITE_BUILDER_URL` and checks the bundle (Q22). The e2e job gains the one-worker php-fpm override of tests H and the third media origin of test Q18. |
+| `.githooks/commit-msg`, `docs/COMMIT_CONVENTION.md`, `AGENTS.md` | Add the `builder` app scope and a `packages` root scope |
 | `.github/workflows/ci.yml`, `e2e.yml` | Root install for storefront; jobs for builder and packages; the admin job is unchanged. One step builds the production builder image without `NEXT_PUBLIC_API_BASE_URL` and expects the build to fail (Q12). |
 | `.githooks/commit-msg`, `docs/COMMIT_CONVENTION.md`, `AGENTS.md` | Add the `builder` app scope and a `packages` root scope |
 
@@ -2981,13 +3220,13 @@ analysis runs before the test suite, per the repository convention.
 | Step | Content | Gate |
 |---|---|---|
 | 0 | Spikes on a throwaway branch (see below) | Written result per question |
-| A1 | Backend foundations: the nine block manifests, the four binding manifests and `rich-text.json`; the nullable-`content` migration, with the matching rule in `ContentTransfer`; the Builder module's three tables, with `props` as JSON text and no cast (§4.5); the layout gateway; the validator and its three existence probes; the gate test G1 | `composer analyse`, then `composer test`, then `pint`; PostgreSQL leg |
-| A2 | Content integration: page layout endpoints, apply-template, the status endpoint, page deletion and language removal under the lock order; `mediaLockKinds()` and `withReferenceRowLock()` (§3.6) | The same gate, plus the media tests and the JSON identity tests of §12 |
-| A3 | Editor endpoints: `admin/blocks`, `admin/context`, `admin/bindings/resolve` with its time limit and the request lifecycle of its budget (§3.4), the template endpoints | The same gate, plus the binding and currency tests of §12 |
+| A1 | Backend foundations: the nine block manifests, the four binding manifests and `rich-text.json`; the nullable-`content` migration, with the matching rule in `ContentTransfer`; the Builder module's three tables, with `props` as JSON text and no cast (§4.5); the layout gateway; the request decoder (§4.5); the validator and its three existence probes; the gate test G1 | `composer analyse`, then `composer test`, then `pint`; PostgreSQL leg |
+| A2 | Content integration: page layout endpoints, through the request decoder (§4.5), apply-template, the status endpoint, page deletion and language removal under the lock order; `mediaLockKinds()` and `withReferenceRowLock()` (§3.6) | The same gate, plus the media tests and the JSON identity tests of §12 |
+| A3 | Editor endpoints: `admin/blocks`, `admin/context`, `admin/bindings/resolve` with its time limit, the request lifecycle of its budget (§3.4) and its test-only fault provider (§12, tests H), and the template endpoints | The same gate, plus the binding and currency tests of §12 |
 | **A4** | **Everything in §7.4: the export signature in the shared runner, `StoreScopedIdImport`, layouts in the `pages` section, the `BuilderTransfer` section, Builder's data endpoints. Blocked until D11 is approved.** | **D11 approved by the owner.** Then the transfer tests of §12 |
 | B | Workspace migration, storefront only | CI green; storefront and admin images build; e2e stack boots |
 | C | `block-kit`, `blocks`, builder app | Contract fixtures agree; editor saves, reloads and previews; sanitizer output is identical in the canvas and on the server |
-| D | Storefront renderer, admin links, builder API client and base URL (§8.6), builder Docker services (§10.3) | Checks in §12, including the origin tests Q |
+| D | Storefront renderer; admin links, with `VITE_BUILDER_URL` in both admin builds; the `builder:media-origins` command; builder API client, base URL and media origins (§8.6); builder Docker services (§10.3) | Checks in §12, including the origin tests Q and the php-fpm tests H |
 
 **The D11 gate (F61, F68).**
 
@@ -3020,8 +3259,9 @@ analysis runs before the test suite, per the repository convention.
 | Binding-id resolution on import, the row fails | A4 | No |
 | Builder in the recommended whole-install order | A4 | No |
 | The update of `docs/transfer.md` | A4 | No |
-| The transfer tests T1 to T13 and K1 to K9 | A4 | No |
+| The transfer tests T1 to T19 and K1 to K9 | A4 | No |
 | Each `layout` in a transfer file as JSON text, on export and on import (§7.4, F70) | A4 | No |
+| The three-case rule for a null and an absent layout, on import and in the dry run (§7.4, F78) | A4 | No |
 
 **What A1 to A3 may and may not touch (F68).**
 
@@ -3086,7 +3326,7 @@ Step A1 starts with three things, before any other backend work:
    reference-change media rule with a generation-backed, a staging, a legacy, a missing and a
    retired medium, and the forked-process test.
 
-Seven facts are confirmed before the code that depends on them is written:
+Eight facts are confirmed before the code that depends on them is written:
 
 - in Step A1, that `DOMDocument` parses every case of the rich-text corpus on both engines;
 - in Step A1, that a `props` tree with `{}`, `[]` and nested empties is stored and read back
@@ -3094,7 +3334,10 @@ Seven facts are confirmed before the code that depends on them is written:
 - in Step A3, that the before-statement callback stops a provider which runs several slow
   statements within its budget, on PostgreSQL 18 (§3.4);
 - in Step A3, that a `SET LOCAL` sent from inside that callback does not run the callback
-  again, and that a query listener sees exactly one before each provider statement (§3.4);
+  again, and that a query listener sees exactly two before each provider statement, the guard
+  and the limit (§3.4);
+- in Step A3, that PostgreSQL cancels the second `SET LOCAL` when it exceeds the 25 ms guard
+  (§3.4);
 - in Step A3, that a statement cancelled with SQLSTATE `57014` leaves the connection usable;
 - in Step A4, whether the Catalog import records `catalog.categories` and `catalog.brands` in
   the mapping ledger (§7.4);
@@ -3149,10 +3392,17 @@ registered in the editor. Every field in it is optional:
 | J13 | 300 blocks, and a document one byte under 1 MiB, with empties in every block | Identical, with no encoding error |
 | J14 | A row whose `props` is written directly as `{not json` | PostgreSQL rejects the write, because the column is `json`. On SQLite the next read fails with `builder.layout.corrupted` and is reported. The layout is never returned as empty |
 | J15 | Reflection on `BuilderBlock` | `$casts` has no `props` key. A loaded model's `props` is a string |
-| J16 | A request whose `layout` is `{}`, and one whose body is not JSON | 422 `layout.blocks` for the first. 422 `layout.malformed_json` for the second. Nothing is stored |
+| J16 | A request whose body is not JSON, and one whose body is a JSON array | 422 `request.malformed_json`. Nothing is stored |
+| J17 | PUT with the envelope `{ "revision": 0, "layout": { "version": 1, "blocks": [] } }`, and a template request with the same `layout` and its four other members | Both are accepted, as an empty layout. The validator received the `layout` member alone. Given the whole envelope, it would have answered `layout.blocks` |
+| J18 | PUT with an envelope whose `layout` holds `box: {}`, `tags: []` and `items: [{}, {}]`. Then GET. Then POST and PATCH a template with the same `layout` | The `layout` of each of the four responses is type-identical to the one that was sent |
+| J19 | `revision` absent, `"7"`, `-1` and `1.5` on the page endpoint. `name` absent on template create | 422 naming that member, in each case. The document is not decoded and nothing is stored |
+| J20 | `Request::json()`, `input()` and `all()` replaced by test doubles that throw, then J17 and J18 | Both still pass. No layout endpoint uses the associative helpers |
+| J21 | `ratio: 9007199254740991`, then `ratio: 9007199254740992` | The first is accepted and reloads as an integer. The second gives 422 `props.rule:ratio` |
 
 J1 to J9 and J13 show that a document goes through the validator, the gateway and the table and
-comes back with the same types. J10 to J12 add the HTTP layer in both directions.
+comes back with the same types. J10 to J12 and J18 add the HTTP layer in both directions, with the
+envelope. J17 and J20 are the proof of F74: the decoder takes the `layout` member and never
+touches the framework's helpers.
 
 **Nullable content.** Fresh `migrate:fresh` and an upgrade from a database that already ran the
 original migration, on PostgreSQL and SQLite; rollback with and without null values present.
@@ -3263,20 +3513,23 @@ reserve, the time of an installation and scheduling.
 | E1 | One source. The stub runs six statements of `SELECT pg_sleep(0.5)` | `unavailable` with `provider_timeout` after about 1,500 ms, not 3,000 ms |
 | E2 | Four sources. The stub runs three statements of 300 ms each, about 1,000 ms per source | The request ends within 2,500 ms plus the margin. Sources 1 and 2 are `ready`; source 3 is `provider_timeout`; source 4 is `deadline_exceeded` |
 | E3 | The stub runs three statements, with 200 ms of PHP waiting before each | `provider_timeout`, thrown by the callback before a statement is sent |
-| E4 | A query listener records every statement of E1 | In order: `SET LOCAL`, provider statement, `SET LOCAL`, provider statement, and so on. Six `SET LOCAL` and six provider statements. Each provider statement is preceded by exactly one `SET LOCAL statement_timeout = N`. No two `SET LOCAL` follow each other. Within the source, N never increases and never exceeds what was left. Each N is 25 ms below what was left, rounded up, when it was installed |
+| E4 | A query listener records every statement of E1 | In order: `SET LOCAL`, `SET LOCAL`, provider statement, and so on. Twelve `SET LOCAL` and six provider statements. Before each provider statement there are exactly two `SET LOCAL`: first `statement_timeout = 25`, then `statement_timeout = N`. None is missing and none is doubled. Within a source, N never increases and never exceeds the time left when it was installed |
 | E5 | After the request | `SHOW statement_timeout` on the connection returns the session default |
 | E6 | A provider that throws another exception | `provider_error`. It is reported. The request returns 200 |
 | E7 | Each of the four real gateway methods, with a query listener | No query runs outside the resolver's transaction |
 | E8 | More than 12 sources; two identical sources | 422 for the first. One provider call for the second |
 | E9 | On SQLite: the stub waits 2,000 ms in PHP | The source is `provider_timeout` through the discarded result. The test documents that this is the soft path |
-| E10 | The arithmetic of the budget, with a controlled clock | Each source's budget is the smaller of 1,500 ms and the time left to the deadline. The installed limit is the time left, rounded up, minus 25 ms. With 25 ms or less left, the callback throws and nothing is sent |
-| E11 | A counter on the runs of the callback, over E1 | Two runs per provider statement: one for the statement and one for the `SET LOCAL` it issues. The second run returns at the guard. There is no third run |
-| E12 | An installation that eats the rest. A test double delays each `SET LOCAL` by 200 ms. The next statement is reached with 100 ms left | `provider_timeout`. The provider's statement is never sent. The listener shows the `SET LOCAL` and nothing after it |
-| E13 | Installation time is paid from the budget. The same delay. The stub runs three statements of 100 ms, then six | Three statements: `ready`, in about 900 ms. Six statements: `provider_timeout`. Six statements without the delay are `ready` |
+| E10 | The arithmetic of the budget, with a controlled clock | Each source's budget is the smaller of 1,500 ms and the time left to the deadline. The installed limit is the time left when the guard returned, rounded up, minus 25 ms. With 25 ms or less left at that moment, the callback throws and the provider statement is not sent |
+| E11 | A counter on the runs of the callback, over E1 | Three runs per provider statement: one for the statement and one for each of the two `SET LOCAL` statements. The latter two return at the guard. There is no fourth run |
+| E12 | A test double delays the first `SET LOCAL` of a statement by 200 ms. Case A: 300 ms are left when the callback starts. Case B: 100 ms are left | A: the statement is sent with a limit of 75 ms, computed after the delay, so it ends by the deadline. B: `provider_timeout`, and the statement is never sent |
+| E13 | Installation time is paid from the budget. A test double delays each `SET LOCAL` by 100 ms. The stub runs three statements of 100 ms, then six | Three statements: `ready`, in about 900 ms. Six statements: `provider_timeout`. Six statements without the delay are `ready` |
+| E14 | The guard is enforced by PostgreSQL. A test double replaces the second `SET LOCAL` of a statement with `SELECT pg_sleep(1)` | Cancelled after 25 ms with SQLSTATE `57014`. The source is `provider_timeout`, the provider statement is never sent, and the request moves on within about 25 ms, not 1 s |
 
 E1 is the case rev 5 did not cover: several slow statements inside one provider. E4 and E11 are
-the re-entrancy test of F71: one `SET LOCAL` per provider statement and no recursion. E12 and E13
-show that the installation round trip is inside the deadline.
+the re-entrancy test of F71: two `SET LOCAL` before each provider statement, in a fixed order, and
+no recursion. E12 is the case of F75: a limit computed after the delay cannot overrun. E14 shows
+that the 25 ms guard is enforced by the database and not assumed. E13 shows that both round trips
+are paid from the budget.
 
 **Connection isolation (F66).** Each N test runs two or more requests in one PHP process, on one
 connection object. That is what a persistent worker would give, whatever the application server
@@ -3294,9 +3547,12 @@ is.
 N1 is the persistent-connection test the review asked for: a timed-out lookup followed by a
 normal request on the same connection.
 
-**Worker lifecycle (F69).** The backend runs PHP-FPM (§1.7), so there is no Octane or RoadRunner
-worker to boot in a test. These tests reproduce what such a worker does to PHP state, and none of
-them depends on the server. They run on PostgreSQL.
+**Worker lifecycle (F69, F79).** Two series. Tests W run in the ordinary suite and do not
+depend on the server. Tests H run against the real php-fpm server in CI.
+
+Tests W1 to W3 reproduce what a persistent worker does to PHP state. They are defensive. The
+backend runs PHP-FPM (§1.7), where request state is reset at the end of every request, so they
+prove nothing about the server. They run on PostgreSQL.
 
 The harness, `tests/Support/WorkerLifecycle`: one application, booted by the test case as usual.
 One connection object, never reconnected between requests. Each request is a new
@@ -3309,23 +3565,45 @@ The stub provider is registered only in tests.
 | W1 | Twelve requests in one process: a timed-out lookup, then an ordinary admin request, six times | All succeed. `SHOW statement_timeout` is the same before the first request, after each pair and after the last. The ordinary requests' query logs contain no `SET LOCAL`. After each request no budget is active and the transaction level is 0 |
 | W2 | The test keeps request A's object alive after A has ended, then sends request B | No budget is found for B. A's attribute bag no longer holds one either, because `sweep()` removed it. A budget is found only during the request that created it |
 | W3 | A request whose provider throws an exception that no catch block handles | The next request succeeds, with the assertions of W1 |
-| W4 | A child process: `fork`, a fresh connection, then a request whose provider runs out of memory inside the transaction | The child dies with a fatal error and a non-zero exit code. Its database session is gone from `pg_stat_activity` within 5 s. No session of the test database is `idle in transaction`. The parent's connection shows the recorded default |
-| W5 | A child process: the same, but the provider calls `exit()` inside the transaction | The child exits with 0. The assertions of W4 |
-| W6 | After W4, the parent opens a second connection object, as a replacement worker would, and sends an ordinary request on it | The request succeeds. The new connection has one callback registration of its own and the session default |
+| W4 | A child process of the test runner: `fork`, a fresh connection, then a request whose provider runs out of memory inside the transaction | The child dies with a fatal error and a non-zero exit code. Its database session is gone from `pg_stat_activity` within 5 s. No session of the test database is `idle in transaction`. The parent's connection shows the recorded default |
+| W5 | The same, but the provider calls `exit()` inside the transaction | The child exits with 0. The assertions of W4 |
+| W6 | After W4, the parent opens a second connection object, as a replacement process would, and sends an ordinary request on it | The request succeeds. The new connection has one callback registration of its own and the session default |
 | W7 | A counting test double on the callback, over W1 to W3 and W6 | One registration for the first connection across all its requests. One for the second connection object |
 | W8 | A controlled clock: a budget whose deadline passed 10 s ago | `activeFor()` returns null and removes it. No `SET LOCAL` is issued for the statement that follows |
 | W9 | `activate()` twice on one request. `deactivate()` and `sweep()` on a request that holds no budget | The second `activate()` throws `LogicException`. The other two return without an error |
 
-- W4 and W5 are the cases of a fatal error and of a request that stops without unwinding, so
-  that no `finally` block runs. The parent asserts on the database, which is the only place
-  outside the process where such a request could leave something.
+- W4 and W5 show what a request that dies leaves in the database, which is nothing. They run a
+  command-line process, which ends with the request. They say nothing about a PHP-FPM worker,
+  which does not (§1.69). Tests H1 to H6 do.
 - A client disconnect is noticed by PHP when the script writes its output. That is after the
   controller's `finally` block has run, so W2 covers the state it leaves.
 - Each child process reconnects before it runs its request. It never uses the parent's
   connection.
 - If Octane or RoadRunner is adopted later, W1 to W3 and W7 to W9 run unchanged, because they
-  drive the kernel directly. One test is then added that sends the sequence of W1 through the
-  real worker.
+  drive the kernel directly, and the H series is repeated against that server.
+
+**Through php-fpm (F79).** These tests send their requests over HTTP to the compose stack, where
+nginx fastcgi-passes to the php-fpm pool (§1.7). They run in CI only, with a compose override
+that no other environment uses.
+
+| Setting of the override | Value | Why |
+|---|---|---|
+| Pool | `pm = static` and `pm.max_children = 1` | One worker handles every request, one after another |
+| `BUILDER_TEST_FAULTS` | `1` | Binds a test-only fault provider to the binding endpoint. Without the variable the endpoint answers 422 for that provider name, and a test in the ordinary suite asserts it |
+| `X-Test-Worker` | Added to every response while the variable is set | Carries the process id of the worker |
+
+| ID | Step | Expected |
+|---|---|---|
+| H1 | An ordinary admin request | 200. The `X-Test-Worker` of the response is recorded |
+| H2 | A binding request whose provider runs out of memory inside its transaction | A 500 response |
+| H3 | Then a timed-out lookup and an ordinary admin request | Both succeed, and both carry the recorded `X-Test-Worker`. The same worker handled them after the fatal error |
+| H4 | A binding request whose provider calls `exit()` inside its transaction, then the two requests of H3 | The same |
+| H5 | After H2 to H4, read `pg_stat_activity` on a test connection | No session of the application is `idle in transaction`. The session of each dead request is gone. A fresh connection shows the session default of `statement_timeout` |
+| H6 | After H2 to H4, a binding request timed as in E1 | `provider_timeout` after about 1,500 ms. The worker that survived two dead requests handles budgets like a fresh one |
+
+- H3 and H4 are the test the review asked for: a request that dies, then normal requests,
+  through the same worker.
+- No shipped compose file sets `BUILDER_TEST_FAULTS`. The override lives with the CI job.
 
 **Currency (F63, F67).**
 
@@ -3343,10 +3621,15 @@ The stub provider is registered only in tests.
 | Y10 | Base currency with two decimals and a usable rate | `formatMoney("19.99")` equals the product card's figure |
 | Y11 | `formatMoney(null)`, `formatMoney("abc")`, `formatMoney("-1.00")`, `formatMoney("1.005")` | `null` |
 | Y12 | A scan of `packages/blocks` | No `Intl.NumberFormat`, no `format.number` call, no currency style |
+| Y13 | Display minor units of 2^51 − 1, two decimal places, through the storefront formatter | `22,517,998,136,852.47`, exactly |
+| Y14 | Display minor units of 2^51 | `formatMoney` returns `null`. One `overflow` event |
+| Y15 | A display currency with 9 decimal places | `null` for every amount. One `precision` event |
+| Y16 | 100,000 seeded random amounts below 2^51, at 0, 1, 2, 3, 4 and 8 decimal places, through `toDisplayMinor` and the storefront formatter | Every figure equals the one built from the digits of the amount. This is the measurement of §1.70, kept in the suite |
+| Y17 | The fixtures M15 to M18 on both sides | As the fixture table says |
 
 Y1 to Y5 go through `resolveMoneyContext`, `toDisplayMinor` and `createMoney`. Y6 to Y8 go
-through ProductGrid in each of the three hosts. Y1 to Y5 and Y11 to Y12 run in CI for both
-packages.
+through ProductGrid in each of the three hosts. Y1 to Y5 and Y11 to Y17 run in CI for both
+packages. Y13 to Y17 are the boundaries of F80.
 
 **Capabilities (F52, F55).**
 
@@ -3385,7 +3668,7 @@ that each binding request carries an abort signal.
 
 - Every fixture of §3.4 gets the same verdict and the same error code from TypeScript and PHP:
   P1 to P19, C1 to C5, B1 to B4, S1 to S6 and O1 to O11.
-- Every document fixture of §3.5, V1 to V28, gets the same verdict and error code from both.
+- Every document fixture of §3.5, V1 to V29, gets the same verdict and error code from both.
 - The golden response files in `contracts/fixtures/responses/<provider>.json` are produced by a
   backend test from the real public endpoints on PostgreSQL, with a frozen clock and a fixed
   public disk URL. On SQLite the same test asserts that the PHP resolver's output equals the
@@ -3418,6 +3701,12 @@ images and for template thumbnails.
 | T11 | A genuine export of Store A whose layout holds `{}`, `[]`, nested empties and a Persian string | Store A | The imported layout is type-identical to the exported one (`assertJsonIdentical`). The stored text is the same canonical text |
 | T12 | The file of T11, with the `layout` text replaced by `{not json` | Store A | The row fails with `layout_invalid:layout_json`. Nothing partial is written |
 | T13 | The file of T11, with `layout` as a nested object instead of a text | Store A | `layout_invalid:layout_json`. The import never builds a layout from an associative array |
+| T14 | The file of T11, imported into a destination that has another layout for the page language | Store A | The destination layout is replaced by the imported one. The summary says `layout_saved` |
+| T15 | The same file with the translation row's `layout` set to an explicit `null`, imported into a destination that has a layout for that language | Store A | The destination layout is deleted, and `builder_blocks` has no row for it. The summary says `layout_deleted` |
+| T16 | The same file with the `layout` key removed from the translation row, as an export made before layouts existed is | Store A | The destination layout is untouched and type-identical to what it was. The summary says `layout_untouched` |
+| T17 | T14, T15 and T16 with the `skip` strategy, into an existing page | Store A | The destination layout is untouched in all three cases |
+| T18 | T14, T15 and T16 as a dry run | Store A | The summary reports `layout_saved`, `layout_deleted` and `layout_untouched`. `builder_documents` and `builder_blocks` are unchanged |
+| T19 | Store A has never saved a layout for one language. Store A is exported, and the file is imported into a store that has a layout for that language | Store B | The layout of that language is deleted in Store B. An export of Store B afterwards carries `null` for it |
 
 - In every row the stored document is asserted directly: it never references Store A's medium 412
   unless the file is T7.
@@ -3480,8 +3769,9 @@ without page permissions cannot change a page; the context endpoint with and wit
 from-page, media selection, invalid document rejected before it reaches the backend, two-factor
 sign-in, preview of a draft page that stays unreachable on the storefront.
 
-**Builder API origin (F73).** The contract is §8.6. Q1 to Q11 are unit tests of
-`apps/builder/src/api/`. Q12 to Q15 run in CI against the built images and the compose stack.
+**Builder API origin (F73), media origins (F76) and the admin link (F77).** The contracts are §8.6
+and §10.3. Q1 to Q11, Q16, Q17 and Q20 are unit tests. The others run in CI against the built
+images and the compose stack.
 
 | ID | Case | Expected |
 |---|---|---|
@@ -3500,6 +3790,13 @@ sign-in, preview of a draft page that stays unreachable on the storefront.
 | Q13 | `docker compose config` on the develop file | The `builder` service publishes `${BUILDER_DEV_PORT:-3001}:3000`, and its base URL follows `BACKEND_APP_PORT` |
 | Q14 | `docker compose config` on the production file | The `builder` service publishes `${BUILDER_PORT:-8083}:3000`. Its build argument is `NEXT_PUBLIC_API_BASE_URL`, the variable the storefront service uses |
 | Q15 | The e2e stack: a preflight from origin `http://localhost:3001` to `POST http://localhost:8085/api/v1/builder/admin/bindings/resolve` | 204, with `Access-Control-Allow-Origin: http://localhost:3001`. The builder page's CSP lists the API origin in `connect-src` |
+| Q16 | `buildContentSecurityPolicy` with `BUILDER_MEDIA_ORIGINS="https://cdn.example.com, https://images.example.com:8443"` | `img-src` is exactly `'self' data: blob:`, the API origin, the storefront origin and the two media origins. `connect-src` is `'self'` and the API origin. No other origin appears |
+| Q17 | `*`, `https:`, `https://cdn.example.com/media`, `https://user@cdn.example.com` and `cdn.example.com` as entries | Each fails the build, and the message names the entry |
+| Q18 | The e2e stack with `FILESYSTEM_DISK=s3`, `AWS_URL=http://localhost:9000`, `AWS_BUCKET=baxela` and `AWS_USE_PATH_STYLE_ENDPOINT=true`. A static server on `localhost:9000` answers every path with a fixture image, and a second one on `localhost:9001` answers with the same bytes. The builder is built with `BUILDER_MEDIA_ORIGINS=http://localhost:9000` | A block image whose URL is on `localhost:9000` loads: `naturalWidth` is greater than 0 and no `securitypolicyviolation` fires. The same bytes from `localhost:9001` are blocked: one event with `blockedURI` set to that origin, and the banner names it |
+| Q19 | `php artisan builder:media-origins`, once with the `public` disk and once with the `s3` disk | Each run prints the origin of the URLs that `MediaGateway::getVariantsByIds()` returns for a medium on that disk |
+| Q20 | `builderUrlForPage(12, "fa")` in the admin panel, with `VITE_BUILDER_URL` set to `https://builder.example.com`, set to `http://localhost:3001/`, and unset | `https://builder.example.com/pages/12/edit?lang=fa`, then `http://localhost:3001/pages/12/edit?lang=fa`, then `undefined`. With `undefined` the link is not rendered |
+| Q21 | `docker compose config` on the develop file | The `admin` service's `VITE_BUILDER_URL` follows `BUILDER_DEV_PORT` |
+| Q22 | The production admin image, built with `--build-arg VITE_BUILDER_URL=https://builder.example.com`, and once without the argument | The first bundle contains `https://builder.example.com`. The second contains no "Open in Builder" link. This is the proof that the Dockerfile consumes the argument |
 
 ---
 
@@ -3552,8 +3849,10 @@ it and nothing else.
 >    identified file is still accepted exactly as today. **This plan does not change the raw-id
 >    behaviour of any other module.** Only layouts read the result of the check.
 > 4. Pages carry their layouts in the `pages` section, and templates form a new `BuilderTransfer`
->    section. Each layout travels as JSON text (§7.4, F70).
-> 5. The work is Step A4, with tests T1 to T13, K1 to K9 and U1 to U8. Builder is not released
+>    section. Each layout travels as JSON text (§7.4, F70). **A layout exported as `null`
+>    deletes the destination's layout for that page and language on import.** A file from
+>    before layouts existed leaves it untouched.
+> 5. The work is Step A4, with tests T1 to T19, K1 to K9 and U1 to U8. Builder is not released
 >    before A4 is done.
 
 **A no, or no decision,** leaves A4 blocked. Nothing in §7.4 is written. Pages then export and
@@ -3599,7 +3898,7 @@ store language; publishing the block SDK to npm.
 | Root workspace changes the storefront's build and image | Step B is isolated and gated |
 | No migration here has altered a column before | Confirmed on both engines at the start of Step A, with a raw-statement fallback |
 | The canvas data path adds narrow gateway methods and a second, PHP implementation of each provider | Same provider manifests, request fixtures and golden responses for both paths; freshness checks in CI |
-| An edited or forged export file could turn on raw-number resolution | §7.4: a raw number needs a signature made with the importing installation's own key, over the whole file. Tests T1 to T13 and K1 to K9 |
+| An edited or forged export file could turn on raw-number resolution | §7.4: a raw number needs a signature made with the importing installation's own key, over the whole file. Tests T1 to T19 and K1 to K9 |
 | The signing key is derived from the application key | Whoever holds that key and the database can already do anything. The identity reset rotates the derived key as well. There is no key to distribute, lose or revoke on its own |
 | No media importer exists | Images in a file from another store or installation are emptied with a warning. Recorded in D11, which is open |
 | D11 is not decided | Step A4 is blocked until it is, and the gate test G1 enforces that. Builder is not released before A4 |
@@ -3607,18 +3906,23 @@ store language; publishing the block SDK to npm.
 | A provider that waits on the database holds the binding endpoint | The time left is applied to every statement (§3.4). Tested with several slow statements and several slow providers |
 | A provider that loops without touching the database | Not interrupted. No provider does it; a rule and a test keep it so |
 | A statement limit leaking to another request | `SET LOCAL` ends with the transaction, the budget lives on the request object, and the endpoint clears it in `finally`. The callback is inert without a budget. Tests N1 to N6 and W1 to W9 |
-| A fatal error or a disconnect inside a provider | `finally` may not run. The budget is on the request object, which is discarded with the request, and the open transaction ends with the connection. Nothing process-wide holds a budget. Tests W2, W4 and W5. The backend uses PHP-FPM (§1.7) |
-| The installation of the limit is a round trip outside its own limit | It is paid from the budget, with a reserve of 25 ms. Measured at a median of 0.38 ms. Tests E4, E12 and E13 |
+| A fatal error or a disconnect inside a provider | `finally` may not run. The budget is on the request object, which is discarded with the request, and the open transaction ends with the connection. Nothing process-wide holds a budget. Tests W2, H3 and H4. The backend uses PHP-FPM (§1.7) |
+| A slow installation of the statement limit lets a statement overrun | The limit is computed after the first round trip, and the second runs under a 25 ms guard that PostgreSQL enforces. Tests E4, E12, E13 and E14 |
 | A database that stops answering, even the `SET LOCAL` | Not covered by the deadline. The web layer ends the request. Stated in §3.4 |
 | An empty object in `props` comes back as an array | No cast, JSON text in and out, objects kept in memory. Tests J1 to J16 and V23 to V28 |
 | A layout in a transfer file loses its empty objects | It travels as JSON text (§7.4). Tests T11 to T13. Built with D11 |
 | A staging or legacy medium is deleted or published while a layout is saved | Its media row is locked `FOR UPDATE`. Tests X6 to X14 |
 | A wrong or missing builder API base URL | The production build fails without it. A wrong origin is named in the error message. Tests Q1 to Q15 |
 | The builder's origin is missing from `CORS_ALLOWED_ORIGINS` | The browser blocks the call, and the message names the origin that was tried. Tests Q11 and Q15 |
+| The body of a layout endpoint is decoded the wrong way | One decoder in Core takes the `layout` member of an envelope decoded with objects kept. The framework's helpers are never used. Tests J16 to J21 |
+| An import treats `null` and an absent layout alike | Three cases, told apart with `array_key_exists`. Tests T14 to T19. Built with D11 |
+| The builder's CSP blocks the store's media | `BUILDER_MEDIA_ORIGINS`, the command that prints the origins, and a banner when an origin is missing. Tests Q16 to Q19 |
+| The admin panel links to a builder URL that never reached its build | The argument is declared in the admin Dockerfile. Without it no link is rendered. Tests Q20 to Q22 |
+| A large amount is formatted with a wrong last digit | Amounts from 2^51 minor units and currencies with more than eight decimal places return `null`. Tests Y13 to Y17 |
+| The lifecycle tests are read as proof about PHP-FPM | W4 and W5 are labelled as command-line tests. H1 to H6 run against the real server |
 | The preview shows base-currency prices | Accepted and documented in §3.7 |
 | A rate that is missing or malformed shows a wrong currency label | One constructor builds the label and the formatter, and without a usable rate the context has no rate (§3.7). Tests Y1 to Y12 |
 | `jsdom` and browsers parse HTML differently | Strict allow-list and URI rule; the cross-environment sanitizer test |
 | For other modules, the transfer standard trusts an unsigned identity | Outside this plan. Raised in §0 for the owner |
 | A third frontend repeats sign-in, 2FA, store switching and a media picker | Accepted for the separate-app decision |
 | A dependency of Puck core has only canary releases | Pinned by override; re-checked at every upgrade |
-
