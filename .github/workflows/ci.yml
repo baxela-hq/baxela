@@ -240,9 +240,6 @@ jobs:
 
   storefront:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: apps/storefront
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -254,13 +251,14 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: apps/storefront/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
 
+      # Root workspace install (plan §10.2): one lockfile at the repo root.
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Build
-        run: pnpm build
+        run: pnpm --filter storefront build
 
   # Secrets scan — full git history on every push. Runs the gitleaks
   # binary directly (pinned image): gitleaks/gitleaks-action requires a
