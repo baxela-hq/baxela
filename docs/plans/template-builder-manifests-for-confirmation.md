@@ -1,4 +1,10 @@
-# Template Builder — six block manifests awaiting owner confirmation
+# Template Builder — six block manifests: owner confirmation recorded
+
+**Status: CONFIRMED.** On 2026-12-05 the owner confirmed all six manifests
+**as-is** (rich-text, category-showcase, brand-row, featured-posts, promo-banner,
+faq) — no amendments, no drops. The frozen status is lifted; Step C may build
+against these fields. The per-field evidence below is kept as the record of what
+was confirmed.
 
 **Purpose:** Step C (block components) cannot start until the owner confirms the
 fields of the six first-party blocks whose manifests the plan does not specify.
@@ -137,3 +143,5 @@ consistency — amend it with the same decision if desired.
 
 **Per manifest, the owner is asked:** confirm as-is / amend (state the change) /
 drop from v1. The manifest files are frozen until these answers land.
+
+**Answer recorded 2026-12-05: confirm as-is — for all six.**
