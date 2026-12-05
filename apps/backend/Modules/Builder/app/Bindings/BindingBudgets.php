@@ -24,6 +24,12 @@ final class BindingBudgets
     /** @var null|Closure(): float */
     private static ?Closure $clockForTests = null;
 
+    /** Test-only: invoked at the top of every callback run. */
+    public static ?Closure $beforeStatementProbeForTests = null;
+
+    /** Test-only: invoked when a connection's callback is registered. */
+    public static ?Closure $installProbeForTests = null;
+
     public static function nowMs(): float
     {
         if (self::$clockForTests !== null) {
@@ -50,6 +56,9 @@ final class BindingBudgets
             self::beforeStatement($conn);
         });
         self::$registered[$id] = WeakReference::create($connection);
+        if (self::$installProbeForTests !== null) {
+            (self::$installProbeForTests)($connection);
+        }
     }
 
     public static function activate(Connection $connection, BindingBudget $budget): void
@@ -115,6 +124,9 @@ final class BindingBudgets
 
     private static function beforeStatement(Connection $connection): void
     {
+        if (self::$beforeStatementProbeForTests !== null) {
+            (self::$beforeStatementProbeForTests)($connection);
+        }
         $budget = self::activeFor($connection);
         if ($budget === null) {
             return;

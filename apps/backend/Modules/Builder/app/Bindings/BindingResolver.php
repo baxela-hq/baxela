@@ -142,6 +142,26 @@ class BindingResolver
         if ($mode === 'exit') {
             exit(0);
         }
+        if ($mode === 'error') {
+            throw new \RuntimeException('fault provider error');
+        }
+        if ($mode === 'wait') {
+            usleep(2000000);
+
+            return [];
+        }
+        if ($mode === 'wait-then-query') {
+            DB::selectOne('select 1 as one');
+            usleep(2000000);
+            DB::selectOne('select 1 as one');
+
+            return [];
+        }
+        if ($mode === 'fast') {
+            DB::selectOne('select 1 as one');
+
+            return [];
+        }
         if ($mode === 'slow') {
             for ($i = 0; $i < 6; $i++) {
                 DB::statement('SELECT pg_sleep(0.5)');
