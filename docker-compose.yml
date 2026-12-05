@@ -184,14 +184,17 @@ services:
         # rootless Docker, which the image's uid-matched user does not.
         user: "0:0"
         restart: unless-stopped
-        working_dir: /app
+        # Repo root is the mount (root pnpm workspace, plan §10.2); the dev
+        # server itself runs from the storefront package directory.
+        working_dir: /app/apps/storefront
         command: ["pnpm", "exec", "next", "dev", "-H", "0.0.0.0"]
         ports:
             - "${STOREFRONT_DEV_PORT:-3000}:3000"
         volumes:
-            - ./apps/storefront:/app
+            - ./:/app
             - /app/node_modules
-            - /app/.next
+            - /app/apps/storefront/node_modules
+            - /app/apps/storefront/.next
         environment:
             # Browser fetches go through the host-published backend port;
             # SSR fetches run inside the compose network and use the nginx
