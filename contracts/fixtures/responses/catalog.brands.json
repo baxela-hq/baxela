@@ -1,8 +1,8 @@
 {
- "id": 7,
- "position": 1,
- "image_url": "https://cdn.example.com/northwind.png",
- "title": "Northwind",
- "slug": "northwind",
- "description": null
+    "id": 3,
+    "position": 1,
+    "image_url": "https://cdn.example.com/northwind.png",
+    "title": "Northwind",
+    "slug": "northwind",
+    "description": null
 }

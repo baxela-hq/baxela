@@ -4,11 +4,11 @@ namespace Modules\Content\Transformers\Public\Page;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Modules\Builder\Layout\LayoutMediaReferences;
 use Modules\Content\Models\Page;
 use Modules\Content\Schemas\Page\PageSchema;
 use Modules\Content\Schemas\Page\PageTranslationSchema as PTSchema;
 use Modules\Core\Contracts\Gateways\Layout\LayoutGatewayInterface;
+use Modules\Core\Contracts\Gateways\Layout\LayoutMediaReferences;
 use Modules\Core\Contracts\Gateways\Layout\LayoutTarget;
 use Modules\Core\Contracts\Gateways\Media\MediaGatewayInterface;
 use Modules\Core\Support\Layout\LayoutMediaMap;

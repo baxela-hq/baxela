@@ -4,9 +4,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Modules\Auth\Models\User;
 use Modules\Builder\Bindings\BindingBudgets;
+use Modules\Builder\Tests\Feature\HelperTrait;
 use Modules\Builder\Tests\Support\WorkerLifecycle;
 use Modules\Core\Models\Language;
-use Modules\Core\Support\Tenancy\TenantContext;
 use Tests\TestCase;
 
 /**
@@ -17,7 +17,7 @@ use Tests\TestCase;
  * process tests, not php-fpm tests (F79) — H1–H6 cover the server.
  */
 uses(RefreshDatabase::class);
-uses(Modules\Builder\Tests\Feature\HelperTrait::class);
+uses(HelperTrait::class);
 
 beforeEach(function (): void {
     if (DB::connection()->getDriverName() !== 'pgsql') {
@@ -28,7 +28,7 @@ beforeEach(function (): void {
 });
 
 it('W1 twelve requests alternate cleanly on one connection', function () {
-    $harness = new WorkerLifecycle();
+    $harness = new WorkerLifecycle;
     $user = $this->superAdminUser();
     $baseline = $harness->settings();
     $levelBefore = $harness->transactionLevel();
@@ -58,7 +58,7 @@ it('W1 twelve requests alternate cleanly on one connection', function () {
 });
 
 it('W2 a kept-alive request A holds no budget once B runs', function () {
-    $harness = new WorkerLifecycle();
+    $harness = new WorkerLifecycle;
     $user = $this->superAdminUser();
 
     $activeDuring = [];
@@ -82,7 +82,7 @@ it('W2 a kept-alive request A holds no budget once B runs', function () {
 });
 
 it('W3 an ordinary request succeeds after a provider exception', function () {
-    $harness = new WorkerLifecycle();
+    $harness = new WorkerLifecycle;
     $user = $this->superAdminUser();
     $baseline = $harness->settings();
     $levelBefore = $harness->transactionLevel();
@@ -128,7 +128,7 @@ it('W6 a replacement connection serves ordinary requests at the session default'
 
     try {
         DB::purge('pgsql');
-        $harness = new WorkerLifecycle();
+        $harness = new WorkerLifecycle;
         $user = User::factory()->superAdmin()->create();
         TestCase::defaultLanguage();
 
@@ -155,7 +155,7 @@ it('W7 one callback registration per connection object across requests', functio
     };
 
     try {
-        $harness = new WorkerLifecycle();
+        $harness = new WorkerLifecycle;
         $user = $this->superAdminUser();
 
         $harness->faultRequest($user, $this->faultModeSource('slow'))->assertOk();
@@ -169,7 +169,7 @@ it('W7 one callback registration per connection object across requests', functio
         // then clean the committed fixtures durably afterwards.
         DB::commit();
         DB::purge('pgsql');
-        $second = new WorkerLifecycle();
+        $second = new WorkerLifecycle;
         try {
             $second->faultRequest($user, $this->faultModeSource('fast'))->assertOk();
             expect($registrations)->toBe(2);

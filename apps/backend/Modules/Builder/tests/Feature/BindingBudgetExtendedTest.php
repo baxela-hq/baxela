@@ -2,11 +2,10 @@
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Modules\Builder\Bindings\BindingBudget;
 use Modules\Builder\Bindings\BindingBudgets;
 use Modules\Builder\Bindings\BindingProviderTimeout;
 use Modules\Builder\Bindings\BindingResolver;
-use Modules\Builder\Tests\Support\DelayedPgsqlConnection;
+use Modules\Builder\Tests\Feature\HelperTrait;
 
 /**
  * Plan §12 E2 and E10–E21 on PostgreSQL 18, with the §12 test double
@@ -15,7 +14,7 @@ use Modules\Builder\Tests\Support\DelayedPgsqlConnection;
  * margin.
  */
 uses(RefreshDatabase::class);
-uses(Modules\Builder\Tests\Feature\HelperTrait::class);
+uses(HelperTrait::class);
 
 beforeEach(function (): void {
     if (DB::connection()->getDriverName() !== 'pgsql') {

@@ -2,13 +2,13 @@
 
 namespace Modules\Content\Actions\Admin\Page;
 
-use Modules\Builder\Layout\LayoutMediaReferences;
 use Modules\Content\Models\Page;
 use Modules\Content\Models\PageTranslation;
 use Modules\Content\Schemas\Page\PageTranslationSchema;
 use Modules\Core\Contracts\Gateways\Core\CoreGatewayInterface;
 use Modules\Core\Contracts\Gateways\Layout\LayoutDocument;
 use Modules\Core\Contracts\Gateways\Layout\LayoutGatewayInterface;
+use Modules\Core\Contracts\Gateways\Layout\LayoutMediaReferences;
 use Modules\Core\Contracts\Gateways\Layout\LayoutTarget;
 use Modules\Core\Contracts\Gateways\Media\MediaGatewayInterface;
 use Modules\Core\Support\Layout\LayoutMediaMap;

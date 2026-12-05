@@ -6,7 +6,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use JsonException;
 use Modules\Builder\Layout\DocumentValidator;
-use Modules\Builder\Layout\LayoutMediaReferences;
+use Modules\Core\Contracts\Gateways\Layout\LayoutMediaReferences;
 use Modules\Builder\Models\BuilderBlock;
 use Modules\Builder\Models\BuilderDocument;
 use Modules\Builder\Schemas\BuilderBlock\BuilderBlockSchema;

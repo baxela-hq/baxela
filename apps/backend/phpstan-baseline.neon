@@ -199,6 +199,48 @@ parameters:
 			path: Modules/Auth/tests/Feature/TwoFactorTest.php
 
 		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:installDelayedConnection\(\)\.$#'
+			identifier: method.notFound
+			count: 12
+			path: Modules/Builder/tests/Feature/BindingBudgetExtendedTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:installWaitingPdo\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: Modules/Builder/tests/Feature/BindingBudgetExtendedTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:restoreDefaultConnection\(\)\.$#'
+			identifier: method.notFound
+			count: 12
+			path: Modules/Builder/tests/Feature/BindingBudgetExtendedTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:sleepStubHandler\(\)\.$#'
+			identifier: method.notFound
+			count: 11
+			path: Modules/Builder/tests/Feature/BindingBudgetExtendedTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:stubBindingSources\(\)\.$#'
+			identifier: method.notFound
+			count: 14
+			path: Modules/Builder/tests/Feature/BindingBudgetExtendedTest.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 3
+			path: Modules/Builder/tests/Feature/BindingBudgetExtendedTest.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 3
+			path: Modules/Builder/tests/Feature/BindingBudgetExtendedTest.php
+
+		-
 			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:stubBindingResolver\(\)\.$#'
 			identifier: method.notFound
 			count: 6
@@ -209,6 +251,12 @@ parameters:
 			identifier: method.notFound
 			count: 7
 			path: Modules/Builder/tests/Feature/BindingBudgetTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:faultModeSource\(\)\.$#'
+			identifier: method.notFound
+			count: 6
+			path: Modules/Builder/tests/Feature/BindingConnectionIsolationTest.php
 
 		-
 			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:bindingProductFixture\(\)\.$#'
@@ -341,6 +389,42 @@ parameters:
 			identifier: argument.templateType
 			count: 1
 			path: Modules/Builder/tests/Feature/TemplatesTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:faultModeSource\(\)\.$#'
+			identifier: method.notFound
+			count: 7
+			path: Modules/Builder/tests/Feature/WorkerLifecycleTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:runDyingWorkerScenario\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: Modules/Builder/tests/Feature/WorkerLifecycleTest.php
+
+		-
+			message: '#^Method Modules\\Builder\\Tests\\Support\\WorkerLifecycle\:\:faultRequest\(\) has invalid return type Modules\\Builder\\Tests\\Support\\Response\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Modules/Builder/tests/Support/WorkerLifecycle.php
+
+		-
+			message: '#^Method Modules\\Builder\\Tests\\Support\\WorkerLifecycle\:\:request\(\) has invalid return type Modules\\Builder\\Tests\\Support\\Response\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Modules/Builder/tests/Support/WorkerLifecycle.php
+
+		-
+			message: '#^Method Modules\\Builder\\Tests\\Support\\WorkerLifecycle\:\:request\(\) should return Illuminate\\Testing\\TestResponse\<Modules\\Builder\\Tests\\Support\\Response\> but returns Illuminate\\Testing\\TestResponse\<Illuminate\\Http\\Response\>\.$#'
+			identifier: return.type
+			count: 1
+			path: Modules/Builder/tests/Support/WorkerLifecycle.php
+
+		-
+			message: '#^Type Modules\\Builder\\Tests\\Support\\Response in generic type Illuminate\\Testing\\TestResponse\<Modules\\Builder\\Tests\\Support\\Response\> in PHPDoc tag @return is not subtype of template type TResponse of Symfony\\Component\\HttpFoundation\\Response of class Illuminate\\Testing\\TestResponse\.$#'
+			identifier: generics.notSubtype
+			count: 2
+			path: Modules/Builder/tests/Support/WorkerLifecycle.php
 
 		-
 			message: '#^Method Modules\\Cart\\Actions\\Public\\CartItem\\CreateCartItemAction\:\:handle\(\) has no return type specified\.$#'

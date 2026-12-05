@@ -4,6 +4,7 @@ namespace Modules\Builder\Tests\Support;
 
 use Closure;
 use Illuminate\Database\PostgresConnection;
+use Illuminate\Database\QueryException;
 
 /**
  * Test double for plan §12 E12–E21: records every statement() and
@@ -22,7 +23,7 @@ class DelayedPgsqlConnection extends PostgresConnection
 
     /**
      * @var null|Closure(string, int, int, self): (string|null)
-     *        (sql, statementIndex, setLocalIndex, connection) => replacement SQL or null
+     *                                                          (sql, statementIndex, setLocalIndex, connection) => replacement SQL or null
      */
     public ?Closure $statementInterceptor = null;
 
@@ -37,9 +38,10 @@ class DelayedPgsqlConnection extends PostgresConnection
             usleep($this->beginDelayMs * 1000);
         }
 
-        return parent::beginTransaction();
+        parent::beginTransaction();
     }
 
+    /** @param list<mixed> $bindings */
     public function statement($query, $bindings = [])
     {
         $this->statementCount++;
@@ -68,7 +70,7 @@ class DelayedPgsqlConnection extends PostgresConnection
             $this->recordedEvents[] = ['kind' => 'statement', 'sql' => $executed, 'at' => microtime(true) * 1000];
 
             return $result;
-        } catch (\Illuminate\Database\QueryException $e) {
+        } catch (QueryException $e) {
             $this->recordedEvents[] = ['kind' => 'statement', 'sql' => $executed, 'at' => microtime(true) * 1000];
 
             throw $e;

@@ -32,6 +32,9 @@ services:
         working_dir: /var/www/html
         volumes:
             - ./apps/backend:/var/www/html
+            # Canonical Template Builder contracts (repo root): resolves
+            # as base_path('../../contracts') inside the container.
+            - ./contracts:/var/contracts:ro
         environment:
             WWWUSER: ${WWWUSER:-1000}
             WWWGROUP: ${WWWGROUP:-1000}

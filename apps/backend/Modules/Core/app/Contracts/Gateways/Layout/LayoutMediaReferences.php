@@ -1,8 +1,7 @@
 <?php
 
-namespace Modules\Builder\Layout;
+namespace Modules\Core\Contracts\Gateways\Layout;
 
-use Modules\Core\Contracts\Gateways\Layout\LayoutDocument;
 use stdClass;
 
 /**

@@ -2,7 +2,7 @@
 
 namespace Modules\Builder\Actions\Admin\Template;
 
-use Modules\Builder\Layout\LayoutMediaReferences;
+use Modules\Core\Contracts\Gateways\Layout\LayoutMediaReferences;
 use Modules\Builder\Models\BuilderTemplate;
 use Modules\Builder\Schemas\BuilderTemplate\BuilderTemplateSchema;
 use Modules\Core\Contracts\Gateways\Layout\LayoutGatewayInterface;

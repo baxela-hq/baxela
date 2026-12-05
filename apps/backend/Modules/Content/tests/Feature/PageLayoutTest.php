@@ -1,12 +1,12 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\Builder\Layout\LayoutMediaReferences;
 use Modules\Content\Http\Controllers\Admin\Page\SavePageLayoutController;
 use Modules\Content\Tests\Feature\HelperTrait;
 use Modules\Content\Tests\Support\SpyMediaGateway;
 use Modules\Content\Tests\Support\ThrowingRequest;
 use Modules\Core\Contracts\Gateways\Layout\LayoutGatewayInterface;
+use Modules\Core\Contracts\Gateways\Layout\LayoutMediaReferences;
 
 uses(RefreshDatabase::class);
 uses(HelperTrait::class);

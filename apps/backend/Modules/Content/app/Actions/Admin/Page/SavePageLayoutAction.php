@@ -3,11 +3,11 @@
 namespace Modules\Content\Actions\Admin\Page;
 
 use Illuminate\Support\Facades\DB;
-use Modules\Builder\Layout\LayoutMediaReferences;
 use Modules\Core\Contracts\Gateways\Content\ContentGatewayInterface;
 use Modules\Core\Contracts\Gateways\Core\CoreGatewayInterface;
 use Modules\Core\Contracts\Gateways\Layout\LayoutDocument;
 use Modules\Core\Contracts\Gateways\Layout\LayoutGatewayInterface;
+use Modules\Core\Contracts\Gateways\Layout\LayoutMediaReferences;
 use Modules\Core\Contracts\Gateways\Layout\LayoutTarget;
 use Modules\Core\Contracts\Gateways\Media\MediaGatewayInterface;
 use Modules\Core\Support\Layout\Exceptions\LayoutConflictException;

@@ -4,7 +4,7 @@ namespace Modules\Builder\Actions\Admin\Template;
 
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
-use Modules\Builder\Layout\LayoutMediaReferences;
+use Modules\Core\Contracts\Gateways\Layout\LayoutMediaReferences;
 use Modules\Builder\Models\BuilderTemplate;
 use Modules\Builder\Schemas\BuilderTemplate\BuilderTemplateSchema;
 use Modules\Core\Contracts\Gateways\Layout\LayoutGatewayInterface;

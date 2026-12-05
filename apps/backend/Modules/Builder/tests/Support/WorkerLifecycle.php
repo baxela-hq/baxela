@@ -6,8 +6,8 @@ use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Database\Connection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use Modules\Auth\Models\User;
-use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Worker-lifecycle harness (plan §12 W): one application, one
@@ -56,8 +56,9 @@ class WorkerLifecycle
 
     /**
      * @param  array<string, mixed>  $params
+     * @return TestResponse<Response>
      */
-    public function request(string $method, string $path, array $params, User $user): \Illuminate\Testing\TestResponse
+    public function request(string $method, string $path, array $params, User $user): TestResponse
     {
         $content = in_array($method, ['POST', 'PATCH', 'PUT'], true) ? (string) json_encode($params) : null;
 
@@ -82,11 +83,14 @@ class WorkerLifecycle
         $response = $kernel->handle($request);
         $kernel->terminate($request, $response);
 
-        return new \Illuminate\Testing\TestResponse($response);
+        return new TestResponse($response);
     }
 
-    /** @param array<string, mixed> $source */
-    public function faultRequest(User $user, array $source): \Illuminate\Testing\TestResponse
+    /**
+     * @param  array<string, mixed>  $source
+     * @return TestResponse<Response>
+     */
+    public function faultRequest(User $user, array $source): TestResponse
     {
         return $this->request('POST', '/api/v1/builder/admin/bindings/resolve', [
             'locale' => 'en',

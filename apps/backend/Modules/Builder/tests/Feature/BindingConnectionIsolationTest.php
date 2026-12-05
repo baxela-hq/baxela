@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Modules\Builder\Bindings\BindingBudgets;
+use Modules\Builder\Tests\Feature\HelperTrait;
 use Modules\Builder\Tests\Support\WorkerLifecycle;
 use Tests\TestCase;
 
@@ -12,7 +13,7 @@ use Tests\TestCase;
  * give. PostgreSQL only (asserts session settings).
  */
 uses(RefreshDatabase::class);
-uses(Modules\Builder\Tests\Feature\HelperTrait::class);
+uses(HelperTrait::class);
 
 beforeEach(function (): void {
     if (DB::connection()->getDriverName() !== 'pgsql') {
@@ -23,7 +24,7 @@ beforeEach(function (): void {
 });
 
 it('N1 a cancelled lookup leaves the shared connection at its defaults', function () {
-    $harness = new WorkerLifecycle();
+    $harness = new WorkerLifecycle;
     $user = $this->superAdminUser();
     $baseline = $harness->settings();
 
@@ -46,7 +47,7 @@ it('N1 a cancelled lookup leaves the shared connection at its defaults', functio
 });
 
 it('N2 a throwing provider leaves the shared connection at its defaults', function () {
-    $harness = new WorkerLifecycle();
+    $harness = new WorkerLifecycle;
     $user = $this->superAdminUser();
     $baseline = $harness->settings();
 
@@ -60,7 +61,7 @@ it('N2 a throwing provider leaves the shared connection at its defaults', functi
 });
 
 it('N3 a callback-thrown timeout leaves the shared connection at its defaults', function () {
-    $harness = new WorkerLifecycle();
+    $harness = new WorkerLifecycle;
     $user = $this->superAdminUser();
     $baseline = $harness->settings();
 
@@ -74,7 +75,7 @@ it('N3 a callback-thrown timeout leaves the shared connection at its defaults', 
 });
 
 it('N4 all four session settings survive N1–N3 patterns unchanged', function () {
-    $harness = new WorkerLifecycle();
+    $harness = new WorkerLifecycle;
     $user = $this->superAdminUser();
     $baseline = $harness->settings();
 
@@ -86,7 +87,7 @@ it('N4 all four session settings survive N1–N3 patterns unchanged', function (
 });
 
 it('N5 a direct statement after a bounded provider issues no SET LOCAL', function () {
-    $harness = new WorkerLifecycle();
+    $harness = new WorkerLifecycle;
     $user = $this->superAdminUser();
 
     $harness->faultRequest($user, $this->faultModeSource('slow'))->assertOk();
@@ -121,7 +122,7 @@ it('N6 twenty endpoint requests register the callback once and hold no budget', 
     };
 
     try {
-        $harness = new WorkerLifecycle();
+        $harness = new WorkerLifecycle;
         $user = $this->superAdminUser();
 
         for ($i = 0; $i < 20; $i++) {

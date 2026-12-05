@@ -756,6 +756,7 @@ return [
                 'webhooks:retry-delivery',
             ],
             'tenant-fan-out' => [
+                'builder:generate-binding-fixtures',
                 'order:cancel-expired',
                 'order:sweep-generating-documents',
                 'order:reconcile-refund-credit-notes',
