@@ -1,12 +1,10 @@
 # syntax=docker/dockerfile:1
 # Production storefront image: Next.js build with pnpm, run as the standalone
 # server (next.config.ts sets output: "standalone"). Build context is the
-# repo root:
+# repo root (root pnpm workspace, plan §10.2):
 #   docker build -f infrastructure/docker/production/storefront/Dockerfile .
 
 ######## build: pnpm install + next build ########
-# Node 22 to match the develop images; pnpm resolves from the storefront's
-# packageManager pin (pnpm 11).
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
 
@@ -14,10 +12,12 @@ ENV COREPACK_HOME=/usr/local/share/corepack
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack enable
 
-# pnpm-workspace.yaml carries the pnpm 11 allowBuilds approvals — without it
-# pnpm install fails on packages with (unapproved) postinstall scripts.
-COPY apps/storefront/package.json apps/storefront/pnpm-lock.yaml apps/storefront/pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile
+# Root workspace manifests +.npmrc (required for installs on the owner's
+# network — pnpm only reads it when present in the build workspace).
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY apps/storefront/package.json ./apps/storefront/package.json
+# The pnpm store cache mount reuses downloaded packages across image builds.
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
 
 # Next inlines NEXT_PUBLIC_* into the client bundle at build time. The
 # Sentry DSN also feeds the CSP connect-src derivation in next.config.ts.
@@ -39,8 +39,8 @@ ENV NEXT_PUBLIC_SENTRY_DSN=$NEXT_PUBLIC_SENTRY_DSN
 ENV NEXT_PUBLIC_GOOGLE_CLIENT_ID=$NEXT_PUBLIC_GOOGLE_CLIENT_ID
 ENV NEXT_PUBLIC_AUTH_GOOGLE_ENABLED=$NEXT_PUBLIC_AUTH_GOOGLE_ENABLED
 
-COPY apps/storefront ./
-RUN pnpm build
+COPY apps/storefront ./apps/storefront
+RUN pnpm --filter storefront build
 
 ######## runtime: standalone Next.js server ########
 FROM node:22-bookworm-slim AS runtime
@@ -51,11 +51,11 @@ ENV NODE_ENV=production
 ENV HOSTNAME=0.0.0.0
 ENV PORT=3000
 
-COPY --from=build --chown=node:node /app/.next/standalone ./
-COPY --from=build --chown=node:node /app/.next/static ./.next/static
-COPY --from=build --chown=node:node /app/public ./public
+COPY --from=build --chown=node:node /app/apps/storefront/.next/standalone ./
+COPY --from=build --chown=node:node /app/apps/storefront/.next/static ./apps/storefront/.next/static
+COPY --from=build --chown=node:node /app/apps/storefront/public ./apps/storefront/public
 
 USER node
 
 EXPOSE 3000
-CMD ["node", "server.js"]
+CMD ["node", "apps/storefront/server.js"]
