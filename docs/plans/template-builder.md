@@ -3637,6 +3637,19 @@ Eight facts are confirmed before the code that depends on them is written:
 
 ## 12. Verification
 
+**Owner decision (2026-12-06): the backend Pest suite is out of scope for the rest of
+this plan.** The backend is slated for the NestJS port (`docs/port/`), so the remaining
+steps — B, C and D — neither change backend code nor run backend tests: no Pest runs as
+gates or regression checks, no maintenance or fixing of existing backend tests, and the
+known pre-existing PostgreSQL failures (`StoreIdentitySettingsTest`, the PostSeeder
+ordering flake) are never investigated. The A1–A3 suites and the gate test G1 stay in
+the tree as built assets; G1 is not run again unless D11 is approved and Step A4 begins.
+Frontend and deployment verification — lint, typecheck, the storefront's own tests,
+production image builds and the compose stack — is the whole of the B, C and D gates.
+Static analysis runs only if backend files change, which B, C and D do not. Where
+earlier sections name `composer test` in a gate, that wording is historical to the
+completed Steps A1–A3.
+
 Static analysis runs before the test suite, per the repository convention. Test identifiers are
 unique in this plan: each series has its own letter.
 
