@@ -16,8 +16,11 @@ RUN corepack enable
 # network — pnpm only reads it when present in the build workspace).
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY apps/storefront/package.json ./apps/storefront/package.json
+# Prepare the pinned pnpm first (its tarball fetch is corepack's own and
+# ignores .npmrc); the cache mount keeps it and the store across builds.
+RUN --mount=type=cache,target=/usr/local/share/corepack corepack prepare pnpm@11.21.0 --activate
 # The pnpm store cache mount reuses downloaded packages across image builds.
-RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store --mount=type=cache,target=/usr/local/share/corepack pnpm install --frozen-lockfile
 
 # Next inlines NEXT_PUBLIC_* into the client bundle at build time. The
 # Sentry DSN also feeds the CSP connect-src derivation in next.config.ts.
