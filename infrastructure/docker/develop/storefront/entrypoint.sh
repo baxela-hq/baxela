@@ -7,10 +7,12 @@ set -e
 # on anonymous volumes (root + storefront) and survives restarts; the
 # stamp file lives inside the root volume, away from the bind-mounted
 # source.
+start_dir=$PWD
 cd /app
 if [ ! -f node_modules/.pnpm-install-stamp ] || [ pnpm-lock.yaml -nt node_modules/.pnpm-install-stamp ]; then
     pnpm install --frozen-lockfile
     touch node_modules/.pnpm-install-stamp
 fi
+cd "$start_dir"
 
 exec "$@"
