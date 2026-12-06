@@ -1,0 +1,44 @@
+meta {
+  name: Create
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/carousel/admin/carousels/1/slides
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+body:json {
+  {
+    "position": null,
+    "is_active": true,
+    "image_media_id": 1,
+    "image_url": "carousel/summer-sale.jpg",
+    "url": "/products",
+    "target": "_self",
+    "translations": [
+      {
+        "language": "en",
+        "title": "Summer Sale",
+        "description": "Up to 40% off",
+        "button_text": "Shop now",
+        "alt_text": "Summer sale banner"
+      }
+    ]
+  }
+}
