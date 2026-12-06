@@ -4220,6 +4220,11 @@ store language; publishing the block SDK to npm.
   (§7.4). Nothing in this plan needs it. If it is built, an unknown key never authorises
   raw-number resolution;
 - applying the result of signature verification to the raw tier of every other module (§7.4);
+- manifest-driven id resolution on import (§7.4): A4 walks the decoded layout tree
+  generically, treating `{media_id, …}` objects as media references and
+  `{provider, query}` objects as binding declarations. Safe for every confirmed v1
+  manifest; a future block whose `object` fields carry numeric `media_id` keys for
+  other purposes would need the walk to become manifest-driven;
 - an HTML allow-list for post and page content, which the backend does not have today (§1.48);
 - aligning the product card's conversion with the block money function for a base currency with
   a number of decimal places other than two (§3.7).
