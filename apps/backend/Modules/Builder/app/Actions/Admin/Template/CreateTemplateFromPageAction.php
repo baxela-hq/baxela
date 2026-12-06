@@ -4,13 +4,13 @@ namespace Modules\Builder\Actions\Admin\Template;
 
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
-use Modules\Core\Contracts\Gateways\Layout\LayoutMediaReferences;
 use Modules\Builder\Models\BuilderTemplate;
 use Modules\Builder\Schemas\BuilderTemplate\BuilderTemplateSchema;
 use Modules\Builder\Schemas\BuilderTemplate\BuilderTemplateStatusEnum;
 use Modules\Core\Contracts\Gateways\Content\ContentGatewayInterface;
 use Modules\Core\Contracts\Gateways\Core\CoreGatewayInterface;
 use Modules\Core\Contracts\Gateways\Layout\LayoutGatewayInterface;
+use Modules\Core\Contracts\Gateways\Layout\LayoutMediaReferences;
 use Modules\Core\Contracts\Gateways\Layout\LayoutTarget;
 use Modules\Core\Contracts\Gateways\Media\MediaGatewayInterface;
 use Modules\Core\Schemas\Language\LanguageSchema;

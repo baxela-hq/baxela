@@ -4,12 +4,12 @@ namespace Modules\Builder\Actions\Admin\Template;
 
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
-use Modules\Core\Contracts\Gateways\Layout\LayoutMediaReferences;
 use Modules\Builder\Models\BuilderTemplate;
 use Modules\Builder\Schemas\BuilderTemplate\BuilderTemplateSchema;
 use Modules\Builder\Schemas\BuilderTemplate\BuilderTemplateStatusEnum;
 use Modules\Core\Contracts\Gateways\Layout\LayoutDocument;
 use Modules\Core\Contracts\Gateways\Layout\LayoutGatewayInterface;
+use Modules\Core\Contracts\Gateways\Layout\LayoutMediaReferences;
 use Modules\Core\Contracts\Gateways\Layout\LayoutTarget;
 use Modules\Core\Contracts\Gateways\Media\MediaGatewayInterface;
 use Modules\Core\Exceptions\BaseException;
