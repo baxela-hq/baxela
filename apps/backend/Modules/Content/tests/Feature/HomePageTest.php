@@ -144,9 +144,10 @@ it('carries the designation in the admin list (the badge source)', function () {
     // them the resource would report every page as not-home.
     $list = $this->getJson($this->baseUrl('/admin/pages'));
     $list->assertOk();
-    $rows = collect($list->json('data'));
-    expect($rows->firstWhere('id', $page->getKey())['is_home'])->toBeTrue()
-        ->and($rows->where('is_home', true)->count())->toBe(1);
+    /** @var list<array<string, mixed>> $rows */
+    $rows = $list->json('data');
+    expect(collect($rows)->firstWhere('id', $page->getKey())['is_home'])->toBeTrue()
+        ->and(collect($rows)->where('is_home', true)->count())->toBe(1);
 });
 
 it('answers home_not_set when nothing is designated', function () {
