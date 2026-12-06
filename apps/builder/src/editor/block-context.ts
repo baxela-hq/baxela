@@ -14,9 +14,11 @@ import {
 } from "@baxela/block-kit";
 import type { BuilderContext } from "../api/endpoints";
 
+// A store without a default currency (§3.7): empty settings, so
+// formatMoney returns the plain figure with no currency label invented.
 const FALLBACK_SETTINGS: MoneySettings = {
-  code: "USD",
-  symbol: "$",
+  code: "",
+  symbol: "",
   isSymbolRight: false,
   decimalPlaces: 2,
 };
@@ -66,9 +68,12 @@ export function createBuilderBlockContext(
           maximumFractionDigits: currency.decimalPlaces,
         }).format(minorUnits / 10 ** currency.decimalPlaces);
       } catch {
-        // Unknown currency code from the store: plain figure, no label
-        // invented beyond the configured code.
-        return `${(minorUnits / 10 ** currency.decimalPlaces).toFixed(currency.decimalPlaces)} ${currency.code}`;
+        // Unknown or empty currency code from the store (§3.7): the plain
+        // figure with the configured decimals, no label invented.
+        const figure = (minorUnits / 10 ** currency.decimalPlaces).toFixed(
+          currency.decimalPlaces,
+        );
+        return currency.code ? `${figure} ${currency.code}` : figure;
       }
     },
     report,
