@@ -318,7 +318,6 @@ parameters:
 			count: 8
 			path: Modules/Builder/tests/Feature/JsonIdentityTest.php
 
-
 		-
 			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
 			identifier: larastan.noEnvCallsOutsideOfConfig
@@ -2070,6 +2069,42 @@ parameters:
 			identifier: offsetAccess.nonArray
 			count: 1
 			path: Modules/Core/tests/Feature/Sentry/ErrorReportingTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:signatureProbeTransfer\(\)\.$#'
+			identifier: method.notFound
+			count: 13
+			path: Modules/Core/tests/Feature/TransferSignatureTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:signedProbeEnvelope\(\)\.$#'
+			identifier: method.notFound
+			count: 12
+			path: Modules/Core/tests/Feature/TransferSignatureTest.php
+
+		-
+			message: '#^Parameter \#6 \$transfer of method Modules\\Core\\Support\\Transfer\\ModuleTransferRunner\:\:run\(\) expects Modules\\Core\\Contracts\\Gateways\\Transfer\\ModuleTransferInterface, object\{order\: list\<string\>\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Modules/Core/tests/Feature/TransferSignatureTest.php
+
+		-
+			message: '#^Parameter \#6 \$transfer of method Modules\\Core\\Support\\Transfer\\ModuleTransferRunner\:\:run\(\) expects Modules\\Core\\Contracts\\Gateways\\Transfer\\ModuleTransferInterface, object\{seen\: Modules\\Core\\Contracts\\Gateways\\Transfer\\DTOs\\ImportOptions\|null\} given\.$#'
+			identifier: argument.type
+			count: 6
+			path: Modules/Core/tests/Feature/TransferSignatureTest.php
+
+		-
+			message: '#^Property object\{order\: list\<string\>\}\:\:\$order is not writable\.$#'
+			identifier: assign.propertyReadOnly
+			count: 1
+			path: Modules/Core/tests/Feature/TransferSignatureTest.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between null and null will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: Modules/Core/tests/Feature/TransferSignatureTest.php
 
 		-
 			message: '#^Call to function is_null\(\) with Modules\\Discount\\Models\\Coupon will always evaluate to false\.$#'

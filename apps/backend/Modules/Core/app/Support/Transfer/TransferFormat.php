@@ -37,6 +37,15 @@ final class TransferFormat
     // destination tenant, so imports must know which store exported.
     public const string KEY_SOURCE_TENANT = 'source_tenant';
 
+    /**
+     * Additive v1 envelope key (plan §7.4, F64/F65): HMAC-SHA-256 of
+     * the canonical envelope without this key, made with a key derived
+     * from APP_KEY + the exporting installation's uuid. Optional by
+     * design — legacy readers ignore unknown keys, and legacy files
+     * without it import as `unverified`.
+     */
+    public const string KEY_SIGNATURE = 'signature';
+
     public const string KEY_SECTIONS = 'sections';
 
     public const string KEY_ENTITY = 'entity';

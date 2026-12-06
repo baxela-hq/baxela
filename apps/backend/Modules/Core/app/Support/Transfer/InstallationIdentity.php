@@ -56,6 +56,22 @@ final class InstallationIdentity
     }
 
     /**
+     * The current outbound uuid WITHOUT creating the row (plan §7.4):
+     * signature verification reads the importing installation's own
+     * identity and must create nothing — an installation that has
+     * never exported has no key and verifies nothing (K7).
+     */
+    public function find(): ?string
+    {
+        $existing = TransferInstallation::query()
+            ->find(TransferInstallationSchema::FIXED_ID);
+
+        return $existing === null
+            ? null
+            : (string) $existing->{TransferInstallationSchema::UUID};
+    }
+
+    /**
      * Rotate the outbound identity (clone init / explicit reset): the
      * single row's uuid is replaced, inbound remap history is untouched.
      */

@@ -747,6 +747,7 @@ return [
                 'baxela:list',
                 'baxela:remove',
                 'builder:sync-manifests',
+                'builder:media-origins',
             ],
             'central' => [
                 'catalog:search:reconcile',
