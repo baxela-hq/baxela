@@ -1,5 +1,7 @@
 import "server-only";
 
 // Server-only entry (`@baxela/block-kit/server`): the storefront binding
-// resolver pipeline (§3.4). Filled in by Phase C Task 2.
-export const blockKitServerVersion = "0.1.0";
+// resolution pipeline (§3.4) — collect, group, resolve with the
+// per-request/document abort budget, hand results back by slot.
+export { collectBindings, resolveBindings } from "./resolve";
+export type { BindingFetcher, BindingSourceRef, ResolveBindingsArgs } from "./resolve";

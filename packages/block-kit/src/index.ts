@@ -1,5 +1,84 @@
-// @baxela/block-kit — shared block types, validators, sanitizer, money
-// contract, binding pipeline and renderer (plan §3.3–§3.7, §9.1).
-// Filled in by Phase C Task 2; this placeholder keeps the workspace
-// entry point resolvable for consumers while the package is built.
-export const blockKitVersion = "0.1.0";
+// @baxela/block-kit — public entry (plan §9.1 module map).
+// Server-only resolution lives in `@baxela/block-kit/server`.
+
+export {
+  bindingDeclarations,
+  blockPropsSchema,
+  defaultManifests,
+  mediaReferences,
+  parseDocument,
+  serializeDocument,
+  validateDocument,
+  withRegeneratedBlockIds,
+  MAX_SAFE_INTEGER,
+} from "./document";
+export type {
+  BlockManifest,
+  BlockSchemaVersion,
+  FieldSpec,
+  LayoutBlock,
+  LayoutDocumentData,
+  ManifestSet,
+  ParseResult,
+} from "./document";
+
+export {
+  buildBindingRequest,
+  defaultBindingManifests,
+  validateBindingOutput,
+  validateBindingQuery,
+} from "./bindings";
+export type {
+  BindingManifest,
+  BindingManifestSet,
+  BindingOutputSpec,
+  BindingQuerySpec,
+} from "./bindings";
+
+export {
+  isValidLink,
+  RICH_TEXT_MAX_LENGTH,
+  sanitizeRichText,
+  validateRichText,
+} from "./sanitize";
+
+export {
+  createMoney,
+  MAX_MONEY_MINOR,
+  resolveMoneyContext,
+  toDisplayAmount,
+  toDisplayMinor,
+} from "./money";
+export type {
+  DisplayAmount,
+  Money,
+  MoneyContext,
+  MoneyOverflowEvent,
+  MoneyRateEvent,
+  MoneySettings,
+} from "./money";
+
+export {
+  BlockCapabilitiesContext,
+  InertBlockCapabilitiesProvider,
+  inertCapabilities,
+  useBlockCapabilities,
+} from "./capabilities";
+export type { BlockCapabilities, NewsletterResult } from "./capabilities";
+
+export { BlockRenderer } from "./render";
+export type {
+  BlockComponent,
+  BlockContext,
+  BlockRegistry,
+  BlockRegistryEntry,
+  BlockRendererProps,
+  BlockWarning,
+  MediaMap,
+  MediaMapEntry,
+  SlotResult,
+} from "./render";
+
+export { blockManifests, bindingManifests, richTextConfig } from "./generated/manifests";
+export type * from "./generated/block-types";
+export type * from "./generated/binding-types";
