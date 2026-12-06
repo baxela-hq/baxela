@@ -267,7 +267,10 @@ resolve through the tiered resolver: a recorded remap always works;
 a raw number is admitted only for a verified file of this
 installation and this store. Unresolved media nulls with a warning;
 unresolved binding ids or post-category slugs fail the row
-(`layout_invalid:binding_ref:…`).
+(`layout_invalid:binding_ref:…`). The page's home designation
+(`is_home`) is deliberately **not** part of the transfer: each
+destination designates its own home, and a transferred flag would
+collide with it (E1).
 
 ## Rollout status
 

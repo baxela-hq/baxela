@@ -45,6 +45,7 @@ class PageRequest extends FormRequest
             PSchema::RES_SEO.'.*.'.PSTSchema::OPEN_GRAPH_TITLE => ['nullable', 'string', 'max:255'],
             PSchema::RES_SEO.'.*.'.PSTSchema::OPEN_GRAPH_DESCRIPTION => ['nullable', 'string', 'max:255'],
 
+            PSchema::IS_HOME => ['sometimes', 'boolean'],
             PSchema::RES_TRANSLATIONS => ['required', 'array', 'min:1'],
             PSchema::RES_TRANSLATIONS.'.*.'.PTSchema::REQ_LANGUAGE => ['required', 'string', 'distinct', 'size:2',
                 Rule::in(array_keys($this->languageMap))],

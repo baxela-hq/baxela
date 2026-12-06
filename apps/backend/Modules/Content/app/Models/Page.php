@@ -15,6 +15,7 @@ use Modules\Core\Models\Traits\TenantScopedTrait;
 /**
  * @property int $id
  * @property PageStatusEnum $status
+ * @property bool|null $is_home
  * @property int|null $image_media_id
  * @property string|null $image_url
  * @property CarbonInterface|null $created_at
@@ -36,6 +37,7 @@ class Page extends Model
      */
     protected $fillable = [
         PageSchema::STATUS,
+        PageSchema::IS_HOME,
         PageSchema::IMAGE_MEDIA_ID,
         PageSchema::IMAGE_URL,
     ];
@@ -44,6 +46,7 @@ class Page extends Model
     {
         return [
             PageSchema::STATUS => PageStatusEnum::class,
+            PageSchema::IS_HOME => 'boolean',
         ];
     }
 

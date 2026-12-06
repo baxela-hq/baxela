@@ -37,6 +37,20 @@ class UpdatePageAction
         return DB::transaction(function () use ($id, $data): Page {
             $record = Page::query()->lockForUpdate()->findOrFail($id);
 
+            // Home designation (E1): exactly one home per store. The
+            // previous designation is cleared before this row is set,
+            // inside the same transaction, so the partial unique index
+            // never sees two homes.
+            $isHome = array_key_exists(PageSchema::IS_HOME, $data)
+                ? (bool) $data[PageSchema::IS_HOME]
+                : (bool) $record->{PageSchema::IS_HOME};
+            if ($isHome) {
+                Page::query()
+                    ->where(PageSchema::IS_HOME, true)
+                    ->whereKeyNot($record->getKey())
+                    ->update([PageSchema::IS_HOME => null]);
+            }
+
             $submittedLanguageIds = collect($data[PageSchema::RES_TRANSLATIONS] ?? [])
                 ->pluck(PTSchema::LANGUAGE_ID)
                 ->map(fn ($languageId): int => (int) $languageId)
@@ -66,9 +80,10 @@ class UpdatePageAction
                 $this->media,
                 $oldRefs,
                 $newFeatured !== null && $newFeatured !== '' ? [(int) $newFeatured] : [],
-                function () use ($record, $data, $removedLanguageIds): Page {
+                function () use ($record, $data, $removedLanguageIds, $isHome): Page {
                     $record->update([
                         PageSchema::STATUS => $data[PageSchema::STATUS],
+                        PageSchema::IS_HOME => $isHome ? true : null,
                         PageSchema::IMAGE_MEDIA_ID => $data[PageSchema::IMAGE_MEDIA_ID] ?? null,
                         PageSchema::IMAGE_URL => $data[PageSchema::IMAGE_URL] ?? null,
                     ]);

@@ -13,6 +13,8 @@ class PageSchema
 
     public const string STATUS = 'status';
 
+    public const string IS_HOME = 'is_home';
+
     public const string IMAGE_MEDIA_ID = 'image_media_id';
 
     public const string IMAGE_URL = 'image_url';

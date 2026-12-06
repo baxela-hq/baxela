@@ -1585,6 +1585,24 @@ parameters:
 			path: Modules/Content/tests/Feature/HelperTrait.php
 
 		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:heroBlock\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: Modules/Content/tests/Feature/HomePageTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:makePageWithTranslation\(\)\.$#'
+			identifier: method.notFound
+			count: 11
+			path: Modules/Content/tests/Feature/HomePageTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:saveLayoutDirect\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: Modules/Content/tests/Feature/HomePageTest.php
+
+		-
 			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:cleanupLayoutsForPage\(\)\.$#'
 			identifier: method.notFound
 			count: 7

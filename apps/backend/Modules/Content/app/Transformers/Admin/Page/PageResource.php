@@ -19,6 +19,7 @@ class PageResource extends JsonResource
         return [
             PageSchema::ID => $this->{PageSchema::ID},
             PageSchema::STATUS => $this->{PageSchema::STATUS},
+            PageSchema::IS_HOME => (bool) $this->{PageSchema::IS_HOME},
             PageSchema::IMAGE_MEDIA_ID => $this->{PageSchema::IMAGE_MEDIA_ID},
             PageSchema::IMAGE_URL => $this->{PageSchema::IMAGE_URL},
             PageSchema::CREATED_AT => $this->{PageSchema::CREATED_AT},
