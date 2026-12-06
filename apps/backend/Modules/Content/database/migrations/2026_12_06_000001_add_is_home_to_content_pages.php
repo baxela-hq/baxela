@@ -25,6 +25,12 @@ return new class extends Migration
 
     public function down(): void
     {
+        // The partial index is raw SQL (the builder has no partial-index
+        // support), so it must be dropped before the column — SQLite
+        // walks every index referencing a dropped column and fails while
+        // this one still names is_home.
+        DB::statement('DROP INDEX IF EXISTS content_pages_tenant_is_home_unique');
+
         Schema::table(PageSchema::TABLE, function (Blueprint $table): void {
             $table->dropColumn(PageSchema::IS_HOME);
         });
