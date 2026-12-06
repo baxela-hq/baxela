@@ -228,6 +228,30 @@ export const blockManifests = {
     ],
     "bindings": {}
   },
+  "product-detail": {
+    "type": "product-detail",
+    "label": "Product detail",
+    "category": "commerce",
+    "contractVersion": 1,
+    "schemas": [
+      {
+        "version": 1,
+        "fields": {
+          "heading": {
+            "kind": "text",
+            "role": "content",
+            "required": false,
+            "maxLength": 200
+          }
+        }
+      }
+    ],
+    "bindings": {
+      "product": [
+        "context.product"
+      ]
+    }
+  },
   "product-grid": {
     "type": "product-grid",
     "label": "Product grid",
@@ -257,7 +281,8 @@ export const blockManifests = {
     ],
     "bindings": {
       "products": [
-        "catalog.products"
+        "catalog.products",
+        "context.category-products"
       ]
     }
   },
@@ -684,6 +709,184 @@ export const bindingManifests = {
             }
           }
         }
+      }
+    }
+  },
+  "context.category-products": {
+    "provider": "context.category-products",
+    "query": {},
+    "maxResults": 24,
+    "output": {
+      "id": {
+        "type": "integer"
+      },
+      "title": {
+        "type": "string_or_null"
+      },
+      "slug": {
+        "type": "string_or_null"
+      },
+      "description": {
+        "type": "string_or_null"
+      },
+      "price": {
+        "type": "decimal_or_null"
+      },
+      "compare_price": {
+        "type": "decimal_or_null"
+      },
+      "brand": {
+        "type": "object_or_null",
+        "fields": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string_or_null"
+          },
+          "slug": {
+            "type": "string_or_null"
+          }
+        }
+      },
+      "promotion": {
+        "type": "object_or_null",
+        "fields": {
+          "id": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string",
+            "options": [
+              "percent",
+              "fixed"
+            ]
+          },
+          "value": {
+            "type": "decimal"
+          },
+          "ends_at": {
+            "type": "timestamp_or_null"
+          }
+        }
+      },
+      "image_url": {
+        "type": "string_or_null"
+      },
+      "image_variants": {
+        "type": "object",
+        "values": {
+          "url": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer",
+            "min": 0
+          },
+          "height": {
+            "type": "integer",
+            "min": 0
+          }
+        }
+      },
+      "rating_avg": {
+        "type": "decimal_or_null"
+      },
+      "rating_count": {
+        "type": "integer",
+        "min": 0
+      },
+      "created_at": {
+        "type": "timestamp_or_null"
+      }
+    }
+  },
+  "context.product": {
+    "provider": "context.product",
+    "query": {},
+    "maxResults": 1,
+    "output": {
+      "id": {
+        "type": "integer"
+      },
+      "title": {
+        "type": "string_or_null"
+      },
+      "slug": {
+        "type": "string_or_null"
+      },
+      "description": {
+        "type": "string_or_null"
+      },
+      "price": {
+        "type": "decimal_or_null"
+      },
+      "compare_price": {
+        "type": "decimal_or_null"
+      },
+      "brand": {
+        "type": "object_or_null",
+        "fields": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string_or_null"
+          },
+          "slug": {
+            "type": "string_or_null"
+          }
+        }
+      },
+      "promotion": {
+        "type": "object_or_null",
+        "fields": {
+          "id": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string",
+            "options": [
+              "percent",
+              "fixed"
+            ]
+          },
+          "value": {
+            "type": "decimal"
+          },
+          "ends_at": {
+            "type": "timestamp_or_null"
+          }
+        }
+      },
+      "image_url": {
+        "type": "string_or_null"
+      },
+      "image_variants": {
+        "type": "object",
+        "values": {
+          "url": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer",
+            "min": 0
+          },
+          "height": {
+            "type": "integer",
+            "min": 0
+          }
+        }
+      },
+      "rating_avg": {
+        "type": "decimal_or_null"
+      },
+      "rating_count": {
+        "type": "integer",
+        "min": 0
+      },
+      "created_at": {
+        "type": "timestamp_or_null"
       }
     }
   }

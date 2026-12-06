@@ -9,7 +9,7 @@ export interface BlockImageValue {
   variants?: Record<string, { url: string; width: number; height: number }> | null;
 }
 
-import type { CatalogBrandsQuery, CatalogCategoriesQuery, CatalogProductsQuery, ContentPostsQuery } from "./binding-types";
+import type { CatalogBrandsQuery, CatalogCategoriesQuery, CatalogProductsQuery, ContentPostsQuery, ContextProductQuery } from "./binding-types";
 
 export interface BrandRowPropsV1 {
   heading?: string | null;
@@ -62,6 +62,13 @@ export interface NewsletterPropsV1 {
 }
 
 export type NewsletterProps = NewsletterPropsV1;
+
+export interface ProductDetailPropsV1 {
+  heading?: string | null;
+  product?: { provider: "context.product"; query: ContextProductQuery } | null;
+}
+
+export type ProductDetailProps = ProductDetailPropsV1;
 
 export interface ProductGridPropsV1 {
   heading?: string | null;

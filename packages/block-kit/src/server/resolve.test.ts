@@ -129,4 +129,68 @@ describe("storefront resolution pipeline (§3.4)", () => {
     expect(results["b1"]?.["products"]?.status).toBe("unavailable");
     expect(results["b1"]?.["products"]?.reason).toBe("provider_timeout");
   });
+
+  it("context providers resolve from host data, never the fetcher (E3)", async () => {
+    const fetcher = vi.fn(async () => ({ data: [] }));
+    const contextDoc: LayoutDocumentData = {
+      version: 1,
+      blocks: [
+        {
+          id: "d1",
+          type: "product-detail",
+          schemaVersion: 1,
+          props: {
+            product: { provider: "context.product", query: {} },
+          },
+        },
+      ],
+    };
+    const results = await resolveBindings({
+      document: contextDoc,
+      fetcher,
+      locale: "en",
+      contextSources: {
+        "context.product": [
+          {
+            id: 7,
+            title: "Runner",
+            slug: "runner",
+            description: null,
+            price: "49.00",
+            compare_price: null,
+            brand: null,
+            promotion: null,
+            image_url: null,
+            image_variants: {},
+            rating_avg: null,
+            rating_count: 0,
+            created_at: null,
+          },
+        ],
+      },
+    });
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(results["d1"]?.["product"]?.status).toBe("ready");
+    expect(results["d1"]?.["product"]?.items[0]).toMatchObject({ id: 7, title: "Runner" });
+  });
+
+  it("a context provider without host data resolves unavailable/no_context (the editor preview)", async () => {
+    const fetcher = vi.fn(async () => ({ data: [] }));
+    const contextDoc: LayoutDocumentData = {
+      version: 1,
+      blocks: [
+        {
+          id: "d1",
+          type: "product-detail",
+          schemaVersion: 1,
+          props: {
+            product: { provider: "context.product", query: {} },
+          },
+        },
+      ],
+    };
+    const results = await resolveBindings({ document: contextDoc, fetcher, locale: "en" });
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(results["d1"]?.["product"]).toMatchObject({ status: "unavailable", reason: "no_context" });
+  });
 });

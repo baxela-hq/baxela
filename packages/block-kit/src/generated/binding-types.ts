@@ -87,3 +87,61 @@ export interface ContentPostsOutputItem {
   description: string | null
 }>;
 }
+
+export interface ContextCategoryProductsQuery {
+
+}
+
+export interface ContextCategoryProductsOutputItem {
+  id: number;
+  title: string | null;
+  slug: string | null;
+  description: string | null;
+  price: string | null;
+  compare_price: string | null;
+  brand: {
+  id: number
+  title: string | null
+  slug: string | null
+} | null;
+  promotion: {
+  id: number
+  type: "percent" | "fixed"
+  value: string
+  ends_at: string | null
+} | null;
+  image_url: string | null;
+  image_variants: Record<string, { url: string; width: number; height: number }>;
+  rating_avg: string | null;
+  rating_count: number;
+  created_at: string | null;
+}
+
+export interface ContextProductQuery {
+
+}
+
+export interface ContextProductOutputItem {
+  id: number;
+  title: string | null;
+  slug: string | null;
+  description: string | null;
+  price: string | null;
+  compare_price: string | null;
+  brand: {
+  id: number
+  title: string | null
+  slug: string | null
+} | null;
+  promotion: {
+  id: number
+  type: "percent" | "fixed"
+  value: string
+  ends_at: string | null
+} | null;
+  image_url: string | null;
+  image_variants: Record<string, { url: string; width: number; height: number }>;
+  rating_avg: string | null;
+  rating_count: number;
+  created_at: string | null;
+}

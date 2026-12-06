@@ -2,6 +2,7 @@ import { blockManifests, type BlockComponent, type BlockManifest, type BlockRegi
 import { Hero } from "./hero";
 import { RichText } from "./rich-text";
 import { ProductGrid } from "./product-grid";
+import { ProductDetail } from "./product-detail";
 import { CategoryShowcase } from "./category-showcase";
 import { BrandRow } from "./brand-row";
 import { FeaturedPosts } from "./featured-posts";
@@ -15,10 +16,11 @@ function entry(type: string, component: BlockComponent): BlockRegistry[string] {
   return { component, manifest };
 }
 
-/** The nine first-party blocks (plan §9.4), one implementation each. */
+/** The first-party blocks (plan §9.4; product-detail joined with E3), one implementation each. */
 export const blockRegistry: BlockRegistry = {
   hero: entry("hero", Hero),
   "product-grid": entry("product-grid", ProductGrid),
+  "product-detail": entry("product-detail", ProductDetail),
   newsletter: entry("newsletter", Newsletter),
   "rich-text": entry("rich-text", RichText),
   "category-showcase": entry("category-showcase", CategoryShowcase),
@@ -31,6 +33,7 @@ export const blockRegistry: BlockRegistry = {
 export { Hero } from "./hero";
 export { RichText } from "./rich-text";
 export { ProductGrid } from "./product-grid";
+export { ProductDetail } from "./product-detail";
 export { CategoryShowcase } from "./category-showcase";
 export { BrandRow } from "./brand-row";
 export { FeaturedPosts } from "./featured-posts";

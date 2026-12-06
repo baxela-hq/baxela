@@ -9,6 +9,7 @@ import "server-only";
 import { cache } from "react";
 import {
   buildBindingRequest,
+  defaultBindingManifests,
   validateBindingOutput,
   validateBindingQuery,
   type BindingManifestSet,
@@ -40,6 +41,15 @@ export interface ResolveBindingsArgs {
   tenantHost?: string;
   manifests?: ManifestSet;
   bindingManifests?: BindingManifestSet;
+  /**
+   * E3 context providers (plan §3.4's fetcher path, host-owned): values
+   * for providers declared without an endpoint — the storefront hands
+   * over the page's own data (the product being viewed, the category's
+   * products) instead of the resolver fetching over HTTP. Providers
+   * whose manifest has no endpoint but no context value resolve
+   * `unavailable` (the editor preview's honest fallback).
+   */
+  contextSources?: Record<string, unknown[]>;
   perRequestMs?: number;
   documentMs?: number;
 }
@@ -84,6 +94,26 @@ async function resolveOne(
   const queryCodes = validateBindingQuery(query, provider, bindingManifests);
   if (queryCodes.length > 0) {
     return { status: "invalid", reason: queryCodes[0] };
+  }
+
+  // Context providers (E3): resolved from the host's page data, never
+  // fetched. Output validation still applies — the same contract as a
+  // network source.
+  const contextItems = args.contextSources?.[provider];
+  const manifest = (bindingManifests ?? defaultBindingManifests)[provider];
+  if (manifest !== undefined && manifest.endpoint === undefined) {
+    if (contextItems === undefined) {
+      return { status: "unavailable", reason: "no_context" };
+    }
+    for (const item of contextItems) {
+      const codes = validateBindingOutput(item, provider, bindingManifests);
+      if (codes.length > 0) {
+        return { status: "invalid", reason: codes[0] };
+      }
+    }
+    return contextItems.length === 0
+      ? { status: "empty", items: [] }
+      : { status: "ready", items: contextItems };
   }
 
   const { path, url } = buildBindingRequest(provider, query, bindingManifests);

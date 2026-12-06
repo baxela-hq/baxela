@@ -24,7 +24,7 @@ function render(type: string, props: Record<string, unknown>, data: Record<strin
 }
 
 describe("first-party blocks", () => {
-  it("registry carries exactly the nine confirmed blocks", () => {
+  it("registry carries exactly the ten first-party blocks", () => {
     expect(Object.keys(blockRegistry).sort()).toEqual([
       "brand-row",
       "category-showcase",
@@ -32,10 +32,46 @@ describe("first-party blocks", () => {
       "featured-posts",
       "hero",
       "newsletter",
+      "product-detail",
       "product-grid",
       "promo-banner",
       "rich-text",
     ]);
+  });
+
+  it("product-detail renders the context product's title, image and money", () => {
+    const html = render(
+      "product-detail",
+      { heading: "Featured" },
+      {
+        product: {
+          status: "ready",
+          items: [
+            {
+              id: 7,
+              title: "Runner",
+              slug: "runner",
+              description: "Fast shoe",
+              price: 4900,
+              compare_price: 5900,
+              image_url: "https://cdn.example.com/runner.jpg",
+              image_variants: { large: { url: "https://cdn.example.com/runner-lg.jpg" } },
+            },
+          ],
+        },
+      },
+    );
+    expect(html).toContain("Runner");
+    expect(html).toContain("$4900");
+    expect(html).toContain("$5900");
+    expect(html).toContain("runner-lg.jpg");
+    expect(html).toContain("Fast shoe");
+  });
+
+  it("product-detail falls back to the heading when the context source is unavailable", () => {
+    const html = render("product-detail", { heading: "Featured" }, { product: { status: "unavailable", items: [] } });
+    expect(html).toContain("Featured");
+    expect(html).not.toContain("$");
   });
 
   it("hero renders heading, image and cta with locale href", () => {
