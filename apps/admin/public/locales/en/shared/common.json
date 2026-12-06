@@ -87,7 +87,8 @@
       "remove_item": "Remove Item",
       "sessions": "Sessions",
       "upload": "Upload",
-      "view_on_storefront_full": "View on storefront"
+      "view_on_storefront_full": "View on storefront",
+      "open_in_builder": "Open in Builder"
     },
     "placeholders": {
       "input": "Enter a value here",

@@ -87,7 +87,8 @@
       "remove_item": "حذف آیتم",
       "sessions": "نشست‌ها",
       "upload": "بارگذاری",
-      "view_on_storefront_full": "مشاهده در فروشگاه"
+      "view_on_storefront_full": "مشاهده در فروشگاه",
+      "open_in_builder": "باز کردن در بیلدر"
     },
     "placeholders": {
       "input": "مقداری وارد کنید",
