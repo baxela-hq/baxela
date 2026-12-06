@@ -99,6 +99,7 @@ return new class extends Migration
             DB::statement(
                 "ALTER TABLE {$table} ADD CONSTRAINT builder_docs_owner_lang_check"
                 ." CHECK ((owner_type = 'page' AND language_id IS NOT NULL)"
+                ." OR (owner_type = 'page_type' AND language_id IS NOT NULL)"
                 ." OR (owner_type = 'template' AND language_id IS NULL))"
             );
 
@@ -107,6 +108,7 @@ return new class extends Migration
 
         if (Schema::getConnection()->getDriverName() === 'sqlite') {
             $when = "(NOT (('page' = NEW.{$type} AND NEW.{$language} IS NOT NULL)"
+                ." OR ('page_type' = NEW.{$type} AND NEW.{$language} IS NOT NULL)"
                 ." OR ('template' = NEW.{$type} AND NEW.{$language} IS NULL)))";
             DB::statement(
                 "CREATE TRIGGER builder_docs_owner_lang_insert BEFORE INSERT ON {$table}"

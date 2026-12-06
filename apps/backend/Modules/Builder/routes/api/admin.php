@@ -8,6 +8,8 @@ use Modules\Builder\Http\Controllers\Admin\Data\ExportBuilderDataController;
 use Modules\Builder\Http\Controllers\Admin\Data\ImportBuilderDataController;
 use Modules\Builder\Http\Controllers\Admin\Data\ListBuilderDataImportsController;
 use Modules\Builder\Http\Controllers\Admin\Data\PreviewBuilderDataImportController;
+use Modules\Builder\Http\Controllers\Admin\PageType\SavePageTypeLayoutController;
+use Modules\Builder\Http\Controllers\Admin\PageType\ShowPageTypeLayoutController;
 use Modules\Builder\Http\Controllers\Admin\Template\CreateTemplateController;
 use Modules\Builder\Http\Controllers\Admin\Template\CreateTemplateFromPageController;
 use Modules\Builder\Http\Controllers\Admin\Template\DeleteTemplateController;
@@ -22,6 +24,11 @@ Route::middleware(['auth:sanctum', PermissionMiddleware::class])->prefix('admin'
     Route::post('/bindings/resolve', ResolveBindingsController::class)
         ->name('bindings.resolve')
         ->middleware('throttle:60,1');
+
+    // E3: per-store layouts for the commerce page types — the same
+    // GET/PUT contract as a page's layout, keyed by type + language.
+    Route::get('/page-types/{type}/layouts/{language}', ShowPageTypeLayoutController::class)->name('page-types.layout.show');
+    Route::put('/page-types/{type}/layouts/{language}', SavePageTypeLayoutController::class)->name('page-types.layout.update');
 
     Route::post('/templates/from-page', CreateTemplateFromPageController::class)->name('templates.from-page');
     Route::get('/templates', ListTemplatesController::class)->name('templates.list');
