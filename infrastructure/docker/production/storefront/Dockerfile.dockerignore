@@ -1,5 +1,6 @@
 # BuildKit per-Dockerfile ignore (context = repo root). Whitelist only what
-# this image needs: the root workspace manifests and the storefront app.
+# this image needs: the root workspace manifests, the storefront app, and
+# the shared packages it transpiles (plan §10.3).
 
 *
 !package.json
@@ -9,8 +10,15 @@
 !apps
 !apps/storefront
 !apps/storefront/**
+!packages
+!packages/block-kit
+!packages/block-kit/**
+!packages/blocks
+!packages/blocks/**
 
 # Dependencies and previous build output are rebuilt inside the image.
 apps/storefront/node_modules
 apps/storefront/.next
+packages/block-kit/node_modules
+packages/blocks/node_modules
 node_modules

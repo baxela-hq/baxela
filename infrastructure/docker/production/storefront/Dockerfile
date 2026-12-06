@@ -16,6 +16,8 @@ RUN corepack enable
 # network — pnpm only reads it when present in the build workspace).
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY apps/storefront/package.json ./apps/storefront/package.json
+COPY packages/block-kit/package.json ./packages/block-kit/package.json
+COPY packages/blocks/package.json ./packages/blocks/package.json
 # Prepare the pinned pnpm first (its tarball fetch is corepack's own and
 # ignores .npmrc); the cache mount keeps it and the store across builds.
 RUN --mount=type=cache,target=/usr/local/share/corepack corepack prepare pnpm@11.21.0 --activate
@@ -43,7 +45,10 @@ ENV NEXT_PUBLIC_GOOGLE_CLIENT_ID=$NEXT_PUBLIC_GOOGLE_CLIENT_ID
 ENV NEXT_PUBLIC_AUTH_GOOGLE_ENABLED=$NEXT_PUBLIC_AUTH_GOOGLE_ENABLED
 
 COPY apps/storefront ./apps/storefront
-RUN pnpm --filter storefront build
+COPY packages ./packages
+# Cache mounts (not just on install): without them this RUN re-fetches the
+# pinned pnpm from the registry and fails on a slow network.
+RUN --mount=type=cache,target=/usr/local/share/corepack --mount=type=cache,target=/root/.local/share/pnpm/store pnpm --filter storefront build
 
 ######## runtime: standalone Next.js server ########
 FROM node:22-bookworm-slim AS runtime
