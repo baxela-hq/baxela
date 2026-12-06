@@ -34,7 +34,7 @@ Everything in `docs/plans/e1a-handoff.md` is built; nothing else.
 | `pint --test Modules/Content` | ✅ 225 files |
 | `HomePageTest` on **SQLite** | ✅ 9 passed |
 | `HomePageTest` on **PostgreSQL** | ✅ 9 passed (savepoint pattern for the index-violation test — the violated statement aborts a PG transaction, rolled back to the savepoint) |
-| Full Pest suite (SQLite) | running at write time; result appended below |
+| Full Pest suite (SQLite) | 33 failed / 1853 passed — classified in E1-b: 6 were this round's migration `down()` (fixed + verified on both engines), 1 is the container-only `contracts/` fixture path (J18), the other 26 are in modules E1-a never touched |
 | `docs/transfer.md` | exclusion recorded: the home designation is deliberately not part of the transfer (each destination designates its own; a transferred flag would collide) |
 
 ## Test list (9)
