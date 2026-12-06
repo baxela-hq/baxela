@@ -239,6 +239,8 @@ export interface ApiProductDetail {
   availability?: "in_stock" | "out_of_stock";
   /** Every offered locale's slug for this product — hreflang map source. */
   slugs?: Record<string, string>;
+  /** Absent on the detail resource; completed for binding contexts (E3). */
+  created_at?: string | null;
 }
 
 export interface ApiPublicCategory {

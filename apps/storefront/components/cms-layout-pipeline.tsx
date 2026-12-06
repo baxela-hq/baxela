@@ -19,12 +19,20 @@ import { LiveBlockCapabilitiesProvider } from "@/components/live-block-capabilit
 import type { ApiPage } from "@/lib/api/types";
 import type { Locale } from "@/lib/seo/urls";
 
+/** The pipeline renders any layout source, not just a CMS page (E3). */
+export type PipelinePageSource = Pick<ApiPage, "layout" | "media"> & {
+  slug?: string | null;
+};
+
 export async function CmsLayoutPipeline({
   page,
   locale,
+  contextSources,
 }: {
-  page: ApiPage;
+  page: PipelinePageSource;
   locale: Locale;
+  /** E3: host-side values for context.* binding providers (plan §3.4). */
+  contextSources?: Record<string, unknown[]>;
 }): Promise<React.ReactNode> {
   if (page.layout === null) {
     return null;
@@ -50,6 +58,7 @@ export async function CmsLayoutPipeline({
     fetcher: fetchBindingSource,
     locale,
     tenantHost: requestHeaders.get("host") ?? undefined,
+    contextSources,
   });
   const money = createStorefrontMoney(currency, format);
   const storeName =

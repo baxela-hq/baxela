@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { JsonLd } from "@/components/json-ld";
+import { CmsLayoutPipeline } from "@/components/cms-layout-pipeline";
 import ProductCard from "@/components/product-card";
 import { ProductActions } from "@/components/product-actions";
 import { ProductGallery } from "@/components/product-gallery";
@@ -10,9 +11,11 @@ import { StarRating } from "@/components/star-rating";
 import { StarSolidIcon } from "@/components/ui/icons";
 import SaleBadge from "@/components/sale-badge";
 import { fetchCurrency, fetchSettings } from "@/lib/api/site";
+import { fetchPageTypeLayout } from "@/lib/api/page-types";
 import { serverApiGet } from "@/lib/api/server";
 import { resolveDisplayCurrency } from "@/lib/display-currency";
 import type {
+  ApiPage,
   ApiProduct,
   ApiProductComment,
   ApiProductDetail,
@@ -74,12 +77,48 @@ export default async function ProductPage({
   const { id, locale } = await params;
   // The param is the product slug (linked everywhere) but numeric ids keep
   // working — the backend resolves both.
-  const product = await serverApiGet<ApiProductDetail>(
-    `/catalog/public/products/${id}`,
-  ).catch(() => null);
+  const [product, typeLayout] = await Promise.all([
+    serverApiGet<ApiProductDetail>(
+      `/catalog/public/products/${id}`,
+    ).catch(() => null),
+    fetchPageTypeLayout("product", locale),
+  ]);
   if (!product) {
     notFound();
   }
+
+  // E3: a saved product page-type layout replaces the coded product
+  // page — the product itself travels as the context.product binding
+  // (metadata still comes from the product resource).
+  if (typeLayout !== null) {
+    const photo =
+      product.images.find((image) => image.collection === "photos") ??
+      product.images[0];
+    // The detail resource omits fields the binding contract requires
+    // (image_url arrives as images[]; created_at may be absent) — the
+    // context item is completed to the catalog product item contract.
+    const contextProduct = {
+      ...product,
+      image_url: photo?.url ?? null,
+      image_variants: photo?.variants ?? {},
+      rating_avg: product.rating_avg ?? null,
+      rating_count: product.rating_count ?? 0,
+      created_at: product.created_at ?? null,
+    };
+
+    return (
+      <CmsLayoutPipeline
+        page={{
+          layout: typeLayout.layout as ApiPage["layout"],
+          media: typeLayout.media as ApiPage["media"],
+          slug: product.slug,
+        }}
+        locale={locale as Locale}
+        contextSources={{ "context.product": [contextProduct] }}
+      />
+    );
+  }
+
   const productId = product.id;
   const origin = await getRequestOrigin();
   // Display currency for this render (per-request cached) — prices arrive

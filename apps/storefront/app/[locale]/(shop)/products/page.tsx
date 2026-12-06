@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { CmsLayoutPipeline } from "@/components/cms-layout-pipeline";
 import ProductCard from "@/components/product-card";
 import ProductFilters from "@/components/product-filters";
 import { serverApiGet } from "@/lib/api/server";
+import { fetchPageTypeLayout } from "@/lib/api/page-types";
 import type {
+  ApiPage,
   ApiBrand,
   ApiOptionGroup,
   ApiProduct,
@@ -45,8 +48,10 @@ export async function generateMetadata({
 }
 
 export default async function ProductsPage({
+  params,
   searchParams,
 }: PageProps<"/[locale]/products">) {
+  const { locale } = await params;
   const [t, tCommon, tLayout] = await Promise.all([
     getTranslations("catalog.products"),
     getTranslations("shared.common"),
@@ -124,6 +129,30 @@ export default async function ProductsPage({
   ).catch(() => null);
 
   const products = productsPage?.data ?? [];
+
+  // E3: with a category chosen and a saved category page-type layout,
+  // the layout replaces the coded listing (the category's filtered
+  // products travel as the context.category-products binding). No
+  // layout — or an unfiltered browse — renders the coded page.
+  if (matchedCategory) {
+    const categoryLayout = await fetchPageTypeLayout(
+      "category",
+      locale as string,
+    );
+    if (categoryLayout !== null) {
+      return (
+        <CmsLayoutPipeline
+          page={{
+            layout: categoryLayout.layout as ApiPage["layout"],
+            media: categoryLayout.media as ApiPage["media"],
+            slug: matchedCategory.slug ?? null,
+          }}
+          locale={locale as Locale}
+          contextSources={{ "context.category-products": products }}
+        />
+      );
+    }
+  }
   const meta = productsPage?.meta;
   const categoryOptions = categories.map((c) => ({
     id: c.id,
