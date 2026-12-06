@@ -416,6 +416,43 @@ This module is responsible for managing navigation menus and their nested links
 
 ---
 
+## Carousel
+This module is responsible for managing banner carousels and their slides
+
+### 🗂 Tables
+| Table (DB Prefix_Table Name) | Description |
+|------------------------------|----|
+| carousel_carousels                 | Carousels per slug (storefront lookup key) with is_active toggle |
+| carousel_carousel_translations     | Per-language carousel title/description |
+| carousel_slides                    | Slides of a carousel (position, is_active, media-library image, url, target) |
+| carousel_slide_translations        | Per-language slide title/description/button text/alt text |
+
+### 🔔 Events Emitted
+| Event | When |
+|----|----|
+| CarouselCreatedEvent  | Carousel created |
+| CarouselUpdatedEvent  | Carousel updated |
+| CarouselDeletedEvent  | Carousel deleted (slides cascade) |
+| CarouselSlideCreatedEvent  | Slide created (position appended under the parent lock) |
+| CarouselSlideUpdatedEvent  | Slide updated (incl. each moved slide after an atomic reorder) |
+| CarouselSlideDeletedEvent  | Slide deleted |
+
+### 👂 Events Listened To
+| Event | Reaction       |
+|-------|----------------|
+| None   | None |
+
+### 🔗 Dependencies
+| Module | Reason           |
+|--------|------------------|
+| None  | None |
+
+
+
+
+
+---
+
 ## Notification
 This module delivers notifications across four channels (email, database, web-push, Telegram) behind builder/template/channel contracts, with a per-recipient preference matrix
 

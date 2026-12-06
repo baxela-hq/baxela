@@ -3,7 +3,7 @@
 The backend is a modular monolith (`nwidart/laravel-modules`). Every module lives under
 `Modules/`, follows the same internal layout (Actions / Http / Models / Schemas /
 Gateways / database / tests — see `AGENTS.md`), and is listed in
-`modules_statuses.json`. Nineteen modules, all enabled:
+`modules_statuses.json`. Twenty-four modules, all enabled:
 
 | Module | Purpose |
 |---|---|
@@ -21,6 +21,7 @@ Gateways / database / tests — see `AGENTS.md`), and is listed in
 | **Media** | Folder tree + media manager (local disk today; S3 planned — see repo `docs/ROADMAP.md`) |
 | **Content** | CMS pages, blog posts/categories/comments, featured items, sitemaps |
 | **Menu** | Nested menus + links with per-language translations and circular-move guard |
+| **Carousel** | Homepage-style banner carousels + slides with per-language content, media-library images, atomic slide reordering and slug-based public lookup |
 | **Notification** | 4 channels (email, database, web-push/VAPID, Telegram), per-recipient preference matrix, Reverb broadcasting |
 | **Contact** | Contact-form messages + newsletter subscribers |
 | **Support** | Customer/admin support tickets with threaded messages |
