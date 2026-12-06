@@ -104,6 +104,7 @@ const nextConfig: NextConfig = {
   // there keeps the standalone output monorepo-shaped
   // (.next/standalone/apps/storefront/server.js).
   outputFileTracingRoot: path.resolve(__dirname, "..", ".."),
+  transpilePackages: ["@baxela/block-kit", "@baxela/blocks"],
 
   // The root layout lives on the top-level dynamic segment app/[locale],
   // so a consistent 404 needs the routing-level app/global-not-found.tsx

@@ -260,6 +260,57 @@ jobs:
       - name: Build
         run: pnpm --filter storefront build
 
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: 11.21.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test block-kit
+        run: pnpm --filter @baxela/block-kit test
+
+      - name: Test blocks
+        run: pnpm --filter @baxela/blocks test
+
+  builder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: 11.21.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm --filter builder lint
+
+      - name: Test
+        run: pnpm --filter builder test
+
+      - name: Build
+        run: pnpm --filter builder build
+
   # Secrets scan — full git history on every push. Runs the gitleaks
   # binary directly (pinned image): gitleaks/gitleaks-action requires a
   # paid license for organization accounts. Known historical test fixtures
