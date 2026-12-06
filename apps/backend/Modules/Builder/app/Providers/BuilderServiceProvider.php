@@ -6,6 +6,7 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Modules\Builder\Console\Commands\GenerateBindingFixturesCommand;
+use Modules\Builder\Console\Commands\MediaOriginsCommand;
 use Modules\Builder\Console\Commands\SyncManifestsCommand;
 use Modules\Builder\Gateways\LayoutGateway;
 use Modules\Builder\Gateways\TemplateGateway;
@@ -54,6 +55,7 @@ class BuilderServiceProvider extends ServiceProvider
         $this->commands([
             SyncManifestsCommand::class,
             GenerateBindingFixturesCommand::class,
+            MediaOriginsCommand::class,
         ]);
     }
 
