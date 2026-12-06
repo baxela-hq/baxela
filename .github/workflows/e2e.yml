@@ -109,7 +109,8 @@ jobs:
           exit 1
 
       - name: Run e2e tests
-        run: pnpm test:e2e
+        working-directory: .
+        run: pnpm --filter storefront test:e2e
 
       - name: Capture compose logs on failure
         if: failure()
