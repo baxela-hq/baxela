@@ -238,6 +238,25 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      # Q22 (plan §12): the production admin image consumes
+      # VITE_BUILDER_URL into the bundle; without the build arg the
+      # bundle carries no builder origin and no "Open in Builder" link.
+      - name: Admin image carries VITE_BUILDER_URL (Q22)
+        working-directory: .
+        run: |
+          docker build -f infrastructure/docker/production/admin/Dockerfile \
+            --build-arg VITE_BUILDER_URL=https://builder.example.com \
+            -t baxela/admin:ci-q22 .
+          docker run --rm --entrypoint sh baxela/admin:ci-q22 -c \
+            "grep -rlq 'https://builder.example.com' /usr/share/nginx/html/assets"
+          docker build -f infrastructure/docker/production/admin/Dockerfile \
+            -t baxela/admin:ci-q22-plain .
+          if docker run --rm --entrypoint sh baxela/admin:ci-q22-plain -c \
+            "grep -rlq 'builder.example.com' /usr/share/nginx/html/assets"; then
+            echo "admin bundle unexpectedly contains a builder origin without the build arg"
+            exit 1
+          fi
+
   storefront:
     runs-on: ubuntu-latest
     steps:
@@ -314,6 +333,58 @@ jobs:
           # Production builds fail without the API base URL (plan
           # §8.6, Q12); CI provides the dev-compose value.
           NEXT_PUBLIC_API_BASE_URL: http://localhost:8085/api/v1
+
+      # Q12 (plan §12): the production builder image must fail to
+      # build when NEXT_PUBLIC_API_BASE_URL is absent.
+      - name: Builder image build fails without the API base URL (Q12)
+        run: |
+          if docker build -f infrastructure/docker/production/builder/Dockerfile \
+              -t baxela/builder:ci-q12 .; then
+            echo "builder image unexpectedly built without NEXT_PUBLIC_API_BASE_URL"
+            exit 1
+          fi
+          echo "build correctly failed without NEXT_PUBLIC_API_BASE_URL"
+
+  # H1-H6 php-fpm lifecycle tests (plan §12): real requests through a
+  # one-worker pool with the test fault provider, via the override in
+  # this directory (never a shipped compose file). Written as code;
+  # results are reviewed locally per the phase handoff.
+  builder-h:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Prepare environment files
+        run: |
+          cp .env.example .env
+          cp apps/backend/.env.example apps/backend/.env
+          printf '\nADMIN_USER_PASSWORD=ci-h-password\n' >> apps/backend/.env
+
+      - name: Boot the stack with the one-worker override
+        run: |
+          docker compose -f docker-compose.yml \
+            -f .github/workflows/h-php-fpm.override.yml up -d app web postgres redis
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" \
+              http://localhost:8085/api/v1/builder/admin/blocks \
+              -H 'Accept: application/json' || true)
+            if [ "$code" != "502" ] && [ "$code" != "000" ]; then break; fi
+            sleep 10
+          done
+
+      - name: Run the H series (H1-H6)
+        run: |
+          TOKEN=$(curl -s -X POST http://localhost:8085/api/v1/auth/public/auth/signin \
+            -H 'Content-Type: application/json' -H 'Accept: application/json' \
+            -d '{"email":"admin@baxela.com","password":"ci-h-password","device_name":"ci-h"}' \
+            | python3 -c "import sys,json;print(json.load(sys.stdin)['data']['token'])")
+          docker compose exec -T \
+            -e BUILDER_TEST_FAULTS=1 \
+            -e BUILDER_TEST_BASE_URL=http://web/api/v1 \
+            -e BUILDER_TEST_TOKEN="$TOKEN" \
+            -e BUILDER_TEST_TENANT_ID=1 \
+            app php vendor/bin/pest Modules/Builder/tests/Feature/PhpFpmLifecycleTest.php
 
   # Secrets scan — full git history on every push. Runs the gitleaks
   # binary directly (pinned image): gitleaks/gitleaks-action requires a

@@ -23,7 +23,9 @@ it('H1-H6 keeps one worker healthy across dead binding requests', function () {
     ];
 
     $first = Http::withHeaders($headers)->get($base.'/builder/admin/blocks');
-    $first->assertOk();
+    // Http client responses have no assertOk() (that is TestResponse's);
+    // assert on the status directly so the test can run for real.
+    expect($first->status())->toBe(200);
     $worker = $first->header('X-Test-Worker');
     expect($worker)->not->toBeEmpty();
 
@@ -40,13 +42,13 @@ it('H1-H6 keeps one worker healthy across dead binding requests', function () {
 
     // H3: the same worker answers afterwards.
     $after = Http::withHeaders($headers)->get($base.'/builder/admin/blocks');
-    $after->assertOk();
+    expect($after->status())->toBe(200);
     expect($after->header('X-Test-Worker'))->toBe($worker);
 
     // H6: budgets behave like a fresh worker afterwards.
     $started = microtime(true);
     $slow = $faultPost('slow');
-    $slow->assertOk();
+    expect($slow->status())->toBe(200);
     expect($slow->json('data.results.0.reason'))->toBe('provider_timeout')
         ->and((microtime(true) - $started) * 1000)->toBeLessThan(2900)
         ->and($slow->header('X-Test-Worker'))->toBe($worker);

@@ -1,0 +1,16 @@
+# Compose override for the H lifecycle tests (plan §12, F79).
+# Lives with the CI job; never merge into a shipped compose file.
+#
+#   docker compose -f docker-compose.yml \
+#     -f .github/workflows/h-php-fpm.override.yml up -d app web
+#
+# BUILDER_TEST_FAULTS=1 binds the test-only fault provider and adds
+# the X-Test-Worker response header (AddBuilderTestWorkerHeader);
+# the mounted pool conf pins pm = static / max_children = 1 so one
+# worker handles every request in sequence.
+services:
+  app:
+    environment:
+      BUILDER_TEST_FAULTS: "1"
+    volumes:
+      - ./.github/workflows/h-worker-pool.conf:/usr/local/etc/php-fpm.d/www.conf:ro
