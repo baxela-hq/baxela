@@ -102,6 +102,8 @@ export interface PageTranslation {
 export interface BuilderPage {
   id: number;
   status: string;
+  /** E1: set when this page is the store's designated homepage. */
+  is_home?: boolean | null;
   translations?: PageTranslation[];
   [key: string]: unknown;
 }

@@ -30,6 +30,7 @@ export function PagesList() {
         {(pages ?? []).map((page) => (
           <li key={page.id} style={{ border: "1px solid #e5e5e5", borderRadius: 8, padding: 12 }}>
             <strong>Page {page.id}</strong> <span style={{ opacity: 0.7 }}>({page.status})</span>
+            {page.is_home ? <span style={{ marginLeft: 8, color: "#0f766e" }}>🏠 Homepage</span> : null}
             <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 6 }}>
               {(page.translations ?? []).map((translation) => (
                 <span key={translation.language_id} style={{ display: "flex", gap: 12, alignItems: "baseline" }}>
