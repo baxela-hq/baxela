@@ -13,6 +13,10 @@ class RouteSchema
 
     public const string SIGN_IN = 'signin';
 
+    // Admin → builder SSO handoff (E2): the builder redeems the ticket
+    // the admin panel minted for it.
+    public const string SSO_BUILDER_REDEEM = 'sso/builder-ticket/redeem';
+
     // Google sign-in (customers only): the credential submission and the
     // single-use nonce issuance.
     public const string SIGN_IN_GOOGLE = 'google';

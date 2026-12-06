@@ -84,4 +84,19 @@ class AuthException extends BaseException
     {
         return new self(ErrorCodeEnum::GOOGLE_UNAVAILABLE->value, 503);
     }
+
+    // Admin → builder SSO handoff (E2): the one-time ticket the admin
+    // panel exchanges for a builder session. Unknown, used or expired —
+    // one code, one status; the caller cannot distinguish replay from
+    // typo, so neither does an attacker.
+    public static function ssoTicketInvalid(): self
+    {
+        return new self(ErrorCodeEnum::AUTH_SSO_TICKET_INVALID->value, 401);
+    }
+
+    /** Fail-closed: Redis unavailable — reject, never degrade. */
+    public static function ssoUnavailable(): self
+    {
+        return new self(ErrorCodeEnum::AUTH_SSO_UNAVAILABLE->value, 503);
+    }
 }

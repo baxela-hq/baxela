@@ -7,7 +7,7 @@ use Modules\Auth\Models\Role;
 use Modules\Auth\Models\User;
 use Modules\Auth\Schemas\GuardsEnum;
 use Modules\Core\Contracts\Gateways\Tenant\TenantGatewayInterface;
-use Spatie\Permission\PermissionRegistrar;
+use Modules\Core\Support\Tenancy\TenantContext;
 
 use function app;
 
@@ -38,7 +38,7 @@ trait AssignsPlatformRole
         // INACTIVE, so the attach enters the default store's context and
         // restores whatever preceded it (§6.5 B7's set/restore, expressed
         // through the context).
-        app(\Modules\Core\Support\Tenancy\TenantContext::class)->runForTenant($defaultTenantId, function () use ($user, $role): void {
+        app(TenantContext::class)->runForTenant($defaultTenantId, function () use ($user, $role): void {
             $user->assignRole($role);
         });
     }

@@ -7,6 +7,7 @@ use Modules\Auth\Http\Controllers\Admin\Role\CreateRoleController;
 use Modules\Auth\Http\Controllers\Admin\Role\DeleteRoleController;
 use Modules\Auth\Http\Controllers\Admin\Role\ListRolesController;
 use Modules\Auth\Http\Controllers\Admin\Role\UpdateRoleController;
+use Modules\Auth\Http\Controllers\Admin\Sso\IssueBuilderTicketController;
 use Modules\Auth\Http\Controllers\Admin\Stats\ShowStatsController;
 use Modules\Auth\Http\Controllers\Admin\Token\CreateMachineTokenController;
 use Modules\Auth\Http\Controllers\Admin\Token\ListMachineTokensController;
@@ -26,6 +27,9 @@ Route::middleware(['auth:sanctum', PermissionMiddleware::class])->prefix('admin'
     Route::get('/stats', ShowStatsController::class)->name('stats.show');
 
     Route::get('/account', ShowAccountController::class)->name('account.show');
+
+    // E2: one-time ticket the admin panel hands to the builder app.
+    Route::post('/sso/builder-ticket', IssueBuilderTicketController::class)->name('sso.builder-ticket');
 
     Route::get('/permissions', ListPermissionsController::class)->name('permissions.list');
 

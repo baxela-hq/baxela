@@ -4,9 +4,10 @@ namespace Modules\Auth\Transformers\Admin\Permission;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\Auth\Models\Permission;
 use Modules\Auth\Schemas\Permission\PermissionSchema;
 
-/** @mixin \Modules\Auth\Models\Permission */
+/** @mixin Permission */
 class PermissionResource extends JsonResource
 {
     /**

@@ -52,4 +52,10 @@ return [
         'days' => env('AUTH_TOKEN_TTL_DAYS', 7),
         'short_days' => env('AUTH_TOKEN_SHORT_TTL_DAYS', 1),
     ],
+
+    // Admin → builder SSO handoff (E2): seconds a minted ticket stays
+    // redeemable. Short by design — the panel mints per embed open.
+    'sso' => [
+        'ticket_ttl' => env('AUTH_SSO_TICKET_TTL', 120),
+    ],
 ];

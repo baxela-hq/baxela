@@ -26,6 +26,11 @@ enum ErrorCodeEnum: string implements ErrorCodeInterface
 
     case AUTH_SIGN_IN_BUSY = 'auth.sign_in.busy';
 
+    // Admin → builder SSO handoff (E2)
+    case AUTH_SSO_TICKET_INVALID = 'auth.sso.ticket_invalid';
+
+    case AUTH_SSO_UNAVAILABLE = 'auth.sso.unavailable';
+
     // Two-factor authentication (S.1)
     case TWO_FACTOR_INVALID_CODE = 'auth.two_factor.invalid_code';
 
