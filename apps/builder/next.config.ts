@@ -15,13 +15,17 @@ import {
 // standalone server must not crash on a runtime environment that
 // differs from build time. In development an absent variable falls
 // back to the compose origin with one warning. (NEXT_PHASE is unset
-// in some config-runner contexts, e.g. Docker builds; there the
-// production NODE_ENV that `next build` sets is the build signal,
-// while `next start` always carries its explicit server phase.)
+// in some config-runner contexts — Docker builds and `next start`
+// both load the config without it — so production NODE_ENV plus a
+// non-"start" CLI command is the build signal; the standalone
+// server.js carries an explicit server phase and never throws.)
 const phase = process.env.NEXT_PHASE;
+const cliCommand = process.argv[2];
 const isProductionBuild =
   phase === "phase-production-build" ||
-  (phase === undefined && process.env.NODE_ENV === "production");
+  (phase === undefined &&
+    cliCommand !== "start" &&
+    process.env.NODE_ENV === "production");
 const apiBaseUrl = resolveApiBaseUrl(
   process.env.NEXT_PUBLIC_API_BASE_URL,
   isProductionBuild ? "production" : "development",
