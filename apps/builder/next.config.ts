@@ -1,5 +1,34 @@
 import path from "node:path";
 import type { NextConfig } from "next";
+import {
+  buildContentSecurityPolicy,
+  parseMediaOrigins,
+  resolveApiBaseUrl,
+  resolveStorefrontOrigin,
+} from "./src/api/base-url";
+
+// Builder API origin (plan §8.6): validated here at build time, so a
+// missing or malformed NEXT_PUBLIC_API_BASE_URL fails a production
+// build (Q12) and can never reach a running container. The throw is
+// scoped to the build phase: `next start` re-evaluates this file, and
+// the headers below are baked into the build output, so a built
+// standalone server must not crash on a runtime environment that
+// differs from build time. In development an absent variable falls
+// back to the compose origin with one warning.
+const isProductionBuild = process.env.NEXT_PHASE === "phase-production-build";
+const apiBaseUrl = resolveApiBaseUrl(
+  process.env.NEXT_PUBLIC_API_BASE_URL,
+  isProductionBuild ? "production" : "development",
+);
+const storefrontOrigin = resolveStorefrontOrigin(process.env.NEXT_PUBLIC_STOREFRONT_URL);
+const mediaOrigins = parseMediaOrigins(process.env.BUILDER_MEDIA_ORIGINS);
+
+const contentSecurityPolicy = buildContentSecurityPolicy({
+  apiOrigin: apiBaseUrl.origin,
+  storefrontOrigin: storefrontOrigin?.origin ?? null,
+  mediaOrigins: mediaOrigins.map((origin) => origin.origin),
+  unsafeEval: !isProductionBuild && process.env.NODE_ENV !== "production",
+});
 
 // Builder app (plan §10.3 Step D adds the Docker services; the config
 // shape — standalone output, repo-root tracing, package transpilation —
@@ -8,6 +37,19 @@ const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: path.resolve(__dirname, "..", ".."),
   transpilePackages: ["@baxela/block-kit", "@baxela/blocks"],
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [{ key: "Content-Security-Policy", value: contentSecurityPolicy }],
+      },
+      {
+        // Preview of a saved layout (§8.5): never cached shared.
+        source: "/pages/:id/preview",
+        headers: [{ key: "Cache-Control", value: "private, no-store" }],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

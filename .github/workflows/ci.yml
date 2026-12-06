@@ -310,6 +310,10 @@ jobs:
 
       - name: Build
         run: pnpm --filter builder build
+        env:
+          # Production builds fail without the API base URL (plan
+          # §8.6, Q12); CI provides the dev-compose value.
+          NEXT_PUBLIC_API_BASE_URL: http://localhost:8085/api/v1
 
   # Secrets scan — full git history on every push. Runs the gitleaks
   # binary directly (pinned image): gitleaks/gitleaks-action requires a
