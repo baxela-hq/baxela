@@ -1,6 +1,6 @@
 # Phase Q — Catalog II: admin APIs
 
-Written against MASTER v0.3 · Track: Catalog δ · Executor: agent · Depends on: P, K (admin-route auth; skip/unskip rule) · Parallel with: T/W (data), M/N/O
+Written against MASTER v1.0 · Track: Catalog δ · Executor: agent · Depends on: P, K (admin-route auth; skip/unskip rule) · Parallel with: T/W (data), M/N/O
 
 ## Goal
 

@@ -1,6 +1,6 @@
 # Phase S — Cart module + checkout orchestration
 
-Written against MASTER v0.3 (round-2: R2-02/03/07 — Q dependency, S₁ milestone, Catalog/Core gateways, pre-transaction phases, CheckoutTransactionContext, fail-closed adapters) · Track: Commerce ε · Executor: agent · Depends on: J, K, I, L (UserGateway), **Q (CatalogGateway impl — checkout calls it; P transitively)** · Parallel with: T/U/V/W after the S₁ milestone (below)
+Written against MASTER v1.0 (round-2: R2-02/03/07 — Q dependency, S₁ milestone, Catalog/Core gateways, pre-transaction phases, CheckoutTransactionContext, fail-closed adapters) · Track: Commerce ε · Executor: agent · Depends on: J, K, I, L (UserGateway), **Q (CatalogGateway impl — checkout calls it; P transitively)** · Parallel with: T/U/V/W after the S₁ milestone (below)
 
 ## Goal
 

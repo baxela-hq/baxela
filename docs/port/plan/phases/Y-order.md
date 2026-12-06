@@ -1,6 +1,6 @@
 # Phase Y — Order module, OrderGateway, invoices
 
-Written against MASTER v0.3 · Track: Commerce ε · Executor: agent · Depends on: S, X, K, L (+T/U/V/W landed) · Parallel with: Z/AB/AD-prep
+Written against MASTER v1.0 · Track: Commerce ε · Executor: agent · Depends on: S, X, K, L (+T/U/V/W landed) · Parallel with: Z/AB/AD-prep
 
 ## Goal
 

@@ -1,6 +1,6 @@
 # Phase T — Discount module
 
-Written against MASTER v0.3 (round-2: R2-02/07 — S₁ milestone dependency, terminology fixed, transfer step) · Track: Commerce ε · Executor: agent · Depends on: **S₁** (approved checkout contract) + gateway interface from E, P (catalog data) · Parallel with: U/V/W
+Written against MASTER v1.0 (round-2: R2-02/07 — S₁ milestone dependency, terminology fixed, transfer step) · Track: Commerce ε · Executor: agent · Depends on: **S₁** (approved checkout contract) + gateway interface from E, P (catalog data) · Parallel with: U/V/W
 
 ## Goal
 

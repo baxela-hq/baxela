@@ -1,6 +1,6 @@
 # Baxela Backend Port Plan — Laravel → NestJS
 
-**Version:** 0.4 (round-3 corrections) · **Date:** 2026-12-06 · **Status:** awaiting round-4 short verification (expected approval pass)
+**Version:** 1.0 (approved execution baseline) · **Date:** 2026-12-06 · **Status:** architecture + plan approved by review round 4 (9.5/10, commit 1d079d08); **implementation remains blocked pending owner authorization** (owner rule: no implementation until a 10/10 round or explicit go)
 **Inputs:** `docs/port/HANDOFF.md` (prior research session), fresh codebase measurement of 2026-12-05, four scoping answers from the owner (verification, scope, Builder placement, doc layout), round-1 review findings R1-01..R1-17 (verified against Laravel source + `docs/plans/multi-tenancy.md` rev 4.10 before incorporation).
 **Companion:** `docs/port/plan/phases/` — one self-contained file per phase. Phase files are the executable units handed to agents.
 
@@ -16,6 +16,7 @@
 
 | Version | Date | Change |
 |---|---|---|
+| 1.0 | 2026-12-06 | Promotion per round-4 approval (9.5/10 at 1d079d08): six round-3-revised phase headers reconciled (E, Q, S, T, U, Y → v1.0); MASTER status = approved execution baseline. Implementation gated on owner authorization (10/10 rule). |
 | 0.4 | 2026-12-06 | Round-3 corrections (5 findings): V/W phase-file dependencies aligned to the S₁ milestone (R3-01); gateway provider-resolution mechanism made concrete in E — Core `GatewayRegistry` + registration + composition-root resolution + startup exactly-one validation + proof tests (R3-02); Q's goal wording aligned with the separate Catalog transfer step (R3-03); MASTER §7 Bruno scope name + stale v0.2 footer fixed (R3-04); S₁ release record artifact defined in S (R3-05). |
 | 0.3 | 2026-12-06 | Round-2 corrections (9 findings): architecture tree purged of "scope subscriber" + six-audience controller dirs (§4); `S-contract-ready` milestone formalized — T/U/V/W gate on the approved checkout contract, not completed S; S/V dependencies corrected (+Q for CatalogGateway); pre-transaction vs transaction-bound checkout phases documented (S) incl. Catalog/Core gateways and the savepoint note; explicit `CheckoutTransactionContext` propagation API (S/Y); fail-closed default gateway adapters (E/S); Transfer participant step added to loop §5 + every participant phase (H,L,N,O,T,U,V,W,X,Y,Q,AB); Catalog's separate pre-standard transfer implementation respected (Q); `requiresPhase` capability registry + global sweep (G/K/AO); OpenAPI comparison dimensions expanded (I/OQ-12); AE no-op branch reconciled with tenant-policy testing; stale v0.1 headers + A-ADR/H/AO anachronisms fixed. |
 | 0.2 | 2026-12-06 | Round-1 corrections (all 17 findings verified against source first): six-audience grammar + two-stage tenancy middleware (F/J/K); tri-mechanism tenant enforcement + no-RLS decision (F); queue tenant snapshot/init/restore lifecycle + crash-safe idempotency contract (F); DDL parity expanded to triggers/CHECKs/partial-index predicates/sequences/enum types (G/F); `requiresPhase` skip/unskip rule for protected-route specs (§5 step 14, H..R); checkout stays in Cart over the existing Core gateway contracts with integer minor units + shared transaction (S/Y); invoices/credit-notes ported in Y (Chromium renderer behind `DocumentRendererInterface`); customer profiles/addresses are global, not tenant-scoped (L); Media object-locks/generations/deletion-intents/fencing (M); Telegram channel (Z); machine API + machine tokens (AA/K/F); Transfer participant inventory + correct doc path (B/AD); fail-closed search tenant filter (AE); DAG/index reconciliation + final order AI→AH (§6/§9); OQ dispositions (§14); Node 24 (§8). |
@@ -365,4 +366,4 @@ Status per round-1 review + source verification. **Resolved** items are decided 
 
 ---
 
-*End of MASTER v0.4. Phase files follow in `phases/`.*
+*End of MASTER v1.0. Phase files follow in `phases/`.*

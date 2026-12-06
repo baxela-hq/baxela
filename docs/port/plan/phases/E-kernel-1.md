@@ -1,6 +1,6 @@
 # Phase E — Core kernel I: contracts layer
 
-Written against MASTER v0.3 · Track: Kernel · Executor: agent (owner reviews PR closely — first agent-executed phase) · Depends on: D, B (gateways/events catalogs) · Parallel with: G
+Written against MASTER v1.0 · Track: Kernel · Executor: agent (owner reviews PR closely — first agent-executed phase) · Depends on: D, B (gateways/events catalogs) · Parallel with: G
 
 ## Goal
 
