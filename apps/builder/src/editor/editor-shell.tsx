@@ -22,8 +22,10 @@ import { ApiError } from "../api/client";
 import {
   fetchContext,
   fetchPageLayout,
+  fetchPageTypeLayout,
   fetchTemplate,
   savePageLayout,
+  savePageTypeLayout,
   updateTemplate,
   type BuilderContext,
 } from "../api/endpoints";
@@ -51,6 +53,7 @@ import { MediaOriginBanners, useMediaOriginBanner } from "./media-origin-banner"
 
 export type EditorTarget =
   | { kind: "page"; pageId: string; language: string }
+  | { kind: "pageType"; pageType: string; language: string }
   | { kind: "template"; templateId: string };
 
 const EMPTY_DOCUMENT: LayoutDocumentData = { version: 1, blocks: [] };
@@ -68,7 +71,7 @@ export default function EditorShell({
   embedded?: boolean;
 }) {
   const router = useRouter();
-  const locale = target.kind === "page" ? target.language : "en";
+  const locale = target.kind === "template" ? "en" : target.language;
   const dir = localeDir(locale);
 
   const [storeContext, setStoreContext] = useState<BuilderContext | null>(null);
@@ -147,7 +150,9 @@ export default function EditorShell({
         const payload =
           target.kind === "page"
             ? await fetchPageLayout(target.pageId, target.language)
-            : await (async () => {
+            : target.kind === "pageType"
+              ? await fetchPageTypeLayout(target.pageType, target.language)
+              : await (async () => {
                 const template = await fetchTemplate(target.templateId);
                 return {
                   revision: template.revision ?? 0,
@@ -258,6 +263,9 @@ export default function EditorShell({
       if (target.kind === "page") {
         const saved = await savePageLayout(target.pageId, target.language, revision, document);
         setRevision(saved.revision);
+      } else if (target.kind === "pageType") {
+        const saved = await savePageTypeLayout(target.pageType, target.language, revision, document);
+        setRevision(saved.revision);
       } else {
         const saved = await updateTemplate(target.templateId, {
           name: templateName,
@@ -310,7 +318,9 @@ export default function EditorShell({
         <span>
           {target.kind === "page"
             ? `Page ${target.pageId} · ${target.language} · revision ${revision}`
-            : `Template ${target.templateId} · revision ${revision}`}
+            : target.kind === "pageType"
+              ? `${target.pageType === "product" ? "Product page" : "Category page"} · ${target.language} · revision ${revision}`
+              : `Template ${target.templateId} · revision ${revision}`}
         </span>
         {target.kind === "page" ? (
           <button

@@ -276,6 +276,7 @@ describe("config assembly", () => {
       "featured-posts",
       "hero",
       "newsletter",
+      "product-detail",
       "product-grid",
       "promo-banner",
       "rich-text",

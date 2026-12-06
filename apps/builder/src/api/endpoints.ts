@@ -92,6 +92,24 @@ export function savePageLayout(
     .then((body) => dataOf<LayoutPayload>(body));
 }
 
+/** E3: the store's page-type layouts — same payload contract as a page's. */
+export function fetchPageTypeLayout(pageType: string, language: string): Promise<LayoutPayload> {
+  return apiClient()
+    .get<unknown>(`/builder/admin/page-types/${pageType}/layouts/${language}`)
+    .then((body) => dataOf<LayoutPayload>(body));
+}
+
+export function savePageTypeLayout(
+  pageType: string,
+  language: string,
+  revision: number,
+  layout: LayoutDocumentData,
+): Promise<LayoutPayload> {
+  return apiClient()
+    .put<unknown>(`/builder/admin/page-types/${pageType}/layouts/${language}`, { revision, layout })
+    .then((body) => dataOf<LayoutPayload>(body));
+}
+
 export function applyTemplateToPage(
   pageId: string | number,
   language: string,

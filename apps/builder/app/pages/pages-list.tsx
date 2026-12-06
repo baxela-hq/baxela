@@ -26,6 +26,20 @@ export function PagesList() {
       {error ? <p role="alert" style={{ color: "#b91c1c", marginTop: 16 }}>{error}</p> : null}
       {pages === null && !error ? <p style={{ marginTop: 16 }}>Loading pages…</p> : null}
       {pages !== null && pages.length === 0 ? <p style={{ marginTop: 16 }}>No pages yet.</p> : null}
+
+      {/* E3: the store's commerce page-type layouts (product/category). */}
+      <h2 style={{ fontSize: 16, fontWeight: 700, marginTop: 28 }}>Page types</h2>
+      <ul style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+        {[
+          { type: "product", label: "Product page" },
+          { type: "category", label: "Category page" },
+        ].map((entry) => (
+          <li key={entry.type} style={{ border: "1px solid #e5e5e5", borderRadius: 8, padding: 12, display: "flex", gap: 12, alignItems: "baseline" }}>
+            <strong style={{ minWidth: 140 }}>{entry.label}</strong>
+            <Link href={`/page-types/${entry.type}/edit?lang=en`}>Edit layout</Link>
+          </li>
+        ))}
+      </ul>
       <ul style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 12 }}>
         {(pages ?? []).map((page) => (
           <li key={page.id} style={{ border: "1px solid #e5e5e5", borderRadius: 8, padding: 12 }}>
