@@ -190,6 +190,27 @@ services:
         ports:
             - "${STOREFRONT_PORT:-8082}:3000"
 
+    builder:
+        image: baxela/builder:production
+        logging: *default-logging
+        build:
+            context: .
+            dockerfile: infrastructure/docker/production/builder/Dockerfile
+            args:
+                # Same variable the storefront image uses (plan §10.3);
+                # Next inlines it into the browser bundle at build. A
+                # missing value fails the build (Q12).
+                NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL}
+                NEXT_PUBLIC_STOREFRONT_URL: ${NEXT_PUBLIC_STOREFRONT_URL:-}
+                # Extra media origins for the editor CSP img-src; find
+                # them with `php artisan builder:media-origins`.
+                BUILDER_MEDIA_ORIGINS: ${BUILDER_MEDIA_ORIGINS:-}
+        restart: unless-stopped
+        security_opt:
+            - no-new-privileges:true
+        ports:
+            - "${BUILDER_PORT:-8083}:3000"
+
     postgres:
         # postgres-migration DD6: PG-18 layout — named volume mounted at
         # /var/lib/postgresql (not the pre-18 .../data path). Superuser =

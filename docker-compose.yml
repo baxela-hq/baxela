@@ -226,6 +226,45 @@ services:
             - web
             - reverb
 
+    builder:
+        logging: *default-logging
+        build:
+            context: ./infrastructure/docker/develop/builder
+            dockerfile: Dockerfile
+            args:
+                WWWUSER: ${WWWUSER:-1000}
+                WWWGROUP: ${WWWGROUP:-1000}
+        image: baxela/builder:develop
+        profiles:
+            - frontend
+        # See the admin service: container root maps to the host user under
+        # rootless Docker, which the image's uid-matched user does not
+        # (SELinux relabel finding, plan §10.3).
+        user: "0:0"
+        restart: unless-stopped
+        # Repo root is the mount (root pnpm workspace, plan §10.2/§10.3);
+        # the dev server itself runs from the builder package directory.
+        working_dir: /app/apps/builder
+        command: ["pnpm", "exec", "next", "dev", "-H", "0.0.0.0", "-p", "3000"]
+        ports:
+            - "${BUILDER_DEV_PORT:-3001}:3000"
+        volumes:
+            - ./:/app
+            - /app/node_modules
+            - /app/apps/builder/node_modules
+            - /app/apps/builder/.next
+            - /app/packages/block-kit/node_modules
+            - /app/packages/blocks/node_modules
+        environment:
+            # The builder is a browser app: every call goes cross-origin to
+            # the backend's host-published port (plan §8.6). The server
+            # never proxies an API call.
+            NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:${BACKEND_APP_PORT:-8085}/api/v1}
+            NEXT_PUBLIC_STOREFRONT_URL: ${NEXT_PUBLIC_STOREFRONT_URL:-http://localhost:${STOREFRONT_DEV_PORT:-3000}}
+            BUILDER_MEDIA_ORIGINS: ${BUILDER_MEDIA_ORIGINS:-}
+        depends_on:
+            - web
+
     postgres:
         logging: *default-logging
         # postgres-migration DD6: PG-18 image layout keeps PGDATA under

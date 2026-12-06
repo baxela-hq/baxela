@@ -36,6 +36,7 @@ complete, so workers never race migrations.
 - Backend API: `http://<host>:${BACKEND_PORT:-8080}`
 - Admin panel: `http://<host>:${ADMIN_PORT:-8081}`
 - Storefront: `http://<host>:${STOREFRONT_PORT:-8082}`
+- Template Builder: `http://<host>:${BUILDER_PORT:-8083}`
 
 ## Day-2 operations
 
@@ -147,9 +148,14 @@ docker compose -f docker-compose.prod.yml exec scheduler php artisan schedule:li
     generate correct absolute URLs.
   A future gateway may replace this layer.
 - **Security-relevant env vars** (see `.env.production.example`):
-  - `CORS_ALLOWED_ORIGINS` — the exact browser origins (storefront + admin)
-    allowed to call the API. No wildcard fallback exists; setting this is
-    mandatory.
+  - `CORS_ALLOWED_ORIGINS` — the exact browser origins (storefront + admin
+    + builder) allowed to call the API. No wildcard fallback exists;
+    setting this is mandatory.
+  - `BUILDER_MEDIA_ORIGINS` — comma-separated exact origins of the media
+    URLs the editor may load (baked into the builder CSP `img-src` at
+    build time). Run `php artisan builder:media-origins` to print the
+    origins the backend actually serves media from, and set this to those
+    values (plus any external CDN the store uses).
   - `ADMIN_USER_PASSWORD` — password for the staff accounts created by the
     Auth seeder. Required on first deploy; change it in-app afterwards.
   - `SESSION_SECURE_COOKIE=true` — cookies only over TLS.

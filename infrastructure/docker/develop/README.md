@@ -65,6 +65,7 @@ route).
 | `web` | `nginx:stable-bookworm` | Laravel fpm vhost (static files served directly, everything else fastcgi-passed) from `infrastructure/docker/develop/nginx/backend.conf` |
 | `admin` | `baxela/admin:develop` (built from `infrastructure/docker/develop/admin`) | `frontend` profile (on by default): Vite dev server, host port `5173` |
 | `storefront` | `baxela/storefront:develop` (built from `infrastructure/docker/develop/storefront`) | `frontend` profile (on by default): Next.js dev server, host port `3000` |
+| `builder` | `baxela/builder:develop` (built from `infrastructure/docker/develop/builder`) | `frontend` profile (on by default): Template Builder editor dev server, host port `3001` (`BUILDER_DEV_PORT`) |
 | `postgres` | `postgres:18-alpine` | credentials from `DEV_DB_*` in `.env`; host port `5433` |
 | `redis` | `redis:7-bookworm` | host port `6378` |
 | `mail` | `axllent/mailpit` | opt-in: `docker compose --profile mail up -d`, UI on port `8025` |
@@ -81,14 +82,18 @@ platform:
 | Backend API | http://localhost:8085 |
 | Admin panel | http://localhost:5173 |
 | Storefront | http://localhost:3000 |
+| Template Builder | http://localhost:3001 |
 
 Notes:
 
 - On first start each container runs `pnpm install --frozen-lockfile`
   automatically (a few minutes); subsequent starts skip it. `node_modules`
-  lives on an anonymous volume and survives restarts. The storefront mounts
-  the repo root (root pnpm workspace, plan §10.2) with anonymous volumes for
-  the root and storefront `node_modules` and `.next`.
+  lives on an anonymous volume and survives restarts. The storefront and
+  builder mount the repo root (root pnpm workspace, plan §10.2/§10.3) with
+  anonymous volumes for the root, app and `packages/*` `node_modules` and
+  `.next`. The builder's browser code calls the API cross-origin at
+  `NEXT_PUBLIC_API_BASE_URL` (§8.6) — its origin must be in the backend's
+  `CORS_ALLOWED_ORIGINS` (`http://localhost:3001` by default).
 - **After a change to a service's mount or volume arrangement**, wipe its
   anonymous volumes once — `docker compose up -d --renew-anon-volumes
   <service>` — or stale volume state causes phantom resolutions and crash
