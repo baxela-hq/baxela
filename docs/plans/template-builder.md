@@ -12,10 +12,10 @@ committed for the plan.
 **This file is the whole plan.** There is no separate short version. Every contract the plan
 relies on is written out below, in the sections listed in §0.
 
-**One part of this plan is a proposal on hold.** §7.4, the transfer of layouts between stores,
-is written out but is **not to be implemented until the owner decides D11** (§13, F61, F68). The
-build order in §11 keeps it in one step, A4, which is blocked until then. §13 contains the
-approval summary the owner would read.
+**One part of this plan was a proposal on hold; it is now approved.** §7.4, the transfer of
+layouts between stores, is written out and **approved by the owner on 2026-12-06** (§13, F61,
+F68). The build order in §11 keeps it in one step, A4, scheduled as the last build step, after
+Phase D. §13 contains the approval summary the owner decided on.
 
 **Purpose.** An Elementor-style visual editor for Baxela, built as a separate app now and
 mergeable into the storefront later, with a block and template marketplace to follow under the
@@ -46,6 +46,7 @@ unchanged (§13).
 | F83 | Round trips counted for one transaction instead of one per source | C, D | The resolver wraps every source in a transaction of its own. So `BEGIN`, the first guard and the commit or rollback happen once per source that reaches the database: up to 12 transactions and 36 such round trips in a request. Rev 10 wrote that three round trips reach the database. Rev 11 counts them per transaction and states what bounds each. A `BEGIN` and the first guard of a transaction are bounded by nothing, because a new transaction starts with the session default. A later guard runs under the duration installed for the statement before it, which PostgreSQL starts afresh. That is not the time the statement had left. The latency estimate is now derived, with its assumptions: a source starts only while time is left, and after the deadline the callback issues nothing. So all those round trips fall inside the 2,500 ms except at most two, and the response leaves by 2,500 ms plus two round trips, the one in flight and the rollback or commit after it, for any number of sources. What the 36 round trips cost the providers is stated too. Tests E18 and E19 use twelve sources and record the transaction boundaries. E20 and E21 pin the rules for guards. One expectation of E2 was wrong by the algorithm and is corrected. | §3.4, §12 |
 
 **D11 is unchanged (F54, F61, F65, F68).** It is open and not approved. Step A4 stays blocked.
+(This paragraph is the rev 11 record; the owner approved D11 on 2026-12-06 — see §13 and §11.)
 The approval summary in §13 reads as in rev 8, with one sentence added, because F78 lets an
 import delete a layout in one case. A yes to D11 authorises the whole of §7.4, including the
 signature that every one of the thirteen standard Transfer exports gains. The raw-id behaviour
@@ -2647,7 +2648,7 @@ COMMIT
 ```
 
 **Import pages or templates** (`ContentTransfer`, `BuilderTransfer`). This sequence belongs to
-Step A4 (§11) and is built only after D11 is decided. The `layout` member of a row follows the
+Step A4 (§11) and is built only when A4 begins. The `layout` member of a row follows the
 three-case rule of §7.4.
 
 ```
@@ -2684,7 +2685,7 @@ stale-revision tests. Interleaving is tested on PostgreSQL (§12).
 
 Contracts live in `Modules\Core\Contracts\Gateways\` under a namespace per kind of contract.
 Layout lifecycle contracts and binding-data contracts are separate. The last column names the
-step of §11 that builds the row. Step A4 waits for D11.
+step of §11 that builds the row. Step A4 waits for its scheduling.
 
 | Contract | Namespace | Methods | Transaction | Implemented by | Used by | Built in |
 |---|---|---|---|---|---|---|
@@ -2840,7 +2841,7 @@ Staged publishing is out of scope.
 - The storefront already reads `page.content ?? ""`.
 - `ContentTransfer` changes in one way before Step A4: its rule for `content` becomes
   nullable, so that a page whose `content` is null exports and imports. It gains no
-  `layout` key. Carrying the layout is Step A4, which waits for D11 (§7.4).
+  `layout` key. Carrying the layout is Step A4, which waits for its scheduling (§7.4).
 
 **Store languages.** A layout's language must be active when a layout is saved or opened. If a
 store language is switched off later, its layouts stay stored: they cannot be opened (404) and
@@ -2860,10 +2861,11 @@ automatically. No action to switch off a store language exists in the backend to
 
 ### 7.4 Transfer
 
-**Status: a proposal on hold (F61, F68).** This section is the recommended design. None of it is
-built until the owner decides D11 (§13). Everything in it is Step A4 in §11, and A4 is the only
-step that implements anything in this section. Until then pages export and import exactly as
-they do today, with no `layout`, and there is no template section.
+**Status: approved by the owner (2026-12-06) and scheduled as the last build step (F61, F68).**
+This section is the recommended design. None of it is built until Step A4 begins, after Phase
+D. Everything in it is Step A4 in §11, and A4 is the only step that implements anything in
+this section. Until then pages export and import exactly as they do today, with no `layout`,
+and there is no template section.
 
 Builder participates in the existing standard (D5); no second format is introduced.
 
@@ -2942,7 +2944,7 @@ standard runner. Using the result to decide anything is, in this plan, limited t
 | Documentation | Gains `source_tenant` and `signature`. | `docs/transfer.md` |
 
 This is a change to shared code that thirteen modules use. It is not made implicitly. It is
-listed here, it belongs to Step A4, and it is built only if the owner approves D11 (§13).
+listed here, it belongs to Step A4, and it is built only when A4 begins (§13).
 
 **Legacy files and compatibility.**
 
@@ -3090,12 +3092,12 @@ installation or in another. A media number without a recorded mapping is nulled 
 and the merchant chooses a new image. Matching an imported image by its content hash is possible
 in principle (§1.12) and is not in this slice (§14).
 
-**D11 (F61, F65, F68).** This section is the proposal for D11. It is implemented only after the
-owner approves D11. Approving D11 approves this section as a whole, including the one optional
-key it adds to the shared export format. Whatever the owner decides, the three conditions above
-keep out a file from another store and an edited file. If the owner chooses to admit raw numbers
-from another installation as well, the comparison with the local installation is the one line
-that changes.
+**D11 (F61, F65, F68).** This section is the proposal that became D11; the owner approved it on
+2026-12-06, and it is implemented in Step A4, scheduled after Phase D. Approving D11 approved
+this section as a whole, including the one optional key it adds to the shared export format.
+The three conditions above keep out a file from another store and an edited file. If the owner
+ever chooses to admit raw numbers from another installation as well, the comparison with the
+local installation is the one line that changes.
 
 | Other case | Behaviour |
 |---|---|
@@ -3512,23 +3514,23 @@ analysis runs before the test suite, per the repository convention.
 | A1 | Backend foundations: the nine block manifests, the four binding manifests and `rich-text.json`; the nullable-`content` migration, with the matching rule in `ContentTransfer`; the Builder module's three tables, with `props` as JSON text and no cast (§4.5); the layout gateway; the request decoder (§4.5); the validator and its three existence probes; the gate test G1 | `composer analyse`, then `composer test`, then `pint`; PostgreSQL leg |
 | A2 | Content integration: page layout endpoints, through the request decoder (§4.5), apply-template, the status endpoint, page deletion and language removal under the lock order; `mediaLockKinds()` and `withReferenceRowLock()` (§3.6) | The same gate, plus the media tests and the JSON identity tests of §12 |
 | A3 | Editor endpoints: `admin/blocks`, `admin/context`, `admin/bindings/resolve` with its time limit, the request lifecycle of its budget (§3.4) and its test-only fault provider (§12, tests H), and the template endpoints | The same gate, plus the binding and currency tests of §12 |
-| **A4** | **Everything in §7.4: the export signature in the shared runner, `StoreScopedIdImport`, layouts in the `pages` section, the `BuilderTransfer` section, Builder's data endpoints. Blocked until D11 is approved.** | **D11 approved by the owner.** Then the transfer tests of §12 |
+| **A4** | **Everything in §7.4: the export signature in the shared runner, `StoreScopedIdImport`, layouts in the `pages` section, the `BuilderTransfer` section, Builder's data endpoints. D11 is approved (2026-12-06); A4 is scheduled as the last build step, after Phase D.** | The transfer tests of §12 |
 | B | Workspace migration, storefront only | CI green; storefront and admin images build; e2e stack boots |
 | C | `block-kit`, `blocks`, builder app | Contract fixtures agree; editor saves, reloads and previews; sanitizer output is identical in the canvas and on the server |
 | D | Storefront renderer; admin links, with `VITE_BUILDER_URL` in both admin builds; the `builder:media-origins` command; builder API client, base URL and media origins (§8.6); builder Docker services (§10.3) | Checks in §12, including the origin tests Q and the php-fpm tests H |
 
-**The D11 gate (F61, F68).**
+**The D11 gate (F61, F68) — D11 approved (owner decision, 2026-12-06).**
 
-- Step A4 starts only after the owner approves D11 (§13). Until then no line of §7.4 is written.
-- Until then pages export and import exactly as they do today, with no `layout`, there is no
-  template section, and Builder has no data endpoints.
-- D5, that Builder joins the export and import standard, stays approved. D11 decides how a
-  layout resolves the ids it carries and, with it, the signature in the shared runner. That is
-  the part on hold.
-- Builder is not released before Step A4 is done. A store export that omitted layouts would lose
-  them on restore. D11 is therefore on the path to release, not to the start of the other work.
-- If D11 is rejected, one line of §7.4 changes before A4 begins. Nothing else in the plan
-  depends on which way it goes.
+- D11 is approved as recommended (§13). Step A4 is unblocked and scheduled as the **last build
+  step, after Phase D**. Until A4's first commit, no line of §7.4 is written.
+- Until A4 begins, pages export and import exactly as they do today, with no `layout`, there is
+  no template section, and Builder has no data endpoints.
+- D5, that Builder joins the export and import standard, stays approved. D11 decided how a
+  layout resolves the ids it carries and, with it, the signature in the shared runner.
+- Builder is not released before Step A4 is done. A store export that omitted layouts would
+  lose them on restore.
+- The gate test G1 stays in the suite until A4's first commit, which removes it and replaces
+  it with the transfer tests T1 to T19 and K1 to K9.
 
 **Every transfer-related item and its step (F68).** All of them are in A4.
 
@@ -3643,7 +3645,7 @@ steps — B, C and D — neither change backend code nor run backend tests: no P
 gates or regression checks, no maintenance or fixing of existing backend tests, and the
 known pre-existing PostgreSQL failures (`StoreIdentitySettingsTest`, the PostSeeder
 ordering flake) are never investigated. The A1–A3 suites and the gate test G1 stay in
-the tree as built assets; G1 is not run again unless D11 is approved and Step A4 begins.
+the tree as built assets; G1 is not run again unless Step A4 begins.
 Frontend and deployment verification — lint, typecheck, the storefront's own tests,
 production image builds and the compose stack — is the whole of the B, C and D gates.
 Static analysis runs only if backend files change, which B, C and D do not. Where
@@ -4143,16 +4145,17 @@ images and the compose stack.
 | D8 | Right-to-left editor: Persian strings and a right-to-left canvas, panels left-to-right unless CSS overrides work | **Open.** Needs the owner's approval after the Step 0 demo |
 | D9 | The canvas and preview get live data from the backend admin endpoint, which runs the public actions | Decided by the owner, 2026-12-05 |
 | D10 | Selecting products by id in v1 | **Open.** Recommended: defer, because the public product list has no id filter |
-| D11 | On import, a media id from another installation is never resolved by its raw number; it needs a recorded mapping, or it is nulled with a warning | **Open. Not approved.** Recommended: yes (§7.4). Implementation of §7.4 is blocked until the owner approves it. The approval summary is below |
+| D11 | On import, a media id from another installation is never resolved by its raw number; it needs a recorded mapping, or it is nulled with a warning | **Approved by the owner, 2026-12-06, as recommended (§7.4).** Implementation of §7.4 is Step A4, scheduled as the last build step after Phase D. The approval summary is below |
 
-D1–D7 and D9 are unchanged. D8 and D10 are unchanged and still open.
+D1–D7 and D9 are unchanged. D8 and D10 are unchanged and still open. D11 was approved by
+the owner on 2026-12-06.
 
-**D11 is open, and nothing treats it as decided (F54, F61, F65, F68).**
+**D11 is approved (owner decision, 2026-12-06). Until Step A4 begins, nothing of §7.4 is buildable (F54, F61, F65, F68).**
 
-- The recommendation above is a recommendation. It is not recorded as the owner's decision.
+- The recommendation above became the owner's decision on 2026-12-06.
 - §7.4 is written out so the owner can read what is being proposed. It is Step A4 in §11, and
   A4 is the only step that implements any of it.
-- Until then no code of §7.4 is written: no signature in the shared runner, no
+- Until Step A4 begins, no code of §7.4 is written: no signature in the shared runner, no
   `StoreScopedIdImport`, no layout in the page export, no template section. The gate test G1
   fails the suite if any of it appears.
 - D5 remains approved. What D11 decides is how a transferred layout resolves the ids it carries,
@@ -4254,8 +4257,8 @@ the API. What it would take:
 | The canvas data path adds narrow gateway methods and a second, PHP implementation of each provider | Same provider manifests, request fixtures and golden responses for both paths; freshness checks in CI |
 | An edited or forged export file could turn on raw-number resolution | §7.4: a raw number needs a signature made with the importing installation's own key, over the whole file. Tests T1 to T19 and K1 to K9 |
 | The signing key is derived from the application key | Whoever holds that key and the database can already do anything. The identity reset rotates the derived key as well. There is no key to distribute, lose or revoke on its own |
-| No media importer exists | Images in a file from another store or installation are emptied with a warning. Recorded in D11, which is open |
-| D11 is not decided | Step A4 is blocked until it is, and the gate test G1 enforces that. Builder is not released before A4 |
+| No media importer exists | Images in a file from another store or installation are emptied with a warning. Recorded in D11, which is approved (2026-12-06) |
+| D11 was undecided until 2026-12-06; it is now approved | Step A4 is scheduled after Phase D, and the gate test G1 stays in the suite until A4 begins. Builder is not released before A4 |
 | The signature changes the export file of thirteen modules | One optional key, listed in §7.4. Older files and older readers are covered by tests U1 and U2. Built only with D11 |
 | A provider that waits on the database holds the binding endpoint | The time left is applied to every statement (§3.4). Tested with several slow statements and several slow providers. Tests E1 to E21 |
 | A provider that loops without touching the database | Not interrupted. No provider does it; a rule and a test keep it so |

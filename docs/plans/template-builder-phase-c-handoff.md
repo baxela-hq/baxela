@@ -109,8 +109,14 @@ if you find yourself wanting one, stop and report.
 
 ## Rules
 
-- Conventional commits on `feat/template-builder`; committing as you go is sanctioned;
-  the branch has **no remote — never add one, never push**; no rebases of landed history.
+- Conventional commits on `feat/template-builder`; committing as you go is sanctioned.
+  The branch has a remote **as a backup only** (owner decision, 2026-12-06): keep pushing
+  your commits as you go, but never check anything on GitHub (no `gh`, no Actions), never
+  push any other branch, and never open PRs; no rebases of landed history.
+- **§7.4 / Step A4 stays out of your scope.** D11 is approved (2026-12-06) and A4 is
+  scheduled as the last build step, after Phase D — do not start it. The gate test G1
+  stays in the suite until A4 begins. Also frozen: the six confirmed manifests (no field
+  changes), the plan document, and `main`.
 - No GitHub CLI or Actions, in any form, for any app (owner rule, in your instructions).
 - `docs/port/` does not exist on this branch; if you ever see it, it belongs to another
   effort — leave it alone.
