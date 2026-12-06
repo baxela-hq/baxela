@@ -25,7 +25,11 @@
         "deleted_general": "The Item was deleted successfully."
       },
       "upload_general": "the file was uploaded successfully",
-      "sign-in": "You logged in successfully."
+      "sign-in": "You logged in successfully.",
+      "home": {
+        "designated": "This page is now the homepage.",
+        "cleared": "This page is no longer the homepage."
+      }
     },
     "error": {
       "default": "An error occurred during the {{action}} operation.",
@@ -88,7 +92,9 @@
       "sessions": "Sessions",
       "upload": "Upload",
       "view_on_storefront_full": "View on storefront",
-      "open_in_builder": "Open in Builder"
+      "open_in_builder": "Open in Builder",
+      "set_as_homepage": "Set as homepage",
+      "unset_homepage": "Remove as homepage"
     },
     "placeholders": {
       "input": "Enter a value here",

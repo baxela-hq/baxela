@@ -25,3 +25,12 @@ export async function createPage(request: PageForm): Promise<Page> {
 export function updatePage(id: string, data: PageForm): Promise<Page> {
   return patchRequest<Page, PageForm>(`${BASE_URL}/${id}`, data);
 }
+
+// E1: flips the home designation through the dedicated endpoint — a
+// list-row toggle must not re-submit the whole form (the update path
+// re-creates every translation).
+export function setHomePage(id: string, isHome: boolean): Promise<Page> {
+  return patchRequest<Page, { is_home: boolean }>(`${BASE_URL}/${id}/home`, {
+    is_home: isHome,
+  });
+}

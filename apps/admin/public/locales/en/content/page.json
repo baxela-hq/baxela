@@ -26,7 +26,8 @@
       "open_graph_title": "Open Graph Title",
       "open_graph_description": "Open Graph Description",
       "image": "Image",
-      "add_image": "Add image"
+      "add_image": "Add image",
+      "homepage": "Homepage"
     },
     "help_texts": {
       "image": "Optional cover photo shown with this page on the storefront."

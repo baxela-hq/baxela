@@ -25,7 +25,11 @@
         "deleted_general": "El elemento se eliminó correctamente."
       },
       "upload_general": "el archivo se cargó correctamente",
-      "sign-in": "Ha iniciado sesión correctamente."
+      "sign-in": "Ha iniciado sesión correctamente.",
+      "home": {
+        "designated": "Esta página es ahora la página de inicio.",
+        "cleared": "Esta página ya no es la página de inicio."
+      }
     },
     "error": {
       "default": "Ocurrió un error durante la operación de {{action}}.",
@@ -85,7 +89,9 @@
       "add_item": "Añadir elemento",
       "remove_item": "Quitar elemento",
       "sessions": "Sesiones",
-      "upload": "Subir"
+      "upload": "Subir",
+      "set_as_homepage": "Establecer como página de inicio",
+      "unset_homepage": "Quitar como página de inicio"
     },
     "placeholders": {
       "input": "Introduzca un valor aquí",

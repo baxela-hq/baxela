@@ -34,6 +34,7 @@ export const pageSchema = z.object({
   id: z.number(),
   translations: z.array(translationSchema),
   status: z.string(),
+  is_home: z.boolean().nullable(),
   image_media_id: z.number().nullable(),
   image_url: z.string().nullable(),
   seo: z.array(pageSeoTranslationSchema).optional(),

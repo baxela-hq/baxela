@@ -25,7 +25,11 @@
         "deleted_general": "مورد با موفقیت حذف شد."
       },
       "upload_general": "فایل با موفقیت آپلود شد",
-      "sign-in": "شما با موفقیت وارد شدید."
+      "sign-in": "شما با موفقیت وارد شدید.",
+      "home": {
+        "designated": "این صفحه اکنون صفحهٔ اصلی است.",
+        "cleared": "این صفحه دیگر صفحهٔ اصلی نیست."
+      }
     },
     "error": {
       "default": "یک خطا در حین عملیات {{action}} رخ داد.",
@@ -88,7 +92,9 @@
       "sessions": "نشست‌ها",
       "upload": "بارگذاری",
       "view_on_storefront_full": "مشاهده در فروشگاه",
-      "open_in_builder": "باز کردن در بیلدر"
+      "open_in_builder": "باز کردن در بیلدر",
+      "set_as_homepage": "تنظیم به‌عنوان صفحهٔ اصلی",
+      "unset_homepage": "لغو وضعیت صفحهٔ اصلی"
     },
     "placeholders": {
       "input": "مقداری وارد کنید",

@@ -88,13 +88,21 @@ export const Columns = (): ColumnDef<Page>[] => {
         <DataTableColumnHeader column={column} title={tLabel('status')} />
       ),
       cell: ({ row }) => {
-        const { status } = row.original
+        const { status, is_home: isHome } = row.original
         const badgeColor = callTypes.get(status)
         return (
           <div className='flex space-x-2'>
             <Badge variant='outline' className={cn('capitalize', badgeColor)}>
               {tStatus(`status.${row.getValue('status')}`)}
             </Badge>
+            {isHome ? (
+              <Badge
+                variant='outline'
+                className='bg-teal-100/30 text-teal-900 dark:text-teal-200 border-teal-200'
+              >
+                {tLabel('homepage')}
+              </Badge>
+            ) : null}
           </div>
         )
       },

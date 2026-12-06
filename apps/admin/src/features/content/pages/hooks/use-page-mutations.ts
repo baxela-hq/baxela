@@ -7,6 +7,7 @@ import { parseAndToastError } from '@/shared/lib/utils'
 import {
   createPage,
   deletePage,
+  setHomePage,
   updatePage,
 } from '../api/pages.api'
 import { FeatureRoutes, Locales } from '../data/routes'
@@ -33,6 +34,30 @@ export function useSavePage() {
       // not awaited: the create-path redirect must not wait for the list refetch
       queryClient.invalidateQueries({ queryKey: [FeatureRoutes.CACHE_KEY] })
       return page
+    },
+    onError: (err: unknown) => {
+      if (err instanceof ApiError) parseAndToastError(err)
+      else toast.error(tMessage('error.general'))
+    },
+  })
+}
+
+/**
+ * Flip the home designation (E1) through the dedicated endpoint — the
+ * full update path would re-submit and re-create every translation.
+ */
+export function useSetHomePage() {
+  const queryClient = useQueryClient()
+  const { tMessage } = useAppTranslation(Locales.SHARED_COMMON)
+
+  return useMutation({
+    mutationFn: ({ id, isHome }: { id: number; isHome: boolean }) =>
+      setHomePage(id.toString(), isHome),
+    onSuccess: (_page, { isHome }) => {
+      toast.success(
+        tMessage(`success.home.${isHome ? 'designated' : 'cleared'}`)
+      )
+      queryClient.invalidateQueries({ queryKey: [FeatureRoutes.CACHE_KEY] })
     },
     onError: (err: unknown) => {
       if (err instanceof ApiError) parseAndToastError(err)

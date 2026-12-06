@@ -25,7 +25,11 @@
         "deleted_general": "Das Element wurde erfolgreich gelöscht."
       },
       "upload_general": "die Datei wurde erfolgreich hochgeladen",
-      "sign-in": "Sie haben sich erfolgreich angemeldet."
+      "sign-in": "Sie haben sich erfolgreich angemeldet.",
+      "home": {
+        "designated": "Diese Seite ist jetzt die Startseite.",
+        "cleared": "Diese Seite ist nicht mehr die Startseite."
+      }
     },
     "error": {
       "default": "Beim Vorgang {{action}} ist ein Fehler aufgetreten.",
@@ -85,7 +89,9 @@
       "add_item": "Element hinzufügen",
       "remove_item": "Element entfernen",
       "sessions": "Sitzungen",
-      "upload": "Hochladen"
+      "upload": "Hochladen",
+      "set_as_homepage": "Als Startseite festlegen",
+      "unset_homepage": "Als Startseite entfernen"
     },
     "placeholders": {
       "input": "Geben Sie hier einen Wert ein",

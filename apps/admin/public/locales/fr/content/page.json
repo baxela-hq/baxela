@@ -19,7 +19,8 @@
       "images": "Images",
       "publish": "Publier",
       "created_at": "Créé le",
-      "updated_at": "Mis à jour le"
+      "updated_at": "Mis à jour le",
+      "homepage": "Page d'accueil"
     }
   }
 }

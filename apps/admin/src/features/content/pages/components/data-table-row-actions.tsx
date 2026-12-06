@@ -1,6 +1,6 @@
 import { DotsHorizontalIcon } from '@radix-ui/react-icons'
 import { type Row } from '@tanstack/react-table'
-import { LayoutTemplate, Trash2, UserPen } from 'lucide-react'
+import { Home, LayoutTemplate, Trash2, UserPen } from 'lucide-react'
 import i18n from '@/i18n'
 import { Button } from '@/components/ui/button'
 import {
@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { type Page } from '../data/schema'
 import { usePages } from './provider.tsx'
+import { useSetHomePage } from '../hooks/use-page-mutations'
 import { useNavigate } from '@tanstack/react-router'
 import { FeatureRoutes, Locales } from '../data/routes.ts'
 import { useAppTranslation } from '@/hooks/useAppTranslation';
@@ -27,6 +28,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const { setOpen, setCurrentRow } = usePages()
   const navigate = useNavigate()
   const { tAction } = useAppTranslation(Locales.SHARED_COMMON)
+  const setHomePage = useSetHomePage()
 
   // "Open in Builder" (plan §10.3): only rendered when VITE_BUILDER_URL
   // is configured; targets the panel-language layout, else the first.
@@ -77,6 +79,22 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
               </a>
             </DropdownMenuItem>
           ) : null}
+          {/* E1: flips the designation through the dedicated endpoint; the
+              label flips with the row's current flag. */}
+          <DropdownMenuItem
+            onClick={() =>
+              setHomePage.mutate({
+                id: row.original.id,
+                isHome: !row.original.is_home,
+              })
+            }
+            disabled={setHomePage.isPending}
+          >
+            {tAction(row.original.is_home ? 'unset_homepage' : 'set_as_homepage')}
+            <DropdownMenuShortcut>
+              <Home size={16} />
+            </DropdownMenuShortcut>
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={() => {
