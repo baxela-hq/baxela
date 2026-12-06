@@ -1,0 +1,25 @@
+{
+  "form": {
+    "labels": {
+      "carousel": "Carrusel",
+      "carousels": "Carruseles",
+      "id": "ID",
+      "title": "Título",
+      "description": "Descripción",
+      "slug": "Slug",
+      "is_active": "Activo",
+      "slides": "Diapositivas",
+      "sort": "Ordenar",
+      "created_at": "Creado",
+      "updated_at": "Actualizado",
+      "loading_languages": "Cargando idiomas...",
+      "active": "Activo",
+      "inactive": "Inactivo"
+    },
+    "help_texts": {
+      "slug": "La clave de búsqueda de este carrusel en la tienda (p. ej., home-hero)",
+      "is_active": "Los carruseles inactivos se ocultan de la tienda",
+      "delete_slides": "Eliminar un carrusel también elimina todas sus diapositivas."
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "form": {
+    "labels": {
+      "carousel": "Carrousel",
+      "carousels": "Carrousels",
+      "id": "ID",
+      "title": "Titre",
+      "description": "Description",
+      "slug": "Slug",
+      "is_active": "Actif",
+      "slides": "Diapositives",
+      "sort": "Trier",
+      "created_at": "Créé le",
+      "updated_at": "Mis à jour le",
+      "loading_languages": "Chargement des langues...",
+      "active": "Actif",
+      "inactive": "Inactif"
+    },
+    "help_texts": {
+      "slug": "La clé de recherche de ce carrousel sur la vitrine (ex. home-hero)",
+      "is_active": "Les carrousels inactifs sont masqués de la vitrine",
+      "delete_slides": "Supprimer un carrousel supprime également toutes ses diapositives."
+    }
+  }
+}

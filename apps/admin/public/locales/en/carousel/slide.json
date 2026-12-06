@@ -1,0 +1,38 @@
+{
+  "form": {
+    "labels": {
+      "slide": "Slide",
+      "slides": "Slides",
+      "carousels": "Carousels",
+      "id": "ID",
+      "image": "Image",
+      "add_image": "Add image",
+      "title": "Title",
+      "description": "Description",
+      "button_text": "Button text",
+      "alt_text": "Alt text",
+      "url": "URL",
+      "target": "Target",
+      "target__self": "Same tab",
+      "target__blank": "New tab",
+      "position": "Position",
+      "is_active": "Active",
+      "active": "Active",
+      "inactive": "Inactive",
+      "sort": "Sort",
+      "sort_slides": "Sort slides",
+      "sort_help": "Drag slides to reorder them. Saving sends the complete new order in one atomic request.",
+      "sorting": "Sorting slides...",
+      "no_slides": "This carousel has no slides yet.",
+      "created_at": "Created At",
+      "updated_at": "Updated At",
+      "loading_languages": "Loading languages..."
+    },
+    "help_texts": {
+      "image": "The slide's banner image, picked from the media library",
+      "url": "Relative path (/products) or absolute https URL — where the slide links to",
+      "position": "Leave empty to append the slide at the end",
+      "is_active": "Inactive slides are hidden from the storefront"
+    }
+  }
+}

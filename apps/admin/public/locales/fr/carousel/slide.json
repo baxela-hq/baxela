@@ -1,0 +1,38 @@
+{
+  "form": {
+    "labels": {
+      "slide": "Diapositive",
+      "slides": "Diapositives",
+      "carousels": "Carrousels",
+      "id": "ID",
+      "image": "Image",
+      "add_image": "Ajouter une image",
+      "title": "Titre",
+      "description": "Description",
+      "button_text": "Texte du bouton",
+      "alt_text": "Texte alternatif",
+      "url": "URL",
+      "target": "Cible",
+      "target__self": "Même onglet",
+      "target__blank": "Nouvel onglet",
+      "position": "Position",
+      "is_active": "Actif",
+      "active": "Actif",
+      "inactive": "Inactif",
+      "sort": "Trier",
+      "sort_slides": "Trier les diapositives",
+      "sort_help": "Glissez les diapositives pour les réordonner. L'enregistrement envoie le nouvel ordre complet en une requête atomique.",
+      "sorting": "Tri des diapositives...",
+      "no_slides": "Ce carrousel n'a pas encore de diapositives.",
+      "created_at": "Créé le",
+      "updated_at": "Mis à jour le",
+      "loading_languages": "Chargement des langues..."
+    },
+    "help_texts": {
+      "image": "L'image bannière de la diapositive, choisie dans la médiathèque",
+      "url": "Chemin relatif (/products) ou URL https absolue — la cible du lien de la diapositive",
+      "position": "Laisser vide pour ajouter la diapositive à la fin",
+      "is_active": "Les diapositives inactives sont masquées de la vitrine"
+    }
+  }
+}

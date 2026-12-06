@@ -1,0 +1,25 @@
+{
+  "form": {
+    "labels": {
+      "carousel": "Carousel",
+      "carousels": "Carousels",
+      "id": "ID",
+      "title": "Title",
+      "description": "Description",
+      "slug": "Slug",
+      "is_active": "Active",
+      "slides": "Slides",
+      "sort": "Sort",
+      "created_at": "Created At",
+      "updated_at": "Updated At",
+      "loading_languages": "Loading languages...",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "help_texts": {
+      "slug": "The storefront lookup key of this carousel (e.g. home-hero)",
+      "is_active": "Inactive carousels are hidden from the storefront",
+      "delete_slides": "Deleting a carousel also deletes all of its slides."
+    }
+  }
+}
