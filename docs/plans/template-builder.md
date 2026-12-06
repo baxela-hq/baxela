@@ -3310,6 +3310,8 @@ sign-in, so it allows less: only the origins it is configured with.
 | Directive | Value |
 |---|---|
 | `default-src` | `'self'` |
+| `script-src` | `'self'`, `'unsafe-inline'`, and `'unsafe-eval'` in development only. Erratum (phase C review, 2026-12-06): this row was missing from the table; without it browsers fall back to `default-src 'self'`, Next's inline bootstrap scripts are blocked, and hydration fails — verified live in the phase C gate. It matches the storefront's own CSP (`apps/storefront/next.config.ts`). |
+| `style-src` | `'self'`, `'unsafe-inline'` |
 | `connect-src` | `'self'` and the API origin |
 | `img-src` | `'self'`, `data:`, `blob:`, the API origin, the storefront origin, and every origin of `BUILDER_MEDIA_ORIGINS` |
 | `frame-ancestors` | `'none'` |

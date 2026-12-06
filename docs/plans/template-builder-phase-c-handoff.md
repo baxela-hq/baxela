@@ -113,6 +113,11 @@ if you find yourself wanting one, stop and report.
   The branch has a remote **as a backup only** (owner decision, 2026-12-06): keep pushing
   your commits as you go, but never check anything on GitHub (no `gh`, no Actions), never
   push any other branch, and never open PRs; no rebases of landed history.
+- **Start every round from the current tip and never force-push.** Before pushing, fetch
+  and rebase your own unpushed commits onto the moved tip (`git fetch && git rebase
+  origin/feat/template-builder`). Only this session may rewrite pushed history. Phase C
+  began from a stale base and force-pushed over the reviewer's D11-recording commit,
+  silently dropping the owner's decision from the backup — never again.
 - **§7.4 / Step A4 stays out of your scope.** D11 is approved (2026-12-06) and A4 is
   scheduled as the last build step, after Phase D — do not start it. The gate test G1
   stays in the suite until A4 begins. Also frozen: the six confirmed manifests (no field
