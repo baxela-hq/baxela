@@ -2,6 +2,7 @@ import path from "node:path";
 import type { NextConfig } from "next";
 import {
   buildContentSecurityPolicy,
+  parseFrameAncestors,
   parseMediaOrigins,
   resolveApiBaseUrl,
   resolveStorefrontOrigin,
@@ -33,10 +34,15 @@ const apiBaseUrl = resolveApiBaseUrl(
 const storefrontOrigin = resolveStorefrontOrigin(process.env.NEXT_PUBLIC_STOREFRONT_URL);
 const mediaOrigins = parseMediaOrigins(process.env.BUILDER_MEDIA_ORIGINS);
 
+// E2: the admin panel origin(s) allowed to embed this app (empty keeps
+// frame-ancestors 'none').
+const frameAncestors = parseFrameAncestors(process.env.BUILDER_FRAME_ANCESTORS);
+
 const contentSecurityPolicy = buildContentSecurityPolicy({
   apiOrigin: apiBaseUrl.origin,
   storefrontOrigin: storefrontOrigin?.origin ?? null,
   mediaOrigins: mediaOrigins.map((origin) => origin.origin),
+  frameAncestors,
   unsafeEval: !isProductionBuild && process.env.NODE_ENV !== "production",
 });
 

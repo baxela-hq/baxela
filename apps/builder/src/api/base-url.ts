@@ -3,6 +3,7 @@
 
 export const API_BASE_URL_VARIABLE = "NEXT_PUBLIC_API_BASE_URL";
 export const STOREFRONT_URL_VARIABLE = "NEXT_PUBLIC_STOREFRONT_URL";
+export const FRAME_ANCESTORS_VARIABLE = "BUILDER_FRAME_ANCESTORS";
 
 /** Development fallback when the variable is absent (§8.6 step 5). */
 export const DEV_API_BASE_URL = "http://localhost:8085/api/v1";
@@ -128,6 +129,21 @@ export function resolveStorefrontOrigin(raw: string | undefined): URL | null {
 }
 
 /**
+ * E2: origins allowed to frame this app (the admin panel embedding the
+ * editor). Empty/unset keeps the §8.6 posture — `frame-ancestors
+ * 'none'`. Each entry is parsed as a strict origin so a full URL or a
+ * wildcard cannot slip through.
+ */
+export function parseFrameAncestors(raw: string | undefined): string[] {
+  if (!raw || raw.trim() === "") return [];
+  return raw
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter((entry) => entry !== "")
+    .map((entry) => parseStrictOrigin(entry, FRAME_ANCESTORS_VARIABLE).origin);
+}
+
+/**
  * The builder CSP (§8.6, Q16): default-src 'self'; connect-src 'self'
  * + API origin; img-src 'self' data: blob: + API origin + storefront
  * origin + media origins; frame-ancestors 'none'. No other origin
@@ -140,6 +156,7 @@ export function buildContentSecurityPolicy(args: {
   apiOrigin: string;
   storefrontOrigin?: string | null;
   mediaOrigins?: string[];
+  frameAncestors?: string[];
   unsafeEval?: boolean;
 }): string {
   const imgSrc = ["'self'", "data:", "blob:", args.apiOrigin];
@@ -150,13 +167,15 @@ export function buildContentSecurityPolicy(args: {
   const scriptSrc = args.unsafeEval
     ? "'self' 'unsafe-inline' 'unsafe-eval'"
     : "'self' 'unsafe-inline'";
+  // E2: 'none' unless the deployment names its admin origin(s).
+  const frameAncestors = args.frameAncestors?.length ? args.frameAncestors.join(" ") : "'none'";
   return [
     "default-src 'self'",
     `script-src ${scriptSrc}`,
     "style-src 'self' 'unsafe-inline'",
     `connect-src 'self' ${args.apiOrigin}`,
     `img-src ${imgSrc.join(" ")}`,
-    "frame-ancestors 'none'",
+    `frame-ancestors ${frameAncestors}`,
   ].join("; ");
 }
 

@@ -59,7 +59,14 @@ export function localeDir(locale: string): "ltr" | "rtl" {
   return locale === "fa" ? "rtl" : "ltr";
 }
 
-export default function EditorShell({ target }: { target: EditorTarget }) {
+export default function EditorShell({
+  target,
+  embedded = false,
+}: {
+  target: EditorTarget;
+  /** E2: true inside the admin panel's iframe — hides list navigation. */
+  embedded?: boolean;
+}) {
   const router = useRouter();
   const locale = target.kind === "page" ? target.language : "en";
   const dir = localeDir(locale);
@@ -313,12 +320,16 @@ export default function EditorShell({ target }: { target: EditorTarget }) {
             Preview
           </button>
         ) : null}
-        <button type="button" onClick={() => router.push("/pages")}>
-          Pages
-        </button>
-        <button type="button" onClick={() => router.push("/templates")}>
-          Templates
-        </button>
+        {embedded ? null : (
+          <>
+            <button type="button" onClick={() => router.push("/pages")}>
+              Pages
+            </button>
+            <button type="button" onClick={() => router.push("/templates")}>
+              Templates
+            </button>
+          </>
+        )}
         {saving ? <span>Saving…</span> : null}
         {message ? <span role="status">{message}</span> : null}
       </div>

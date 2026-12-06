@@ -36,6 +36,20 @@ export function verifyTwoFactor(challengeToken: string, code: string): Promise<S
     .then((body) => dataOf<SignInResponse>(body));
 }
 
+/**
+ * E2: redeems the one-time ticket the admin panel minted for this app.
+ * A valid ticket yields the same SignInResponse a password sign-in
+ * produces, so the session bootstrap below is a drop-in for the sign-in
+ * flow (the admin already satisfied 2FA when it authenticated).
+ */
+export function redeemBuilderSsoTicket(ticket: string): Promise<SignInResponse> {
+  return apiClient()
+    .post<unknown>("/auth/public/auth/sso/builder-ticket/redeem", {
+      ticket,
+    }, { unauthenticated: true })
+    .then((body) => dataOf<SignInResponse>(body));
+}
+
 export interface BuilderContext {
   store: {
     name: string;

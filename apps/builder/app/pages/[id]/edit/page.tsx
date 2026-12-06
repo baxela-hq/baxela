@@ -17,7 +17,9 @@ function PageEditor() {
   const searchParams = useSearchParams();
   const pageId = typeof params.id === "string" ? params.id : String(params.id ?? "");
   const language = searchParams.get("lang") || "en";
-  return <EditorShell target={{ kind: "page", pageId, language }} />;
+  // E2: embedded in the admin panel — the shell drops its navigation.
+  const embedded = searchParams.get("embed") === "1";
+  return <EditorShell target={{ kind: "page", pageId, language }} embedded={embedded} />;
 }
 
 export default function PageEditPage() {

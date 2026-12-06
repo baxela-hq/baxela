@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { buildContentSecurityPolicy, parseMediaOrigins } from "./base-url";
+import {
+  buildContentSecurityPolicy,
+  parseFrameAncestors,
+  parseMediaOrigins,
+} from "./base-url";
 
 // Q16–Q17 (plan §12): builder CSP and media-origin validation (§8.6).
 
@@ -34,6 +38,32 @@ describe("buildContentSecurityPolicy (Q16)", () => {
       "script-src",
       "style-src",
     ]);
+  });
+});
+
+describe("parseFrameAncestors (E2)", () => {
+  it("accepts exact origins and keeps 'none' when unset", () => {
+    expect(parseFrameAncestors("http://localhost:5173, https://admin.example.com")).toEqual([
+      "http://localhost:5173",
+      "https://admin.example.com",
+    ]);
+    expect(parseFrameAncestors(undefined)).toEqual([]);
+    expect(parseFrameAncestors("")).toEqual([]);
+  });
+
+  it.each(["*", "https://admin.example.com/panel", "admin.example.com"])(
+    "rejects %s naming the entry",
+    (entry) => {
+      expect(() => parseFrameAncestors(entry)).toThrow(/BUILDER_FRAME_ANCESTORS/);
+    },
+  );
+
+  it("the policy embeds the allowlist", () => {
+    const policy = buildContentSecurityPolicy({
+      apiOrigin: "https://api.example.com",
+      frameAncestors: parseFrameAncestors("http://localhost:5173"),
+    });
+    expect(policy).toContain("frame-ancestors http://localhost:5173");
   });
 });
 
