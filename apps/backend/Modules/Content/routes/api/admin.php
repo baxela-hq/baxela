@@ -12,6 +12,7 @@ use Modules\Content\Http\Controllers\Admin\Page\CreatePageController;
 use Modules\Content\Http\Controllers\Admin\Page\DeletePageController;
 use Modules\Content\Http\Controllers\Admin\Page\ListPageController;
 use Modules\Content\Http\Controllers\Admin\Page\SavePageLayoutController;
+use Modules\Content\Http\Controllers\Admin\Page\SetHomePageController;
 use Modules\Content\Http\Controllers\Admin\Page\ShowPageController;
 use Modules\Content\Http\Controllers\Admin\Page\ShowPageLayoutController;
 use Modules\Content\Http\Controllers\Admin\Page\UpdatePageController;
@@ -40,6 +41,7 @@ Route::middleware(['auth:sanctum', PermissionMiddleware::class])->prefix('admin'
     Route::patch('/pages/{id}', UpdatePageController::class)->name('pages.update');
     Route::delete('/pages/{id}', DeletePageController::class)->name('pages.delete');
     Route::patch('/pages/{id}/status', UpdatePageStatusController::class)->name('pages.status');
+    Route::patch('/pages/{id}/home', SetHomePageController::class)->name('pages.home');
     Route::get('/pages/{id}/layouts/{language}', ShowPageLayoutController::class)->name('pages.layout.show');
     Route::put('/pages/{id}/layouts/{language}', SavePageLayoutController::class)->name('pages.layout.update');
     Route::post('/pages/{id}/layouts/{language}/apply-template', ApplyPageTemplateController::class)->name('pages.layout.apply-template');

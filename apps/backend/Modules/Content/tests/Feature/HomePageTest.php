@@ -43,6 +43,52 @@ it('designates a page as home through the update path', function () {
     expect($page->refresh()->is_home)->toBeTrue();
 });
 
+it('moves the designation through the dedicated home endpoint', function () {
+    $this->actingAs($this->superAdminUser());
+    $first = $this->makePageWithTranslation();
+    $second = $this->makePageWithTranslation();
+
+    $this->patchJson($this->baseUrl('/admin/pages/'.$first->getKey().'/home'), ['is_home' => true])
+        ->assertOk()
+        ->assertJsonPath('data.is_home', true);
+
+    // The second designation moves the first — one home per store, and
+    // the public endpoint serves the new one without a form re-submit.
+    $this->patchJson($this->baseUrl('/admin/pages/'.$second->getKey().'/home'), ['is_home' => true])
+        ->assertOk()
+        ->assertJsonPath('data.is_home', true);
+
+    expect($second->refresh()->is_home)->toBeTrue()
+        ->and($first->refresh()->is_home)->toBeNull();
+
+    $this->getJson($this->baseUrl('/public/home'))
+        ->assertOk()
+        ->assertJsonPath('data.title', 'Landing');
+});
+
+it('clears the designation through the dedicated home endpoint', function () {
+    $this->actingAs($this->superAdminUser());
+    $page = $this->makePageWithTranslation();
+    $this->patchJson($this->baseUrl('/admin/pages/'.$page->getKey().'/home'), ['is_home' => true])->assertOk();
+
+    $this->patchJson($this->baseUrl('/admin/pages/'.$page->getKey().'/home'), ['is_home' => false])
+        ->assertOk()
+        ->assertJsonPath('data.is_home', false);
+
+    expect($page->refresh()->is_home)->toBeNull();
+    $this->getJson($this->baseUrl('/public/home'))
+        ->assertStatus(404)
+        ->assertJsonPath('code', 'home_not_set');
+});
+
+it('rejects a home request without the flag', function () {
+    $this->actingAs($this->superAdminUser());
+    $page = $this->makePageWithTranslation();
+
+    $this->patchJson($this->baseUrl('/admin/pages/'.$page->getKey().'/home'), [])
+        ->assertStatus(422);
+});
+
 it('keeps exactly one home per store when the designation moves', function () {
     $this->actingAs($this->superAdminUser());
     $first = $this->makePageWithTranslation();
@@ -87,6 +133,20 @@ it('serves the designated home publicly with its layout', function () {
     $layout = json_decode((string) $public->getContent())->data->layout;
     expect($layout->blocks[0]->type)->toBe('hero')
         ->and($layout->blocks[0]->props->heading)->toBe('Hi');
+});
+
+it('carries the designation in the admin list (the badge source)', function () {
+    $this->actingAs($this->superAdminUser());
+    $page = $this->makePageWithTranslation();
+    $this->patchJson($this->baseUrl('/admin/pages/'.$page->getKey().'/home'), ['is_home' => true])->assertOk();
+
+    // The list action selects explicit columns — without is_home among
+    // them the resource would report every page as not-home.
+    $list = $this->getJson($this->baseUrl('/admin/pages'));
+    $list->assertOk();
+    $rows = collect($list->json('data'));
+    expect($rows->firstWhere('id', $page->getKey())['is_home'])->toBeTrue()
+        ->and($rows->where('is_home', true)->count())->toBe(1);
 });
 
 it('answers home_not_set when nothing is designated', function () {

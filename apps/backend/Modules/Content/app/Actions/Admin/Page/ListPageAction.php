@@ -28,6 +28,7 @@ class ListPageAction extends AbstractPageAction
             ->select([
                 $id,
                 PageSchema::STATUS,
+                PageSchema::TABLE.'.'.PageSchema::IS_HOME,
                 PageSchema::TABLE.'.'.PageSchema::CREATED_AT,
                 PageSchema::TABLE.'.'.PageSchema::UPDATED_AT,
             ])
