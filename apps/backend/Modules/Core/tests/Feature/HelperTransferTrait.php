@@ -5,11 +5,16 @@ namespace Modules\Core\Tests\Feature;
 use Illuminate\Http\Testing\File;
 use Illuminate\Http\UploadedFile;
 use Modules\Auth\Models\User;
+use Modules\Core\Contracts\Gateways\Transfer\DTOs\ImportOptions;
+use Modules\Core\Contracts\Gateways\Transfer\DTOs\ImportResult;
+use Modules\Core\Contracts\Gateways\Transfer\DTOs\TransferSection;
+use Modules\Core\Contracts\Gateways\Transfer\ModuleTransferInterface;
 use Modules\Core\Models\Country;
 use Modules\Core\Models\Currency;
 use Modules\Core\Models\Language;
 use Modules\Core\Schemas\Currency\CurrencySchema;
 use Modules\Core\Schemas\Language\LanguageSchema;
+use Modules\Core\Support\Transfer\ModuleTransferRunner;
 use Modules\Core\Support\Transfer\TransferFormat;
 
 trait HelperTransferTrait
@@ -67,6 +72,54 @@ trait HelperTransferTrait
             $this->getJson($this->baseUrl('/admin/data/export'))->assertOk()->streamedContent(),
             true
         );
+    }
+
+    /**
+     * A probe transfer capturing the ImportOptions it was replayed
+     * with (signature tests, plan §12 U/K): one section, no rows,
+     * creates one row per delivered row.
+     */
+    public function signatureProbeTransfer(): ModuleTransferInterface
+    {
+        return new class implements ModuleTransferInterface
+        {
+            public ?ImportOptions $seen = null;
+
+            /** @var list<string> */
+            public array $order = [];
+
+            public function sections(): array
+            {
+                return [TransferSection::full('probe')];
+            }
+
+            public function exportRows(string $section): array
+            {
+                return [];
+            }
+
+            public function importRows(string $section, array $rows, ImportOptions $options): ImportResult
+            {
+                $this->seen = $options;
+                $this->order[] = 'module';
+                $result = ImportResult::empty();
+                foreach ($rows as $row) {
+                    $result->recordCreated();
+                }
+
+                return $result;
+            }
+        };
+    }
+
+    /**
+     * A runner-signed envelope for the probe transfer ('probe').
+     *
+     * @return array<string, mixed>
+     */
+    public function signedProbeEnvelope(ModuleTransferInterface $probe): array
+    {
+        return app(ModuleTransferRunner::class)->envelope($probe, 'probe');
     }
 
     /** The multipart file field for the data-import endpoints. */

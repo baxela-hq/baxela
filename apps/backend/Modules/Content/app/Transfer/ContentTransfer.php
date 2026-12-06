@@ -28,6 +28,11 @@ use Modules\Content\Schemas\PostCategory\PostCategorySchema;
 use Modules\Content\Schemas\PostCategory\PostCategoryTranslationSchema;
 use Modules\Core\Contracts\Gateways\Catalog\CatalogGatewayInterface;
 use Modules\Core\Contracts\Gateways\Core\CoreGatewayInterface;
+use Modules\Core\Contracts\Gateways\Layout\LayoutDocument;
+use Modules\Core\Contracts\Gateways\Layout\LayoutGatewayInterface;
+use Modules\Core\Contracts\Gateways\Layout\LayoutMediaReferences;
+use Modules\Core\Contracts\Gateways\Layout\LayoutTarget;
+use Modules\Core\Contracts\Gateways\Media\MediaGatewayInterface;
 use Modules\Core\Contracts\Gateways\Transfer\DTOs\ImportOptions;
 use Modules\Core\Contracts\Gateways\Transfer\DTOs\ImportResult;
 use Modules\Core\Contracts\Gateways\Transfer\DTOs\TransferSection;
@@ -35,8 +40,11 @@ use Modules\Core\Contracts\Gateways\Transfer\ModuleTransferInterface;
 use Modules\Core\Contracts\Gateways\Transfer\TransferStrategyEnum;
 use Modules\Core\Exceptions\Transfer\TransferLockSessionLostException;
 use Modules\Core\Schemas\Language\LanguageSchema;
+use Modules\Core\Support\Layout\Exceptions\InvalidLayoutException;
+use Modules\Core\Support\Media\MediaReferenceLocks;
 use Modules\Core\Support\Tenancy\TenantQueryScope;
 use Modules\Core\Support\Transfer\CrossModuleResolver;
+use Modules\Core\Support\Transfer\StoreScopedIdImport;
 use Throwable;
 
 /**
@@ -80,6 +88,10 @@ class ContentTransfer implements ModuleTransferInterface
         protected CoreGatewayInterface $coreGateway,
         protected CatalogGatewayInterface $catalogGateway,
         protected CrossModuleResolver $productResolver,
+        protected LayoutGatewayInterface $layouts,
+        protected LayoutMediaReferences $layoutMediaReferences,
+        protected MediaGatewayInterface $mediaGateway,
+        protected StoreScopedIdImport $scopedIds,
     ) {}
 
     public function sections(): array
@@ -124,21 +136,38 @@ class ContentTransfer implements ModuleTransferInterface
             ->orderBy(PageSchema::ID)
             ->chunkById(200, function ($pages) use (&$rows, $codeByLanguageId): void {
                 foreach ($pages as $page) {
+                    $translations = $this->exportTranslations(
+                        $page->{PageSchema::RES_TRANSLATIONS},
+                        PageTranslationSchema::LANGUAGE_ID,
+                        [
+                            PageTranslationSchema::TITLE,
+                            PageTranslationSchema::SLUG,
+                            PageTranslationSchema::CONTENT,
+                            PageTranslationSchema::DESCRIPTION,
+                        ],
+                        $codeByLanguageId,
+                    );
+
+                    // Layouts travel inside the pages section as JSON
+                    // text, or explicit null (plan §7.4, F70/F78): the
+                    // key is written for EVERY translation row from
+                    // this export on.
+                    $idByCode = array_flip($codeByLanguageId);
+                    foreach ($translations as &$translation) {
+                        $languageId = $idByCode[$translation[PageTranslationSchema::COL_LANGUAGE]] ?? null;
+                        $translation['layout'] = $languageId !== null
+                            ? $this->layouts
+                                ->find(LayoutTarget::pageLanguage((int) $page->getKey(), (int) $languageId))
+                                ?->toJson()
+                            : null;
+                    }
+                    unset($translation);
+
                     $rows[] = [
                         self::KEY_SOURCE_ID => (int) $page->getKey(),
                         self::KEY_PAYLOAD => [
                             PageSchema::STATUS => $page->{PageSchema::STATUS}->value,
-                            PageSchema::RES_TRANSLATIONS => $this->exportTranslations(
-                                $page->{PageSchema::RES_TRANSLATIONS},
-                                PageTranslationSchema::LANGUAGE_ID,
-                                [
-                                    PageTranslationSchema::TITLE,
-                                    PageTranslationSchema::SLUG,
-                                    PageTranslationSchema::CONTENT,
-                                    PageTranslationSchema::DESCRIPTION,
-                                ],
-                                $codeByLanguageId,
-                            ),
+                            PageSchema::RES_TRANSLATIONS => $translations,
                         ],
                     ];
                 }
@@ -278,6 +307,12 @@ class ContentTransfer implements ModuleTransferInterface
             }
 
             try {
+                // Layout cases are read from the RAW payload before
+                // resolveTranslations rewrites language codes (plan
+                // §7.4 three-case rule, F78): string saves, explicit
+                // null deletes, absent leaves untouched.
+                $layoutCases = $this->layoutCases($payload, $languageIdByCode);
+
                 $item = $this->resolveTranslations(
                     $payload,
                     PageSchema::RES_TRANSLATIONS,
@@ -289,6 +324,10 @@ class ContentTransfer implements ModuleTransferInterface
                 if ($item === null) {
                     continue;
                 }
+                foreach ($item[PageSchema::RES_TRANSLATIONS] as &$translationRow) {
+                    unset($translationRow['layout']);
+                }
+                unset($translationRow);
 
                 $existing = $this->matchByDefaultSlug(
                     $item[PageSchema::RES_TRANSLATIONS],
@@ -308,27 +347,88 @@ class ContentTransfer implements ModuleTransferInterface
                     continue;
                 }
 
-                if ($options->dryRun) {
-                    $this->recordOutcome($result, $options, $existing !== null);
+                // With the skip strategy an existing page is touched
+                // in NO case — not even layout resolution (§7.4).
+                if ($existing !== null && $options->strategy === TransferStrategyEnum::SKIP) {
+                    if (! $options->dryRun || $layoutCases !== []) {
+                        $result->warn('layout_untouched');
+                    }
+                    $result->recordSkipped();
 
                     continue;
                 }
 
-                if ($existing !== null) {
-                    if ($options->strategy === TransferStrategyEnum::SKIP) {
-                        $result->recordSkipped();
-
+                // Decode + resolve store-scoped ids BEFORE any write:
+                // a binding failure or malformed layout text fails the
+                // row with nothing partial written (§7.4/F70).
+                $resolvedLayouts = [];
+                $layoutFailure = null;
+                foreach ($layoutCases as $case) {
+                    if ($case['kind'] === 'invalid_type') {
+                        $layoutFailure = 'layout_invalid:layout_json';
+                        break;
+                    }
+                    if ($case['kind'] !== 'save') {
                         continue;
                     }
-
-                    $this->updatePage->handle((string) $existing->getKey(), $item);
-                    $result->recordUpdated();
+                    try {
+                        $document = LayoutDocument::fromJson($case['value']);
+                    } catch (InvalidLayoutException) {
+                        $layoutFailure = 'layout_invalid:layout_json';
+                        break;
+                    }
+                    $failure = $this->scopedIds->resolveLayoutTree($document, $options, $result);
+                    if ($failure !== null) {
+                        $layoutFailure = $failure;
+                        break;
+                    }
+                    $resolvedLayouts[$case['languageId']] = $document;
+                }
+                if ($layoutFailure !== null) {
+                    $result->recordFailed($label.': '.$layoutFailure);
 
                     continue;
                 }
 
-                $this->createPage->handle($item);
-                $result->recordCreated();
+                if ($options->dryRun) {
+                    $this->recordOutcome($result, $options, $existing !== null);
+                    foreach ($layoutCases as $case) {
+                        $result->warn(match ($case['kind']) {
+                            'save' => 'layout_saved',
+                            'delete' => 'layout_deleted',
+                            default => 'layout_untouched',
+                        });
+                    }
+
+                    continue;
+                }
+
+                // One transaction per row (§5.2 import sequence): lock
+                // the page row, write the page, then apply layouts —
+                // a validation failure now rolls the page write back
+                // with it, so nothing partial is ever written.
+                $created = $existing === null;
+                DB::transaction(function () use ($existing, $item, $layoutCases, $resolvedLayouts, $result): void {
+                    if ($existing !== null) {
+                        Page::query()->lockForUpdate()->findOrFail($existing->getKey());
+                        $page = $this->updatePage->handle((string) $existing->getKey(), $item);
+                    } else {
+                        $page = $this->createPage->handle($item);
+                    }
+
+                    foreach ($layoutCases as $case) {
+                        $this->applyLayoutCase($page, $case, $resolvedLayouts, $result);
+                    }
+                });
+
+                if ($created) {
+                    $result->recordCreated();
+                } else {
+                    $result->recordUpdated();
+                }
+            } catch (InvalidLayoutException $e) {
+                TransferLockSessionLostException::rethrow($e);
+                $result->recordFailed($label.': '.$this->scopedIds->rowFailureCode($e));
             } catch (Throwable $e) {
                 TransferLockSessionLostException::rethrow($e); // session loss is fatal (C7), never a row failure
                 report($e);
@@ -606,7 +706,12 @@ class ContentTransfer implements ModuleTransferInterface
             PageSchema::RES_TRANSLATIONS.'.*.'.PageTranslationSchema::COL_LANGUAGE => ['required', 'string', 'distinct', 'size:2'],
             PageSchema::RES_TRANSLATIONS.'.*.'.PageTranslationSchema::TITLE => ['required', 'string', 'max:255'],
             PageSchema::RES_TRANSLATIONS.'.*.'.PageTranslationSchema::SLUG => ['required', 'string', 'max:255'],
-            PageSchema::RES_TRANSLATIONS.'.*.'.PageTranslationSchema::CONTENT => ['required', 'string'],
+            // Nullable since the layout migration (plan §7.2): a page
+            // whose content is null exports and imports. The payload's
+            // per-translation `layout` member (Step A4, §7.4) is not
+            // part of the page payload shape — importPages reads it
+            // from the raw payload before validation-shaped replay.
+            PageSchema::RES_TRANSLATIONS.'.*.'.PageTranslationSchema::CONTENT => ['nullable', 'string'],
             PageSchema::RES_TRANSLATIONS.'.*.'.PageTranslationSchema::DESCRIPTION => ['nullable', 'string', 'max:255'],
         ];
     }
@@ -858,6 +963,107 @@ class ContentTransfer implements ModuleTransferInterface
         }
 
         return $ordered;
+    }
+
+    /**
+     * The per-language layout cases of one pages row (plan §7.4,
+     * F78), read from the raw payload: whether the `layout` key is
+     * there matters as much as what it holds — a JSON string saves,
+     * an explicit null deletes, an absent key (only an export made
+     * before layouts existed) leaves the destination untouched.
+     *
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, int>  $languageIdByCode
+     * @return list<array{languageId: int, kind: string, value: ?string}>
+     */
+    private function layoutCases(array $payload, array $languageIdByCode): array
+    {
+        $cases = [];
+        foreach ($payload[PageSchema::RES_TRANSLATIONS] ?? [] as $translation) {
+            $code = $translation[PageTranslationSchema::COL_LANGUAGE] ?? null;
+            $languageId = is_string($code) ? ($languageIdByCode[$code] ?? null) : null;
+            if ($languageId === null) {
+                continue; // resolveTranslations fails the row for this
+            }
+
+            if (! array_key_exists('layout', $translation)) {
+                $cases[] = ['languageId' => $languageId, 'kind' => 'absent', 'value' => null];
+            } elseif ($translation['layout'] === null) {
+                $cases[] = ['languageId' => $languageId, 'kind' => 'delete', 'value' => null];
+            } elseif (is_string($translation['layout'])) {
+                $cases[] = ['languageId' => $languageId, 'kind' => 'save', 'value' => $translation['layout']];
+            } else {
+                // An object/array layout is never built from an
+                // associative array (F70): same failure as bad JSON.
+                $cases[] = ['languageId' => $languageId, 'kind' => 'invalid_type', 'value' => null];
+            }
+        }
+
+        return $cases;
+    }
+
+    /**
+     * Apply one layout case inside the row transaction (§5.2 import
+     * sequence): media references lock first (existing ∪ new), then
+     * the gateway writes. A deletion locks the existing layout's
+     * references against an empty new set, so a dangling image in it
+     * never blocks the delete.
+     *
+     * @param  array{languageId: int, kind: string, value: ?string}  $case
+     * @param  array<int, LayoutDocument>  $resolvedLayouts
+     */
+    private function applyLayoutCase(Page $page, array $case, array $resolvedLayouts, ImportResult $result): void
+    {
+        $target = LayoutTarget::pageLanguage((int) $page->getKey(), $case['languageId']);
+
+        if ($case['kind'] === 'absent') {
+            $result->warn('layout_untouched');
+
+            return;
+        }
+
+        $current = $this->layouts->find($target);
+        $oldRefs = $this->layoutMediaReferences->extract($current);
+
+        if ($case['kind'] === 'delete') {
+            MediaReferenceLocks::forReferenceChange(
+                $this->mediaGateway,
+                $oldRefs,
+                [],
+                fn () => $this->layouts->delete($target),
+            );
+            $result->warn('layout_deleted');
+
+            return;
+        }
+
+        $document = $resolvedLayouts[$case['languageId']];
+        $newRefs = $this->layoutMediaReferences->extract($document);
+
+        // Introduced media that vanished between resolution and
+        // locking is nulled with `unknown_media:{id}` instead of
+        // failing the row (§7.4) — the lock helper would otherwise
+        // throw media_missing for it.
+        $introduced = array_values(array_diff($newRefs, $oldRefs));
+        if ($introduced !== []) {
+            $kinds = $this->mediaGateway->mediaLockKinds($introduced);
+            $missing = array_values(array_filter(
+                $introduced,
+                fn (int $id): bool => ! isset($kinds[$id]),
+            ));
+            if ($missing !== []) {
+                $this->scopedIds->nullMediaIds($document, $missing, $result);
+                $newRefs = $this->layoutMediaReferences->extract($document);
+            }
+        }
+
+        MediaReferenceLocks::forReferenceChange(
+            $this->mediaGateway,
+            $oldRefs,
+            $newRefs,
+            fn () => $this->layouts->save($target, $document, $current !== null ? $current->revision : 0),
+        );
+        $result->warn('layout_saved');
     }
 
     /**

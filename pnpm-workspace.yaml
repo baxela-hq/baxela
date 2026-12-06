@@ -1,0 +1,30 @@
+packages:
+  - "apps/storefront"
+  - "apps/builder"
+  - "packages/*"
+
+# @puckeditor/core declares @puckeditor/cli as `latest` (canaries only);
+# pin it so installs stay reproducible (the CLI is never imported at
+# runtime — Step 0 spike 5 — so this is inert but keeps the tree stable).
+overrides:
+  "@puckeditor/cli": "0.25.0-canary.8b6e0f33"
+
+allowBuilds:
+  "@parcel/watcher": true
+  "@swc/core": true
+  esbuild: true
+  sharp: false
+  unrs-resolver: false
+
+# Network tolerance for installs on the owner's network (mirrors the
+# root .npmrc; pnpm 11 reads these keys from the workspace file).
+fetchRetries: 5
+fetchRetryMintimeout: 20000
+fetchRetryMaxtimeout: 180000
+timeout: 600000
+strictSsl: false
+
+# Installs are owned by the dev entrypoint's stamp check (§10.3) — a
+# stale node_modules must never trigger a hidden auto-install inside
+# `pnpm exec`/`pnpm run` (reviewer fix, phase B round 1).
+verifyDepsBeforeRun: false

@@ -1,0 +1,60 @@
+[
+ {
+  "id": "S1",
+  "verdict": "valid",
+  "query": {
+   "featured": true,
+   "category_slug": null,
+   "limit": 3
+  }
+ },
+ {
+  "id": "S2",
+  "verdict": "valid",
+  "query": {
+   "featured": false,
+   "category_slug": "guides",
+   "limit": 4
+  }
+ },
+ {
+  "id": "S3",
+  "verdict": "invalid",
+  "query": {
+   "featured": false,
+   "category_slug": "has space",
+   "limit": 4
+  },
+  "error": "query.rule:category_slug"
+ },
+ {
+  "id": "S4",
+  "verdict": "invalid",
+  "query": {
+   "featured": false,
+   "category_slug": 12,
+   "limit": 4
+  },
+  "error": "query.type:category_slug"
+ },
+ {
+  "id": "S5",
+  "verdict": "invalid",
+  "query": {
+   "featured": false,
+   "category_slug": null,
+   "limit": 4,
+   "category_id": 3
+  },
+  "error": "query.unknown_key:category_id"
+ },
+ {
+  "id": "S6",
+  "verdict": "invalid",
+  "query": {
+   "category_slug": null,
+   "limit": 4
+  },
+  "error": "query.missing_key:featured"
+ }
+]

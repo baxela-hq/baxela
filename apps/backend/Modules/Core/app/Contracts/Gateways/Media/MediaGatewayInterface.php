@@ -51,4 +51,15 @@ interface MediaGatewayInterface extends MediaReferenceLockInterface
      * @return array<int, array<string, array{url: string, width: int, height: int}>>
      */
     public function getVariantsByIds(array $mediaIds): array;
+
+    /**
+     * Which lock protects each active medium (plan §3.6): generation
+     * rows for generation-backed media, the media row itself for
+     * row-backed (staging/legacy) media. Takes no lock; an id that is
+     * missing or retired in the current store is absent.
+     *
+     * @param  list<int|string>  $mediaIds
+     * @return array<int, 'generation'|'row'>
+     */
+    public function mediaLockKinds(array $mediaIds): array;
 }

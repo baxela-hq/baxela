@@ -1,0 +1,40 @@
+import { blockManifests, type BlockComponent, type BlockManifest, type BlockRegistry } from "@baxela/block-kit";
+import { Hero } from "./hero";
+import { RichText } from "./rich-text";
+import { ProductGrid } from "./product-grid";
+import { CategoryShowcase } from "./category-showcase";
+import { BrandRow } from "./brand-row";
+import { FeaturedPosts } from "./featured-posts";
+import { PromoBanner } from "./promo-banner";
+import { Faq } from "./faq";
+import { Newsletter } from "./newsletter";
+
+function entry(type: string, component: BlockComponent): BlockRegistry[string] {
+  const manifest = (blockManifests as unknown as Record<string, BlockManifest>)[type];
+  if (!manifest) throw new Error(`missing manifest for block type ${type}`);
+  return { component, manifest };
+}
+
+/** The nine first-party blocks (plan §9.4), one implementation each. */
+export const blockRegistry: BlockRegistry = {
+  hero: entry("hero", Hero),
+  "product-grid": entry("product-grid", ProductGrid),
+  newsletter: entry("newsletter", Newsletter),
+  "rich-text": entry("rich-text", RichText),
+  "category-showcase": entry("category-showcase", CategoryShowcase),
+  "brand-row": entry("brand-row", BrandRow),
+  "featured-posts": entry("featured-posts", FeaturedPosts),
+  "promo-banner": entry("promo-banner", PromoBanner),
+  faq: entry("faq", Faq),
+};
+
+export { Hero } from "./hero";
+export { RichText } from "./rich-text";
+export { ProductGrid } from "./product-grid";
+export { CategoryShowcase } from "./category-showcase";
+export { BrandRow } from "./brand-row";
+export { FeaturedPosts } from "./featured-posts";
+export { PromoBanner } from "./promo-banner";
+export { Faq } from "./faq";
+export { Newsletter } from "./newsletter";
+export { NewsletterForm } from "./newsletter-form";

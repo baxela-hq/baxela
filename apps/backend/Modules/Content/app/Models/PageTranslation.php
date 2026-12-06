@@ -17,7 +17,7 @@ use Modules\Core\Models\Traits\TenantScopedTrait;
  * @property int|null $language_id
  * @property string $title
  * @property string $slug
- * @property string $content
+ * @property string|null $content
  * @property string|null $description
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at

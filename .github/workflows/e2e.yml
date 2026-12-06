@@ -45,13 +45,16 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: apps/storefront/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
 
+      # Root workspace install (plan §10.2): one lockfile at the repo root.
       - name: Install dependencies
+        working-directory: .
         run: pnpm install --frozen-lockfile
 
       - name: Install Playwright browser
-        run: pnpm exec playwright install --with-deps chromium
+        working-directory: .
+        run: pnpm --filter storefront exec playwright install --with-deps chromium
 
       - name: Boot the compose stack
         working-directory: .
@@ -106,7 +109,8 @@ jobs:
           exit 1
 
       - name: Run e2e tests
-        run: pnpm test:e2e
+        working-directory: .
+        run: pnpm --filter storefront test:e2e
 
       - name: Capture compose logs on failure
         if: failure()

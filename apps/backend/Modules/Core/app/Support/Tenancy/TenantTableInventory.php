@@ -15,6 +15,9 @@ final class TenantTableInventory
     /** @var list<string> */
     private const array STORE_OWNED = [
         'audit_logs',
+        'builder_blocks',
+        'builder_documents',
+        'builder_templates',
         'cart_cart_items',
         'cart_carts',
         'catalog_attribute_group_translations',

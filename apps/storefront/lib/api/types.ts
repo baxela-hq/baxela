@@ -489,6 +489,13 @@ export interface ApiPage {
   slug: string;
   description: string | null;
   content: string | null;
+  /** Saved Template Builder layout (§7.2/§8.1), or null for legacy rendering. */
+  layout: import("@baxela/block-kit").LayoutDocumentData | null;
+  /** Media id -> { url, variants } for every image the layout references. */
+  media: Record<
+    string,
+    { url: string; variants?: Record<string, { url: string; width: number; height: number }> }
+  > | null;
   created_at: string;
   updated_at: string;
 }

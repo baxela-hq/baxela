@@ -20,4 +20,17 @@ interface MediaReferenceLockInterface
      * @return T
      */
     public function withGenerationLock(int|string $mediaId, callable $work): mixed;
+
+    /**
+     * Locks the media row FOR UPDATE inside the caller's transaction,
+     * then runs $work($dto). Requires an open transaction (a savepoint
+     * when the caller already has one). Throws ModelNotFoundException
+     * when the row is gone (plan §3.6).
+     *
+     * @template T
+     *
+     * @param  callable(MediaDto): T  $work
+     * @return T
+     */
+    public function withReferenceRowLock(int|string $mediaId, callable $work): mixed;
 }

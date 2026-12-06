@@ -1,0 +1,18 @@
+{
+  "type": "product-grid",
+  "label": "Product grid",
+  "category": "commerce",
+  "contractVersion": 1,
+  "schemas": [
+    {
+      "version": 1,
+      "fields": {
+        "heading": { "kind": "text", "role": "content", "required": false, "maxLength": 200 },
+        "columns": { "kind": "number", "role": "presentation", "required": false, "integer": true, "min": 1, "max": 6, "default": 4 }
+      }
+    }
+  ],
+  "bindings": {
+    "products": ["catalog.products"]
+  }
+}

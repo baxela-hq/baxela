@@ -1,0 +1,24 @@
+# BuildKit per-Dockerfile ignore (context = repo root). Whitelist only what
+# this image needs: the root workspace manifests, the builder app, and the
+# shared packages it transpiles.
+
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!.npmrc
+!apps
+!apps/builder
+!apps/builder/**
+!packages
+!packages/block-kit
+!packages/block-kit/**
+!packages/blocks
+!packages/blocks/**
+
+# Dependencies and previous build output are rebuilt inside the image.
+apps/builder/node_modules
+apps/builder/.next
+packages/block-kit/node_modules
+packages/blocks/node_modules
+node_modules

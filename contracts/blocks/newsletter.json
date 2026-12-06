@@ -1,0 +1,16 @@
+{
+  "type": "newsletter",
+  "label": "Newsletter",
+  "category": "content",
+  "contractVersion": 1,
+  "schemas": [
+    {
+      "version": 1,
+      "fields": {
+        "heading": { "kind": "text", "role": "content", "required": true, "maxLength": 200 },
+        "subheading": { "kind": "textarea", "role": "content", "required": false, "maxLength": 1000 }
+      }
+    }
+  ],
+  "bindings": {}
+}

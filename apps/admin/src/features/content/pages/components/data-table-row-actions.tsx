@@ -1,6 +1,7 @@
 import { DotsHorizontalIcon } from '@radix-ui/react-icons'
 import { type Row } from '@tanstack/react-table'
-import { Trash2, UserPen } from 'lucide-react'
+import { LayoutTemplate, Trash2, UserPen } from 'lucide-react'
+import i18n from '@/i18n'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -16,6 +17,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { FeatureRoutes, Locales } from '../data/routes.ts'
 import { useAppTranslation } from '@/hooks/useAppTranslation';
 import { StorefrontLinkItem } from '@/components/shared/storefront-link-item'
+import { builderUrlForPage } from '@/shared/lib/builder-url'
 
 type DataTableRowActionsProps = {
   row: Row<Page>
@@ -25,6 +27,16 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const { setOpen, setCurrentRow } = usePages()
   const navigate = useNavigate()
   const { tAction } = useAppTranslation(Locales.SHARED_COMMON)
+
+  // "Open in Builder" (plan §10.3): only rendered when VITE_BUILDER_URL
+  // is configured; targets the panel-language layout, else the first.
+  const uiLanguage = i18n.resolvedLanguage?.split('-')[0]
+  const builderTranslation =
+    row.original.translations.find((item) => item.language === uiLanguage) ??
+    row.original.translations[0]
+  const builderUrl = builderTranslation
+    ? builderUrlForPage(row.original.id, builderTranslation.language)
+    : undefined
 
   return (
     <>
@@ -55,6 +67,16 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
             path={(slug) => `/pages/${encodeURIComponent(slug)}`}
             enabled={row.original.status === 'published'}
           />
+          {builderUrl ? (
+            <DropdownMenuItem asChild>
+              <a href={builderUrl} target='_blank' rel='noopener noreferrer'>
+                {tAction('open_in_builder')}
+                <DropdownMenuShortcut>
+                  <LayoutTemplate size={16} />
+                </DropdownMenuShortcut>
+              </a>
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={() => {

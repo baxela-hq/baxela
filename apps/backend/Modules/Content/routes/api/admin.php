@@ -7,11 +7,15 @@ use Modules\Content\Http\Controllers\Admin\Data\ListContentDataImportsController
 use Modules\Content\Http\Controllers\Admin\Data\PreviewContentDataImportController;
 use Modules\Content\Http\Controllers\Admin\Featured\ListFeaturedController;
 use Modules\Content\Http\Controllers\Admin\Featured\UpdateFeaturedController;
+use Modules\Content\Http\Controllers\Admin\Page\ApplyPageTemplateController;
 use Modules\Content\Http\Controllers\Admin\Page\CreatePageController;
 use Modules\Content\Http\Controllers\Admin\Page\DeletePageController;
 use Modules\Content\Http\Controllers\Admin\Page\ListPageController;
+use Modules\Content\Http\Controllers\Admin\Page\SavePageLayoutController;
 use Modules\Content\Http\Controllers\Admin\Page\ShowPageController;
+use Modules\Content\Http\Controllers\Admin\Page\ShowPageLayoutController;
 use Modules\Content\Http\Controllers\Admin\Page\UpdatePageController;
+use Modules\Content\Http\Controllers\Admin\Page\UpdatePageStatusController;
 use Modules\Content\Http\Controllers\Admin\Post\CreatePostController;
 use Modules\Content\Http\Controllers\Admin\Post\DeletePostController;
 use Modules\Content\Http\Controllers\Admin\Post\ListPostController;
@@ -35,6 +39,10 @@ Route::middleware(['auth:sanctum', PermissionMiddleware::class])->prefix('admin'
     Route::get('/pages/{id}', ShowPageController::class)->name('pages.show');
     Route::patch('/pages/{id}', UpdatePageController::class)->name('pages.update');
     Route::delete('/pages/{id}', DeletePageController::class)->name('pages.delete');
+    Route::patch('/pages/{id}/status', UpdatePageStatusController::class)->name('pages.status');
+    Route::get('/pages/{id}/layouts/{language}', ShowPageLayoutController::class)->name('pages.layout.show');
+    Route::put('/pages/{id}/layouts/{language}', SavePageLayoutController::class)->name('pages.layout.update');
+    Route::post('/pages/{id}/layouts/{language}/apply-template', ApplyPageTemplateController::class)->name('pages.layout.apply-template');
 
     Route::get('/posts', ListPostController::class)->name('posts.list');
     Route::post('/posts', CreatePostController::class)->name('posts.create');

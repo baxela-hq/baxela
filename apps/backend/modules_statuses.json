@@ -20,5 +20,6 @@
   "Tax": true,
   "Transfer": true,
   "Webhooks": true,
-  "Tenant": true
+  "Tenant": true,
+  "Builder": true
 }

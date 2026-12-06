@@ -1,0 +1,86 @@
+[
+ {
+  "id": "M1",
+  "amount": "10.00",
+  "rate": "0.90000000",
+  "decimalPlaces": 2,
+  "minor": 900
+ },
+ {
+  "id": "M2",
+  "amount": "19.99",
+  "rate": "0.12345678",
+  "decimalPlaces": 2,
+  "minor": 247
+ },
+ {
+  "id": "M3",
+  "amount": "10.05",
+  "rate": "0.50000000",
+  "decimalPlaces": 2,
+  "minor": 503
+ },
+ {
+  "id": "M4",
+  "amount": "0.01",
+  "rate": "0.50000000",
+  "decimalPlaces": 2,
+  "minor": 1
+ },
+ {
+  "id": "M5",
+  "amount": "12.34",
+  "rate": "600000.00000000",
+  "decimalPlaces": 0,
+  "minor": 7404000
+ },
+ {
+  "id": "M6",
+  "amount": "10.00",
+  "rate": "0.30659000",
+  "decimalPlaces": 3,
+  "minor": 3066
+ },
+ {
+  "id": "M7",
+  "amount": "99999999.99",
+  "rate": "1.00000000",
+  "decimalPlaces": 2,
+  "minor": 9999999999
+ },
+ {
+  "id": "M8",
+  "amount": "100.00",
+  "rate": "3.50000000",
+  "decimalPlaces": 2,
+  "minor": 35000
+ },
+ {
+  "id": "M9",
+  "amount": "10.50",
+  "rate": "1.00000000",
+  "decimalPlaces": 0,
+  "minor": 11
+ },
+ {
+  "id": "M10",
+  "amount": "0.03",
+  "rate": "0.16666667",
+  "decimalPlaces": 2,
+  "minor": 1
+ },
+ {
+  "id": "M15",
+  "amount": "22517998136852.47",
+  "rate": "1.00000000",
+  "decimalPlaces": 2,
+  "minor": 2251799813685247
+ },
+ {
+  "id": "M18",
+  "amount": "10.00",
+  "rate": "1000000.00000000",
+  "decimalPlaces": 2,
+  "minor": 1000000000
+ }
+]

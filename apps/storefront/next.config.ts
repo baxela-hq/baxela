@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 // v11 serves the build-time wrapper from a dedicated subpath export.
@@ -99,6 +100,11 @@ const nextConfig: NextConfig = {
   // Trace the server into .next/standalone for the production Docker image
   // (infrastructure/docker/production/storefront/Dockerfile runs server.js).
   output: "standalone",
+  // The repo root is the pnpm workspace root (plan §10.2): tracing from
+  // there keeps the standalone output monorepo-shaped
+  // (.next/standalone/apps/storefront/server.js).
+  outputFileTracingRoot: path.resolve(__dirname, "..", ".."),
+  transpilePackages: ["@baxela/block-kit", "@baxela/blocks"],
 
   // The root layout lives on the top-level dynamic segment app/[locale],
   // so a consistent 404 needs the routing-level app/global-not-found.tsx

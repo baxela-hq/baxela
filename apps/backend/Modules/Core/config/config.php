@@ -442,6 +442,11 @@ return [
                 'operation' => 'select',
                 'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
             ],
+            'Modules/Media/app/Gateways/MediaGateway.php::mediaLockKinds::media_object_generations#1' => [
+                'table' => 'media_object_generations',
+                'operation' => 'select',
+                'justification' => 'tenant predicate via TenantQueryScope (§4.3 layer 0)',
+            ],
             'Modules/Media/app/Gateways/MediaGateway.php::create::media_media_outbox#1' => [
                 'table' => 'media_media_outbox',
                 'operation' => 'select',
@@ -741,6 +746,8 @@ return [
                 'baxela:disable',
                 'baxela:list',
                 'baxela:remove',
+                'builder:sync-manifests',
+                'builder:media-origins',
             ],
             'central' => [
                 'catalog:search:reconcile',
@@ -750,6 +757,7 @@ return [
                 'webhooks:retry-delivery',
             ],
             'tenant-fan-out' => [
+                'builder:generate-binding-fixtures',
                 'order:cancel-expired',
                 'order:sweep-generating-documents',
                 'order:reconcile-refund-credit-notes',

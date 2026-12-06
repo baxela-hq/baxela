@@ -63,6 +63,7 @@ runs this dev server in a container together with the rest of the platform
 | --- | --- |
 | `VITE_API_BASE_URL` | Base URL of the Baxela Laravel API (e.g. `http://Baxela-backend.local/api/v1`) |
 | `VITE_STORE_FRONT_URL` | Storefront base URL, used for product/page preview links |
+| `VITE_BUILDER_URL` | Template Builder editor origin (e.g. `http://localhost:3001`); empty hides the "Open in Builder" links |
 
 ## Commands
 

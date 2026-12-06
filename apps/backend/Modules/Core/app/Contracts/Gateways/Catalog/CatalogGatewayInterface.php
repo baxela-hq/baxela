@@ -52,6 +52,13 @@ interface CatalogGatewayInterface
     public function categoryExists(int $categoryId): bool;
 
     /**
+     * Whether the brand can be referenced (exists). Parallels
+     * categoryExists — used by the layout validator for new or changed
+     * bindings (plan §3.4).
+     */
+    public function brandExists(int $brandId): bool;
+
+    /**
      * The product slug that identifies the ordered product at purchase
      * time — the default-language translation's slug, falling back to any
      * slug — so order-item snapshots keep working as product links even

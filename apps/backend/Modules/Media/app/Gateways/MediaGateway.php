@@ -3,6 +3,7 @@
 namespace Modules\Media\Gateways;
 
 use Exception;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -23,6 +24,7 @@ use Modules\Media\Schemas\Media\MediaDiskEnum;
 use Modules\Media\Schemas\Media\MediaMimeTypeEnum;
 use Modules\Media\Schemas\Media\MediaSchema;
 use Modules\Media\Schemas\MediaObjectGeneration\MediaObjectGenerationSchema;
+use Modules\Media\Schemas\MediaObjectGeneration\MediaObjectGenerationStatusEnum;
 use Modules\Media\Schemas\MediaOutbox\MediaOutboxSchema;
 use Modules\Media\Support\MediaDeletionCoordinator;
 use Modules\Media\Support\MediaGenerationRegistry;
@@ -106,6 +108,56 @@ class MediaGateway implements MediaGatewayInterface
     public function withGenerationLock(int|string $mediaId, callable $work): mixed
     {
         return $this->referenceLock->withGenerationLock($mediaId, $work);
+    }
+
+    public function withReferenceRowLock(int|string $mediaId, callable $work): mixed
+    {
+        return $this->referenceLock->withReferenceRowLock($mediaId, $work);
+    }
+
+    public function mediaLockKinds(array $mediaIds): array
+    {
+        $ids = [];
+        foreach ($mediaIds as $id) {
+            $int = filter_var($id, FILTER_VALIDATE_INT);
+            if ($int !== false && $int > 0) {
+                $ids[$int] = true;
+            }
+        }
+        if ($ids === []) {
+            return [];
+        }
+
+        /** @var Collection<int, Media> $media */
+        $media = Media::query()
+            ->whereIn((new Media)->getKeyName(), array_keys($ids))
+            ->get();
+
+        if ($media->isEmpty()) {
+            return [];
+        }
+
+        $paths = $media->map(fn (Media $row): string => (string) $row->{MediaSchema::PATH})->all();
+
+        /** @var array<string, string> $statusByKey */
+        $statusByKey = TenantQueryScope::apply(DB::table(MediaObjectGenerationSchema::TABLE)
+            ->whereIn(MediaObjectGenerationSchema::OBJECT_KEY, $paths))
+            ->pluck(MediaObjectGenerationSchema::STATUS, MediaObjectGenerationSchema::OBJECT_KEY)
+            ->all();
+
+        $kinds = [];
+        foreach ($media as $row) {
+            $path = (string) $row->{MediaSchema::PATH};
+            $status = $statusByKey[$path] ?? null;
+            if ($status === MediaObjectGenerationStatusEnum::RETIRED->value) {
+                continue;
+            }
+            $kinds[(int) $row->getKey()] = $status !== null && MediaObjectKey::isValid($path)
+                ? 'generation'
+                : 'row';
+        }
+
+        return $kinds;
     }
 
     /**

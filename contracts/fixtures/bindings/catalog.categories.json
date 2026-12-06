@@ -1,0 +1,46 @@
+[
+ {
+  "id": "C1",
+  "verdict": "valid",
+  "query": {
+   "featured": true,
+   "limit": 12
+  }
+ },
+ {
+  "id": "C2",
+  "verdict": "invalid",
+  "query": {
+   "featured": false
+  },
+  "error": "query.missing_key:limit"
+ },
+ {
+  "id": "C3",
+  "verdict": "invalid",
+  "query": {
+   "featured": null,
+   "limit": 12
+  },
+  "error": "query.null_not_allowed:featured"
+ },
+ {
+  "id": "C4",
+  "verdict": "invalid",
+  "query": {
+   "featured": "true",
+   "limit": 12
+  },
+  "error": "query.type:featured"
+ },
+ {
+  "id": "C5",
+  "verdict": "invalid",
+  "query": {
+   "featured": true,
+   "limit": 12,
+   "parent_id": 3
+  },
+  "error": "query.unknown_key:parent_id"
+ }
+]

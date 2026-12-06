@@ -5,8 +5,12 @@ namespace Modules\Content\Providers;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Modules\Content\Gateways\ContentBindingGateway;
+use Modules\Content\Gateways\ContentGateway;
 use Modules\Content\Models\Post;
 use Modules\Content\Schemas\FeaturedItem\FeaturedItemSchema;
+use Modules\Core\Contracts\Gateways\Bindings\ContentBindingGatewayInterface;
+use Modules\Core\Contracts\Gateways\Content\ContentGatewayInterface;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -18,6 +22,12 @@ class ContentServiceProvider extends ServiceProvider
     protected string $name = 'Content';
 
     protected string $nameLower = 'content';
+
+    /** @var array<class-string, class-string> */
+    public array $bindings = [
+        ContentGatewayInterface::class => ContentGateway::class,
+        ContentBindingGatewayInterface::class => ContentBindingGateway::class,
+    ];
 
     /**
      * Boot the application events.

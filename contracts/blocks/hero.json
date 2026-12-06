@@ -1,0 +1,20 @@
+{
+  "type": "hero",
+  "label": "Hero",
+  "category": "content",
+  "contractVersion": 1,
+  "schemas": [
+    {
+      "version": 1,
+      "fields": {
+        "heading": { "kind": "text", "role": "content", "required": true, "maxLength": 200 },
+        "subheading": { "kind": "textarea", "role": "content", "required": false, "maxLength": 1000 },
+        "image": { "kind": "image", "role": "content", "required": false },
+        "ctaLabel": { "kind": "text", "role": "content", "required": false, "maxLength": 60 },
+        "ctaHref": { "kind": "link", "role": "content", "required": false, "maxLength": 2048 },
+        "align": { "kind": "select", "role": "presentation", "required": false, "options": ["start", "center", "end"], "default": "start" }
+      }
+    }
+  ],
+  "bindings": {}
+}

@@ -156,12 +156,13 @@ after each run.
 
 ## Recommended whole-install import order
 
-Core → Setting → Catalog → Inventory → Content → User → Tax → Shipping
-→ Discount (pass 1) → Order → Payment → Menu → Contact → Support →
-Discount (pass 2). Catalog before User/Content/Order so product/variant
-references resolve; User before Order/Payment/Support so identity
-remaps exist; Discount's second pass after Order closes the
-redemptions.
+Core → Setting → Catalog → Inventory → Content → Builder → User → Tax →
+Shipping → Discount (pass 1) → Order → Payment → Menu → Contact →
+Support → Discount (pass 2). Catalog before User/Content/Order so
+product/variant references resolve; Builder after Content so page
+layouts and templates land after the pages they may reference; User
+before Order/Payment/Support so identity remaps exist; Discount's
+second pass after Order closes the redemptions.
 
 ## Security notes
 
@@ -222,6 +223,8 @@ One JSON file per module — `baxela.module-export` v1:
     "version": 1,
     "exported_at": "2026-11-07T10:00:00+00:00",
     "source_installation": "0c9a6e5f-…",
+    "source_tenant": "acme",
+    "signature": "abcdef0123456789…(64 lowercase hex)",
     "sections": [
         { "entity": "tax-classes", "rows": [ { "source_id": 1, "payload": { "...": "admin API shape" } } ] },
         { "entity": "tax-rates",   "rows": [] }
@@ -229,9 +232,42 @@ One JSON file per module — `baxela.module-export` v1:
 }
 ```
 
-`source_installation` is additive-optional (C1). Row cap: 5000 total
-rows per file (imports and exports both enforce it, keeping runs
-synchronous and memory-bounded). Upload cap: 20 MB.
+`source_installation` is additive-optional (C1); `source_tenant` is
+the exporting store's slug; `signature` is additive-optional too
+(Template Builder §7.4): every standard export is signed with an
+HMAC-SHA-256 key derived from the exporting installation's `APP_KEY`
+and uuid (never stored, never carried in the file). Imports verify
+after the structure check and before the first write, always with
+the **importing** installation's own key — a file from another
+installation can never verify here. The result is reported as
+`provenance` (`verified`/`unverified`, with the
+`provenance_unverified` warning) in run summaries and import
+previews; it decides nothing for other modules' references, and only
+layout import uses it to admit raw store-scoped ids (media,
+binding category/brand ids, post-category slugs). Legacy unsigned
+files import exactly as before. Row cap: 5000 total rows per file
+(imports and exports both enforce it, keeping runs synchronous and
+memory-bounded). Upload cap: 20 MB.
+
+### Layouts in the `pages` and `templates` sections
+
+Page layouts travel inside Content's `pages` section and template
+layouts inside Builder's `templates` section, each translation /
+template payload carrying a `layout` member: the canonical document
+as **JSON text**, or explicit `null` when none was saved (F70 — an
+object would not survive the whole-file associative decode). On
+import the member follows three cases, told apart by key presence:
+a JSON string replaces or creates the destination layout (ids
+resolved first, then validated and saved inside the row's
+transaction); explicit `null` deletes it; an **absent** key — only
+an export made before layouts existed — leaves it untouched. Dry
+runs report the same `layout_saved` / `layout_deleted` /
+`layout_untouched` outcomes. Store-scoped ids inside a layout
+resolve through the tiered resolver: a recorded remap always works;
+a raw number is admitted only for a verified file of this
+installation and this store. Unresolved media nulls with a warning;
+unresolved binding ids or post-category slugs fail the row
+(`layout_invalid:binding_ref:…`).
 
 ## Rollout status
 
@@ -245,7 +281,8 @@ synchronous and memory-bounded). Upload cap: 20 MB.
 | Menu | ✅ export + import | `menus`, `menu-links` (parents-first tree) |
 | Catalog | 🔀 separate implementation | Pre-dates the standard: `catalog/admin/data/*`; imports record the remap ledger so other modules resolve catalog refs. |
 | Core | ✅ export + import · own endpoints | `languages`, `currencies`, `countries` — upsert by code |
-| Content | ✅ export + import · own endpoints | `pages`, `post-categories`, `posts` (catalog refs via tiered resolution) |
+| Content | ✅ export + import · own endpoints | `pages` (layouts as JSON text per translation), `post-categories`, `posts` (catalog refs via tiered resolution) |
+| Builder | ✅ export + import · own endpoints | `templates` (layout as JSON text; matched by name) |
 | Inventory | ✅ export + import · own endpoints | `stocks` (variant refs via tiered resolution) |
 | User | ✅ export + import · own endpoints | `profiles` (the user DIRECTORY: email + `has_profile` + profile fields), `addresses` (region_code/vat_id since the e-mail-aware export), `wishlist-items` — identity by email; unknown emails become inert placeholder accounts |
 | Order | ✅ export + import · own endpoints | `orders`, `order-items`, `order-addresses`, `order-returns` — immutable-history hydration; per-(order × section) atomicity; coupon refs via `coupon_code` |

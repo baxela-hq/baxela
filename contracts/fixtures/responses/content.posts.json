@@ -1,0 +1,28 @@
+{
+    "id": 1,
+    "title": "How linen is made",
+    "slug": "how-linen-is-made",
+    "description": "A short guide.",
+    "content": "<p>Guide body</p>",
+    "published_at": "2026-10-20T08:00:00.000000Z",
+    "image_url": null,
+    "image_variants": {
+        "thumb": {
+            "url": "https://cdn.example.com/storage/media/1/ab/thumb-01.jpg",
+            "width": 320,
+            "height": 320
+        }
+    },
+    "created_at": "2026-10-19T15:12:00.000000Z",
+    "updated_at": "2026-10-20T07:55:00.000000Z",
+    "categories": [
+        {
+            "id": 1,
+            "parent_id": null,
+            "position": 1,
+            "title": "Guides",
+            "slug": "guides",
+            "description": null
+        }
+    ]
+}

@@ -147,6 +147,7 @@ class AccessGateway implements AccessGatewayInterface
      */
     private const array TENANT_OWNER_WILDCARDS = [
         'audit.admin.*',
+        'builder.admin.*',
         'auth.admin.*',
         'cart.admin.*',
         'catalog.admin.*',

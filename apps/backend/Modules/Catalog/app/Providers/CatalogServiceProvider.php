@@ -15,6 +15,7 @@ use Modules\Catalog\Console\Commands\CleanupCatalogSearchCommand;
 use Modules\Catalog\Console\Commands\InstallCatalogSearchCommand;
 use Modules\Catalog\Console\Commands\ReconcileCatalogSearchCommand;
 use Modules\Catalog\Console\Commands\ReindexCatalogSearchCommand;
+use Modules\Catalog\Gateways\CatalogBindingGateway;
 use Modules\Catalog\Gateways\CatalogGateway;
 use Modules\Catalog\Models\Brand;
 use Modules\Catalog\Models\Category;
@@ -32,6 +33,7 @@ use Modules\Catalog\Search\SearchGenerationGuard;
 use Modules\Catalog\Search\SearchIndexSettings;
 use Modules\Catalog\Search\SearchMutationGate;
 use Modules\Catalog\Search\SearchOutbox;
+use Modules\Core\Contracts\Gateways\Bindings\CatalogBindingGatewayInterface;
 use Modules\Core\Contracts\Gateways\Catalog\CatalogGatewayInterface;
 use Modules\Core\Support\Tenancy\CentralOperationRegistry;
 use Nwidart\Modules\Traits\PathNamespace;
@@ -49,6 +51,7 @@ class CatalogServiceProvider extends ServiceProvider
     /** @var array<class-string, class-string> */
     public array $bindings = [
         CatalogGatewayInterface::class => CatalogGateway::class,
+        CatalogBindingGatewayInterface::class => CatalogBindingGateway::class,
     ];
 
     /**

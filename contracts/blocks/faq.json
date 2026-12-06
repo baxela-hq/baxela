@@ -1,0 +1,29 @@
+{
+  "type": "faq",
+  "label": "FAQ",
+  "category": "content",
+  "contractVersion": 1,
+  "schemas": [
+    {
+      "version": 1,
+      "fields": {
+        "heading": { "kind": "text", "role": "content", "required": false, "maxLength": 200 },
+        "items": {
+          "kind": "array",
+          "role": "content",
+          "required": false,
+          "minItems": 0,
+          "maxItems": 50,
+          "items": {
+            "kind": "object",
+            "fields": {
+              "question": { "kind": "text", "required": true, "maxLength": 200 },
+              "answer": { "kind": "textarea", "required": true, "maxLength": 5000 }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "bindings": {}
+}

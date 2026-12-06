@@ -1,0 +1,35 @@
+{
+  "provider": "content.posts",
+  "maxResults": 24,
+  "endpoint": "GET /api/v1/content/public/posts",
+  "query": {
+    "featured": { "type": "boolean", "required": true, "nullable": false },
+    "category_slug": { "type": "string", "required": true, "nullable": true, "minLength": 1, "maxLength": 255, "noWhitespace": true },
+    "limit": { "type": "integer", "required": true, "nullable": false, "min": 1, "max": 24 }
+  },
+  "requestMapping": {
+    "per_page": "limit",
+    "featured": { "when": { "featured": true }, "value": true },
+    "category": { "whenNonNull": "category_slug", "value": "category_slug" }
+  },
+  "output": {
+    "id": { "type": "integer" },
+    "title": { "type": "string_or_null" },
+    "slug": { "type": "string_or_null" },
+    "description": { "type": "string_or_null" },
+    "content": { "type": "string_or_null" },
+    "published_at": { "type": "timestamp_or_null" },
+    "image_url": { "type": "string_or_null" },
+    "image_variants": { "type": "object", "values": { "url": { "type": "string" }, "width": { "type": "integer", "min": 0 }, "height": { "type": "integer", "min": 0 } } },
+    "created_at": { "type": "timestamp_or_null" },
+    "updated_at": { "type": "timestamp_or_null" },
+    "categories": { "type": "array", "items": { "type": "object", "fields": {
+      "id": { "type": "integer" },
+      "parent_id": { "type": "integer_or_null" },
+      "position": { "type": "integer_or_null" },
+      "title": { "type": "string_or_null" },
+      "slug": { "type": "string_or_null" },
+      "description": { "type": "string_or_null" }
+    } } }
+  }
+}

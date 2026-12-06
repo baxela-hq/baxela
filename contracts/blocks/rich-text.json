@@ -1,0 +1,15 @@
+{
+  "type": "rich-text",
+  "label": "Rich text",
+  "category": "content",
+  "contractVersion": 1,
+  "schemas": [
+    {
+      "version": 1,
+      "fields": {
+        "body": { "kind": "richtext", "role": "content", "required": true }
+      }
+    }
+  ],
+  "bindings": {}
+}

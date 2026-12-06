@@ -33,6 +33,7 @@ final class ModuleTransferRunner
     public function __construct(
         private InstallationIdentity $installation,
         private TransferImportSession $session,
+        private TransferEnvelopeSignature $signatures,
     ) {}
 
     /**
@@ -67,7 +68,7 @@ final class ModuleTransferRunner
             throw new ImportFailedException(meta: ['reason' => 'row_cap_exceeded']);
         }
 
-        return [
+        $envelope = [
             TransferFormat::KEY_FORMAT => TransferFormat::FORMAT,
             TransferFormat::KEY_MODULE => $module,
             TransferFormat::KEY_VERSION => TransferFormat::VERSION,
@@ -78,6 +79,12 @@ final class ModuleTransferRunner
             TransferFormat::KEY_SOURCE_TENANT => app(TenantContext::class)->tenant()?->slug,
             TransferFormat::KEY_SECTIONS => $sections,
         ];
+
+        // Every standard export is signed (plan §7.4, F65). The key is
+        // optional in the envelope, so older readers accept the file.
+        $envelope[TransferFormat::KEY_SIGNATURE] = $this->signatures->sign($envelope);
+
+        return $envelope;
     }
 
     /**
@@ -130,12 +137,17 @@ final class ModuleTransferRunner
             $warnings[] = 'row_cap_exceeded';
         }
 
+        // Preview runs the same verification (plan §7.4, step 3) and
+        // reports it; it writes nothing either way.
+        $provenanceVerified = $this->signatures->verify($content);
+
         return [
             'filename' => $filename,
             'format' => $file[TransferFormat::KEY_FORMAT],
             'module' => $module,
             'version' => (int) $file[TransferFormat::KEY_VERSION],
             'exported_at' => $file[TransferFormat::KEY_EXPORTED_AT] ?? null,
+            'provenance' => $provenanceVerified ? 'verified' : 'unverified',
             'source_installation' => TransferFile::rawSourceInstallation($file),
             'sections' => $sectionRows,
             'total_rows' => $totalRows,
@@ -187,6 +199,14 @@ final class ModuleTransferRunner
             throw new ImportFailedException(meta: ['reason' => 'row_cap_exceeded']);
         }
 
+        // Signature verification (plan §7.4 order of operations, step
+        // 3): after the structure check, before the first write (the
+        // import lock, step 5). Verification reads this installation's
+        // identity row through find() and creates nothing. A failed
+        // verification never stops the import — it only withholds
+        // provenance, and with it layout raw-number resolution.
+        $provenanceVerified = $this->signatures->verify($content);
+
         // Source-installation namespace (C1): a valid uuid imports into an
         // identified namespace; a legacy file (or a malformed declaration)
         // lands in the reserved unidentified bucket, where raw-id fallback
@@ -200,7 +220,10 @@ final class ModuleTransferRunner
         // that cannot prove equality) is a remap import — its source ids
         // belong to rows the destination does not own. Cross-installation
         // files were always remap imports (ids mean different rows).
-        $sameInstallation = $identified && $rawSource === $this->installation->current();
+        // find(), not current(): an import must not create this
+        // installation's identity row (plan §7.4/K7 — an installation
+        // that has never exported has no key and verifies nothing).
+        $sameInstallation = $identified && $rawSource === $this->installation->find();
 
         if ($sameInstallation && ! self::rawIdsAdmitted(
             $identified,
@@ -212,7 +235,7 @@ final class ModuleTransferRunner
 
         $namespace = $identified ? $rawSource : TransferRemapInterface::UNIDENTIFIED;
 
-        $options = new ImportOptions($strategy, $dryRun, $namespace, $identified, $allowRawIds);
+        $options = new ImportOptions($strategy, $dryRun, $namespace, $identified, $allowRawIds, $provenanceVerified);
         $importableBySection = [];
         foreach ($transfer->sections() as $section) {
             $importableBySection[$section->key] = $section->importable;
@@ -227,7 +250,10 @@ final class ModuleTransferRunner
             'skipped' => 0,
             'failed' => 0,
             'errors' => [],
-            'warnings' => $rawSource !== null && ! $identified ? ['invalid_source_installation'] : [],
+            'warnings' => array_values(array_filter([
+                $rawSource !== null && ! $identified ? 'invalid_source_installation' : null,
+                $provenanceVerified ? null : 'provenance_unverified',
+            ])),
         ];
         $sessionLost = false;
 
@@ -311,6 +337,7 @@ final class ModuleTransferRunner
                 $namespace,
                 $sessionLost,
                 $rawIdResolutions,
+                $provenanceVerified,
             );
         } catch (Throwable $e) {
             report($e);
@@ -334,6 +361,7 @@ final class ModuleTransferRunner
             'warnings' => $warnings,
             'errors' => $errors,
             'raw_id_resolutions' => $rawIdResolutions,
+            'provenance' => $provenanceVerified ? 'verified' : 'unverified',
         ];
     }
 
@@ -392,10 +420,12 @@ final class ModuleTransferRunner
         string $sourceInstallation,
         bool $sessionLost,
         int $rawIdResolutions = 0,
+        bool $provenanceVerified = false,
     ): TransferImport {
         $summary = [
             'sections' => $sectionSummary,
             'warnings' => $warnings,
+            'provenance' => $provenanceVerified ? 'verified' : 'unverified',
             // Diagnostics (C1/C2): which source namespace the file
             // imported into, how the run ended, and how often the legacy
             // raw-id tier carried a reference.
