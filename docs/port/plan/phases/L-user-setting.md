@@ -1,15 +1,15 @@
 # Phase L — User + Setting modules
 
-Written against MASTER v0.1 · Track: Platform α · Executor: agent · Depends on: K (can start on data layer during K's tail) · Parallel with: M/N/P
+Written against MASTER v0.2 (round-1 correction R1-07) · Track: Platform α · Executor: agent · Depends on: K (can start on data layer during K's tail) · Parallel with: M/N/P
 
 ## Goal
 
-Port two small modules together: **User** (1,955 LOC, 14 ctl, 12 actions, 4 models, 3 migrations — profiles, addresses) and **Setting** (2,440 LOC, 7 ctl, 3 actions, 2 models, 1 migration — settings KV with tenant + platform tiers).
+Port two small modules together: **User** (1,955 LOC, 14 ctl, 12 actions, 4 models, 3 migrations — profiles, addresses, wishlist) and **Setting** (2,440 LOC, 7 ctl, 3 actions, 2 models, 1 migration — settings KV with tenant + platform tiers).
 
 ## Steps — User
 
-1. Loop 0–13: `user_profiles`/`user_addresses`-family tables (tenant-scoped per §4.4 — verify), address CRUD with default-address semantics, profile read/update routes, public/user/admin audience split per route inventory; events (if any → catalog).
-2. Loop 14: matrix per route family (ownership denials: user A touching user B's address → error parity).
+1. Loop 0–13 — **tenancy classification corrected (R1-07):** customer profiles and addresses are **GLOBAL (installation-level), scoped to their owning user — NOT tenant-scoped** (`multi-tenancy.md` §2.1/§4.4; customers shop across stores; store staff cannot access the global address book). Verified in code: no `TenantScopedTrait` on Profile/Address models. `WishlistItem` IS tenant-scoped (it does use the trait). Port: profile/address CRUD with **user-level ownership enforcement** (user A touching user B's data → error parity), default-address semantics, public/user/admin audience split per route inventory, wishlist routes on the tenant-scope runtime. Note for Y: **order address snapshots (`order_addresses`) are store-owned and tenant-scoped — they belong to Order, not here.**
+2. Loop 14: matrix per route family (ownership denials; cross-tenant wishlist isolation; admin-vs-customer visibility rules exactly as Laravel enforces).
 3. Loop 15–16.
 
 ## Steps — Setting

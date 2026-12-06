@@ -1,10 +1,10 @@
 # Phase U — Tax module
 
-Written against MASTER v0.1 · Track: Commerce ε · Executor: agent · Depends on: S · Parallel with: T/V/W
+Written against MASTER v0.2 (R1-06: implements the existing `TaxGatewayInterface`) · Track: Commerce ε · Executor: agent · Depends on: S (checkout contract + gateway interface) · Parallel with: T/V/W
 
 ## Goal
 
-Port Tax (2,290 prod LOC, 14 controllers, 10 actions, 2 models, 2 migrations, 2 requests, 14 routes): tax rates by country/region/class, calculation service, TaxGateway, pipeline calculator.
+Port Tax (2,290 prod LOC, 14 controllers, 10 actions, 2 models, 2 migrations, 2 requests, 14 routes): tax rates by country/region/class, calculation service, and the **`TaxGatewayInterface` implementation** (item + shipping taxes per the pricing mode, integer minor units, allocation contract for discount distribution — per S's checkout contract).
 
 Laravel source: `apps/backend/Modules/Tax/**`. Note the 63-byte index-name audit test (`PostgresValidationTest`) — tax tables carry the short composite index names (e.g. `tax_rates_country_region_class_unique`); replicate names exactly.
 

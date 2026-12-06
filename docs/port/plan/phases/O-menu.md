@@ -1,6 +1,6 @@
 # Phase O — Menu module
 
-Written against MASTER v0.1 · Track: Platform β · Executor: agent · Depends on: N (runtime page references; can start data-layer during N's tail) · Parallel with: P tail
+Written against MASTER v0.2 · Track: Platform β · Executor: agent · Depends on: N (runtime page references; can start data-layer during N's tail), K for admin-route specs (skip/unskip rule) · Parallel with: P tail
 
 ## Goal
 

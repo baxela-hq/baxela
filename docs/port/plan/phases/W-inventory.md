@@ -1,10 +1,10 @@
 # Phase W — Inventory module
 
-Written against MASTER v0.1 · Track: Commerce ε · Executor: agent · Depends on: S, P · Parallel with: T/U/V
+Written against MASTER v0.2 (R1-06: implements the existing `InventoryGatewayInterface`) · Track: Commerce ε · Executor: agent · Depends on: S (checkout contract + gateway interface), P · Parallel with: T/U/V
 
 ## Goal
 
-Port Inventory (1,058 prod LOC, 9 controllers, 6 actions, 1 model, 1 migration, 1 request, 9 routes): stock rows per variant, adjustments, reservations (checkout holds), InventoryGateway.
+Port Inventory (1,058 prod LOC, 9 controllers, 6 actions, 1 model, 1 migration, 1 request, 9 routes): stock rows per variant, adjustments, reservations (checkout holds), and the **`InventoryGatewayInterface` implementation** (availability checks, checkout decrement, cancellation restore — participating in Cart's shared transaction per S's checkout contract).
 
 Laravel source: `apps/backend/Modules/Inventory/**`; reservation semantics also visible in Order's checkout/cancellation listeners (read both sides before writing).
 

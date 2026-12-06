@@ -1,14 +1,14 @@
 # Phase D — NestJS app foundation
 
-Written against MASTER v0.1 · Track: Foundation · **Executor: owner (AI = reviewer/explainer)** · Depends on: C · Parallel with: —
+Written against MASTER v0.2 · Track: Foundation · **Executor: owner (AI = reviewer/explainer)** · Depends on: C · Parallel with: —
 
 ## Goal
 
-Hand-build the real application skeleton inside `apps/api`: bootstrap, config, Postgres connection, logging, global validation, swagger, health endpoint, graceful shutdown, request-id. This is the last user-led phase; from E on, agents execute. The exit bar is deliberately personal: the owner must be able to whiteboard every file.
+Hand-build the real application skeleton inside `apps/api`: bootstrap, config, Postgres connection, logging, global validation, swagger, health endpoint, graceful shutdown, request-id, env-gated Sentry wiring. This is the last user-led phase; from E on, agents execute. The exit bar is deliberately personal: the owner must be able to whiteboard every file.
 
 ## Steps (owner writes everything)
 
-1. **Bootstrap `main.ts`:** `NestFactory.create` with pino logger, `helmet`, CORS (dev origins: admin + storefront dev ports), `enableShutdownHooks`, global prefix `api`, URI versioning `v1` (routes end up as `/api/v1/...` exactly like Laravel), listen port from env.
+1. **Bootstrap `main.ts`:** `NestFactory.create` with pino logger, `helmet`, CORS (dev origins: admin + storefront dev ports), `enableShutdownHooks`, global prefix `api`, URI versioning `v1` (routes end up as `/api/v1/...` exactly like Laravel), listen port from env. **Sentry (OQ-11, round 1):** wire env-gated `@sentry/nestjs` here (no-op unless `SENTRY_DSN` is set) so every later phase benefits; E connects the error filter to it.
 2. **Config:** `@nestjs/config` with a typed `AppConfig` namespace per group (`app`, `database`, later `redis`, `queue`, `storage`, `mail`, `search`). Env validation per OQ-3 outcome (default zod schema; fail-fast at boot with a readable error listing every missing var). `.env.example` for `apps/api` mirroring compose vars.
 3. **TypeORM:** `@nestjs/typeorm` `forRootAsync` from config — Postgres to `baxela_nest`, `SnakeNamingStrategy`, `synchronize: false` **always**, `migrations` glob registered, entities glob registered (empty at first), pooling settings recorded. Create one throwaway entity + migration (`hello` table) run against `baxela_nest`, then delete both — the exercise is the point (learn: generate, write by hand, run, revert).
 4. **Logging:** `nestjs-pino` with request-id (from `x-request-id` or generated), redaction of `authorization`/tokens, pretty transport in dev only.

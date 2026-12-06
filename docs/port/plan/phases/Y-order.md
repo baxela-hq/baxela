@@ -1,32 +1,33 @@
-# Phase Y — Order module + checkout orchestration
+# Phase Y — Order module, OrderGateway, invoices
 
-Written against MASTER v0.1 · Track: Commerce ε · Executor: agent · Depends on: S, X, K (+T/U/V/W landed; R for product data) · Parallel with: Z/AB/AD-prep
+Written against MASTER v0.2 (round-1 corrections R1-06/R1-11) · Track: Commerce ε · Executor: agent · Depends on: S, X, K, L (+T/U/V/W landed) · Parallel with: Z/AB/AD-prep
 
 ## Goal
 
-Port Order (6,928 prod LOC, 33 controllers, 29 actions, 8 models, 8 migrations, 6 requests, 31 routes): order state machine, checkout orchestration (cart→order snapshot), fulfillment, cancellations with stock restore, order events, OrderGateway — and invert the Core→Order import edge (MASTER §3 ⚠) so Core stays dependency-free.
+Port Order (6,928 prod LOC, 33 controllers, 29 actions, 8 models, 8 migrations, 6 requests, 31 routes): order state machine, **the OrderGateway side of checkout** (order creation from Cart's snapshots — orchestration itself stays in S), fulfillment, cancellations with stock restore, order events, **invoices/credit notes (in scope, R1-11)** — and invert the Core→Order import edge (MASTER §3 ⚠) so Core stays dependency-free.
 
-Laravel source: `apps/backend/Modules/Order/**`, checkout flow docs if any under `docs/`, B's events catalog for the order event list, gap-b1-invoices.md for the invoice question (OQ-5).
+Laravel source: `apps/backend/Modules/Order/**` incl. `app/Actions/{Admin,User}/Invoice/*`, `app/Documents/{DocumentPdfService,MpdfRenderer}.php` + `DocumentRendererInterface`, `docs/plans/gap-b1-invoices.md`, **`docs/plans/multi-tenancy.md` §6.9 (order documents)**, B's events catalog.
 
 ## Steps
 
-1. Loop 0–4: orders/order-items/fulfillments-family tables (tenant-scoped), entities, DDL parity; totals snapshot columns as decimal strings.
-2. **State machine:** extract states + allowed transitions + who can trigger each (guards) into `state-machine.md` (citing Laravel sources); implement as an explicit transition table service — no implicit status writes anywhere.
-3. **Checkout orchestration action:** cart→order transactional flow: totals snapshot via S's pipeline (final composition incl. T/U/V), addresses snapshot (User), payment attach (X intent reference), inventory reserve (W gateway), cart finalization; transaction boundaries + compensation semantics exactly as Laravel (what rolls back when payment attach fails, etc.).
+1. Loop 0–4: orders/order-items/fulfillments-family tables (tenant-scoped; `order_addresses` snapshots are store-owned tenant-scoped — distinct from L's global customer addresses), entities, DDL parity; totals snapshot columns as decimal strings.
+2. **State machine:** extract states + allowed transitions + guards into `state-machine.md` (file:line citations); explicit transition-table service — no implicit status writes.
+3. **OrderGateway impl (R1-06):** implement `OrderGatewayInterface` from S's checkout contract — order creation from Cart's snapshots participating in Cart's shared transaction; nothing here re-orchestrates checkout (the HTTP route is Cart's).
 4. Post-checkout: fulfillment tracking updates, cancellations/returns with **stock-restore listeners** (events, not direct calls — mirror Laravel's listeners; B's catalog), notification hand-off events (consumed by Z).
-5. **Core→Order inversion:** wherever Core imported Order (B's analysis), replace with a Core-declared contract event/interface implemented by Order — verify with an eslint/di rule that `src/core/**` never imports `src/modules/order/**`.
-6. Routes (31: admin order mgmt, user order history/detail, webhook-ish fulfillment callbacks if present) via loop 5–13; OrderGateway impl for Webhooks/Core needs; order events as contract events.
-7. **Invoices (OQ-5):** if invoices are user-facing today, port per the review-round decision (pdf-lib vs headless-chrome vs defer); if dormant, document and defer. Either way record the decision here.
-8. Loop 14 matrix: checkout happy path end-to-end (guest + logged-in carts; totals with discount+tax+shipping cent-for-cent), payment-failure compensation, cancellation + stock-restore event observable, state-machine illegal-transition errors, permission denials.
+5. **Invoices & credit notes (R1-11 — mandatory, not optional):** port the full document lifecycle per §6.9 + gap-b1: admin issue/void/retry/list/show + user list/download routes; immutable document snapshots; generation claims + failed-generation states + retry; per-tenant artifact storage via F's storage; SHA-256 checksums; template versioning. **Renderer:** keep the `DocumentRendererInterface` shape; implement with headless Chromium (Playwright) — the Laravel model is HTML→mPDF incl. RTL documents; Chromium is the faithful replacement. Container: Playwright deps land in the `api` image (coordinate with AO's production image; dev compose mounts suffice now).
+6. **Core→Order inversion:** wherever Core imported Order (B's analysis), replace with a Core-declared contract event/interface implemented by Order — enforce with a lint rule: `src/core/**` never imports `src/modules/order/**`.
+7. Routes (31) via loop 5–13; OrderGateway for Webhooks/Core needs; order events as contract events.
+8. Loop 14 matrix: **unskip + verify S's checkout e2e specs** (guest + logged-in; totals with discount+tax+shipping exact to the minor unit; idempotent checkout replay), payment-failure compensation, cancellation + stock-restore observable, state-machine illegal-transition errors, permission denials, **invoice families: issue/void/retry happy+error, PDF download binary specs (extracted text + metadata + rendered-page compare per G), credit notes, tenant-scoped artifact storage, checksum verification**.
 9. Loop 15–16.
 
 ## Verification
 
-- Parity matrix green incl. full checkout flows; state-machine doc reviewed; core→order import rule green.
+- Parity matrix green incl. checkout e2e (unskipped) and invoice binary specs; state-machine doc reviewed; core→order lint green.
+- Invoice PDF from the same fixture renders equivalent content vs Laravel's mPDF output (text-extraction compare; visual spot-check by owner).
 
 ## Acceptance criteria
 
-- [ ] Checkout e2e parity; state machine complete; inversion done; freeze logged.
+- [ ] Checkout e2e green; OrderGateway per contract; invoices/credit notes fully ported; inversion done; freeze logged.
 
 ## Ported log
 

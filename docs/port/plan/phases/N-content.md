@@ -1,6 +1,6 @@
 # Phase N — Content module
 
-Written against MASTER v0.1 · Track: Platform β · Executor: agent · Depends on: J, I · Parallel with: M, P
+Written against MASTER v0.2 · Track: Platform β · Executor: agent · Depends on: J, I (K for protected-route specs — skip/unskip rule, MASTER §5 step 14) · Parallel with: M, P
 
 ## Goal
 

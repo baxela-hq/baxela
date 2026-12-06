@@ -1,7 +1,7 @@
 # Baxela Backend Port Plan — Laravel → NestJS
 
-**Version:** 0.1 (first review draft) · **Date:** 2026-12-05 · **Status:** awaiting review round 1
-**Inputs:** `docs/port/HANDOFF.md` (prior research session), fresh codebase measurement of 2026-12-05, four scoping answers from the owner (verification, scope, Builder placement, doc layout).
+**Version:** 0.2 (round-1 corrections) · **Date:** 2026-12-06 · **Status:** awaiting owner sign-off, then review round 2
+**Inputs:** `docs/port/HANDOFF.md` (prior research session), fresh codebase measurement of 2026-12-05, four scoping answers from the owner (verification, scope, Builder placement, doc layout), round-1 review findings R1-01..R1-17 (verified against Laravel source + `docs/plans/multi-tenancy.md` rev 4.10 before incorporation).
 **Companion:** `docs/port/plan/phases/` — one self-contained file per phase. Phase files are the executable units handed to agents.
 
 ---
@@ -16,6 +16,7 @@
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-12-06 | Round-1 corrections (all 17 findings verified against source first): six-audience grammar + two-stage tenancy middleware (F/J/K); tri-mechanism tenant enforcement + no-RLS decision (F); queue tenant snapshot/init/restore lifecycle + crash-safe idempotency contract (F); DDL parity expanded to triggers/CHECKs/partial-index predicates/sequences/enum types (G/F); `requiresPhase` skip/unskip rule for protected-route specs (§5 step 14, H..R); checkout stays in Cart over the existing Core gateway contracts with integer minor units + shared transaction (S/Y); invoices/credit-notes ported in Y (Chromium renderer behind `DocumentRendererInterface`); customer profiles/addresses are global, not tenant-scoped (L); Media object-locks/generations/deletion-intents/fencing (M); Telegram channel (Z); machine API + machine tokens (AA/K/F); Transfer participant inventory + correct doc path (B/AD); fail-closed search tenant filter (AE); DAG/index reconciliation + final order AI→AH (§6/§9); OQ dispositions (§14); Node 24 (§8). |
 | 0.1 | 2026-12-05 | First full draft: 41 phases (A–AO), fresh measurements, locked decisions from handoff + owner answers. |
 
 ---
@@ -40,6 +41,14 @@ From this session (owner answers, 2026-12-05):
 11. **Scope includes contracts wiring:** admin and storefront are rewired to consume generated types (Phases AJ/AK), replacing ~580 hand-mirrored types.
 12. **Builder module ports LAST** (Phase AI), after the template builder is feature-complete in Laravel; its phase is re-sized then.
 13. **Doc layout:** this MASTER + one file per phase under `docs/port/plan/phases/`.
+
+Added in round 1 (each verified against `docs/plans/multi-tenancy.md` rev 4.10 — the approved architecture — and the Laravel source; ◆ = owner should explicitly confirm):
+
+14. **Tenancy enforcement is three mechanisms, not one** (Phase F): mandatory `TenantRepository` base for tenant-owned entities; `tenantScopedQb()` allowlisted wrapper for query-builder paths — direct `Repository`/`EntityManager`/`DataSource` access to tenant tables is banned by lint rule; write-stamping + `tenant_id` immutability enforced **in the database** (ported triggers + composite FKs), not only in app code. Concurrent-tenant specs are mandatory. ◆ **No PostgreSQL RLS in this port** — Laravel ships none; parity means matching its app-scope + trigger model. RLS is a possible post-cutover hardening project with its own plan.
+15. **Six-audience grammar** — route names carry `admin|user|public|webhook|machine|onboarding` as the third segment (`ResolveTenant`); two declared public exceptions (`api.notification.webpush.*`, `api.notification.telegram.*`); unclassified/unnamed API routes fail closed (404 envelope in production). `onboarding` is tenant-neutral (MODE_INACTIVE throughout, allowlisted routes only). Ported verbatim in F/J.
+16. **Checkout is owned by the Cart module** — Laravel's `CheckoutAction` lives in `Modules/Cart/app/Actions/User/Cart/`, and the route in Cart's `user.php`. There is **no new "TotalsPipeline" abstraction**: S ports the existing orchestration over the Core gateway contracts (`RefreshesCartPrices`, `CartSubtotal`, `Discount/Tax/Shipping/PricingMode/Inventory/Order/User` gateway interfaces), integer-minor-unit arithmetic, and one shared TypeORM transaction.
+17. **Invoices and credit notes port in Phase Y** — they are live, user-facing functionality (issue/void/retry/download; immutable document snapshots; generation claims; failed-generation states; per-tenant artifact storage; SHA-256 checksums; template versioning — `docs/plans/multi-tenancy.md` §6.9). ◆ Renderer behind `DocumentRendererInterface`, replacement engine = headless Chromium (Playwright) — closest to today's HTML→mPDF model incl. RTL documents.
+18. **Runtime: Node 24 LTS** (supported into April 2028; Node 22 EOLs April 2027 — too short a runway for this port; Node 26 enters LTS only in late 2027). Validate NestJS 11 + sharp + Playwright on 24 during Phase C.
 
 ---
 
@@ -74,13 +83,16 @@ Produced by `scripts/port-inventory.sh` (committed in Phase B; re-run it at ever
 | Transfer | 518 | 169 | 3 | 3 | 0 | 0 | 0 | 3 | Core |
 | **Total** | **≈109.7k** | ≈46k | 438 | 399+ | 120 | 105+ | ~110 | 444 | — |
 
-Notes:
+Notes (updated in round 1):
 - ⚠ **Core imports Order** somewhere (investigate in Phase B; during the port this edge must be inverted through a Core event/gateway contract — Core ports before Order).
 - Auth ↔ Audit is a cycle in static imports; phases K/AC resolve it via contracts/listeners the same way Laravel does.
-- Route count ≈ 444 across `routes/api/{public,user,admin,webhook}.php`. Audience split per module is extracted in Phase B.
+- Route count ≈ 444 across `routes/api/{public,user,admin,webhook,machine,onboarding}.php` — six audiences (Webhooks has `machine.php`; Tenant has `onboarding.php`). Audience split per module is extracted in Phase B.
+- Core ships more middleware than the v0.1 plan described: `NormalizeTenantRequest`, `ResolveTenant`, `ResolvesMachineTenant`, `PermissionMiddleware`, `IdempotencyMiddleware`, `AssignRequestId`, `RequestLogger`, `SetSecurityHeaders`, `TrustProxies` — all owned in E/F per the ownership table (§4.1).
+- Payment webhook routes resolve the tenant from the `{tenantSlug}` route parameter — it is the authoritative Stage-2 signal on that audience; tenant headers are ignored there (Phase X).
+- Webhooks module = 15 controllers but **14 routes** (incl. the 4 machine-API routes); B confirms counts.
 - Dev infra (root `docker-compose.yml`): `app` (php-fpm), `queue` (Laravel db-queue), `reverb`, `web` (nginx), `admin`, `storefront`, `postgres`, `redis`, `mail`, `search` (Meilisearch). Both frontends use `laravel-echo` (matters for Phase AG).
 - Root `contracts/` directory = canonical **template-builder** contracts (bindings, blocks, fixtures, rich-text.json), bind-mounted into the Laravel container. Unrelated to `packages/contracts` (§14, OQ-2).
-- No `config/scout.php` found on 2026-12-05 — search integration reality is audited first in Phase AE.
+- No `config/scout.php` found on 2026-12-05 — search integration reality is audited first in Phase AE (multi-tenancy §6.8 specifies a shared Meilisearch index with mandatory `tenant_id` filtering regardless).
 
 ---
 
@@ -121,14 +133,31 @@ packages/parity/                 # golden-master harness (Phase G)
 Conventions carried over from `apps/backend/AGENTS.md` (binding for all phases):
 
 - **Schema constants everywhere** — never hardcode table/column names; `schemas/` ports `Schemas\{Entity}Schema` + `Schemas\Module` (NAME, DB_PREFIX, ROUTE_PREFIX) as TS const objects; shared traits (`PkAndTimestampsTrait`, `SoftDeleteTrait`, …) become spreadable base const objects.
-- **Audience directories** `admin/ public/ user/ webhook/` under controllers (and actions/transformers/dto) keep their meaning; webhook routes never require auth, each driver verifies its own signature.
+- **Audience directories** under controllers (and actions/transformers/dto) follow the six-audience grammar of `ResolveTenant`: `admin/ public/ user/ webhook/ machine/ onboarding/` (most modules use only the first four; Webhooks owns `machine`, Tenant owns `onboarding`). Webhook routes never require auth — each driver verifies its own signature, and Payment webhooks resolve the tenant from `{tenantSlug}`; machine routes authenticate via machine tokens (`EnsureMachineToken` equivalent, abilities + rate limits); onboarding is tenant-neutral (MODE_INACTIVE) and allowlisted. Unclassified/unnamed API routes fail closed.
 - **Thin controllers → Actions.** Controllers inject an action + DTO-validate + return a transformer result. Business logic lives in action classes with one `handle()`. Multi-table writes use transactions with `report(e)`-equivalent logging before re-throwing a module exception.
 - **One DTO per entity** shared by create and update; create-vs-update distinguished by route `id` param (used by the slug-unique validator). **The `sometimes` rule stays forbidden:** every request key is always present, values may be `null`.
 - **Error envelope:** module error-code enums (`module.entity.failure` dotted codes), exceptions carrying `{code, httpStatus, meta, isSafe}`, one global exception filter rendering the exact Laravel JSON envelope; messages resolve from module `lang/errors` maps with `core.errors.500` fallback when `isSafe = false`.
 - **Route identity:** paths (`/api/v1/{module-prefix}/...`) and Laravel route names (`{module}.{area}.{entity}.{action}`) are preserved byte-for-byte; the permission middleware derives the required permission from the route name exactly as today (super-admin bypass included).
 - **Cross-module rules:** no reaching into another module's entities/tables; cross-module needs go through `core/gateways` interfaces or contract events. Schemas are module-internal (Core exporters excepted). Tenancy classification table (§4.4 of `docs/plans/multi-tenancy.md`) is the source of truth for which tables are tenant-scoped.
 - **Naming strategy:** TypeORM `SnakeNamingStrategy`; column/index/constraint names must match Laravel DDL exactly; composite index names ≤ 58 chars (explicit short names).
-- **Money/decimals:** numeric columns are handled as strings + a decimal helper (never JS floats) — parity harness would catch float drift anyway.
+- **Money/decimals:** commerce arithmetic uses **integer minor units** (Laravel's cart/order math) for calculations and decimal strings at the API boundary (never JS floats) — parity harness would catch drift anyway.
+
+### 4.1 Core ownership table (round 1)
+
+Every Core responsibility has exactly one owning phase — executing agents check this table before adding anything to `core/`:
+
+| Core responsibility (Laravel) | Owner |
+|---|---|
+| Errors, envelope, schema-constants system, base entities, request context, event bus + contract events, gateway interfaces, pagination, transformer base, `AssignRequestId`, `RequestLogger` | E |
+| QueryService, tenancy runtime (both middleware stages + machine/onboarding grammar + context reset), token + machine-token infra, guards, BullMQ lifecycle (§6.1), idempotency (§6.6), scheduler, slugs/language, storage, reference data + seed framework, `SetSecurityHeaders`, `TrustProxies`, failed-job admin APIs, currency-sync endpoint | F |
+| Security headers implementation detail | F (declared in E's conventions) |
+| Sentry/observability bootstrap (env-gated) | D (wiring), E (envelope integration) |
+| Tenant module tables/gateway/provisioning/`onboarding` routes | J |
+| Reference-data reads + health endpoints | F |
+| Core transfer participant + Core data export/import endpoints | AD |
+| Extension runtime + extension admin endpoints | AH |
+| All artisan commands + schedule registrations | AF (commands land incrementally per module phase; AF is the closure pass) |
+| Contact-module-shaped pilot of everything above | H (no Core ownership; consumes) |
 
 ---
 
@@ -150,7 +179,7 @@ Defined once here; module phases reference the steps by number and add module-sp
 11. **Gateways:** implement core gateway interfaces for this module's exported reads.
 12. **Seeders:** reference vs demo split; register in `SEED_ORDER`.
 13. **Routes:** mount with identical prefixes/middleware; record route-name ↔ permission mapping.
-14. **Parity:** author harness specs for every route family; record (Laravel) → replay (Nest) → diff until clean (normalized fields only).
+14. **Parity:** author harness specs for every route family; record (Laravel) → replay (Nest) → diff until clean (normalized fields only). **Skip/unskip rule:** specs that need authentication or resolved-tenancy are still *authored* in their module's phase but marked `requiresPhase: K` (or the phase that provides the capability — e.g. checkout e2e specs `requiresPhase: Y`); they are skipped-with-report until then, and the providing phase's first act is to unskip and verify them. A module is NOT frozen-complete until its full matrix, including previously-skipped specs, is green.
 15. **Contracts regen:** ensure swagger metadata complete; regenerate `packages/contracts`; drift alarm clean.
 16. **Docs & freeze:** append a ported-log section to the phase file (decisions, deviations, drift found); mark the Laravel module frozen in §12's freeze table.
 
@@ -166,36 +195,36 @@ A (user) ─┐                    B (agent)
 B ────────┘                         └─> G ──────┘                  │           │
                                                                     │           ├─> M (Media) ─┐
                                                                     │           │              ├─> N (Content) ─> O (Menu)
-                                                                    │           │              └─> AI (Builder, gated)
+                                                                    │           │              └─> AI (Builder, gated; after Q)
                                                                     │           └─> P ─> Q ─> R (Catalog)
                                                                     │                        │
-                                                                    │     S (Cart) ──────────┼─> Y (Order) ─> AA (Webhooks) ─> AC (Audit)
-                                                                    │     T (Discount)─(P)   │        Z (Notification, after K)
-                                                                    │     U (Tax)            │        AB (Support, after K)
-                                                                    │     V (Shipping)       │        AD (Transfer, late)
-                                                                    │     W (Inventory)─(P)  │
-                                                                    │     X (Payment) ───────┘
-                                                                    └─> AE (Search)   AF (Console)   AG (Realtime, after Z)
-                                                                                       AH (Extensions, after all modules)
-                                                                    I ─> AJ (Admin rewire)   AK (Storefront rewire, after R)
-                                                                    parity of area ─> AL ─> AM ─> AN ─> AO (Cutover)
+                                                                    │     S (Cart, after K+L) ─> Y (Order, after S+X+T/U/V/W)
+                                                                    │     T (Discount)─(P)        │
+                                                                    │     U (Tax)                 ├─> AA (Webhooks) ─> AC (Audit)
+                                                                    │     V (Shipping)            │       Z (Notification, after K) ∥ AB (Support)
+                                                                    │     W (Inventory)─(P)       │       AD (Transfer, after participants)
+                                                                    │     X (Payment) ────────────┘
+                                                                    └─> AE (Search, after R)   AG (Realtime, after Z)
+                                                                    I ─> AJ (Admin rewire)   AK (Storefront rewire)
+                                                                    AI ─> AH (Extensions — last backend phase)
+                                                                    AJ/AK ─> AL ─> AM ─> AN ─> AO (Cutover)
 ```
 
-**Parallel execution lanes** (owner goal: several agents at once):
+**Parallel execution lanes** (owner goal: several agents at once). Round-1 corrections applied: E/G need B; S needs K+L (checkout calls UserGateway); checkout *e2e* specs gate on T/U/V/W+Y via the skip/unskip rule (§5 step 14) — the phases themselves stay parallel:
 
 | Lane | Phases | Constraint |
 |---|---|---|
-| Foundation (user) | A → C → D | sequential, user-led |
+| Foundation (user) | A → C → D | sequential, user-led; B runs as an agent parallel with A |
 | Measurement | B | parallel with A; refresh after every Laravel release |
-| Kernel | E → F, G (after D) | G ∥ E/F |
+| Kernel | E → F; G (after B+D) ∥ E/F | G needs B's route inventory |
 | Pilot+contracts | H → I | single agent calibration |
 | Platform α | J → K → L | sequential (tenant → auth → user/setting); L may overlap K's tail |
 | Platform β | M ∥ N → O | media ∥ content → menu |
-| Catalog δ | P → Q → R | sequential; blocks commerce lane T/W |
-| Commerce ε | S ∥ T ∥ U ∥ V ∥ W, then Y | all five ∥ after {E,F,G,I} (+P for T,W); Y needs S+X(+K); checkout totals order is defined by the pipeline contract authored in S |
-| Services ζ | Z (after K) ∥ AB (after K) ∥ commerce; AA after Y+R; AC after K+AA; AD late | |
-| Infra η | AE (after R) ∥ AF ∥ AG (after Z) | |
-| Final | AH ∥ AI (gated) → AJ/AK → AL → AM → AN → AO | AJ can run in batches as areas finish |
+| Catalog δ | P → Q → R | sequential; blocks T/W |
+| Commerce ε | S ∥ T ∥ U ∥ V ∥ W, then Y | S after {E,F,G,I,J,K,L}; T/W after P; U/V after S's gateway contracts; Y after S+X (all of T/U/V/W landed); S's checkout e2e specs unskipped+verified in Y |
+| Services ζ | Z (after K) ∥ AB (after K) ∥ commerce; AA after Y+R; AC after K+AA; AD after all participants | |
+| Infra η | AE (after R) ∥ AG (after Z); AF incremental (per-module commands) with a closure pass after AH | |
+| Final | AI (gated: builder v1) → AH → AJ/AK → AL → AM → AN → AO | Builder ports **before** Extensions (extensions system must activate Builder-shaped modules too); AJ can run in batches as areas finish |
 
 ---
 
@@ -215,7 +244,7 @@ Definition of done per module phase = loop steps 2–16 all checked + parity mat
 ## 8. Environments & infrastructure
 
 - Monorepo: pnpm workspaces + turborepo. **`apps/backend` is excluded from workspace globs** (PHP app stays standalone; Phase C verifies admin/storefront package manager state before integrating).
-- Node 22 LTS (pin via ` engines` + `.nvmrc`), NestJS 11.x, TypeScript strict.
+- Node 24 LTS (pin via `engines` + `.nvmrc`; supported into April 2028 — Node 22 EOLs April 2027), NestJS 11.x, TypeScript strict. Validate sharp + Playwright on Node 24 in Phase C.
 - Databases: same dev PostgreSQL instance, two logical DBs — existing `baxela` (Laravel) and `baxela_nest` (NestJS). DDL owner for `baxela_nest` = TypeORM migrations (per-module ports of the Laravel migrations); parity to Laravel DDL enforced by the schema-diff gate. (Alternative considered: letting Laravel run migrations on the Nest DB — rejected in OQ-9, revisit in review.)
 - Compose additions (Phase C/D): `api` service (watch mode), `api-worker` (BullMQ) in Phase F; `reverb` stays until Phase AG/AK swap completes; `search`, `mail`, `redis`, `postgres` shared.
 - No CI work in this plan (standing rule: no server deployed; verify locally). A CI phase can be added post-cutover.
@@ -229,9 +258,9 @@ Definition of done per module phase = loop steps 2–16 all checked + parity mat
 | B | `B-inventory.md` | Backend inventory & import graph | agent | — | S | ∥ A; re-runnable script |
 | C | `C-workspace.md` | Monorepo workspace & tooling | **user** (AI=reviewer) | A | M | pnpm+turbo, compose `api` |
 | D | `D-app-foundation.md` | NestJS app foundation | **user** (AI=reviewer) | C | M | bootstrap, TypeORM, swagger |
-| E | `E-kernel-1.md` | Core kernel I — contracts layer | agent | D | L | errors, envelope, context, events |
+| E | `E-kernel-1.md` | Core kernel I — contracts layer | agent | D, B | L | errors, envelope, context, events |
 | F | `F-kernel-2.md` | Core kernel II — engine room | agent | E | L | query svc, tenancy, queue, tokens |
-| G | `G-parity-harness.md` | Parity harness & seed infra | agent | D | M | ∥ E/F |
+| G | `G-parity-harness.md` | Parity harness & seed infra | agent | D, B | M | ∥ E/F |
 | H | `H-contact-pilot.md` | Contact pilot (calibration) | agent | E,F,G | S | validates the loop |
 | I | `I-contracts-package.md` | Contracts package & drift alarm | agent | H | S | openapi-typescript |
 | J | `J-tenant.md` | Tenant module | agent | I | M | host/id resolution final |
@@ -243,25 +272,25 @@ Definition of done per module phase = loop steps 2–16 all checked + parity mat
 | P | `P-catalog-data.md` | Catalog I — data layer | agent | I,J | L | 23 migrations, 27 models |
 | Q | `Q-catalog-admin.md` | Catalog II — admin APIs | agent | P | L | bulk of 74 routes |
 | R | `R-catalog-public.md` | Catalog III — public/user APIs | agent | Q | M | storefront catalog |
-| S | `S-cart.md` | Cart + totals pipeline contract | agent | I,J | M | pipeline extension points |
+| S | `S-cart.md` | Cart + checkout orchestration | agent | I,J,K,L | M | owns CheckoutAction port; gateway contracts |
 | T | `T-discount.md` | Discount | agent | S,P | S | |
 | U | `U-tax.md` | Tax | agent | S | S | |
-| V | `V-shipping.md` | Shipping | agent | S | M | incl. carrier webhooks |
+| V | `V-shipping.md` | Shipping | agent | S | M | admin/user routes only (no carrier webhooks exist) |
 | W | `W-inventory.md` | Inventory | agent | S,P | S | |
-| X | `X-payment.md` | Payment (8 drivers) | agent | S | L | Stripe first, then rest |
-| Y | `Y-order.md` | Order + checkout | agent | S,X,K | L | state machine; inverts Core→Order |
+| X | `X-payment.md` | Payment (8 drivers) | agent | S | L | `{tenantSlug}` webhook tenancy; Stripe first |
+| Y | `Y-order.md` | Order + checkout order-side | agent | S,X,K,L (+T/U/V/W) | L | OrderGateway; state machine; invoices; Core→Order inversion; unskips S checkout specs |
 | Z | `Z-notification.md` | Notification | agent | K | M | mail, db, web-push |
 | AA | `AA-webhooks.md` | Outbound webhooks | agent | Y,R | S | HMAC, retries |
 | AB | `AB-support.md` | Support | agent | K | S | ∥ commerce |
 | AC | `AC-audit.md` | Audit | agent | K,AA | S | |
 | AD | `AD-transfer.md` | Transfer orchestration | agent | most modules | S | participants registry |
 | AE | `AE-search.md` | Search / Meilisearch | agent | R | S | audit-first |
-| AF | `AF-console.md` | Console commands & seeders roundup | agent | ongoing | M | nest-commander |
-| AG | `AG-realtime.md` | Realtime (Reverb → socket.io) | agent | Z | M | client swap decision |
-| AH | `AH-extensions.md` | Extension system | agent | all modules | L | npm lifecycle |
-| AI | `AI-builder.md` | Builder module port | agent | gated: builder v1 done; M,N,T | L | re-measure first |
+| AF | `AF-console.md` | Console commands & seeders closure | agent | incremental per module; closure after AH | M | nest-commander |
+| AG | `AG-realtime.md` | Realtime (Reverb → socket.io) | agent | Z | M | clients swap to socket.io-client (OQ-7 resolved) |
+| AH | `AH-extensions.md` | Extension system | agent | AI + all backend modules | L | npm lifecycle; last backend phase |
+| AI | `AI-builder.md` | Builder module port | agent | gated: builder v1 done; Q,M,N,T (+W,Y for specs) | L | re-measure first; ports before AH |
 | AJ | `AJ-admin-contracts.md` | Admin rewiring to contracts | agent | I + areas | M | batched |
-| AK | `AK-storefront-contracts.md` | Storefront rewiring | agent | I,R | S | + echo swap if AG chose it |
+| AK | `AK-storefront-contracts.md` | Storefront rewiring | agent | I,R,L,N,O,S,Y (+M) | S | + socket.io-client swap |
 | AL | `AL-vitest-infra.md` | Vitest infra + core suites | agent | J,K,L parity | M | OQ-6 DB choice |
 | AM | `AM-suites-commerce.md` | Catalog + commerce suites | agent | AL, Y | L | |
 | AN | `AN-suites-platform.md` | Platform suites | agent | AL, AD | M | |
@@ -281,14 +310,15 @@ Size key: S ≤ ~2k LOC-equivalent, M ~2–5k, L > 5k or high complexity.
 | Risk | Mitigation |
 |---|---|
 | Laravel drift under an active port (Builder work continues) | per-module freeze + inventory re-runs at phase start + drift section in ported-log |
-| Parity harness false confidence (normalization hides real diffs) | explicit allow-list of normalized fields per spec; review of normalizer changes |
+| Parity harness false confidence (normalization hides real diffs) | per-normalizer safety rules (G, round 1): `ids` preserve identity via stable fixture mappings; `timestamps` only on named fields; `fileUrls` keep tenant+object path; `sortArraysByKey` only for semantically unordered sets; no raw secrets in goldens — assert structure/abilities instead; OTP values verified via delivery/expiry/consumption specs, not normalization |
+| Nest silently weakens tenant isolation vs Laravel | tri-mechanism enforcement + DB triggers ported + concurrent-tenant parity specs (F); `parity:schema` compares triggers/CHECKs/partial indexes (G) |
 | Query-service param mismatch breaks frontends | Phase F extracts param format from code + frontend usage before implementing; harness specs cover filter/sort/pagination on every list route |
 | Core→Order import edge forces wrong ordering | Phase B investigates; inversion via contract event specified in E/F and Y |
-| Decimal/float drift in money math | string-decimal rule (§4); parity specs assert exact totals |
-| laravel-echo compatibility on cutover | OQ-7 decision in AG; clients swapped in AJ/AK if needed |
+| Money math drift | integer minor units + decimal strings at boundary (§4); parity specs assert exact totals |
+| laravel-echo compatibility on cutover | resolved: clients swap to socket.io-client (AG→AJ/AK) |
 | Token/auth behavioral gaps (lockout, 2FA edge cases) | K reads security-s* plans; specs cover auth flows incl. failures |
 | Solo-owner throughput | lanes (§6) sized for 2–4 concurrent agents; pilot (H) calibrates per-phase effort |
-| mpdf invoice generation has no direct TS equivalent | OQ-5; deferred decision point in Y |
+| Queue/idempotency semantics lost in BullMQ translation | §6.1 snapshot/init/restore + §6.6 fencing ported as named contracts in F; verified under sync AND real-worker execution |
 
 ## 12. Freeze table
 
@@ -303,25 +333,32 @@ Urgent-bugfix protocol while a module is frozen: fix in Laravel (it serves traff
 ## 13. Sources of truth
 
 - `docs/port/HANDOFF.md` — prior research; superseded only by this plan where they conflict.
-- `apps/backend/AGENTS.md` + `apps/{admin,storefront}/AGENTS.md` — conventions.
-- `docs/plans/multi-tenancy.md` (§4.4 table!), `docs/transfer.md`, `docs/plans/template-builder*.md`, `docs/plans/security-s*.md`, `docs/plans/extension-e0-e2.md`, `docs/plans/gap-*.md`, `google-sign-in.md` — read when the relevant phase says so.
+- `apps/backend/AGENTS.md` + `apps/{admin,storefront}/AGENTS.md` — conventions (note: its "carriers" webhook example is stale — Shipping has no webhook routes).
+- **`docs/plans/multi-tenancy.md`** (repo root; rev 4.10, approved architecture) — authoritative for: §2.1 model scoping, §3.1/§3.2 identification-vs-authorization, §4.4 table classification (94 store-owned / 39 installation-level), §6.1 queue lifecycle, §6.2 webhooks outbox, §6.3 payments per-tenant config, §6.4 media locking/generations, §6.5 execution boundaries, §6.6 idempotency, §6.7 store runtime/command modes, §6.8 search, §6.9 order documents, §6.10 transfer/export, §6.11 extensions, §6.12 notifications/rate-limits.
+- **`apps/backend/docs/transfer.md`** (inside apps/backend — NOT repo-root docs/) — transfer standard.
+- `docs/plans/template-builder*.md`, `docs/plans/security-s*.md`, `docs/plans/extension-e0-e2.md`, `docs/plans/gap-*.md`, `google-sign-in.md` — read when the relevant phase says so.
 - Fresh code measurements: `scripts/port-inventory.sh` output (Phase B).
 
-## 14. Open questions (for review rounds)
+## 14. Open questions — round-1 dispositions (v0.2)
 
-- **OQ-1 Git scope for `apps/api`:** `api` currently means the Bruno collection. Recommend: Bruno → scope `api-collections`, NestJS app takes `api` (with module suffixes `feat(api/media): …`). Needs owner sign-off + hook/docs update in Phase C.
-- **OQ-2 Contracts naming:** root `contracts/` (template-builder canonical data) vs `packages/contracts` (generated API types). Recommend: keep both, add a README note in each; alternatively rename root to `contracts/builder`. Decide by Phase C.
-- **OQ-3 Env validation:** zod (modern, tree-shakable) vs class-validator (already in stack for DTOs). Recommend zod for env only. Decide in D.
-- **OQ-4 TypeORM migrations vs schema-sync:** plan uses explicit TypeORM migrations ported from Laravel (auditable, matches post-v1 Laravel policy). Alternative: `synchronize` in dev only — rejected. Confirm in review.
-- **OQ-5 Invoice PDFs (mpdf):** options — pdf-lib (pure JS), headless-chrome HTML→PDF (heavier, closest to Blade+mpdf fidelity), or defer invoices post-cutover. Check whether invoices are user-facing today (gap-b1). Decide by Y.
-- **OQ-6 Vitest DB strategy (AL):** PostgreSQL-only via the dev compose (simplest, one engine) vs SQLite+PG dual like Laravel (faster, but re-imports engine-dialect risk). Recommend PG-only.
-- **OQ-7 Realtime protocol:** swap laravel-echo clients to socket.io-client during AJ/AK (recommended — we own both ends) vs implementing Laravel broadcasting protocol over socket.io (keeps clients untouched, more server work). Decide in AG.
-- **OQ-8 Queue semantics parity:** Laravel db-queue (`tries=3, sleep=3`) → BullMQ defaults differ (attempts, backoff, delayed jobs, job batches). Phase F writes the mapping table; review it there.
-- **OQ-9 DDL ownership for `baxela_nest`:** TypeORM migrations (recommended, §8) vs Laravel migrating the Nest DB. Decide in review round 1.
-- **OQ-10 Turbo scope:** turborepo for task graph (build/typecheck/parity) — or plain pnpm scripts if the graph stays small. Decide in C.
-- **OQ-11 Sentry:** add `@sentry/nestjs` in AO (env-gated) vs skip until post-launch. Decide in AO.
-- **OQ-12 laravel/scramble OpenAPI diff:** final gate compares Nest swagger vs Laravel Scramble output — define the accepted-diff list shape in I.
+Status per round-1 review + source verification. **Resolved** items are decided unless the owner overrides; **refined** items carry a required deliverable in the named phase.
+
+| OQ | Status (round 1) | Resolution |
+|---|---|---|
+| OQ-1 git scope | **Resolved** | `apps/api` commits use scope `api` (module suffixes allowed); Bruno collection moves to `api-collections`. Deliverable: update `.githooks/commit-msg` + `docs/COMMIT_CONVENTION.md` in Phase C, step 2 (hook currently rejects `api-collections`). |
+| OQ-2 contracts naming | **Resolved** | Keep root `contracts/` (builder canonical) + `packages/contracts` (generated); README note in each (Phase C). |
+| OQ-3 env validation | **Resolved** | zod for env only; class-validator stays for DTOs. |
+| OQ-4 migration strategy | **Resolved** | Explicit TypeORM migrations, `synchronize` never enabled. |
+| OQ-5 invoice PDFs | **Resolved (round 1)** | Invoices/credit notes are live and user-facing → **ported in Y**, renderer = headless Chromium (Playwright) behind `DocumentRendererInterface`. Not deferrable. |
+| OQ-6 vitest DB | **Resolved** | PostgreSQL-only. |
+| OQ-7 realtime | **Resolved** | Swap both frontends to socket.io-client (surgical swap in AG; completed in AK/AJ). |
+| OQ-8 queue semantics | **Refined** | F must deliver the full mapping table: attempts, backoff (≠ `--sleep` idle polling), delays, timeouts, failed-job retention, job batches, after-commit dispatch, tenant-context stamping, job identity/duplicate delivery. |
+| OQ-9 DDL ownership | **Resolved** | TypeORM owns `baxela_nest` DDL exclusively; parity enforced by the expanded schema gate. |
+| OQ-10 turbo | **Resolved** | Keep turborepo, remote caching off. |
+| OQ-11 Sentry | **Refined** | Env-gated `@sentry/nestjs` wired in D/E (not deferred to AO) so all phases benefit. |
+| OQ-12 OpenAPI diff | **Refined** | I defines accepted-diff categories + schema/operation comparison rules; the accepted-missing list must be empty at AO. |
+| — (new) RLS | **Resolved** | No PostgreSQL RLS in this port (parity with Laravel's app-scope + trigger model); post-cutover hardening is a separate future plan. |
 
 ---
 
-*End of MASTER v0.1. Phase files follow in `phases/`.*
+*End of MASTER v0.2. Phase files follow in `phases/`.*

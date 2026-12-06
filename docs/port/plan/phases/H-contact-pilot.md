@@ -1,6 +1,6 @@
 # Phase H — Contact pilot (calibration)
 
-Written against MASTER v0.1 · Track: Pilot · Executor: agent · Depends on: E, F, G · Parallel with: I (I starts during H's tail)
+Written against MASTER v0.2 (round-1 correction R1-05) · Track: Pilot · Executor: agent · Depends on: E, F, G · Parallel with: I (I starts during H's tail)
 
 ## Goal
 
@@ -19,7 +19,7 @@ Laravel source: `apps/backend/Modules/Contact/**`. Read `docs/plans/` for any co
    - 11 actions → action services; 13 invokable controllers → thin controllers (identical paths/names/status codes)
    - Transformers → mappers; events (if any) → contract/module events
    - Seeders (reference vs demo split) + `SEED_ORDER` registration
-3. Loop step 14: author the FULL parity spec matrix for all 13 routes — happy path per route family + validation errors + auth/permission denials + not-found + tenant-scope behavior (wrong-tenant read). Record goldens; iterate Nest until every spec PASSes.
+3. Loop step 14: author the FULL parity spec matrix for all 13 routes — happy path per route family + validation errors + auth/permission denials + not-found + tenant-scope behavior (wrong-tenant read). **Skip/unskip rule (R1-05):** H runs before J/K, so specs needing authentication or resolved-tenancy are still authored and their goldens recorded, but marked `requiresPhase: K` and skipped-with-report; K's first act is to unskip and verify them. Iterate Nest until the public/unauthenticated matrix is green.
 4. Loop step 15: swagger decorators complete; contracts regen will be wired by I — here, export the swagger JSON and confirm Contact paths render.
 5. Loop step 16: ported-log + freeze Contact in MASTER §12.
 6. **Calibration deliverables (the real output):**
@@ -30,13 +30,13 @@ Laravel source: `apps/backend/Modules/Contact/**`. Read `docs/plans/` for any co
 
 ## Verification
 
-- Full parity matrix for Contact green (recorded goldens vs Nest replay).
+- Public/unauthenticated parity matrix for Contact green (recorded goldens vs Nest replay); protected specs recorded + marked `requiresPhase: K` (skipped-with-report, unskipped in K).
 - `pnpm -r build && typecheck && lint` green; `pnpm parity:schema` shows Contact tables matching (allow-list shrunk).
 - Bruno `--module=contact` smoke against Nest green.
 
 ## Acceptance criteria
 
-- [ ] Contact fully ported & frozen; parity matrix green.
+- [ ] Contact fully ported & frozen; public matrix green; protected specs staged for K.
 - [ ] Template + calibration report committed; MASTER amended if needed.
 - [ ] Owner sign-off on the amended loop before any further module phase starts.
 

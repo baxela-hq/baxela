@@ -1,30 +1,29 @@
 # Phase V — Shipping module
 
-Written against MASTER v0.1 · Track: Commerce ε · Executor: agent · Depends on: S · Parallel with: T/U/W
+Written against MASTER v0.2 (R1-16: carrier-driver/webhook scope removed — it does not exist in the Laravel source) · Track: Commerce ε · Executor: agent · Depends on: S (checkout contract + `ShippingGatewayInterface`) · Parallel with: T/U/W
 
 ## Goal
 
-Port Shipping (3,449 prod LOC, 25 controllers, 21 actions, 5 models, 6 migrations, 5 requests, 25 routes): methods, zones/rates, driver-based carrier integrations incl. carrier webhook callbacks (audience: webhook), pipeline calculator.
+Port Shipping (3,449 prod LOC, 25 controllers, 21 actions, 5 models, 6 migrations, 5 requests, 25 routes across **admin + user audiences only — verified: `routes/api/` contains `admin.php` and `user.php`, no webhook routes, no carrier drivers**): methods, zones/rates, rate quoting, and the `ShippingGatewayInterface` implementation.
 
-Laravel source: `apps/backend/Modules/Shipping/**`; Shipping is the AGENTS-recommended structural mirror module (bindings/config/lang/tests layout).
+Laravel source: `apps/backend/Modules/Shipping/**`; Shipping is the AGENTS-recommended structural mirror module (bindings/config/lang/tests layout). If B's inventory later surfaces carrier functionality elsewhere, it gets a plan addendum — this phase does not invent it.
 
 ## Steps
 
 1. Loop 0–4: methods/zones/rates tables (tenant-scoped), entities, DDL parity.
 2. Rate quoting: address→zone matching, weight/dimensions inputs (products carry shipping dimensions per the recent `feat(backend/catalog)` commit — get them via CatalogGateway), method filtering, price calc; document `quoting.md`.
-3. Calculator: pipeline participant per S's contract (selection when multiple methods quote — what Laravel returns to the cart: available options list vs single default — replicate exactly).
-4. Carrier drivers: inventory drivers from code; port each HTTP driver with identical request/response handling; **carrier webhook routes** (audience webhook, per-driver payload verification — never token auth; signature schemes byte-identical).
-5. Admin CRUD (25 routes — many are method/zone/rate management) via loop 5–13; ShippingGateway impl (quote for address — consumed by Order).
-6. Loop 14 matrix: quote happy (multi-zone fixtures), no-match error family, webhook signature failure (401/400 parity per driver), CRUD validation, calculator totals.
-7. Loop 15–16.
+3. **`ShippingGatewayInterface` impl** per S's checkout contract (selection when multiple methods quote — what Laravel returns to the cart: available options list vs single default — replicate exactly; shipping-tax interaction follows the tax contract).
+4. Admin CRUD (25 routes — method/zone/rate management) via loop 5–13.
+5. Loop 14 matrix: quote happy (multi-zone fixtures), no-match error family, CRUD validation, gateway totals within S's baseline specs.
+6. Loop 15–16.
 
 ## Verification
 
-- Parity matrix green incl. webhook verification failures; quoting doc reviewed.
+- Parity matrix green; quoting doc reviewed.
 
 ## Acceptance criteria
 
-- [ ] Drivers + webhooks ported; matrix green; freeze logged.
+- [ ] Methods/zones/rates + gateway ported; matrix green; freeze logged.
 
 ## Ported log
 

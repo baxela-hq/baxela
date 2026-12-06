@@ -1,6 +1,6 @@
 # Phase AH — Extension system
 
-Written against MASTER v0.1 · Track: Final · Executor: agent · Depends on: all backend modules ported (this is the LAST backend feature — locked decision #7) · Parallel with: AI
+Written against MASTER v0.2 (round-1 correction R1-15: runs AFTER AI — Builder is the last *module*, Extensions is the last *backend feature*) · Track: Final · Executor: agent · Depends on: AI + all backend modules ported (locked decision #7) · Parallel with: AJ/AK batches
 
 ## Goal
 

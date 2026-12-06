@@ -1,10 +1,10 @@
 # Phase AF — Console commands, scheduler & seeders roundup
 
-Written against MASTER v0.1 · Track: Infra η · Executor: agent · Depends on: all module phases (rounds them up) · Parallel with: AG, AI-prep
+Written against MASTER v0.2 (round-1 correction R1-15: incremental model, not "parallel with everything") · Track: Infra η · Executor: agent · **Runs incrementally: commands port inside each module phase's loop (B's catalog is the per-phase checklist); AF itself is the closure pass that runs after AI+AH** · Parallel with: AG; closure sequencing per MASTER §6
 
 ## Goal
 
-Close the CLI gap: every artisan command that modules registered (B's command catalog is the checklist) has a nest-commander equivalent, every schedule entry has a @nestjs/schedule registration, and the seeder story (reference vs demo, SEED_ORDER) is complete and runnable end-to-end on a fresh `baxela_nest`.
+Close the CLI gap: every artisan command that modules registered has a nest-commander equivalent, every schedule entry has a @nestjs/schedule registration, and the seeder story (reference vs demo, SEED_ORDER) is complete and runnable end-to-end on a fresh `baxela_nest`. The closure pass diffs B's catalog against everything the module phases registered and ports the remainder — it cannot run "parallel with all modules" (v0.1 contradiction, fixed).
 
 Laravel source: `Modules/*/app/Console/**`, root `routes/console.php` / Kernel schedule, `core.tenancy.command_modes` config, `Modules/*/database/seeders/**`.
 

@@ -1,16 +1,16 @@
 # Phase AG — Realtime: Reverb → socket.io
 
-Written against MASTER v0.1 · Track: Infra η · Executor: agent · Depends on: Z (broadcast-worthy events), K (channel auth) · Parallel with: AE/AF
+Written against MASTER v0.2 (OQ-7 resolved in round 1) · Track: Infra η · Executor: agent · Depends on: Z (broadcast-worthy events), K (channel auth) · Parallel with: AE/AF
 
 ## Goal
 
-Replace Reverb with a Nest websocket layer per OQ-7's resolved strategy, preserving the channel semantics (names, payloads, auth rules) the two frontends rely on via laravel-echo — or swapping clients to socket.io-client if that's the review-round decision.
+Replace Reverb with a Nest websocket layer. **OQ-7 is resolved (round 1): swap both frontend clients to socket.io-client** — we own both ends; no Laravel-broadcasting-protocol emulation on the server. Channel semantics (names, payloads, auth rules) are preserved; only the transport client changes.
 
 Laravel source: broadcast events (B's events catalog flagged as broadcastable — grep `ShouldBroadcast`), Reverb config in compose + `apps/backend/.env`, laravel-echo usage in `apps/admin` + `apps/storefront` (how channels are joined/authed today).
 
 ## Steps
 
-1. **Decision input (if OQ-7 still open):** write a one-page comparison (effort: protocol emulation vs client swap; risk: breaking third-party storefront integrations) and record the owner's decision here. Recommended default per MASTER: client swap.
+1. ~~Decision input (if OQ-7 still open)~~ — resolved: client swap. If the owner reopens it, write the one-page comparison and record the reversal here.
 2. **Channel inventory:** public/private/presence channels, names/patterns, payload shapes, auth endpoint semantics (Laravel's `/broadcasting/auth` equivalent — membership-enforced private channels per tenancy rules).
 3. Implement `@nestjs/websockets` socket.io gateway(s): namespace/channel mapping 1:1 with the inventory; emit points wired into Z's notification/event flows at the same Laravel broadcast points; private-channel auth guard (tenant + membership semantics identical).
 4. Compose: `api` serves the socket path; **`reverb` service stays running** until AJ/AK (or this phase, if client-swap chosen and both apps are switched) prove nothing connects to it — then remove in this phase or defer removal to AO (record which).

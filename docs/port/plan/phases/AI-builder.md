@@ -1,6 +1,6 @@
 # Phase AI — Builder module port (gated)
 
-Written against MASTER v0.1 · Track: Final · Executor: agent · **Gate: template-builder v1 is feature-complete in Laravel and frozen (owner declares).** Depends on: M, N, T (its import deps: Catalog, Content, Core, Discount, Media) + W, Y for integration specs · Parallel with: AH
+Written against MASTER v0.2 (round-1 correction R1-15: +Q dependency — Builder consumes CatalogGateway, implemented in Q; ports BEFORE AH) · Track: Final · Executor: agent · **Gate: template-builder v1 is feature-complete in Laravel and frozen (owner declares).** Depends on: Q (CatalogGateway), M, N, T (its import deps) + W, Y for integration specs · Parallel with: AJ/AK batches; **before AH**
 
 ## Goal
 

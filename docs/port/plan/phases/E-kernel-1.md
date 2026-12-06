@@ -1,6 +1,6 @@
 # Phase E — Core kernel I: contracts layer
 
-Written against MASTER v0.1 · Track: Kernel · Executor: agent (owner reviews PR closely — first agent-executed phase) · Depends on: D, B (gateways/events catalogs) · Parallel with: G
+Written against MASTER v0.2 · Track: Kernel · Executor: agent (owner reviews PR closely — first agent-executed phase) · Depends on: D, B (gateways/events catalogs) · Parallel with: G
 
 ## Goal
 
@@ -26,7 +26,8 @@ Laravel source: `apps/backend/Modules/Core/app/{Exceptions,Events,Contracts,DTOs
 9. **Transformer base** (`src/core/http/transformer.ts`): a tiny mapper base + "envelope" helper reproducing JsonResource output rules used in this codebase (e.g. when `data` wrapping happens, null handling, relation merging). Document the 5 rules you extracted.
 10. **Base controller** (`src/core/http/base.controller.ts`): equivalent of Laravel's global `Controller` (response helpers used by all controllers).
 11. Unit-level smoke checks allowed only as: `pnpm --filter api typecheck && build` + boot the app with a temporary `/api/v1/__kernel_probe` route returning a mapped fake resource + a fake module error (delete before merge; Phase G makes this unnecessary later).
-12. Update `apps/api/AGENTS.md` (schema constants, errors, events, gateways, transformers patterns with code snippets). Commit: `feat(api): core kernel contract layer`.
+12. **Sentry envelope integration (OQ-11, round 1):** if D wired env-gated `@sentry/nestjs`, connect the error filter to it (module error codes + `isSafe` as Sentry tags; no-op when the env gate is off).
+13. Update `apps/api/AGENTS.md` (schema constants, errors, events, gateways, transformers patterns with code snippets). Commit: `feat(api): core kernel contract layer`.
 
 ## Verification
 

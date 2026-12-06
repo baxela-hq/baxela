@@ -1,10 +1,10 @@
 # Phase T — Discount module
 
-Written against MASTER v0.1 · Track: Commerce ε · Executor: agent · Depends on: S (pipeline), P (catalog data) · Parallel with: U/V/W
+Written against MASTER v0.2 (R1-06: implements the existing `DiscountGatewayInterface`, not a pipeline plugin) · Track: Commerce ε · Executor: agent · Depends on: S (checkout contract + gateway interface), P (catalog data) · Parallel with: U/V/W
 
 ## Goal
 
-Port Discount (2,878 prod LOC, 14 controllers, 10 actions, 3 models, 5 migrations, 2 requests, 14 routes): discount/campaign entities, rule evaluation, codes, and the discount `TotalsCalculator` plugged into S's pipeline.
+Port Discount (2,878 prod LOC, 14 controllers, 10 actions, 3 models, 5 migrations, 2 requests, 14 routes): discount/campaign entities, rule evaluation, codes, and the **`DiscountGatewayInterface` implementation** (coupon re-evaluation against the refreshed subtotal + per-item allocation via the tax contract, integer minor units, per S's checkout contract).
 
 Laravel source: `apps/backend/Modules/Discount/**`.
 
