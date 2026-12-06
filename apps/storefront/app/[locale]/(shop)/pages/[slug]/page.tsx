@@ -1,18 +1,7 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
-import { getFormatter, getTranslations } from "next-intl/server";
-import { parseDocument, type BlockContext, type MediaMap } from "@baxela/block-kit";
-import { resolveBindings } from "@baxela/block-kit/server";
-import { blockRegistry } from "@baxela/blocks";
-import { BlockRenderer } from "@baxela/block-kit";
+import { getTranslations } from "next-intl/server";
+import { CmsLayoutPipeline, LegacyParagraphs } from "@/components/cms-layout-pipeline";
 import { serverApiGet } from "@/lib/api/server";
-import { fetchSettings } from "@/lib/api/site";
-import { resolveDisplayCurrency } from "@/lib/display-currency";
-import {
-  createStorefrontMoney,
-  fetchBindingSource,
-} from "@/lib/block-kit-host";
-import { LiveBlockCapabilitiesProvider } from "@/components/live-block-capabilities";
 import NotFoundContent from "@/components/not-found-content";
 import type { ApiPage } from "@/lib/api/types";
 import { Link } from "@/i18n/navigation";
@@ -65,61 +54,7 @@ export default async function CmsPage({
   // Template Builder pipeline (§9.1): parse -> resolve bindings ->
   // BlockRenderer. A saved layout replaces the legacy paragraphs; a
   // missing (or now-invalid) layout keeps legacy rendering (§7.2).
-  let layoutNode: React.ReactNode = null;
-  if (page.layout !== null) {
-    const parsed = parseDocument(page.layout);
-    if (parsed.success) {
-      const [currency, format, settings, requestHeaders] = await Promise.all([
-        resolveDisplayCurrency(locale),
-        getFormatter(),
-        fetchSettings(),
-        headers(),
-      ]);
-      const resolved = await resolveBindings({
-        document: parsed.document,
-        fetcher: fetchBindingSource,
-        locale,
-        tenantHost: requestHeaders.get("host") ?? undefined,
-      });
-      const money = createStorefrontMoney(currency, format);
-      const storeName =
-        settings?.find((setting) => setting.name === "website_title")?.value?.trim() ||
-        "Baxela";
-      const media: MediaMap = {};
-      for (const [id, entry] of Object.entries(page.media ?? {})) {
-        media[Number(id)] = entry;
-      }
-      const ctx: BlockContext = {
-        locale,
-        dir: locale === "fa" ? "rtl" : "ltr",
-        isEditing: false,
-        ...money,
-        storeName,
-        href: (path: string) => `/${locale}${path}`,
-      };
-      layoutNode = (
-        <LiveBlockCapabilitiesProvider>
-          <BlockRenderer
-            document={parsed.document}
-            registry={blockRegistry}
-            resolved={resolved}
-            media={media}
-            ctx={ctx}
-          />
-        </LiveBlockCapabilitiesProvider>
-      );
-    } else {
-      console.warn("[pages] saved layout failed validation; rendering legacy content", {
-        slug,
-        errors: parsed.errors.slice(0, 5),
-      });
-    }
-  }
-
-  const paragraphs = (page.content ?? "")
-    .split(/\n{2,}/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean);
+  const layoutNode = await CmsLayoutPipeline({ page, locale });
 
   return (
     <>
@@ -153,20 +88,7 @@ export default async function CmsPage({
               {page.description}
             </p>
           ) : null}
-          {layoutNode ?? (
-            paragraphs.length > 0 ? (
-              <div className="mt-12 space-y-6">
-                {paragraphs.map((paragraph, index) => (
-                  <p
-                    key={index}
-                    className="leading-7 text-secondary-text rtl:normal-case rtl:tracking-normal"
-                  >
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
-            ) : null
-          )}
+          {layoutNode ?? <LegacyParagraphs page={page} />}
         </div>
       </section>
     </>
