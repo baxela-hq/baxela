@@ -122,12 +122,18 @@ importers:
 
   apps/storefront:
     dependencies:
+      '@baxela/block-kit':
+        specifier: workspace:*
+        version: link:../../packages/block-kit
+      '@baxela/blocks':
+        specifier: workspace:*
+        version: link:../../packages/blocks
       '@sentry/nextjs':
         specifier: ^11.6.0
         version: 11.23.0(next@16.3.3(@babel/core@7.29.17(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.2)(@types/node@20.19.43)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)(vite@7.3.8(@types/node@20.19.43)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))
       isomorphic-dompurify:
-        specifier: ^4.4.0
-        version: 4.10.0
+        specifier: 4.4.0
+        version: 4.4.0
       laravel-echo:
         specifier: ^2.5.0
         version: 2.6.3(pusher-js@8.6.0)
@@ -3080,10 +3086,6 @@ packages:
 
   isexe@2.0.0:
     resolution: {integrity: sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==}
-
-  isomorphic-dompurify@4.10.0:
-    resolution: {integrity: sha512-MBjPsm6nXPjhsKevHmS4f4QewSrplcjJbBEXG96rb//NSMSGoBqKcFAaC3E66BL86qMIppLwA9evMCE3Dw+CCA==}
-    engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
 
   isomorphic-dompurify@4.4.0:
     resolution: {integrity: sha512-8F6m5CqcxtY3TLBOKibiPMmSIDa6bMAiiLKZ0ksQad1liA8ZtOnBhjoLFGkBB3noVwj5NeCR9p8vD3uXuudF+Q==}
@@ -6048,13 +6050,15 @@ snapshots:
 
   baseline-browser-mapping@2.11.42: {}
 
-  bcp-47-match@2.0.3: {}
+  bcp-47-match@2.0.3:
+    optional: true
 
   bcp-47@2.1.2:
     dependencies:
       is-alphabetical: 2.0.1
       is-alphanumerical: 2.0.1
       is-decimal: 2.0.1
+    optional: true
 
   bidi-js@1.1.0:
     dependencies:
@@ -6811,12 +6815,14 @@ snapshots:
       '@formatjs/fast-memoize': 3.1.8
       '@formatjs/icu-messageformat-parser': 3.5.23
 
-  is-alphabetical@2.0.1: {}
+  is-alphabetical@2.0.1:
+    optional: true
 
   is-alphanumerical@2.0.1:
     dependencies:
       is-alphabetical: 2.0.1
       is-decimal: 2.0.1
+    optional: true
 
   is-array-buffer@3.0.5:
     dependencies:
@@ -6862,7 +6868,8 @@ snapshots:
       call-bound: 1.0.4
       has-tostringtag: 1.0.2
 
-  is-decimal@2.0.1: {}
+  is-decimal@2.0.1:
+    optional: true
 
   is-document.all@1.0.0:
     dependencies:
@@ -6948,14 +6955,6 @@ snapshots:
 
   isexe@2.0.0: {}
 
-  isomorphic-dompurify@4.10.0:
-    dependencies:
-      dompurify: 3.5.1
-      jsdom: 31.0.1
-    transitivePeerDependencies:
-      - '@napi-rs/canvas'
-      - '@noble/hashes'
-
   isomorphic-dompurify@4.4.0:
     dependencies:
       dompurify: 3.5.1
@@ -7030,6 +7029,7 @@ snapshots:
       xml-name-validator: 5.0.0
     transitivePeerDependencies:
       - '@noble/hashes'
+    optional: true
 
   jsesc@3.1.0: {}
 
@@ -7348,6 +7348,7 @@ snapshots:
   parse5-parser-stream@8.1.1:
     dependencies:
       parse5: 8.1.1
+    optional: true
 
   parse5@8.1.1:
     dependencies:

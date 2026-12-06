@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Template Builder blocks (@baxela/blocks, plan §9.5): Tailwind must
+   generate utilities used inside the shared block components. */
+@source "../../../packages/blocks/src";
+
 /* dark: follows the applied <html data-mode> attribute (set pre-paint from
    the theme-mode cookie — see lib/theme.ts), not prefers-color-scheme, so it
    stays in sync with the shopper's explicit toggle. */
