@@ -94,7 +94,8 @@
       "view_on_storefront_full": "View on storefront",
       "open_in_builder": "Open in Builder",
       "set_as_homepage": "Set as homepage",
-      "unset_homepage": "Remove as homepage"
+      "unset_homepage": "Remove as homepage",
+      "edit_layout": "Edit layout"
     },
     "placeholders": {
       "input": "Enter a value here",

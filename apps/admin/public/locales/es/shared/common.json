@@ -91,7 +91,8 @@
       "sessions": "Sesiones",
       "upload": "Subir",
       "set_as_homepage": "Establecer como página de inicio",
-      "unset_homepage": "Quitar como página de inicio"
+      "unset_homepage": "Quitar como página de inicio",
+      "edit_layout": "Editar diseño"
     },
     "placeholders": {
       "input": "Introduzca un valor aquí",

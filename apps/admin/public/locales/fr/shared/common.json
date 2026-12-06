@@ -91,7 +91,8 @@
       "sessions": "Sessions",
       "upload": "Téléverser",
       "set_as_homepage": "Définir comme page d'accueil",
-      "unset_homepage": "Retirer comme page d'accueil"
+      "unset_homepage": "Retirer comme page d'accueil",
+      "edit_layout": "Modifier la mise en page"
     },
     "placeholders": {
       "input": "Saisissez une valeur ici",

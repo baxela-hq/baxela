@@ -64,6 +64,21 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
               <UserPen size={16} />
             </DropdownMenuShortcut>
           </DropdownMenuItem>
+          {/* E2: the embedded editor (SSO ticket → builder iframe). */}
+          <DropdownMenuItem
+            onClick={() => {
+              const language = builderTranslation?.language ?? 'en'
+              navigate({
+                to: `/content/pages/${row.original.id}/edit-layout`,
+                search: { lang: language },
+              })
+            }}
+          >
+            {tAction('edit_layout')}
+            <DropdownMenuShortcut>
+              <LayoutTemplate size={16} />
+            </DropdownMenuShortcut>
+          </DropdownMenuItem>
           <StorefrontLinkItem
             translations={row.original.translations}
             path={(slug) => `/pages/${encodeURIComponent(slug)}`}

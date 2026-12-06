@@ -91,7 +91,8 @@
       "sessions": "الجلسات",
       "upload": "تحميل",
       "set_as_homepage": "تعيين كصفحة رئيسية",
-      "unset_homepage": "إزالة كصفحة رئيسية"
+      "unset_homepage": "إزالة كصفحة رئيسية",
+      "edit_layout": "تعديل التخطيط"
     },
     "placeholders": {
       "input": "أدخل قيمة هنا",

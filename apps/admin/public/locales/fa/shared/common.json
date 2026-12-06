@@ -94,7 +94,8 @@
       "view_on_storefront_full": "مشاهده در فروشگاه",
       "open_in_builder": "باز کردن در بیلدر",
       "set_as_homepage": "تنظیم به‌عنوان صفحهٔ اصلی",
-      "unset_homepage": "لغو وضعیت صفحهٔ اصلی"
+      "unset_homepage": "لغو وضعیت صفحهٔ اصلی",
+      "edit_layout": "ویرایش چیدمان"
     },
     "placeholders": {
       "input": "مقداری وارد کنید",

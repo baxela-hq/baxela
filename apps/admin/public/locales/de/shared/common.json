@@ -91,7 +91,8 @@
       "sessions": "Sitzungen",
       "upload": "Hochladen",
       "set_as_homepage": "Als Startseite festlegen",
-      "unset_homepage": "Als Startseite entfernen"
+      "unset_homepage": "Als Startseite entfernen",
+      "edit_layout": "Layout bearbeiten"
     },
     "placeholders": {
       "input": "Geben Sie hier einen Wert ein",
