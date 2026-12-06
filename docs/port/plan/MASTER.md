@@ -1,6 +1,6 @@
 # Baxela Backend Port Plan — Laravel → NestJS
 
-**Version:** 0.3 (round-2 corrections) · **Date:** 2026-12-06 · **Status:** awaiting round-3 focused verification
+**Version:** 0.4 (round-3 corrections) · **Date:** 2026-12-06 · **Status:** awaiting round-4 short verification (expected approval pass)
 **Inputs:** `docs/port/HANDOFF.md` (prior research session), fresh codebase measurement of 2026-12-05, four scoping answers from the owner (verification, scope, Builder placement, doc layout), round-1 review findings R1-01..R1-17 (verified against Laravel source + `docs/plans/multi-tenancy.md` rev 4.10 before incorporation).
 **Companion:** `docs/port/plan/phases/` — one self-contained file per phase. Phase files are the executable units handed to agents.
 
@@ -16,6 +16,7 @@
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4 | 2026-12-06 | Round-3 corrections (5 findings): V/W phase-file dependencies aligned to the S₁ milestone (R3-01); gateway provider-resolution mechanism made concrete in E — Core `GatewayRegistry` + registration + composition-root resolution + startup exactly-one validation + proof tests (R3-02); Q's goal wording aligned with the separate Catalog transfer step (R3-03); MASTER §7 Bruno scope name + stale v0.2 footer fixed (R3-04); S₁ release record artifact defined in S (R3-05). |
 | 0.3 | 2026-12-06 | Round-2 corrections (9 findings): architecture tree purged of "scope subscriber" + six-audience controller dirs (§4); `S-contract-ready` milestone formalized — T/U/V/W gate on the approved checkout contract, not completed S; S/V dependencies corrected (+Q for CatalogGateway); pre-transaction vs transaction-bound checkout phases documented (S) incl. Catalog/Core gateways and the savepoint note; explicit `CheckoutTransactionContext` propagation API (S/Y); fail-closed default gateway adapters (E/S); Transfer participant step added to loop §5 + every participant phase (H,L,N,O,T,U,V,W,X,Y,Q,AB); Catalog's separate pre-standard transfer implementation respected (Q); `requiresPhase` capability registry + global sweep (G/K/AO); OpenAPI comparison dimensions expanded (I/OQ-12); AE no-op branch reconciled with tenant-policy testing; stale v0.1 headers + A-ADR/H/AO anachronisms fixed. |
 | 0.2 | 2026-12-06 | Round-1 corrections (all 17 findings verified against source first): six-audience grammar + two-stage tenancy middleware (F/J/K); tri-mechanism tenant enforcement + no-RLS decision (F); queue tenant snapshot/init/restore lifecycle + crash-safe idempotency contract (F); DDL parity expanded to triggers/CHECKs/partial-index predicates/sequences/enum types (G/F); `requiresPhase` skip/unskip rule for protected-route specs (§5 step 14, H..R); checkout stays in Cart over the existing Core gateway contracts with integer minor units + shared transaction (S/Y); invoices/credit-notes ported in Y (Chromium renderer behind `DocumentRendererInterface`); customer profiles/addresses are global, not tenant-scoped (L); Media object-locks/generations/deletion-intents/fencing (M); Telegram channel (Z); machine API + machine tokens (AA/K/F); Transfer participant inventory + correct doc path (B/AD); fail-closed search tenant filter (AE); DAG/index reconciliation + final order AI→AH (§6/§9); OQ dispositions (§14); Node 24 (§8). |
 | 0.1 | 2026-12-05 | First full draft: 41 phases (A–AO), fresh measurements, locked decisions from handoff + owner answers. |
@@ -235,7 +236,7 @@ B ────────┘                         └─> G ─────�
 
 - **Parity harness** (`packages/parity`, Phase G): JSON request specs per route family → `record` against running Laravel (with its seeded dev DB) → `replay` against NestJS (own DB, same seeders) → `diff` with normalization (timestamps, generated ids/tokens, file URLs, array ordering keys). A module phase is done when its spec matrix diffs clean.
 - **DDL parity:** schema-diff script comparing `information_schema` of Laravel DB vs Nest DB after each module's migrations (allowed-diff list maintained in `packages/parity`).
-- **Bruno smoke:** the existing `api/bruno` collection, tagged per module in Phase B, is run against NestJS at each module's end (host-switched environment).
+- **Bruno smoke:** the existing Bruno collection (directory re-scoped `api-collections` per OQ-1), tagged per module in Phase B, is run against NestJS at each module's end (host-switched environment).
 - **Static:** `pnpm -r build`, typecheck, eslint on every phase; full monorepo build before any phase is declared done.
 - **Laravel's own Pest suite stays the safety net for Laravel work** until cutover; nothing in this plan touches it except the freeze protocol (§12).
 - **vitest suites are written after the port** (AL–AN), per-module workspace projects, factories ported from Laravel factories as spec material.
@@ -364,4 +365,4 @@ Status per round-1 review + source verification. **Resolved** items are decided 
 
 ---
 
-*End of MASTER v0.2. Phase files follow in `phases/`.*
+*End of MASTER v0.4. Phase files follow in `phases/`.*

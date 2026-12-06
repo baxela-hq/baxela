@@ -4,7 +4,7 @@ Written against MASTER v0.3 · Track: Catalog δ · Executor: agent · Depends o
 
 ## Goal
 
-Port the admin half of Catalog's 74 routes: products (CRUD + variants + options + images management), categories (nested CRUD), option/option-value management, bulk operations, catalog gateways, catalog events, Transfer participant registration. **Catalog freezes here** (loop step 0 logs the freeze).
+Port the admin half of Catalog's 74 routes: products (CRUD + variants + options + images management), categories (nested CRUD), option/option-value management, bulk operations, catalog gateways, catalog events, **and the separate pre-standard Catalog transfer implementation (NOT a standard Transfer participant — see step 8)**. **Catalog freezes here** (loop step 0 logs the freeze).
 
 Laravel source: `apps/backend/Modules/Catalog/app/{Actions/Admin,Http/{Controllers,Requests}/Admin,Transformers/Admin}`, `routes/api/admin.php`, `Gateways/`, `Events/` per B's catalog.
 

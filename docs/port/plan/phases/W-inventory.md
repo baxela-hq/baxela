@@ -1,6 +1,6 @@
 # Phase W — Inventory module
 
-Written against MASTER v0.3 · Track: Commerce ε · Executor: agent · Depends on: S (checkout contract + gateway interface), P · Parallel with: T/U/V
+Written against MASTER v0.4 (round-3: R3-01 — gates on the S₁ milestone, not completed S) · Track: Commerce ε · Executor: agent · Depends on: **S₁** (approved checkout contract) + gateway interface from E, **P** (catalog data) · Parallel with: T/U/V (all after S₁)
 
 ## Goal
 

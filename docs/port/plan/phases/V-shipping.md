@@ -1,6 +1,6 @@
 # Phase V — Shipping module
 
-Written against MASTER v0.3 · Track: Commerce ε · Executor: agent · Depends on: S (checkout contract + `ShippingGatewayInterface`) · Parallel with: T/U/W
+Written against MASTER v0.4 (round-3: R3-01 — gates on the S₁ milestone, not completed S) · Track: Commerce ε · Executor: agent · Depends on: **S₁** (approved checkout contract) + gateway interface from E, **Q** (CatalogGateway for product shipping dimensions) · Parallel with: T/U/W (all after S₁)
 
 ## Goal
 
