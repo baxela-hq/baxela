@@ -19,6 +19,7 @@ import { ApiError } from "../api/client";
 import { fetchContext, fetchPage, fetchPageLayout, type BuilderContext } from "../api/endpoints";
 import { createBuilderBlockContext } from "./block-context";
 import { resolveDocumentBindings } from "./resolve-map";
+import { MediaOriginBanners, useMediaOriginBanner } from "./media-origin-banner";
 import { localeDir } from "./editor-shell";
 
 export default function PreviewShell({
@@ -36,6 +37,7 @@ export default function PreviewShell({
   const [errors, setErrors] = useState<string[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const { blockedOrigins, dismiss } = useMediaOriginBanner();
 
   useEffect(() => {
     let cancelled = false;
@@ -107,6 +109,7 @@ export default function PreviewShell({
       <p style={{ opacity: 0.7 }}>
         Preview{title ? ` — ${title}` : ""} (saved layout, base-currency prices)
       </p>
+      <MediaOriginBanners blockedOrigins={blockedOrigins} onDismiss={dismiss} />
       {message ? <p role="alert">{message}</p> : null}
       {errors.length > 0 ? (
         <ul>

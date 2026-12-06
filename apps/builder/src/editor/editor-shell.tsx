@@ -47,6 +47,7 @@ import {
   type PuckDataLike,
 } from "./puck-adapter";
 import { resolveDocumentBindings } from "./resolve-map";
+import { MediaOriginBanners, useMediaOriginBanner } from "./media-origin-banner";
 
 export type EditorTarget =
   | { kind: "page"; pageId: string; language: string }
@@ -71,6 +72,7 @@ export default function EditorShell({ target }: { target: EditorTarget }) {
   const [errorCodes, setErrorCodes] = useState<string[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const { blockedOrigins, dismiss } = useMediaOriginBanner();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerPick, setPickerPick] = useState<((item: MediaPickResult) => void) | null>(null);
   const resolveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -345,6 +347,8 @@ export default function EditorShell({ target }: { target: EditorTarget }) {
           </label>
         </div>
       ) : null}
+
+      <MediaOriginBanners blockedOrigins={blockedOrigins} onDismiss={dismiss} />
 
       {unsupportedTypes.length > 0 ? (
         <div role="alert" style={{ padding: "8px 16px", background: "#fef2f2", color: "#b91c1c" }}>
