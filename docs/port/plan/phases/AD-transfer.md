@@ -1,6 +1,6 @@
 # Phase AD — Transfer module (import/export orchestration)
 
-Written against MASTER v0.2 (round-1 correction R1-08: participant inventory + correct doc path) · Track: Services ζ · Executor: agent · Depends on: all participant modules (per B's transfer catalog — Contact, Content, Core, Discount, Inventory, Menu, Order, Payment, Setting, Shipping, Support, Tax, User) · Parallel with: AE/AG
+Written against MASTER v0.3 · Track: Services ζ · Executor: agent · Depends on: all participant modules (per B's transfer catalog — Contact, Content, Core, Discount, Inventory, Menu, Order, Payment, Setting, Shipping, Support, Tax, User) · Parallel with: AE/AG
 
 ## Goal
 

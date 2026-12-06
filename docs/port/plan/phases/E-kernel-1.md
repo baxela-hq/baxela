@@ -1,6 +1,6 @@
 # Phase E — Core kernel I: contracts layer
 
-Written against MASTER v0.2 · Track: Kernel · Executor: agent (owner reviews PR closely — first agent-executed phase) · Depends on: D, B (gateways/events catalogs) · Parallel with: G
+Written against MASTER v0.3 · Track: Kernel · Executor: agent (owner reviews PR closely — first agent-executed phase) · Depends on: D, B (gateways/events catalogs) · Parallel with: G
 
 ## Goal
 
@@ -20,7 +20,7 @@ Laravel source: `apps/backend/Modules/Core/app/{Exceptions,Events,Contracts,DTOs
    - HttpAdapterHost-based catch-all ordering: validation errors (class-validator) must render like Laravel's FormRequest validation errors (same `code`/`message`/`meta` shape — find Laravel's validation-error JSON, replicate exactly).
 4. **Request context** (`src/core/context/`): `AsyncLocalStorage`-based `RequestContext` (requestId, tenant, locale, actor) + middleware populating it; pino child-logger binding.
 5. **Event system** (`src/core/events/`): `@nestjs/event-emitter` (eventemitter2) setup; base `DomainEvent` class; port every interface/DTO under `Core/Contracts/Events` to typed event classes in `src/core/events/contracts/` (names/props identical); document the registration pattern modules use to subscribe.
-6. **Gateway mechanism** (`src/core/gateways/`): port `Core/Contracts/Gateways/*` interfaces to TS interfaces + injection tokens (`TOKENS.GATEWAYS.X`); document implementation+registration pattern (module provides impl, exports it under the token; consumers inject by token — mirrors Laravel's container binding).
+6. **Gateway mechanism** (`src/core/gateways/`): port `Core/Contracts/Gateways/*` interfaces to TS interfaces + injection tokens (`TOKENS.GATEWAYS.X`); document implementation+registration pattern (module provides impl, exports it under the token; consumers inject by token — mirrors Laravel's container binding). **Checkout-participating signatures (R2-03):** the interfaces S's checkout contract consumes (`OrderGateway`, `InventoryGateway`, `DiscountGateway`, `TaxGateway`, `ShippingGateway`, …) accept the caller's `CheckoutTransactionContext` where they write — define the context type here. **Fail-closed default adapters (R2-02):** register default adapters for every gateway token that throw `core.gateway.unimplemented` — the app always boots; owning modules replace them.
 7. **Base entity layer** (`src/core/entities/`): `BaseEntity` (id big-int pk, createdAt/updatedAt with Laravel timestamp semantics — check column type in migrations: `timestamps()` → `timestamp without time zone`? verify and record), `SoftDeleteEntity`. Tenant-scope columns live in F; here only the shared column bases.
 8. **Pagination** (`src/core/http/`): port Laravel's paginator JSON shape used by resources (`->response()` on LengthAwarePaginator — current_page/last_page/per_page/total/data nesting as actually emitted; extract from a real list transformer).
 9. **Transformer base** (`src/core/http/transformer.ts`): a tiny mapper base + "envelope" helper reproducing JsonResource output rules used in this codebase (e.g. when `data` wrapping happens, null handling, relation merging). Document the 5 rules you extracted.

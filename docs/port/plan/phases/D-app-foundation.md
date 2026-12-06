@@ -1,6 +1,6 @@
 # Phase D — NestJS app foundation
 
-Written against MASTER v0.2 · Track: Foundation · **Executor: owner (AI = reviewer/explainer)** · Depends on: C · Parallel with: —
+Written against MASTER v0.3 · Track: Foundation · **Executor: owner (AI = reviewer/explainer)** · Depends on: C · Parallel with: —
 
 ## Goal
 

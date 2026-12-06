@@ -1,6 +1,6 @@
 # Phase X — Payment module
 
-Written against MASTER v0.2 (R1-02: `{tenantSlug}` webhook tenancy) · Track: Commerce ε · Executor: agent · Depends on: S · Parallel with: T/U/V/W. **Second-largest risk phase after K — owner reviews drivers line-by-line.**
+Written against MASTER v0.3 · Track: Commerce ε · Executor: agent · Depends on: S · Parallel with: T/U/V/W. **Second-largest risk phase after K — owner reviews drivers line-by-line.**
 
 ## Goal
 
@@ -15,7 +15,7 @@ Laravel source: `apps/backend/Modules/Payment/**` — especially `routes/api/web
 3. **Drivers, in this order:** (a) Manual (pure logic — ports the state semantics), (b) Stripe via official `stripe` npm SDK (parity of the PHP SDK usage: payment intents, webhooks signature check with the raw body — Nest needs raw-body capture middleware for signature verification; wire it globally in this phase), then (c) the remaining six via their HTTP APIs (Adyen, Checkout.com, Mercadopago, Nowpayments, Paypal, Razorpay) — one sub-step each: read the PHP driver, port request/response/error mapping byte-faithfully, port its webhook signature scheme. Sandbox keys via env; never real keys.
 4. Payment flows: create intent from cart/order reference, capture/confirm callbacks, status transitions (state map extracted + documented), refunds (incl. gap-a1 refund-claim semantics + partial refunds), failures/timeouts.
 5. **Webhook ingestion (audience: webhook):** tenant resolution via the **`{tenantSlug}` route parameter** (F's Stage-2 webhook mechanism; headers ignored — `multi-tenancy.md` §6.3 per-tenant credential resolver), per-driver signature verification (constant-time compare), event dedup via F's full §6.6 idempotency service (claim/fencing/committed-marker — port usage exactly, incl. provider idempotency keys derived from the stable logical identity), replay protection, response codes (what each driver expects — 200/201/empty — replicate).
-6. Credential management routes (admin) with the credential-state validation flow; method enable/disable per tenant.
+6. Credential management routes (admin) with the credential-state validation flow; method enable/disable per tenant. **Transfer (R2-04):** port Payment's standard participant (payment methods, `uuid`-keyed refunds per the standard) in THIS phase — loop step 11b.
 7. Loop 14 matrix: manual-driver full flow specs (deterministic), Stripe flow with mocked webhook payloads (harness fixture: recorded signed payloads from Laravel dev via a test key — or replayed fixtures committed under `packages/parity/fixtures/payment/`), webhook signature-failure families per driver (401/400 parity), refund happy/partial/failure, idempotent re-delivery (same webhook twice → single effect).
 8. Loop 15–16.
 

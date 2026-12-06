@@ -1,6 +1,6 @@
 # Phase N — Content module
 
-Written against MASTER v0.2 · Track: Platform β · Executor: agent · Depends on: J, I (K for protected-route specs — skip/unskip rule, MASTER §5 step 14) · Parallel with: M, P
+Written against MASTER v0.3 · Track: Platform β · Executor: agent · Depends on: J, I (K for protected-route specs — skip/unskip rule, MASTER §5 step 14) · Parallel with: M, P
 
 ## Goal
 
@@ -15,8 +15,9 @@ Laravel source: `apps/backend/Modules/Content/**`, `docs/plans/gap-b2-hreflang-s
 3. Publishing states/drafts/scheduling as implemented; public read endpoints (by slug per language) incl. hreflang alternates + structured-data payloads exactly per gap-b2.
 4. Blocks: block storage/rendering payloads as data (block rendering is storefront-side; API only carries structured content — verify against transformers).
 5. All 39 routes via loop 5–13; events (page.published etc. per B's catalog) as contract events.
-6. Loop 14 matrix: multi-language create/update (incl. duplicate-slug-per-language errors), publish transitions, public slug resolution per language, 404 families, permission denials.
-7. Loop 15–16.
+6. **Transfer (R2-04):** port Content's standard participant (own endpoints per the standard) in THIS phase — loop step 11b.
+7. Loop 14 matrix: multi-language create/update (incl. duplicate-slug-per-language errors), publish transitions, public slug resolution per language, 404 families, permission denials.
+8. Loop 15–16.
 
 ## Verification
 

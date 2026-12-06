@@ -1,10 +1,10 @@
 # Phase AM — Catalog + commerce test suites
 
-Written against MASTER v0.1 · Track: Tests (post-port) · Executor: agent · Depends on: AL, parity complete through Y · Parallel with: AN
+Written against MASTER v0.3 · Track: Tests (post-port) · Executor: agent · Depends on: AL, parity complete through Y · Parallel with: AN
 
 ## Goal
 
-Write vitest suites for Catalog (P/Q/R surface), Cart, Discount, Tax, Shipping, Inventory, Payment, Order — the commerce spine. HTTP-feature-style for checkout flows (request-in → status + key fields + DB state), direct service/action calls for domain logic (gateways, driver manager, pipeline calculators, state machine) — same hybrid level as the Laravel suite.
+Write vitest suites for Catalog (P/Q/R surface), Cart, Discount, Tax, Shipping, Inventory, Payment, Order — the commerce spine. HTTP-feature-style for checkout flows (request-in → status + key fields + DB state), direct service/action calls for domain logic (gateway implementations per `checkout-contract.md`, driver manager, state machine) — same hybrid level as the Laravel suite.
 
 ## Steps
 

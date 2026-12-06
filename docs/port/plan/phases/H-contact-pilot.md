@@ -1,6 +1,6 @@
 # Phase H — Contact pilot (calibration)
 
-Written against MASTER v0.2 (round-1 correction R1-05) · Track: Pilot · Executor: agent · Depends on: E, F, G · Parallel with: I (I starts during H's tail)
+Written against MASTER v0.3 · Track: Pilot · Executor: agent · Depends on: E, F, G · Parallel with: I (I starts during H's tail)
 
 ## Goal
 
@@ -19,12 +19,13 @@ Laravel source: `apps/backend/Modules/Contact/**`. Read `docs/plans/` for any co
    - 11 actions → action services; 13 invokable controllers → thin controllers (identical paths/names/status codes)
    - Transformers → mappers; events (if any) → contract/module events
    - Seeders (reference vs demo split) + `SEED_ORDER` registration
-3. Loop step 14: author the FULL parity spec matrix for all 13 routes — happy path per route family + validation errors + auth/permission denials + not-found + tenant-scope behavior (wrong-tenant read). **Skip/unskip rule (R1-05):** H runs before J/K, so specs needing authentication or resolved-tenancy are still authored and their goldens recorded, but marked `requiresPhase: K` and skipped-with-report; K's first act is to unskip and verify them. Iterate Nest until the public/unauthenticated matrix is green.
+   - **Transfer (R2-04):** Contact IS a standard participant — port `ContactTransfer` in THIS phase (loop step 11b); AD only orchestrates later.
+3. Loop step 14: author the FULL parity spec matrix for all 13 routes — happy path per route family + validation errors + auth/permission denials + not-found + tenant-scope behavior (wrong-tenant read). **Skip/unskip rule (R1-05):** H runs before J/K, so specs needing authentication or resolved-tenancy are still authored and their goldens recorded, but marked `requiresPhase: K` and skipped-with-report; K's global sweep unskips and verifies them. Iterate Nest until the public/unauthenticated matrix is green.
 4. Loop step 15: swagger decorators complete; contracts regen will be wired by I — here, export the swagger JSON and confirm Contact paths render.
 5. Loop step 16: ported-log + freeze Contact in MASTER §12.
 6. **Calibration deliverables (the real output):**
    - `docs/port/plan/_templates/module-phase-template.md` — the reusable per-module phase skeleton derived from this run (header block, port-mapping table, loop checklist with pointers, parity-matrix skeleton).
-   - Loop amendment proposals for MASTER §5 (anything awkward, missing, or out of order — with evidence). Owner approves → MASTER bumps to 0.2.
+   - Loop amendment proposals for MASTER §5 (anything awkward, missing, or out of order — with evidence). Owner approves → MASTER bumps a MINOR version.
    - Effort calibration: hours, agent-turns, and tokens spent; a per-100-LOC projection for M/L modules. Update MASTER §9 size estimates if materially off.
 7. Commit(s): `feat(api): contact module port` + `docs(port): pilot calibration — loop amendments + template`.
 

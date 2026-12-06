@@ -1,6 +1,6 @@
 # Phase AA — Webhooks module (outbound)
 
-Written against MASTER v0.2 (round-1 correction R1-10: machine API in scope; route count = 14 per B) · Track: Services ζ · Executor: agent · Depends on: Y, R (event sources), K (machine guard) · Parallel with: Z tail, AB, AD-prep
+Written against MASTER v0.3 · Track: Services ζ · Executor: agent · Depends on: Y, R (event sources), K (machine guard) · Parallel with: Z tail, AB, AD-prep
 
 ## Goal
 

@@ -1,6 +1,6 @@
 # Phase C — Monorepo workspace & tooling
 
-Written against MASTER v0.1 · Track: Foundation · **Executor: owner (AI = reviewer/explainer)** · Depends on: A · Parallel with: —
+Written against MASTER v0.3 · Track: Foundation · **Executor: owner (AI = reviewer/explainer)** · Depends on: A · Parallel with: —
 
 ## Goal
 

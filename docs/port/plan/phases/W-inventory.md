@@ -1,6 +1,6 @@
 # Phase W — Inventory module
 
-Written against MASTER v0.2 (R1-06: implements the existing `InventoryGatewayInterface`) · Track: Commerce ε · Executor: agent · Depends on: S (checkout contract + gateway interface), P · Parallel with: T/U/V
+Written against MASTER v0.3 · Track: Commerce ε · Executor: agent · Depends on: S (checkout contract + gateway interface), P · Parallel with: T/U/V
 
 ## Goal
 
@@ -13,7 +13,7 @@ Laravel source: `apps/backend/Modules/Inventory/**`; reservation semantics also 
 1. Loop 0–4: stock table (tenant-scoped, keyed to variants via CatalogGateway-compatible references), entities, DDL parity.
 2. Stock operations: adjust (admin), reserve/release (internal, called from checkout), availability checks; concurrency behavior — extract how Laravel guards oversell (locks? atomic increments? `lockForUpdate`?) and replicate the mechanism, not just the outcome; document `concurrency.md`.
 3. InventoryGateway impl: checkAvailability, reserve, release, restore-on-cancel — the exact surface Order/Y consumes (from B's gateway catalog).
-4. Wire the no-op preview from S to the real service; routes (9) via loop 5–13; stock events per B's catalog.
+4. Wire the fail-closed adapter from S/E to the real service (replacing it as the gateway provider); routes (9) via loop 5–13; stock events per B's catalog. **Transfer (R2-04):** port Inventory's standard participant in THIS phase — loop step 11b.
 5. Loop 14 matrix: adjust/reserve/release happy+error (insufficient stock error parity — code AND message), availability edge (zero, backorder semantics if present), admin CRUD validation.
 6. Loop 15–16.
 

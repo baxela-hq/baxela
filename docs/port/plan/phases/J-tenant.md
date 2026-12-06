@@ -1,6 +1,6 @@
 # Phase J — Tenant module
 
-Written against MASTER v0.2 (round-1 corrections R1-02/R1-05) · Track: Platform α · Executor: agent · Depends on: I · Parallel with: M/N/P data-layer prep (their tenancy runtime comes from F; only route-level work needs J's middleware final)
+Written against MASTER v0.3 · Track: Platform α · Executor: agent · Depends on: I · Parallel with: M/N/P data-layer prep (their tenancy runtime comes from F; only route-level work needs J's middleware final)
 
 ## Goal
 

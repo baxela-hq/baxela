@@ -1,6 +1,6 @@
 # Phase G — Parity harness & seed infrastructure
 
-Written against MASTER v0.2 (round-1 corrections R1-04/R1-12) · Track: Verification · Executor: agent · Depends on: D (workspace), B (route inventory) · Parallel with: E/F — deliberately: harness exists before the pilot needs it
+Written against MASTER v0.3 · Track: Verification · Executor: agent · Depends on: D (workspace), B (route inventory) · Parallel with: E/F — deliberately: harness exists before the pilot needs it
 
 ## Goal
 
@@ -9,7 +9,7 @@ Build `packages/parity`: the golden-master harness that replaces per-module test
 ## Design
 
 - **Spec format** (`packages/parity/specs/<module>/<area>-<entity>.json`): `id`, `module`, `request` {method, path, query, headers (X-Tenant-Host/X-Tenant-Id/X-Cart-Token as needed), body}, `auth` {mode: none|super-admin|admin:<perm>|user:<fixture-role>|machine:<abilities>}, `seedFixtures`, `captures` (single request or scripted flow), `requiresPhase` (skip-until marker per MASTER §5 step 14), `notes`.
-- **Auth handling:** real logins per side with seeded actors; specs needing auth/machine/tenancy carry `requiresPhase` markers and are skipped-with-report (never silently passed). Machine-actor support (R1-10) from F's token infra.
+- **Auth handling:** real logins per side with seeded actors; specs needing auth/machine/tenancy carry `requiresPhase` markers and are skipped-with-report (never silently passed). Machine-actor support (R1-10) from F's token infra. **Capability registry (R2-05):** the harness maintains `packages/parity/capabilities.json` — the set of completed phases/capabilities, updated as each phase closes; `requiresPhase: X` resolves against it, so a spec authored AFTER X completed runs immediately (never a stale skip), and a completing phase triggers a **global sweep** of every spec waiting on it (K unskips all `requiresPhase: K`; Y unskips all `requiresPhase: Y`; …). AO's gate asserts the registry leaves zero unresolvable skips.
 - **Recording store:** `packages/parity/goldens/<module>/<spec-id>.json` — status + headers-of-record (subset) + body. Committed (they are the contract). **The recorder redacts secrets before writing goldens**: Authorization headers, cookies, OTP/token values (assert their structure/shape, never store raw values).
 - **Normalizers — safety rules (R1-12).** Each opt-in per spec, each with a rule:
   - `ids`: replace only via **stable fixture mappings** (fixture-id → placeholder) so cross-entity identity relationships are still verified; free-text numeric masking is forbidden.

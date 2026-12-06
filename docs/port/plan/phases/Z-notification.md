@@ -1,6 +1,6 @@
 # Phase Z — Notification module
 
-Written against MASTER v0.2 (round-1 correction R1-09: Telegram is in scope) · Track: Services ζ · Executor: agent · Depends on: K (actor events), E/F (bus+queue) · Parallel with: commerce ε
+Written against MASTER v0.3 · Track: Services ζ · Executor: agent · Depends on: K (actor events), E/F (bus+queue) · Parallel with: commerce ε
 
 ## Goal
 

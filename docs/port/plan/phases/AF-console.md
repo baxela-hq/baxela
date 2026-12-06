@@ -1,6 +1,6 @@
 # Phase AF — Console commands, scheduler & seeders roundup
 
-Written against MASTER v0.2 (round-1 correction R1-15: incremental model, not "parallel with everything") · Track: Infra η · Executor: agent · **Runs incrementally: commands port inside each module phase's loop (B's catalog is the per-phase checklist); AF itself is the closure pass that runs after AI+AH** · Parallel with: AG; closure sequencing per MASTER §6
+Written against MASTER v0.3 · Track: Infra η · Executor: agent · **Runs incrementally: commands port inside each module phase's loop (B's catalog is the per-phase checklist); AF itself is the closure pass that runs after AI+AH** · Parallel with: AG; closure sequencing per MASTER §6
 
 ## Goal
 

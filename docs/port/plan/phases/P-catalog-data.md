@@ -1,6 +1,6 @@
 # Phase P — Catalog I: data layer
 
-Written against MASTER v0.1 · Track: Catalog δ · Executor: agent · Depends on: J, I · Parallel with: M/N/O
+Written against MASTER v0.3 · Track: Catalog δ · Executor: agent · Depends on: J, I · Parallel with: M/N/O
 
 ## Goal
 

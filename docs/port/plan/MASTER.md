@@ -1,6 +1,6 @@
 # Baxela Backend Port Plan — Laravel → NestJS
 
-**Version:** 0.2 (round-1 corrections) · **Date:** 2026-12-06 · **Status:** awaiting owner sign-off, then review round 2
+**Version:** 0.3 (round-2 corrections) · **Date:** 2026-12-06 · **Status:** awaiting round-3 focused verification
 **Inputs:** `docs/port/HANDOFF.md` (prior research session), fresh codebase measurement of 2026-12-05, four scoping answers from the owner (verification, scope, Builder placement, doc layout), round-1 review findings R1-01..R1-17 (verified against Laravel source + `docs/plans/multi-tenancy.md` rev 4.10 before incorporation).
 **Companion:** `docs/port/plan/phases/` — one self-contained file per phase. Phase files are the executable units handed to agents.
 
@@ -16,6 +16,7 @@
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3 | 2026-12-06 | Round-2 corrections (9 findings): architecture tree purged of "scope subscriber" + six-audience controller dirs (§4); `S-contract-ready` milestone formalized — T/U/V/W gate on the approved checkout contract, not completed S; S/V dependencies corrected (+Q for CatalogGateway); pre-transaction vs transaction-bound checkout phases documented (S) incl. Catalog/Core gateways and the savepoint note; explicit `CheckoutTransactionContext` propagation API (S/Y); fail-closed default gateway adapters (E/S); Transfer participant step added to loop §5 + every participant phase (H,L,N,O,T,U,V,W,X,Y,Q,AB); Catalog's separate pre-standard transfer implementation respected (Q); `requiresPhase` capability registry + global sweep (G/K/AO); OpenAPI comparison dimensions expanded (I/OQ-12); AE no-op branch reconciled with tenant-policy testing; stale v0.1 headers + A-ADR/H/AO anachronisms fixed. |
 | 0.2 | 2026-12-06 | Round-1 corrections (all 17 findings verified against source first): six-audience grammar + two-stage tenancy middleware (F/J/K); tri-mechanism tenant enforcement + no-RLS decision (F); queue tenant snapshot/init/restore lifecycle + crash-safe idempotency contract (F); DDL parity expanded to triggers/CHECKs/partial-index predicates/sequences/enum types (G/F); `requiresPhase` skip/unskip rule for protected-route specs (§5 step 14, H..R); checkout stays in Cart over the existing Core gateway contracts with integer minor units + shared transaction (S/Y); invoices/credit-notes ported in Y (Chromium renderer behind `DocumentRendererInterface`); customer profiles/addresses are global, not tenant-scoped (L); Media object-locks/generations/deletion-intents/fencing (M); Telegram channel (Z); machine API + machine tokens (AA/K/F); Transfer participant inventory + correct doc path (B/AD); fail-closed search tenant filter (AE); DAG/index reconciliation + final order AI→AH (§6/§9); OQ dispositions (§14); Node 24 (§8). |
 | 0.1 | 2026-12-05 | First full draft: 41 phases (A–AO), fresh measurements, locked decisions from handoff + owner answers. |
 
@@ -107,7 +108,7 @@ apps/api/src/
     errors/                      #   BaseException, error-code registry, exception filter, lang fallback
     http/                        #   base controller, envelope/transform helpers, pagination
     query/                       #   QueryService (spatie/query-builder parity)
-    tenancy/                     #   TenantContext (AsyncLocalStorage), scope subscriber, write stamp, allowlist, CentralOperations registry
+    tenancy/                     #   TenantContext (AsyncLocalStorage); TenantRepository base + tenantScopedQb() allowlist + lint boundary (READ scoping lives HERE, not in a subscriber); DB triggers/FKs; CentralOperations registry
     auth/                        #   token service (personal_access_tokens), guards, permission middleware, CASL factory
     events/                      #   event-emitter setup, typed contract events (port of Core\Contracts\Events)
     gateways/                    #   TS interfaces + DI tokens (port of Core\Contracts\Gateways)
@@ -119,7 +120,7 @@ apps/api/src/
     entities/                    #   TypeORM entities + migrations
     dto/                         #   request DTOs (class-validator), one per entity, shared create/update
     actions/                     #   injectable action classes (single handle()) — port of Actions/*
-    controllers/{admin,public,user,webhook}/
+    controllers/{admin,public,user,webhook,machine,onboarding}/   # six audiences; most modules use a subset
     transformers/                #   response mappers producing the identical JSON shape
     events/  jobs/  listeners/
     gateways/                    #   implementations of core gateway interfaces
@@ -176,10 +177,10 @@ Defined once here; module phases reference the steps by number and add module-sp
 8. **Controllers** (thin; audience dirs; identical paths, names, status codes).
 9. **Transformers → response mappers** producing byte-identical JSON shapes (incl. wrapping/null semantics).
 10. **Events/jobs/listeners:** contract events typed in `core/events`; module events + BullMQ jobs; listeners registered on the event bus.
-11. **Gateways:** implement core gateway interfaces for this module's exported reads.
+11. **Gateways:** implement core gateway interfaces for this module's exported reads. **11b. Transfer participant (R2-04):** if B's transfer catalog lists a participant for this module, it ports in THIS phase (before freeze) — AD only orchestrates; it cannot add participants to frozen modules. Catalog is the exception: its transfer surface is a separate pre-standard implementation (`catalog/admin/data/*`), ported as-is in Q, not folded into the standard registry.
 12. **Seeders:** reference vs demo split; register in `SEED_ORDER`.
 13. **Routes:** mount with identical prefixes/middleware; record route-name ↔ permission mapping.
-14. **Parity:** author harness specs for every route family; record (Laravel) → replay (Nest) → diff until clean (normalized fields only). **Skip/unskip rule:** specs that need authentication or resolved-tenancy are still *authored* in their module's phase but marked `requiresPhase: K` (or the phase that provides the capability — e.g. checkout e2e specs `requiresPhase: Y`); they are skipped-with-report until then, and the providing phase's first act is to unskip and verify them. A module is NOT frozen-complete until its full matrix, including previously-skipped specs, is green.
+14. **Parity:** author harness specs for every route family; record (Laravel) → replay (Nest) → diff until clean (normalized fields only). **Skip/unskip rule:** specs that need authentication or resolved-tenancy are still *authored* in their module's phase but marked `requiresPhase: K` (or the phase that provides the capability — e.g. checkout e2e specs `requiresPhase: Y`); they are skipped-with-report until then. **Capability registry (R2-05):** the harness maintains the completed-phase/capability set (`packages/parity/capabilities.json`, updated by each phase's ported-log step); `requiresPhase` resolves against it — a spec authored after the capability landed runs immediately, and the providing phase performs a **global sweep** of every waiting spec (K unskips all `requiresPhase: K`, Y unskips all `requiresPhase: Y`, …). AO asserts zero stale skips remain. A module is NOT frozen-complete until its full matrix, including previously-skipped specs, is green.
 15. **Contracts regen:** ensure swagger metadata complete; regenerate `packages/contracts`; drift alarm clean.
 16. **Docs & freeze:** append a ported-log section to the phase file (decisions, deviations, drift found); mark the Laravel module frozen in §12's freeze table.
 
@@ -198,19 +199,21 @@ B ────────┘                         └─> G ─────�
                                                                     │           │              └─> AI (Builder, gated; after Q)
                                                                     │           └─> P ─> Q ─> R (Catalog)
                                                                     │                        │
-                                                                    │     S (Cart, after K+L) ─> Y (Order, after S+X+T/U/V/W)
-                                                                    │     T (Discount)─(P)        │
-                                                                    │     U (Tax)                 ├─> AA (Webhooks) ─> AC (Audit)
-                                                                    │     V (Shipping)            │       Z (Notification, after K) ∥ AB (Support)
-                                                                    │     W (Inventory)─(P)       │       AD (Transfer, after participants)
-                                                                    │     X (Payment) ────────────┘
+                                                                    │     S (Cart, after K+L+Q) ─> Y (Order, after S+X+T/U/V/W)
+                                                                    │     T (Discount)─(P, after S₁)  │
+                                                                    │     U (Tax)─(after S₁)     ├─> AA (Webhooks) ─> AC (Audit)
+                                                                    │     V (Shipping)─(Q, S₁)   │       Z (Notification, after K) ∥ AB (Support)
+                                                                    │     W (Inventory)─(P, S₁)  │       AD (Transfer, after participants)
+                                                                    │     X (Payment) ───────────┘
+                                                                    (S₁ = S-contract-ready milestone: checkout-contract.md written,
+                                                                     gateway signatures settled incl. Catalog/Core, owner approved)
                                                                     └─> AE (Search, after R)   AG (Realtime, after Z)
                                                                     I ─> AJ (Admin rewire)   AK (Storefront rewire)
                                                                     AI ─> AH (Extensions — last backend phase)
                                                                     AJ/AK ─> AL ─> AM ─> AN ─> AO (Cutover)
 ```
 
-**Parallel execution lanes** (owner goal: several agents at once). Round-1 corrections applied: E/G need B; S needs K+L (checkout calls UserGateway); checkout *e2e* specs gate on T/U/V/W+Y via the skip/unskip rule (§5 step 14) — the phases themselves stay parallel:
+**Parallel execution lanes** (owner goal: several agents at once). Round-2 correction — **`S-contract-ready` (S₁) milestone:** `S₁ = checkout-contract.md written (incl. Catalog/Core gateways, pre-transaction vs transaction-bound phases, CheckoutTransactionContext), gateway signatures settled, owner approved`. T/U/V/W gate on S₁ (NOT completed S) plus their data deps; S continues its cart implementation in parallel; Y waits for full S+X+T/U/V/W. E provides fail-closed default adapters for checkout-consumed gateway tokens so S boots before T/U/V/W/Y land.
 
 | Lane | Phases | Constraint |
 |---|---|---|
@@ -220,8 +223,8 @@ B ────────┘                         └─> G ─────�
 | Pilot+contracts | H → I | single agent calibration |
 | Platform α | J → K → L | sequential (tenant → auth → user/setting); L may overlap K's tail |
 | Platform β | M ∥ N → O | media ∥ content → menu |
-| Catalog δ | P → Q → R | sequential; blocks T/W |
-| Commerce ε | S ∥ T ∥ U ∥ V ∥ W, then Y | S after {E,F,G,I,J,K,L}; T/W after P; U/V after S's gateway contracts; Y after S+X (all of T/U/V/W landed); S's checkout e2e specs unskipped+verified in Y |
+| Catalog δ | P → Q → R | sequential; Q provides CatalogGateway (needed by S, V, AI) |
+| Commerce ε | S ∥ T ∥ U ∥ V ∥ W, then Y | S after {E,F,G,I,J,K,L,**Q**}; **S₁ milestone released mid-S**; T/W after P+S₁; U after S₁; V after Q+S₁; Y after S+X+T+U+V+W; checkout e2e specs unskipped+verified in Y |
 | Services ζ | Z (after K) ∥ AB (after K) ∥ commerce; AA after Y+R; AC after K+AA; AD after all participants | |
 | Infra η | AE (after R) ∥ AG (after Z); AF incremental (per-module commands) with a closure pass after AH | |
 | Final | AI (gated: builder v1) → AH → AJ/AK → AL → AM → AN → AO | Builder ports **before** Extensions (extensions system must activate Builder-shaped modules too); AJ can run in batches as areas finish |
@@ -272,11 +275,11 @@ Definition of done per module phase = loop steps 2–16 all checked + parity mat
 | P | `P-catalog-data.md` | Catalog I — data layer | agent | I,J | L | 23 migrations, 27 models |
 | Q | `Q-catalog-admin.md` | Catalog II — admin APIs | agent | P | L | bulk of 74 routes |
 | R | `R-catalog-public.md` | Catalog III — public/user APIs | agent | Q | M | storefront catalog |
-| S | `S-cart.md` | Cart + checkout orchestration | agent | I,J,K,L | M | owns CheckoutAction port; gateway contracts |
-| T | `T-discount.md` | Discount | agent | S,P | S | |
-| U | `U-tax.md` | Tax | agent | S | S | |
-| V | `V-shipping.md` | Shipping | agent | S | M | admin/user routes only (no carrier webhooks exist) |
-| W | `W-inventory.md` | Inventory | agent | S,P | S | |
+| S | `S-cart.md` | Cart + checkout orchestration | agent | I,J,K,L,Q | M | owns CheckoutAction port; releases S₁ milestone |
+| T | `T-discount.md` | Discount | agent | S₁,P | S | DiscountGateway impl |
+| U | `U-tax.md` | Tax | agent | S₁ | S | TaxGateway impl |
+| V | `V-shipping.md` | Shipping | agent | S₁,Q | M | ShippingGateway impl; admin/user routes only |
+| W | `W-inventory.md` | Inventory | agent | S₁,P | S | InventoryGateway impl |
 | X | `X-payment.md` | Payment (8 drivers) | agent | S | L | `{tenantSlug}` webhook tenancy; Stripe first |
 | Y | `Y-order.md` | Order + checkout order-side | agent | S,X,K,L (+T/U/V/W) | L | OrderGateway; state machine; invoices; Core→Order inversion; unskips S checkout specs |
 | Z | `Z-notification.md` | Notification | agent | K | M | mail, db, web-push |

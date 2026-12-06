@@ -1,6 +1,6 @@
 # Phase R — Catalog III: public & user APIs
 
-Written against MASTER v0.2 · Track: Catalog δ · Executor: agent · Depends on: Q (K for user-route specs — skip/unskip rule) · Parallel with: commerce ε (unblocks S's product reads)
+Written against MASTER v0.3 · Track: Catalog δ · Executor: agent · Depends on: Q (K for user-route specs — skip/unskip rule) · Parallel with: commerce ε (S consumes CatalogGateway from Q, not R's HTTP surface — R2-02)
 
 ## Goal
 

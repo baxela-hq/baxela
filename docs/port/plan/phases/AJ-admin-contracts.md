@@ -1,6 +1,6 @@
 # Phase AJ — Admin app rewiring to generated contracts
 
-Written against MASTER v0.1 · Track: Frontends · Executor: agent (frontend conventions per `apps/admin/AGENTS.md`) · Depends on: I + each feature area's backend phase done (batched) · Parallel with: backend phases as areas complete; final pass after AH/AI
+Written against MASTER v0.3 · Track: Frontends · Executor: agent (frontend conventions per `apps/admin/AGENTS.md`) · Depends on: I + each feature area's backend phase done (batched) · Parallel with: backend phases as areas complete; final pass after AH/AI
 
 ## Goal
 

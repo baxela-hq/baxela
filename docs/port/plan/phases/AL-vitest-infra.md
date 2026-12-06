@@ -1,6 +1,6 @@
 # Phase AL — Vitest infrastructure + core suites
 
-Written against MASTER v0.1 · Track: Tests (post-port) · Executor: agent · Depends on: parity of Core/Tenant/Auth/Contact/User/Setting (J,K,L,H complete) · Parallel with: later backend phases
+Written against MASTER v0.3 · Track: Tests (post-port) · Executor: agent · Depends on: parity of Core/Tenant/Auth/Contact/User/Setting (J,K,L,H complete) · Parallel with: later backend phases
 
 ## Goal
 

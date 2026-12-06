@@ -1,6 +1,6 @@
 # Phase M — Media module
 
-Written against MASTER v0.2 (round-1 correction R1-14) · Track: Platform β · Executor: agent · Depends on: J (tenancy middleware); I · Parallel with: N, P
+Written against MASTER v0.3 · Track: Platform β · Executor: agent · Depends on: J (tenancy middleware); I · Parallel with: N, P
 
 ## Goal
 

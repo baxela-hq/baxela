@@ -1,6 +1,6 @@
 # Phase AK — Storefront app rewiring to generated contracts
 
-Written against MASTER v0.2 · Track: Frontends · Executor: agent (conventions per `apps/storefront/AGENTS.md`) · Depends on: I, R, L, N, O, S, Y public surfaces (+M for media URLs) · Parallel with: AJ batches
+Written against MASTER v0.3 · Track: Frontends · Executor: agent (conventions per `apps/storefront/AGENTS.md`) · Depends on: I, R, L, N, O, S, Y public surfaces (+M for media URLs) · Parallel with: AJ batches
 
 ## Goal
 

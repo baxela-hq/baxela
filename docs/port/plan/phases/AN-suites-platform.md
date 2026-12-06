@@ -1,6 +1,6 @@
 # Phase AN — Platform-services test suites
 
-Written against MASTER v0.1 · Track: Tests (post-port) · Executor: agent · Depends on: AL, parity complete through AD (+AG/AH/AI where landed) · Parallel with: AM
+Written against MASTER v0.3 · Track: Tests (post-port) · Executor: agent · Depends on: AL, parity complete through AD (+AG/AH/AI where landed) · Parallel with: AM
 
 ## Goal
 

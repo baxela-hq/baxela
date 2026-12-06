@@ -1,6 +1,6 @@
 # Phase AG — Realtime: Reverb → socket.io
 
-Written against MASTER v0.2 (OQ-7 resolved in round 1) · Track: Infra η · Executor: agent · Depends on: Z (broadcast-worthy events), K (channel auth) · Parallel with: AE/AF
+Written against MASTER v0.3 · Track: Infra η · Executor: agent · Depends on: Z (broadcast-worthy events), K (channel auth) · Parallel with: AE/AF
 
 ## Goal
 

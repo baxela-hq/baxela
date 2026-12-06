@@ -1,6 +1,6 @@
 # Phase O — Menu module
 
-Written against MASTER v0.2 · Track: Platform β · Executor: agent · Depends on: N (runtime page references; can start data-layer during N's tail), K for admin-route specs (skip/unskip rule) · Parallel with: P tail
+Written against MASTER v0.3 · Track: Platform β · Executor: agent · Depends on: N (runtime page references; can start data-layer during N's tail), K for admin-route specs (skip/unskip rule) · Parallel with: P tail
 
 ## Goal
 
@@ -14,8 +14,9 @@ Laravel source: `apps/backend/Modules/Menu/**`.
 2. Item target types (page/category/custom URL): resolution via gateways/events (no direct Content/Catalog entity imports — B's catalog shows the allowed path).
 3. CRUD + reorder/move routes (16) via loop 5–13; validation errors for cycles/depth limits if present.
 4. Public storefront menu-tree endpoint(s): payload shape incl. resolved targets per language.
-5. Loop 14 matrix: tree CRUD happy/error, reorder semantics, public tree shape, tenant isolation, permission denials.
-6. Loop 15–16.
+5. **Transfer (R2-04):** port Menu's standard participant in THIS phase — loop step 11b.
+6. Loop 14 matrix: tree CRUD happy/error, reorder semantics, public tree shape, tenant isolation, permission denials.
+7. Loop 15–16.
 
 ## Verification
 

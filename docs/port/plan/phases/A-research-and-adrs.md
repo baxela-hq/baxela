@@ -1,6 +1,6 @@
 # Phase A — Research, learning & ADRs
 
-Written against MASTER v0.1 · Track: Foundation · **Executor: owner (AI = explainer/reviewer, never generator)** · Depends on: — · Parallel with: B
+Written against MASTER v0.3 · Track: Foundation · **Executor: owner (AI = explainer/reviewer, never generator)** · Depends on: — · Parallel with: B
 
 ## Goal
 
@@ -50,8 +50,8 @@ Each ADR = context, decision, consequences, one page:
 - ADR-007 Queue: BullMQ on Redis replacing Laravel db-queue; mapping table for tries/backoff/delayed/batches (feeds OQ-8).
 - ADR-008 Module boundaries: Nest module graph mirrors Laravel modules; cross-module access only via core gateway interfaces/events; DI public/private surfaces.
 - ADR-009 DDL parity & migration ownership for `baxela_nest` (resolves OQ-4/OQ-9 direction; final call may move to review).
-- ADR-010 Realtime strategy (input to OQ-7; decision may defer to AG).
-- ADR-011 Money/decimal handling (string decimals + helper).
+- ADR-010 Realtime strategy — OQ-7 is RESOLVED (round 1): socket.io + client swap; the ADR records the decision and its consequences, not an open question.
+- ADR-011 Money/decimal handling — integer minor units for commerce arithmetic, decimal strings at the API boundary (per MASTER §4); never JS floats.
 - ADR-012 i18n of error messages and seeder lang files.
 
 ## Exit criteria (all must hold before C starts)

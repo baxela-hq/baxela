@@ -1,6 +1,6 @@
 # Phase K — Auth module
 
-Written against MASTER v0.2 (round-1 corrections R1-05/R1-10) · Track: Platform α · Executor: agent · Depends on: J · Parallel with: M/N (their public routes don't need auth)
+Written against MASTER v0.3 · Track: Platform α · Executor: agent · Depends on: J · Parallel with: M/N (their public routes don't need auth)
 
 ## Goal
 
@@ -17,7 +17,7 @@ Laravel source: `apps/backend/Modules/Auth/**`, `Modules/Core/app/Http/Middlewar
 5. **Machine tokens (R1-10):** issuance/revocation with explicit abilities, `EnsureMachineToken` equivalent guard (abilities + machine rate limiting) on the `machine` audience — the four Webhooks machine endpoints (AA) authenticate through this; F's `ResolvesMachineTenant` already resolves the tenant from the token row.
 6. **Flows (one sub-step each, full loop 5–13 inside):** register/verify; login+lockout (security-s4 semantics: thresholds, windows, notification trigger); password reset tokens (table + flow); OTP (channels used today); 2FA enable/verify/disable (otplib npm; recovery codes parity); Google sign-in (read the plan doc; port the id-token verification flow); profile-adjacent auth routes owned by Auth (verify against route inventory); sessions/tokens admin listing+revocation; permission/role admin CRUD.
 7. **Auth↔Audit cycle resolution:** port Auth's audit listener emissions via the contract-event mechanism (how Laravel decouples — mirror it; no direct Auth→Audit import in Nest).
-8. Loop 14 — parity matrix is LARGE here: every flow's happy + failure families (bad credentials, locked-out, unverified, invalid/reset-expired token, wrong permission, membership 403s, 2FA required, recovery-code burn, machine-token wrong-ability/expired). **First action: unskip and verify J's AND H's authenticated specs.** Auth specs then cover all harness actor modes (`super-admin`, `admin:<perm>`, `user:<fixture>`, `machine:<abilities>`).
+8. Loop 14 — parity matrix is LARGE here: every flow's happy + failure families (bad credentials, locked-out, unverified, invalid/reset-expired token, wrong permission, membership 403s, 2FA required, recovery-code burn, machine-token wrong-ability/expired). **First action: global sweep (R2-05) — unskip and verify EVERY `requiresPhase: K` spec harness-wide (J's, H's, and any others waiting on auth), via G's capability registry.** Auth specs then cover all harness actor modes (`super-admin`, `admin:<perm>`, `user:<fixture>`, `machine:<abilities>`).
 9. Loop 15–16.
 
 ## Verification

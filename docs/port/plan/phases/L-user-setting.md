@@ -1,6 +1,6 @@
 # Phase L — User + Setting modules
 
-Written against MASTER v0.2 (round-1 correction R1-07) · Track: Platform α · Executor: agent · Depends on: K (can start on data layer during K's tail) · Parallel with: M/N/P
+Written against MASTER v0.3 · Track: Platform α · Executor: agent · Depends on: K (can start on data layer during K's tail) · Parallel with: M/N/P
 
 ## Goal
 
@@ -16,8 +16,9 @@ Port two small modules together: **User** (1,955 LOC, 14 ctl, 12 actions, 4 mode
 
 4. Loop 0–13: `setting_settings` with **platform-tier rows (`tenant_id` NULL)** — model the NULL-tenant rows explicitly (query paths: tenant scope vs platform fallback — extract the exact resolution order from Laravel's Setting service/gateway); admin settings CRUD (permissioned), public storefront settings read (the storefront config endpoint), user-scoped settings if present.
 5. Settings Gateway/contract impl for other modules (Core contract from B's catalog).
-6. Loop 14: matrix incl. platform-vs-tenant resolution cases and permission denials.
-7. Loop 15–16.
+6. **Transfer (R2-04):** port User's and Setting's standard participants in THIS phase (Setting before User per the standard's dependency order: Core → Setting → … → User) — loop step 11b.
+7. Loop 14: matrix incl. platform-vs-tenant resolution cases and permission denials.
+8. Loop 15–16.
 
 ## Verification
 

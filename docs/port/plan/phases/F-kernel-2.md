@@ -1,6 +1,6 @@
 # Phase F — Core kernel II: engine room
 
-Written against MASTER v0.2 (round-1 corrections R1-01/02/03/10/16) · Track: Kernel · Executor: agent · Depends on: E · Parallel with: G (G needs B+D; run both, F first-priority)
+Written against MASTER v0.3 · Track: Kernel · Executor: agent · Depends on: E · Parallel with: G (G needs B+D; run both, F first-priority)
 
 ## Goal
 

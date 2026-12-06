@@ -1,6 +1,6 @@
 # Phase V — Shipping module
 
-Written against MASTER v0.2 (R1-16: carrier-driver/webhook scope removed — it does not exist in the Laravel source) · Track: Commerce ε · Executor: agent · Depends on: S (checkout contract + `ShippingGatewayInterface`) · Parallel with: T/U/W
+Written against MASTER v0.3 · Track: Commerce ε · Executor: agent · Depends on: S (checkout contract + `ShippingGatewayInterface`) · Parallel with: T/U/W
 
 ## Goal
 
@@ -14,8 +14,9 @@ Laravel source: `apps/backend/Modules/Shipping/**`; Shipping is the AGENTS-recom
 2. Rate quoting: address→zone matching, weight/dimensions inputs (products carry shipping dimensions per the recent `feat(backend/catalog)` commit — get them via CatalogGateway), method filtering, price calc; document `quoting.md`.
 3. **`ShippingGatewayInterface` impl** per S's checkout contract (selection when multiple methods quote — what Laravel returns to the cart: available options list vs single default — replicate exactly; shipping-tax interaction follows the tax contract).
 4. Admin CRUD (25 routes — method/zone/rate management) via loop 5–13.
-5. Loop 14 matrix: quote happy (multi-zone fixtures), no-match error family, CRUD validation, gateway totals within S's baseline specs.
-6. Loop 15–16.
+5. **Transfer (R2-04):** port Shipping's standard participant in THIS phase — loop step 11b.
+6. Loop 14 matrix: quote happy (multi-zone fixtures), no-match error family, CRUD validation, gateway totals within S's baseline specs.
+7. Loop 15–16.
 
 ## Verification
 

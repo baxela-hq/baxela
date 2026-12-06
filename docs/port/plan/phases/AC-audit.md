@@ -1,6 +1,6 @@
 # Phase AC — Audit module
 
-Written against MASTER v0.1 · Track: Services ζ · Executor: agent · Depends on: K, AA · Parallel with: AD-prep
+Written against MASTER v0.3 · Track: Services ζ · Executor: agent · Depends on: K, AA · Parallel with: AD-prep
 
 ## Goal
 
