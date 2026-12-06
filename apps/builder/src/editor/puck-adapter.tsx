@@ -138,6 +138,27 @@ function convertRichTextDeep(
 }
 
 /**
+ * Puck text fields hold "" when cleared, but the canonical validator
+ * requires 1+ characters for a present text/textarea/link value —
+ * an untouched optional field must be absent, not empty. Required
+ * fields are left alone so the validator still judges them.
+ */
+function pruneEmptyOptionalText(
+  props: Record<string, unknown>,
+  fields: Record<string, FieldSpec>,
+): void {
+  for (const [name, spec] of Object.entries(fields)) {
+    if (spec.required) continue;
+    if (
+      (spec.kind === "text" || spec.kind === "textarea" || spec.kind === "link") &&
+      props[name] === ""
+    ) {
+      delete props[name];
+    }
+  }
+}
+
+/**
  * Puck → document (§3.2): root dropped, props.id becomes the block id
  * (new one when absent), richtext JSON becomes canonical HTML, and
  * non-empty zones or slot props abort the save.
@@ -185,6 +206,7 @@ export function puckToDocument(
       for (const [name, spec] of Object.entries(schema.fields)) {
         if (name in props) props[name] = convertRichTextDeep(spec, props[name]);
       }
+      pruneEmptyOptionalText(props, schema.fields);
     }
     blocks.push({
       id: typeof rawId === "string" && rawId !== "" ? rawId : idFactory(),

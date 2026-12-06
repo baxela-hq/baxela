@@ -130,6 +130,19 @@ describe("puckToDocument (§3.2)", () => {
     }
   });
 
+  it("prunes empty optional text fields but keeps required ones for validation", () => {
+    const puck = documentToPuck(sampleDocument, blockRegistry);
+    // Hero: ctaLabel/ctaHref optional and empty in Puck's editing
+    // state; heading (required) emptied deliberately.
+    puck.content[0].props.ctaLabel = "";
+    puck.content[0].props.ctaHref = "";
+    puck.content[0].props.heading = "";
+    const back = puckToDocument(puck, blockRegistry);
+    expect(back.blocks[0].props).not.toHaveProperty("ctaLabel");
+    expect(back.blocks[0].props).not.toHaveProperty("ctaHref");
+    expect(back.blocks[0].props.heading).toBe("");
+  });
+
   it("converts Tiptap JSON richtext to canonical HTML", () => {
     const puck = documentToPuck(sampleDocument, blockRegistry);
     puck.content[2].props.body = {
