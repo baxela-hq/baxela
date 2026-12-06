@@ -21,5 +21,6 @@
   "Transfer": true,
   "Webhooks": true,
   "Tenant": true,
-  "Builder": true
+  "Builder": true,
+  "Carousel": true
 }

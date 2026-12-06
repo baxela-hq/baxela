@@ -8,6 +8,12 @@ use Modules\Core\Contracts\Events\Auth\UserActivatedEvent;
 use Modules\Core\Contracts\Events\Auth\UserDeactivatedEvent;
 use Modules\Core\Contracts\Events\Auth\UserSessionRevokedEvent;
 use Modules\Core\Contracts\Events\Auth\UserSessionsRevokedEvent;
+use Modules\Core\Contracts\Events\Carousel\CarouselCreatedEvent;
+use Modules\Core\Contracts\Events\Carousel\CarouselDeletedEvent;
+use Modules\Core\Contracts\Events\Carousel\CarouselSlideCreatedEvent;
+use Modules\Core\Contracts\Events\Carousel\CarouselSlideDeletedEvent;
+use Modules\Core\Contracts\Events\Carousel\CarouselSlideUpdatedEvent;
+use Modules\Core\Contracts\Events\Carousel\CarouselUpdatedEvent;
 use Modules\Core\Contracts\Events\Catalog\ProductActivatedEvent;
 use Modules\Core\Contracts\Events\Catalog\ProductCommentApprovedEvent;
 use Modules\Core\Contracts\Events\Catalog\ProductCreatedEvent;
@@ -100,6 +106,13 @@ class EventServiceProvider extends ServiceProvider
 
         MediaCreatedEvent::class => [RecordAuditLogListener::class],
         MediaDeletedEvent::class => [RecordAuditLogListener::class],
+
+        CarouselCreatedEvent::class => [RecordAuditLogListener::class],
+        CarouselUpdatedEvent::class => [RecordAuditLogListener::class],
+        CarouselDeletedEvent::class => [RecordAuditLogListener::class],
+        CarouselSlideCreatedEvent::class => [RecordAuditLogListener::class],
+        CarouselSlideUpdatedEvent::class => [RecordAuditLogListener::class],
+        CarouselSlideDeletedEvent::class => [RecordAuditLogListener::class],
 
         MenuCreatedEvent::class => [RecordAuditLogListener::class],
         MenuUpdatedEvent::class => [RecordAuditLogListener::class],
