@@ -17,15 +17,22 @@ use Modules\Catalog\Models\Product;
 use Modules\Catalog\Models\ProductTranslation;
 use Modules\Catalog\Models\Variant;
 use Modules\Catalog\Schemas\Product\ProductStatusEnum;
+use Modules\Content\Models\Page;
+use Modules\Content\Transfer\ContentTransfer;
 use Modules\Core\Contracts\Gateways\Catalog\CatalogGatewayInterface;
 use Modules\Core\Contracts\Gateways\Content\ContentGatewayInterface;
 use Modules\Core\Contracts\Gateways\Layout\LayoutDocument;
+use Modules\Core\Contracts\Gateways\Layout\LayoutGatewayInterface;
 use Modules\Core\Contracts\Gateways\Layout\LayoutMediaReferences;
+use Modules\Core\Contracts\Gateways\Layout\LayoutTarget;
+use Modules\Core\Contracts\Gateways\Transfer\TransferStrategyEnum;
 use Modules\Core\Models\Language;
 use Modules\Core\Support\Tenancy\TenantContext;
+use Modules\Core\Support\Transfer\ModuleTransferRunner;
 use Modules\Media\Models\Media;
 use Modules\Media\Support\MediaGenerationRegistry;
 use Modules\Media\Support\MediaObjectKey;
+use Modules\Tenant\Models\Tenant;
 use stdClass;
 use Tests\TestCase;
 
@@ -39,6 +46,140 @@ trait HelperTrait
     public function superAdminUser(): User
     {
         return User::factory()->superAdmin()->create();
+    }
+
+    /** A store for transfer tests (T/K series), created directly. */
+    public function transferStore(string $slug): Tenant
+    {
+        /** @var Tenant $tenant */
+        $tenant = Tenant::query()->create([
+            'name' => ucfirst($slug),
+            'slug' => $slug,
+            'email' => $slug.'@example.test',
+            'status' => 'active',
+        ]);
+
+        return $tenant;
+    }
+
+    /**
+     * A media row with a forced id (T1's colliding 412): created via
+     * the factory, then its id reassigned while nothing references it.
+     */
+    public function mediaWithForcedId(int $id): Media
+    {
+        $media = Media::factory()->create(['user_id' => $this->superAdminUser()->getKey()]);
+        DB::table('media_media')->where('id', $media->getKey())->update(['id' => $id]);
+        $media->forceFill(['id' => $id])->syncOriginal();
+
+        return $media->refresh();
+    }
+
+    /**
+     * A page with one en translation and, when $layoutJson is given,
+     * a saved layout — created under the CURRENT tenant context.
+     */
+    public function pageWithLayoutJson(string $slug, ?string $layoutJson = null, string $title = 'Landing'): Page
+    {
+        $page = Page::factory()->create();
+        $page->translations()->create([
+            'language_id' => TestCase::defaultLanguage()->getKey(),
+            'title' => $title,
+            'slug' => $slug,
+            'content' => null,
+            'description' => null,
+        ]);
+
+        if ($layoutJson !== null) {
+            $target = LayoutTarget::pageLanguage((int) $page->getKey(), (int) TestCase::defaultLanguage()->getKey());
+            DB::transaction(function () use ($target, $layoutJson): void {
+                app(LayoutGatewayInterface::class)->save($target, LayoutDocument::fromJson($layoutJson), 0);
+            });
+        }
+
+        return $page;
+    }
+
+    /** Canonical layout JSON text for a hero referencing one medium. */
+    public function heroLayoutJson(int $mediaId, string $heading = 'Sale', string $altText = 'Alt'): string
+    {
+        return json_encode([
+            'version' => 1,
+            'blocks' => [[
+                'id' => 'hero1',
+                'type' => 'hero',
+                'schemaVersion' => 1,
+                'props' => [
+                    'heading' => $heading,
+                    'image' => ['media_id' => $mediaId, 'alt' => $altText],
+                    'align' => 'start',
+                ],
+            ]],
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    }
+
+    /**
+     * A genuine signed content export under the CURRENT tenant.
+     *
+     * @return array<string, mixed>
+     */
+    public function exportContentFile(): array
+    {
+        return app(ModuleTransferRunner::class)->envelope(app(ContentTransfer::class), 'content');
+    }
+
+    /**
+     * Import a content file under the CURRENT tenant through the runner.
+     *
+     * @param  array<string, mixed>  $file
+     * @return array<string, mixed>
+     */
+    public function importContentFile(array $file, bool $dryRun = false, ?TransferStrategyEnum $strategy = null, bool $allowRawIds = false): array
+    {
+        return app(ModuleTransferRunner::class)->run(
+            'transfer.json',
+            (string) json_encode($file),
+            $strategy ?? TransferStrategyEnum::UPDATE,
+            $dryRun,
+            'content',
+            app(ContentTransfer::class),
+            $allowRawIds,
+        );
+    }
+
+    /** Stored layout canonical text for a page language, or null. */
+    public function storedLayoutJson(Page $page, int $languageId): ?string
+    {
+        $document = app(LayoutGatewayInterface::class)->find(
+            LayoutTarget::pageLanguage((int) $page->getKey(), $languageId),
+        );
+
+        return $document?->toJson();
+    }
+
+    /**
+     * Two stores for transfer tests (T/K series): media 412 exists
+     * in store A only.
+     *
+     * @return array{0: Tenant, 1: Tenant, 2: TenantContext}
+     */
+    public function transferLayoutTwoStores(): array
+    {
+        $a = $this->transferStore('store-a');
+        $b = $this->transferStore('store-b');
+        $context = app(TenantContext::class);
+        $context->runForTenant((int) $a->getKey(), function (): void {
+            $this->mediaWithForcedId(412);
+        });
+
+        return [$a, $b, $context];
+    }
+
+    public function storedPageBySlug(string $slug): ?Page
+    {
+        return Page::query()
+            ->whereHas('translations', fn ($q) => $q->where('slug', $slug))
+            ->first();
     }
 
     public function contractPath(string $relative): string

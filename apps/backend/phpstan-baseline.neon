@@ -385,6 +385,72 @@ parameters:
 			path: Modules/Builder/tests/Feature/TemplatesTest.php
 
 		-
+			message: '#^Access to an undefined property Pest\\Mixins\\Expectation\<mixed\>\:\:\$not\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/Builder/tests/Feature/TransferLayoutsTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:exportContentFile\(\)\.$#'
+			identifier: method.notFound
+			count: 29
+			path: Modules/Builder/tests/Feature/TransferLayoutsTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:heroLayoutJson\(\)\.$#'
+			identifier: method.notFound
+			count: 31
+			path: Modules/Builder/tests/Feature/TransferLayoutsTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:importContentFile\(\)\.$#'
+			identifier: method.notFound
+			count: 26
+			path: Modules/Builder/tests/Feature/TransferLayoutsTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:mediaWithForcedId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: Modules/Builder/tests/Feature/TransferLayoutsTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:pageWithLayoutJson\(\)\.$#'
+			identifier: method.notFound
+			count: 34
+			path: Modules/Builder/tests/Feature/TransferLayoutsTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:storedLayoutJson\(\)\.$#'
+			identifier: method.notFound
+			count: 13
+			path: Modules/Builder/tests/Feature/TransferLayoutsTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:storedPageBySlug\(\)\.$#'
+			identifier: method.notFound
+			count: 12
+			path: Modules/Builder/tests/Feature/TransferLayoutsTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:transferLayoutTwoStores\(\)\.$#'
+			identifier: method.notFound
+			count: 27
+			path: Modules/Builder/tests/Feature/TransferLayoutsTest.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 6
+			path: Modules/Builder/tests/Feature/TransferLayoutsTest.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 6
+			path: Modules/Builder/tests/Feature/TransferLayoutsTest.php
+
+		-
 			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:faultModeSource\(\)\.$#'
 			identifier: method.notFound
 			count: 7
