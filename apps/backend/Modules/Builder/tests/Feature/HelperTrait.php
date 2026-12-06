@@ -6,13 +6,17 @@ use Illuminate\Support\Facades\DB;
 use Modules\Auth\Models\Permission;
 use Modules\Auth\Models\User;
 use Modules\Auth\Schemas\GuardsEnum;
+use Modules\Builder\Actions\Admin\Template\CreateTemplateAction;
 use Modules\Builder\Bindings\BindingBudgets;
 use Modules\Builder\Bindings\BindingResolver;
 use Modules\Builder\Gateways\LayoutGateway;
 use Modules\Builder\Layout\DocumentValidator;
+use Modules\Builder\Models\BuilderTemplate;
+use Modules\Builder\Schemas\BuilderTemplate\BuilderTemplateStatusEnum;
 use Modules\Builder\Tests\Support\DelayedPgsqlConnection;
 use Modules\Builder\Tests\Support\WaitingPgsqlPdo;
 use Modules\Builder\Tests\Support\WorkerLifecycle;
+use Modules\Builder\Transfer\BuilderTransfer;
 use Modules\Catalog\Models\Product;
 use Modules\Catalog\Models\ProductTranslation;
 use Modules\Catalog\Models\Variant;
@@ -180,6 +184,77 @@ trait HelperTrait
         return Page::query()
             ->whereHas('translations', fn ($q) => $q->where('slug', $slug))
             ->first();
+    }
+
+    /**
+     * A template with a saved layout under the CURRENT tenant,
+     * created through the real create action.
+     */
+    public function makeTemplate(string $name, ?string $layoutJson, ?int $thumbnailMediaId = null, string $status = 'published'): BuilderTemplate
+    {
+        $document = $layoutJson !== null
+            ? LayoutDocument::fromJson($layoutJson)
+            : LayoutDocument::fromBlocks([], 0);
+
+        $result = app(CreateTemplateAction::class)->handle(
+            $name,
+            BuilderTemplateStatusEnum::from($status),
+            $thumbnailMediaId,
+            $document,
+        );
+
+        return $result['template'];
+    }
+
+    /**
+     * A genuine signed builder export under the CURRENT tenant.
+     *
+     * @return array<string, mixed>
+     */
+    public function exportBuilderFile(): array
+    {
+        return app(ModuleTransferRunner::class)->envelope(app(BuilderTransfer::class), 'builder');
+    }
+
+    /**
+     * Import a builder file under the CURRENT tenant through the runner.
+     *
+     * @param  array<string, mixed>  $file
+     * @return array<string, mixed>
+     */
+    public function importBuilderFile(array $file, bool $dryRun = false, ?TransferStrategyEnum $strategy = null, bool $allowRawIds = false): array
+    {
+        return app(ModuleTransferRunner::class)->run(
+            'transfer.json',
+            (string) json_encode($file),
+            $strategy ?? TransferStrategyEnum::UPDATE,
+            $dryRun,
+            'builder',
+            app(BuilderTransfer::class),
+            $allowRawIds,
+        );
+    }
+
+    /** Stored layout canonical text for a template, or null. */
+    public function storedTemplateLayoutJson(BuilderTemplate $template): ?string
+    {
+        return app(LayoutGatewayInterface::class)
+            ->find(LayoutTarget::template((int) $template->getKey()))
+            ?->toJson();
+    }
+
+    /** Canonical layout JSON: one hero with a heading and no image. */
+    public function heroHeadingLayoutJson(string $heading): string
+    {
+        return (string) json_encode([
+            'version' => 1,
+            'blocks' => [[
+                'id' => 'hero1',
+                'type' => 'hero',
+                'schemaVersion' => 1,
+                'props' => ['heading' => $heading],
+            ]],
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 
     public function contractPath(string $relative): string

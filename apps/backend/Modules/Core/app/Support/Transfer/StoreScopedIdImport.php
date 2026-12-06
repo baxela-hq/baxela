@@ -8,6 +8,7 @@ use Modules\Core\Contracts\Gateways\Layout\LayoutDocument;
 use Modules\Core\Contracts\Gateways\Media\MediaGatewayInterface;
 use Modules\Core\Contracts\Gateways\Transfer\DTOs\ImportOptions;
 use Modules\Core\Contracts\Gateways\Transfer\DTOs\ImportResult;
+use Modules\Core\Support\Layout\Exceptions\InvalidLayoutException;
 use stdClass;
 
 /**
@@ -162,6 +163,22 @@ final class StoreScopedIdImport
         }
 
         return $value;
+    }
+
+    /**
+     * Map a validator failure onto the import row code (§7.4):
+     * `layout.unknown_block_type:X` → `layout_invalid:unknown_block_type:X`,
+     * `layout.unknown_schema:X@n` → `layout_invalid:unsupported_schema:X@n`.
+     */
+    public static function rowFailureCode(InvalidLayoutException $e): string
+    {
+        $code = $e->codes[0] ?? 'layout.unknown';
+        $rest = str_starts_with($code, 'layout.') ? substr($code, 7) : $code;
+        if (str_starts_with($rest, 'unknown_schema:')) {
+            $rest = 'unsupported_schema:'.substr($rest, strlen('unknown_schema:'));
+        }
+
+        return 'layout_invalid:'.$rest;
     }
 
     /**

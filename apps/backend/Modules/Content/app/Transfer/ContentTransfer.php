@@ -428,7 +428,7 @@ class ContentTransfer implements ModuleTransferInterface
                 }
             } catch (InvalidLayoutException $e) {
                 TransferLockSessionLostException::rethrow($e);
-                $result->recordFailed($label.': '.self::layoutFailureCode($e));
+                $result->recordFailed($label.': '.$this->scopedIds->rowFailureCode($e));
             } catch (Throwable $e) {
                 TransferLockSessionLostException::rethrow($e); // session loss is fatal (C7), never a row failure
                 report($e);
@@ -1064,22 +1064,6 @@ class ContentTransfer implements ModuleTransferInterface
             fn () => $this->layouts->save($target, $document, $current !== null ? $current->revision : 0),
         );
         $result->warn('layout_saved');
-    }
-
-    /**
-     * Map a validator failure onto the import row code (§7.4):
-     * `layout.unknown_block_type:X` → `layout_invalid:unknown_block_type:X`,
-     * `layout.unknown_schema:X@n` → `layout_invalid:unsupported_schema:X@n`.
-     */
-    private static function layoutFailureCode(InvalidLayoutException $e): string
-    {
-        $code = $e->codes[0] ?? 'layout.unknown';
-        $rest = str_starts_with($code, 'layout.') ? substr($code, 7) : $code;
-        if (str_starts_with($rest, 'unknown_schema:')) {
-            $rest = 'unsupported_schema:'.substr($rest, strlen('unknown_schema:'));
-        }
-
-        return 'layout_invalid:'.$rest;
     }
 
     /**

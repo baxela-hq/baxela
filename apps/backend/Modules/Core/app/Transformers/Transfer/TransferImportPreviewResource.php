@@ -22,6 +22,7 @@ class TransferImportPreviewResource extends JsonResource
             'module' => $this->resource['module'],
             'version' => $this->resource['version'],
             'exported_at' => $this->resource['exported_at'],
+            'provenance' => $this->resource['provenance'] ?? 'unverified',
             'sections' => $this->resource['sections'],
             'total_rows' => $this->resource['total_rows'],
             'row_cap' => $this->resource['row_cap'],

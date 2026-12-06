@@ -4,6 +4,7 @@ use Modules\Builder\Gateways\LayoutGateway;
 use Modules\Builder\Layout\BindingQueryValidator;
 use Modules\Builder\Layout\DocumentValidator;
 use Modules\Builder\Layout\RichTextValidator;
+use Modules\Builder\Transfer\BuilderTransfer;
 
 return [
     'name' => 'Builder',
@@ -28,4 +29,10 @@ return [
     'validator' => DocumentValidator::class,
     'binding_query_validator' => BindingQueryValidator::class,
     'rich_text_validator' => RichTextValidator::class,
+
+    // Data-transfer standard registration (plan §7.4) — picked up by
+    // the Transfer module's registry (see docs/transfer.md).
+    'transfer' => [
+        'class' => BuilderTransfer::class,
+    ],
 ];

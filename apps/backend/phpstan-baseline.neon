@@ -451,6 +451,66 @@ parameters:
 			path: Modules/Builder/tests/Feature/TransferLayoutsTest.php
 
 		-
+			message: '#^Access to an undefined property Pest\\Mixins\\Expectation\<mixed\>\:\:\$not\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/Builder/tests/Feature/TransferTemplatesTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:exportBuilderFile\(\)\.$#'
+			identifier: method.notFound
+			count: 10
+			path: Modules/Builder/tests/Feature/TransferTemplatesTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:heroHeadingLayoutJson\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: Modules/Builder/tests/Feature/TransferTemplatesTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:heroLayoutJson\(\)\.$#'
+			identifier: method.notFound
+			count: 8
+			path: Modules/Builder/tests/Feature/TransferTemplatesTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:importBuilderFile\(\)\.$#'
+			identifier: method.notFound
+			count: 8
+			path: Modules/Builder/tests/Feature/TransferTemplatesTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:makeTemplate\(\)\.$#'
+			identifier: method.notFound
+			count: 13
+			path: Modules/Builder/tests/Feature/TransferTemplatesTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:storedTemplateLayoutJson\(\)\.$#'
+			identifier: method.notFound
+			count: 6
+			path: Modules/Builder/tests/Feature/TransferTemplatesTest.php
+
+		-
+			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:transferLayoutTwoStores\(\)\.$#'
+			identifier: method.notFound
+			count: 9
+			path: Modules/Builder/tests/Feature/TransferTemplatesTest.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: Modules/Builder/tests/Feature/TransferTemplatesTest.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: Modules/Builder/tests/Feature/TransferTemplatesTest.php
+
+		-
 			message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:faultModeSource\(\)\.$#'
 			identifier: method.notFound
 			count: 7
