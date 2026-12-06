@@ -25,8 +25,8 @@ esac
 
 # Whitelisted types and scopes (see docs/COMMIT_CONVENTION.md).
 TYPES='feat|fix|refactor|perf|docs|style|test|build|chore|ci|revert'
-APP_SCOPES='backend|admin|storefront|api|infra'
-ROOT_SCOPES='monorepo|deps|compose'
+APP_SCOPES='backend|admin|storefront|builder|api|infra'
+ROOT_SCOPES='monorepo|deps|compose|packages'
 SEG='[a-z0-9][a-z0-9._-]*'
 
 format_regex="^($TYPES)\((($APP_SCOPES)(/$SEG)*|$ROOT_SCOPES)\): (.+)$"

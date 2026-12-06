@@ -55,6 +55,7 @@ backend/cart
 admin/ui
 admin/users
 storefront/product
+builder/editor
 ```
 
 This project is organized around **DDD and modules**, so scope should reflect the module. Use as much granularity as is genuinely relevant — `backend/catalog` over a flat `backend` when the change is isolated to a module.
@@ -73,6 +74,7 @@ Use `monorepo` or a root-area scope for work that lives at the repo root (compos
 ```
 chore(monorepo): move baxela-backend into apps/backend
 chore(deps): bump root dev dependencies
+feat(packages): add block-kit money contract
 build(compose): parameterize backend host ports
 docs(compose): document dev overrides
 docs(monorepo): explain repo layout
