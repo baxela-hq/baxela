@@ -1,0 +1,24 @@
+{
+  "type": "product-detail",
+  "label": "Product detail",
+  "category": "commerce",
+  "contractVersion": 1,
+  "schemas": [
+    {
+      "version": 1,
+      "fields": {
+        "heading": {
+          "kind": "text",
+          "role": "content",
+          "required": false,
+          "maxLength": 200
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "product": [
+      "context.product"
+    ]
+  }
+}
