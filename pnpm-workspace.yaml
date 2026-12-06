@@ -14,3 +14,8 @@ fetchRetryMintimeout: 20000
 fetchRetryMaxtimeout: 180000
 timeout: 600000
 strictSsl: false
+
+# Installs are owned by the dev entrypoint's stamp check (§10.3) — a
+# stale node_modules must never trigger a hidden auto-install inside
+# `pnpm exec`/`pnpm run` (reviewer fix, phase B round 1).
+verifyDepsBeforeRun: false
