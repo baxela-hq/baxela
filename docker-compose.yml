@@ -262,6 +262,9 @@ services:
             NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:${BACKEND_APP_PORT:-8085}/api/v1}
             NEXT_PUBLIC_STOREFRONT_URL: ${NEXT_PUBLIC_STOREFRONT_URL:-http://localhost:${STOREFRONT_DEV_PORT:-3000}}
             BUILDER_MEDIA_ORIGINS: ${BUILDER_MEDIA_ORIGINS:-}
+            # E2: origins allowed to embed the builder (the admin panel);
+            # empty keeps frame-ancestors 'none'.
+            BUILDER_FRAME_ANCESTORS: ${BUILDER_FRAME_ANCESTORS:-http://localhost:${ADMIN_DEV_PORT:-5173}}
         depends_on:
             - web
 
