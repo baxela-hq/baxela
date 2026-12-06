@@ -21,6 +21,11 @@ final readonly class LayoutOwner
         return new self(LayoutOwnerKind::Template, self::validId($id));
     }
 
+    public static function pageType(int $id): self
+    {
+        return new self(LayoutOwnerKind::PageType, self::validId($id));
+    }
+
     private static function validId(int $id): int
     {
         if ($id < 1) {

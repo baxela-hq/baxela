@@ -25,6 +25,16 @@ final readonly class LayoutTarget
         return new self(LayoutOwner::template($templateId), null);
     }
 
+    /** E3: a store's page-type layout (product/category), language-scoped like a page. */
+    public static function pageTypeLanguage(int $pageTypeId, int $languageId): self
+    {
+        if ($languageId < 1) {
+            throw new InvalidArgumentException('Layout language id must be at least 1.');
+        }
+
+        return new self(LayoutOwner::pageType($pageTypeId), $languageId);
+    }
+
     public function kind(): LayoutOwnerKind
     {
         return $this->owner->kind;
