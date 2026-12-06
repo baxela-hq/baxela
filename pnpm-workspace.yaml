@@ -1,9 +1,18 @@
 packages:
   - "apps/storefront"
+  - "apps/builder"
+  - "packages/*"
+
+# @puckeditor/core declares @puckeditor/cli as `latest` (canaries only);
+# pin it so installs stay reproducible (the CLI is never imported at
+# runtime — Step 0 spike 5 — so this is inert but keeps the tree stable).
+overrides:
+  "@puckeditor/cli": "0.25.0-canary.8b6e0f33"
 
 allowBuilds:
   "@parcel/watcher": true
   "@swc/core": true
+  esbuild: true
   sharp: false
   unrs-resolver: false
 
