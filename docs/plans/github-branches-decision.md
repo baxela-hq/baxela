@@ -23,9 +23,11 @@ pushed without an explicit owner instruction.
 
 ## The rules every agent must follow from now on
 
-1. **Never push.** Not to any branch, not `--force`, not a new branch. The owner
-   publishes deliberately, at deploy time, and will say so explicitly. Until then the
-   remote is not touched in any direction (no pushes, and no fetch-based tricks).
+1. **Never check GitHub** — no `gh`, no Actions status, logs, or annotations, for any
+   app (owner rule, also in the global AGENTS.md). **Amended 2026-12-06:** backup
+   *pushes* of `feat/template-builder` are now sanctioned by the owner — the branch
+   exists on GitHub again — but a push is never accompanied by checking anything there,
+   and no other branch may be pushed without an explicit owner instruction.
 2. **Never use the GitHub CLI (`gh`) or check GitHub Actions** — status, logs,
    annotations, in any form, for any app (owner rule, also in the global AGENTS.md).
 3. **Work locally.** All gates are proven locally: test suites, image builds, compose

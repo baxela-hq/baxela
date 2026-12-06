@@ -7,9 +7,10 @@ wins on every disagreement.
 
 ## State you inherit
 
-- Branch `feat/template-builder` (tip `5e757433`), local only — **the branch deliberately
-  has no remote. Never add one, never push** (owner decision, see
-  `docs/plans/github-branches-decision.md`).
+- Branch `feat/template-builder` (tip `5e757433` and later), pushed to GitHub as a
+  **backup** on the owner's instruction (`2026-12-06`). Keep pushing your commits as
+  backups as you go — but never check anything on GitHub (no `gh`, no Actions), never
+  push any other branch, and never open PRs.
 - Phases A (backend) and B (workspace migration) are complete and review-approved. The
   root pnpm workspace exists with `apps/storefront` only; the storefront production image
   builds from the repo root; the dev storefront runs under the root-mount arrangement.
