@@ -86,7 +86,13 @@ Notes:
 
 - On first start each container runs `pnpm install --frozen-lockfile`
   automatically (a few minutes); subsequent starts skip it. `node_modules`
-  lives on an anonymous volume and survives restarts.
+  lives on an anonymous volume and survives restarts. The storefront mounts
+  the repo root (root pnpm workspace, plan §10.2) with anonymous volumes for
+  the root and storefront `node_modules` and `.next`.
+- **After a change to a service's mount or volume arrangement**, wipe its
+  anonymous volumes once — `docker compose up -d --renew-anon-volumes
+  <service>` — or stale volume state causes phantom resolutions and crash
+  loops (phase B found this the hard way).
 - Browser code reaches the API through the host-published port
   (`VITE_API_BASE_URL` / `NEXT_PUBLIC_API_BASE_URL` =
   `http://localhost:8085/api/v1`), while the storefront's server-side
