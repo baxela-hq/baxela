@@ -1,17 +1,61 @@
 import 'reflect-metadata';
-import { VersioningType } from '@nestjs/common';
+import { ValidationPipe, VersioningType } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import * as Sentry from '@sentry/nestjs';
+import helmet from 'helmet';
+import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
+import { appConfig } from './config/app.config';
+import { AllExceptionsFilter } from './core/errors/all-exceptions.filter';
 
-// Phase C scaffold bootstrap — Phase D replaces this with the full
-// foundation (helmet, CORS, pino, config, validation pipe, shutdown hooks).
 async function bootstrap(): Promise<void> {
-    const app = await NestFactory.create(AppModule);
+    const app = await NestFactory.create(AppModule, { bufferLogs: true });
+
+    const appCfg = appConfig(); // pure factory over the zod-validated env
+    const isDev = appCfg.nodeEnv !== 'production';
+
+    // Observability — env-gated (OQ-11): a no-op unless SENTRY_DSN is set.
+    if (appCfg.sentryDsn) {
+        Sentry.init({ dsn: appCfg.sentryDsn, environment: appCfg.nodeEnv, tracesSampleRate: 0.1 });
+    }
+
+    app.useLogger(app.get(Logger));
+    app.use(helmet());
+    app.enableCors({
+        origin: appCfg.corsOrigins,
+        credentials: true,
+    });
+
     app.setGlobalPrefix('api');
     app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
-    // 8090 matches the compose API_DEV_PORT default — host 3000 belongs to
-    // the storefront dev container, 3001 to the builder.
-    await app.listen(process.env.PORT ?? 8090);
+    app.enableShutdownHooks(); // graceful drain: TypeORM pool closes on shutdown signal
+
+    // Global validation (fixed-shape payloads: unknown keys hard-error,
+    // mirroring Laravel FormRequests) + the error-envelope placeholder filter.
+    app.useGlobalPipes(
+        new ValidationPipe({
+            whitelist: true,
+            forbidNonWhitelisted: true,
+            transform: true,
+            validateCustomDecorators: true,
+        }),
+    );
+    app.useGlobalFilters(new AllExceptionsFilter());
+
+    // OpenAPI — mirrors Laravel's local-only /docs/api policy: dev-only mount.
+    // packages/contracts (Phase I) generates from this document.
+    if (isDev) {
+        const doc = new DocumentBuilder()
+            .setTitle('Baxela API')
+            .setDescription('NestJS port of the Baxela backend — behavioral parity with apps/backend is the contract')
+            .setVersion('0.1.0')
+            .addBearerAuth()
+            .build();
+        SwaggerModule.setup('docs/api', app, SwaggerModule.createDocument(app, doc));
+    }
+
+    await app.listen(appCfg.port);
 }
 
 void bootstrap();

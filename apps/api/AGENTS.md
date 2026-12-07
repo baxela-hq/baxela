@@ -41,14 +41,17 @@ src/
 ## Commands
 
 ```sh
-pnpm --filter api dev          # watch mode (tsx)
+pnpm --filter api dev          # nest start --watch (tsc-based)
 pnpm --filter api build        # tsc → dist
 pnpm --filter api typecheck    # no-emit
 pnpm --filter api lint         # eslint (extends root flat config)
+pnpm --filter api migration:run | migration:revert | migration:show   # TypeORM CLI via src/data-source.ts
 pnpm build | typecheck | lint  # turbo across the workspace (from root)
 ```
 
-Migration commands (`migration:run/revert/show`) arrive with TypeORM in Phase D. `db:seed` arrives with the Core console (Phase F).
+**Why `nest start --watch` and not tsx for the app:** esbuild-based runners (tsx) do not emit decorator metadata, so NestJS constructor injection silently resolves `undefined`. Anything needing DI runs through tsc (dev/build); tsx is fine for DI-free scripts (data-source/migrations). `db:seed` arrives with the Core console (Phase F).
+
+Local dev port: **8090** (host 3000/3001 are the storefront/builder containers). Health: `GET /api/v1/health` (terminus, pings `baxela_nest`). Swagger (dev-only): `/docs/api`.
 
 ## Environment
 
