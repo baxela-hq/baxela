@@ -1,0 +1,38 @@
+meta {
+  name: Update
+  type: http
+  seq: 2
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/carousel/admin/carousels/1
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+body:json {
+  {
+    "slug": "home-hero",
+    "is_active": true,
+    "translations": [
+      {
+        "language": "en",
+        "title": "Home Hero",
+        "description": "Homepage main banner"
+      }
+    ]
+  }
+}

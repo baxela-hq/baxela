@@ -1,0 +1,38 @@
+{
+  "form": {
+    "labels": {
+      "slide": "Folie",
+      "slides": "Folien",
+      "carousels": "Karusselle",
+      "id": "ID",
+      "image": "Bild",
+      "add_image": "Bild hinzufügen",
+      "title": "Titel",
+      "description": "Beschreibung",
+      "button_text": "Schaltflächentext",
+      "alt_text": "Alternativtext",
+      "url": "URL",
+      "target": "Ziel",
+      "target__self": "Gleicher Tab",
+      "target__blank": "Neuer Tab",
+      "position": "Position",
+      "is_active": "Aktiv",
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "sort": "Sortieren",
+      "sort_slides": "Folien sortieren",
+      "sort_help": "Folien per Drag-and-drop neu anordnen. Beim Speichern wird die vollständige neue Reihenfolge in einer atomaren Anfrage gesendet.",
+      "sorting": "Folien werden sortiert...",
+      "no_slides": "Dieses Karussell hat noch keine Folien.",
+      "created_at": "Erstellt am",
+      "updated_at": "Aktualisiert am",
+      "loading_languages": "Sprachen werden geladen..."
+    },
+    "help_texts": {
+      "image": "Das Bannerbild der Folie, aus der Medienbibliothek ausgewählt",
+      "url": "Relativer Pfad (/products) oder absolute https-URL — wohin die Folie verlinkt",
+      "position": "Leer lassen, um die Folie am Ende anzuhängen",
+      "is_active": "Inaktive Folien werden im Storefront ausgeblendet"
+    }
+  }
+}

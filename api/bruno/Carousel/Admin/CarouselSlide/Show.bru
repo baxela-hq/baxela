@@ -1,0 +1,25 @@
+meta {
+  name: Show
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/carousel/admin/carousels/1/slides/2
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

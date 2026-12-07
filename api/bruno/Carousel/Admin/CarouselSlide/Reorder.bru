@@ -1,0 +1,30 @@
+meta {
+  name: Reorder
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/carousel/admin/carousels/1/slides/reorder
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+body:json {
+  {
+    "slides": [12, 15, 11]
+  }
+}

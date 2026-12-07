@@ -1,0 +1,25 @@
+{
+  "form": {
+    "labels": {
+      "carousel": "Karussell",
+      "carousels": "Karusselle",
+      "id": "ID",
+      "title": "Titel",
+      "description": "Beschreibung",
+      "slug": "Slug",
+      "is_active": "Aktiv",
+      "slides": "Folien",
+      "sort": "Sortieren",
+      "created_at": "Erstellt am",
+      "updated_at": "Aktualisiert am",
+      "loading_languages": "Sprachen werden geladen...",
+      "active": "Aktiv",
+      "inactive": "Inaktiv"
+    },
+    "help_texts": {
+      "slug": "Der Abrufschlüssel dieses Karussells im Storefront (z. B. home-hero)",
+      "is_active": "Inaktive Karusselle werden im Storefront ausgeblendet",
+      "delete_slides": "Beim Löschen eines Karussells werden auch alle seine Folien gelöscht."
+    }
+  }
+}

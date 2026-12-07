@@ -1001,9 +1001,10 @@ tenant **key** column — machine-token ownership on `personal_access_tokens`, s
   the customer (rev 4.3, B4: the address book is user-scoped only, §2.1; a store's view of a
   customer's address is the `order_addresses` snapshot, which is store-owned).
 
-**Store-owned — 97 tables: 85 gain `tenant_id` (82 existing tables + the three new media
-coordination tables, created with it), 9 pivots inherit it from their parent, and the
-3 Builder tables are created with `tenant_id` by the Template Builder plan (§4.4).**
+**Store-owned — 101 tables: 85 gain `tenant_id` (82 existing tables + the three new media
+coordination tables, created with it), 9 pivots inherit it from their parent, the
+3 Builder tables are created with `tenant_id` by the Template Builder plan (§4.4), and the
+4 Carousel tables are created with `tenant_id` by the Carousel plan (§4.4).**
 
 | Module | Tables |
 |---|---|
@@ -1017,6 +1018,7 @@ coordination tables, created with it), 9 pivots inherit it from their parent, an
 | Inventory (1) | inventory stocks |
 | Media (6) | media, folders, media outbox, **object locks** (`media_object_locks`, rev 4.5, B5 — the per-key lease table of §6.4: `UNIQUE(tenant_id, object_key)`, `owner_token`, `generation`, `expires_at`; migration in Phase 4; expired rows pruned by the outbox sweep), **deletion intents** (`media_deletion_intents`, rev 4.6, B1/F4 — the durable intent table of §6.4: `owner_token`, `generation`, `status` enum(pending|executing|done|cancelled), partial unique `ON (tenant_id, object_key) WHERE status IN ('pending','executing')`; migration in Phase 4; terminal rows pruned by the sweep), **object generations** (`media_object_generations`, rev 4.9, B1 — the durable retirement record of §6.4: one row per physical key a store has ever published, `UNIQUE(tenant_id, object_key)`, `status` enum(eligible|retired); migration in Phase 4; **never pruned** — retirement must outlive intent pruning; status transitions `eligible → retired` only, enforced by a conditional update + engine-branched trigger, rev 4.10 — the `retired → eligible` rejection is tested through direct SQL and the application layer on both engines) |
 | Menu (4) | menus, menu_translations, menu_link_translations, menu links |
+| Carousel (4) | carousels, carousel_translations, slides, slide_translations (added by the Carousel plan §4.4) |
 | Notification (1) | notifications (judgment call: a notification row is about one store's order/ticket, and its admin recipients are that store's staff) |
 | Order (8) | orders, order items, order addresses, invoices, invoice items, credit notes, returns, document sequences |
 | Payment (4) | payments, refunds, payment methods, driver credentials |
