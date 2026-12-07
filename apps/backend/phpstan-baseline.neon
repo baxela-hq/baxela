@@ -547,6 +547,12 @@ parameters:
 			path: Modules/Builder/tests/Support/WorkerLifecycle.php
 
 		-
+			message: '#^Trait Modules\\Carousel\\Tests\\Feature\\HelperTrait is used zero times and is not analysed\.$#'
+			identifier: trait.unused
+			count: 1
+			path: Modules/Carousel/tests/Feature/HelperTrait.php
+
+		-
 			message: '#^Method Modules\\Cart\\Actions\\Public\\CartItem\\CreateCartItemAction\:\:handle\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1

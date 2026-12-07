@@ -149,6 +149,7 @@ class AccessGateway implements AccessGatewayInterface
         'audit.admin.*',
         'builder.admin.*',
         'auth.admin.*',
+        'carousel.admin.*',
         'cart.admin.*',
         'catalog.admin.*',
         'contact.admin.*',
