@@ -15,24 +15,38 @@ import {
   createStorefrontMoney,
   fetchBindingSource,
 } from "@/lib/block-kit-host";
-import { LiveBlockCapabilitiesProvider } from "@/components/live-block-capabilities";
+import { mediaUrl } from "@/lib/media-url";
+import {
+  LiveBlockCapabilitiesProvider,
+  type LiveBlockChromeData,
+} from "@/components/live-block-capabilities";
 import type { ApiPage } from "@/lib/api/types";
 import type { Locale } from "@/lib/seo/urls";
 
-/** The pipeline renders any layout source, not just a CMS page (E3). */
+/**
+ * The pipeline renders any layout source, not just a CMS page (E3).
+ * `source` labels the layout's semantic owner for diagnostics — theme
+ * chrome regions pass "theme-layout:<theme>/<region>" and no slug, so
+ * a region never masquerades as a page.
+ */
 export type PipelinePageSource = Pick<ApiPage, "layout" | "media"> & {
   slug?: string | null;
+  source?: string;
 };
 
 export async function CmsLayoutPipeline({
   page,
   locale,
   contextSources,
+  chrome,
 }: {
   page: PipelinePageSource;
   locale: Locale;
   /** E3: host-side values for context.* binding providers (plan §3.4). */
   contextSources?: Record<string, unknown[]>;
+  /** Theme composition: serializable chrome data — the client provider
+   *  composes the storefront's header widgets from it. */
+  chrome?: LiveBlockChromeData;
 }): Promise<React.ReactNode> {
   if (page.layout === null) {
     return null;
@@ -41,7 +55,7 @@ export async function CmsLayoutPipeline({
   const parsed = parseDocument(page.layout);
   if (!parsed.success) {
     console.warn("[cms] saved layout failed validation; rendering legacy content", {
-      slug: page.slug,
+      source: page.source ?? page.slug ?? "unknown",
       errors: parsed.errors.slice(0, 5),
     });
     return null;
@@ -75,10 +89,13 @@ export async function CmsLayoutPipeline({
     ...money,
     storeName,
     href: (path: string) => `/${locale}${path}`,
+    // Binding-served storage keys (carousel slide images) resolve like
+    // every other stored media reference.
+    resolveMedia: (key: string) => mediaUrl(key) ?? key,
   };
 
   return (
-    <LiveBlockCapabilitiesProvider>
+    <LiveBlockCapabilitiesProvider chrome={chrome}>
       <BlockRenderer
         document={parsed.document}
         registry={blockRegistry}

@@ -48,8 +48,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // Settings-dependent markup (the site theme attribute, the announcement
-// bar) is rendered in this layout; ISR keeps prerendered pages within a
-// minute of admin changes instead of freezing them until the next build.
+// bar) is rendered in this layout. The data path calls headers() (the
+// tenant host) and cookies (the currency), so every shop route renders
+// per request — the Full Route Cache never stores this HTML, which is
+// also what keeps tenants isolated when one storefront serves several
+// store hosts. revalidate only governs static routes' fetch caches
+// (Next 15+ fetches are uncached by default); it is kept as inert
+// documentation of the eventual-consistency intent.
 export const revalidate = 60;
 
 export function generateStaticParams() {
@@ -70,7 +75,9 @@ export default async function LocaleLayout({
   // Site theme from the admin-selected storefront_theme setting; unknown or
   // missing values (also when the backend is unreachable) fall back to the
   // default theme. fetchSettings is per-request cached, so this dedupes with
-  // the SiteHeader announcement lookup.
+  // the SiteHeader announcement lookup. The resolved entry carries the
+  // theme's type — "block" themes render builder-composed chrome in the
+  // (shop) layout; the palette attribute below applies to both types.
   const settings = await fetchSettings();
   // Visitor's display currency (cookie, else the locale's first-visit
   // default, + active rates) — per-request cached, deduping with the
@@ -84,7 +91,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={dir}
-      data-theme={siteTheme}
+      data-theme={siteTheme.value}
       data-mode="light"
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${vazirmatn.variable} h-full antialiased`}

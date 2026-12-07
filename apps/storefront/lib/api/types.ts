@@ -556,6 +556,8 @@ export interface ApiActiveLanguage {
   name: string;
   native_name: string | null;
   is_rtl: boolean;
+  /** The store's default language — the theme-layout fallback locale. */
+  is_default: boolean;
 }
 
 export interface ApiActiveCurrency extends ApiCurrency {

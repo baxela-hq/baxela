@@ -1,23 +1,37 @@
 // Theme registry and shopper display-mode helpers. Two axes drive the
 // attributes on <html> (see app/globals.css):
 //
-//  - data-theme: the brand palette, chosen by the admin via the
+//  - data-theme: the storefront theme, chosen by the admin via the
 //    storefront_theme setting and resolved server-side in the root layout.
-//    The storefront owns this registry — unknown setting values fall back
-//    to the default theme instead of failing.
+//    The canonical registry lives in contracts/themes.json and is
+//    generated into @baxela/block-kit; entries carry a type — "coded"
+//    themes render the hardcoded storefront chrome, "block" themes
+//    compose their header/footer/home regions from builder layouts with
+//    coded fallbacks per region. Unknown setting values fall back to the
+//    default theme instead of failing.
 //  - data-mode: light/dark, the shopper's preference. It lives in the
 //    theme-mode cookie so THEME_MODE_INIT_SCRIPT can apply it before paint
 //    (no flash); the cookie — not localStorage — so the value is readable
 //    wherever <html> is rendered.
 
-export const SITE_THEMES = ["default"] as const;
-export type SiteTheme = (typeof SITE_THEMES)[number];
-export const DEFAULT_SITE_THEME: SiteTheme = "default";
+import {
+  DEFAULT_THEME_VALUE,
+  themeRegistry,
+  type ThemeDefinition,
+} from "@baxela/block-kit";
 
-export function resolveSiteTheme(value: string | null | undefined): SiteTheme {
-  return (SITE_THEMES as readonly string[]).includes(value ?? "")
-    ? (value as SiteTheme)
-    : DEFAULT_SITE_THEME;
+export const SITE_THEMES = themeRegistry;
+export type SiteTheme = ThemeDefinition;
+export const DEFAULT_SITE_THEME: ThemeDefinition =
+  themeRegistry.find((theme) => theme.value === DEFAULT_THEME_VALUE) ??
+  themeRegistry[0];
+
+export function resolveSiteTheme(
+  value: string | null | undefined,
+): ThemeDefinition {
+  return (
+    themeRegistry.find((theme) => theme.value === value) ?? DEFAULT_SITE_THEME
+  );
 }
 
 export const THEME_MODES = ["light", "dark", "system"] as const;

@@ -91,9 +91,15 @@ export async function fetchBindingSource(
   init: { headers: Record<string, string>; signal: AbortSignal },
 ): Promise<unknown> {
   const path = url.startsWith("/api/v1") ? url.slice("/api/v1".length) : url;
-  return apiFetch(path, {
+  const result = await apiFetch(path, {
     headers: init.headers,
     signal: init.signal,
     cache: "no-store",
   });
+  // apiFetch unwraps Laravel envelopes (returns the inner `data`) for
+  // non-paginated responses, while paginated ones keep theirs; the
+  // binding resolver consumes the whole envelope either way. Re-wrap
+  // an unwrapped collection so plain-list endpoints (menus, carousels)
+  // meet the same contract as the paginated providers.
+  return Array.isArray(result) ? { data: result } : result;
 }
