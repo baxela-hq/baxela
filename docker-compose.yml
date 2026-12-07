@@ -268,6 +268,29 @@ services:
         depends_on:
             - web
 
+    # NestJS API dev service (NestJS port plan, Phase C). Bootstraps the pnpm
+    # workspace on first start; Phase D adds the /health endpoint + healthcheck.
+    api:
+        logging: *default-logging
+        image: node:24-bookworm-slim
+        restart: unless-stopped
+        working_dir: /app
+        command: >
+            sh -c "corepack enable && pnpm install --frozen-lockfile
+            && pnpm --filter api dev"
+        ports:
+            # Loopback only until cutover: the NestJS API is a port target,
+            # not yet the stack's backend (parity work happens against it
+            # from the host; nothing in the compose stack calls it yet).
+            - "127.0.0.1:${API_DEV_PORT:-8090}:3000"
+        volumes:
+            - ./:/app
+            - /app/node_modules
+            - /app/apps/api/node_modules
+            - /app/apps/api/dist
+        environment:
+            NODE_ENV: development
+
     postgres:
         logging: *default-logging
         # postgres-migration DD6: PG-18 image layout keeps PGDATA under
