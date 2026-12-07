@@ -1,6 +1,7 @@
 packages:
   - "apps/storefront"
   - "apps/builder"
+  - "apps/api"
   - "packages/*"
 
 # @puckeditor/core declares @puckeditor/cli as `latest` (canaries only);
