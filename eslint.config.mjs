@@ -7,4 +7,13 @@ export default tseslint.config(
     { ignores: ['**/node_modules/**', '**/dist/**', '**/.next/**', '**/.turbo/**', '**/coverage/**', 'apps/backend/**'] },
     js.configs.recommended,
     ...tseslint.configs.recommended,
+    {
+        rules: {
+            // Underscore-prefixed = intentionally unused (interface params etc.).
+            '@typescript-eslint/no-unused-vars': [
+                'error',
+                { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },
+            ],
+        },
+    },
 );
