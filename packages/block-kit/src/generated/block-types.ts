@@ -9,7 +9,14 @@ export interface BlockImageValue {
   variants?: Record<string, { url: string; width: number; height: number }> | null;
 }
 
-import type { CatalogBrandsQuery, CatalogCategoriesQuery, CatalogProductsQuery, ContentPostsQuery, ContextProductQuery } from "./binding-types";
+import type { CarouselSlidesQuery, CatalogBrandsQuery, CatalogCategoriesQuery, CatalogProductsQuery, ContentPostsQuery, ContextProductQuery, NavigationMenuQuery } from "./binding-types";
+
+export interface AnnouncementBarPropsV1 {
+  text: string;
+  href?: string | null;
+}
+
+export type AnnouncementBarProps = AnnouncementBarPropsV1;
 
 export interface BrandRowPropsV1 {
   heading?: string | null;
@@ -44,6 +51,32 @@ export interface FeaturedPostsPropsV1 {
 }
 
 export type FeaturedPostsProps = FeaturedPostsPropsV1;
+
+export interface FooterPropsV1 {
+  tagline?: string | null;
+  copyrightText?: string | null;
+  legalLinks?: Array<{
+    label: string
+    href: string
+  }> | null;
+  menu?: { provider: "navigation.menu"; query: NavigationMenuQuery } | null;
+}
+
+export type FooterProps = FooterPropsV1;
+
+export interface HeaderPropsV1 {
+  logo?: BlockImageValue | null;
+  sticky?: boolean | null;
+  menu?: { provider: "navigation.menu"; query: NavigationMenuQuery } | null;
+}
+
+export type HeaderProps = HeaderPropsV1;
+
+export interface HeroCarouselPropsV1 {
+  slides?: { provider: "carousel.slides"; query: CarouselSlidesQuery } | null;
+}
+
+export type HeroCarouselProps = HeroCarouselPropsV1;
 
 export interface HeroPropsV1 {
   heading: string;

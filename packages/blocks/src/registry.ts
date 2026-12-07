@@ -9,6 +9,10 @@ import { FeaturedPosts } from "./featured-posts";
 import { PromoBanner } from "./promo-banner";
 import { Faq } from "./faq";
 import { Newsletter } from "./newsletter";
+import { AnnouncementBar } from "./announcement-bar";
+import { Header } from "./header";
+import { Footer } from "./footer";
+import { HeroCarousel } from "./hero-carousel";
 
 function entry(type: string, component: BlockComponent): BlockRegistry[string] {
   const manifest = (blockManifests as unknown as Record<string, BlockManifest>)[type];
@@ -16,7 +20,7 @@ function entry(type: string, component: BlockComponent): BlockRegistry[string] {
   return { component, manifest };
 }
 
-/** The first-party blocks (plan §9.4; product-detail joined with E3), one implementation each. */
+/** The first-party blocks (plan §9.4; product-detail joined with E3, the chrome set with theme composition), one implementation each. */
 export const blockRegistry: BlockRegistry = {
   hero: entry("hero", Hero),
   "product-grid": entry("product-grid", ProductGrid),
@@ -28,6 +32,10 @@ export const blockRegistry: BlockRegistry = {
   "featured-posts": entry("featured-posts", FeaturedPosts),
   "promo-banner": entry("promo-banner", PromoBanner),
   faq: entry("faq", Faq),
+  "announcement-bar": entry("announcement-bar", AnnouncementBar),
+  header: entry("header", Header),
+  footer: entry("footer", Footer),
+  "hero-carousel": entry("hero-carousel", HeroCarousel),
 };
 
 export { Hero } from "./hero";
@@ -41,3 +49,11 @@ export { PromoBanner } from "./promo-banner";
 export { Faq } from "./faq";
 export { Newsletter } from "./newsletter";
 export { NewsletterForm } from "./newsletter-form";
+export { AnnouncementBar } from "./announcement-bar";
+export { Header } from "./header";
+export { Footer } from "./footer";
+export { HeroCarousel } from "./hero-carousel";
+export { HeroCarouselView } from "./hero-carousel-view";
+export { HeaderNav } from "./header-nav";
+export { HeaderUtilityBar } from "./header-utility-bar";
+export { HeaderMobileMenu } from "./header-mobile-menu";

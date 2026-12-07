@@ -64,7 +64,12 @@ export {
   inertCapabilities,
   useBlockCapabilities,
 } from "./capabilities";
-export type { BlockCapabilities, NewsletterResult } from "./capabilities";
+export type {
+  BlockCapabilities,
+  BlockChromeCapabilities,
+  ChromeNavItem,
+  NewsletterResult,
+} from "./capabilities";
 
 export { BlockRenderer } from "./render";
 export type {
@@ -82,3 +87,5 @@ export type {
 export { blockManifests, bindingManifests, richTextConfig } from "./generated/manifests";
 export type * from "./generated/block-types";
 export type * from "./generated/binding-types";
+export { DEFAULT_THEME_VALUE, themeRegistry } from "./generated/themes";
+export type { ThemeDefinition, ThemeType, ThemeValue } from "./generated/themes";

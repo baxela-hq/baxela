@@ -291,7 +291,9 @@ export function buildBindingRequest(
   const endpoint = manifest.endpoint ?? "";
   const path = endpoint.replace(/^GET\s+/, "");
   const params = new URLSearchParams();
-  params.set("per_page", String(query["limit"]));
+  // Paginated providers carry a limit; the single-resource providers
+  // (menu by location, carousel by slug) fetch whole rows.
+  if ("limit" in query) params.set("per_page", String(query["limit"]));
 
   if (provider === "catalog.products") {
     const pick = query["pick"];
@@ -306,6 +308,10 @@ export function buildBindingRequest(
     if (query["category_slug"] !== null && query["category_slug"] !== undefined) {
       params.set("category", String(query["category_slug"]));
     }
+  } else if (provider === "navigation.menu") {
+    params.set("filter[location]", String(query["location"]));
+  } else if (provider === "carousel.slides") {
+    params.set("filter[slug]", String(query["slug"]));
   }
 
   return { path, url: `${path}?${params.toString()}`, params };

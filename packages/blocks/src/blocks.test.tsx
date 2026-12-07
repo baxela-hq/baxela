@@ -24,13 +24,17 @@ function render(type: string, props: Record<string, unknown>, data: Record<strin
 }
 
 describe("first-party blocks", () => {
-  it("registry carries exactly the ten first-party blocks", () => {
+  it("registry carries exactly the fourteen first-party blocks", () => {
     expect(Object.keys(blockRegistry).sort()).toEqual([
+      "announcement-bar",
       "brand-row",
       "category-showcase",
       "faq",
       "featured-posts",
+      "footer",
+      "header",
       "hero",
+      "hero-carousel",
       "newsletter",
       "product-detail",
       "product-grid",

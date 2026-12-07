@@ -3,6 +3,32 @@
 // interpreted from these at runtime).
 
 export const blockManifests = {
+  "announcement-bar": {
+    "type": "announcement-bar",
+    "label": "Announcement bar",
+    "category": "chrome",
+    "contractVersion": 1,
+    "schemas": [
+      {
+        "version": 1,
+        "fields": {
+          "text": {
+            "kind": "richtext",
+            "role": "content",
+            "required": true,
+            "maxLength": 500
+          },
+          "href": {
+            "kind": "link",
+            "role": "content",
+            "required": false,
+            "maxLength": 2048
+          }
+        }
+      }
+    ],
+    "bindings": {}
+  },
   "brand-row": {
     "type": "brand-row",
     "label": "Brand row",
@@ -145,6 +171,104 @@ export const blockManifests = {
     "bindings": {
       "posts": [
         "content.posts"
+      ]
+    }
+  },
+  "footer": {
+    "type": "footer",
+    "label": "Footer",
+    "category": "chrome",
+    "contractVersion": 1,
+    "schemas": [
+      {
+        "version": 1,
+        "fields": {
+          "tagline": {
+            "kind": "textarea",
+            "role": "content",
+            "required": false,
+            "maxLength": 500
+          },
+          "copyrightText": {
+            "kind": "text",
+            "role": "content",
+            "required": false,
+            "maxLength": 200
+          },
+          "legalLinks": {
+            "kind": "array",
+            "role": "content",
+            "required": false,
+            "minItems": 0,
+            "maxItems": 6,
+            "items": {
+              "kind": "object",
+              "fields": {
+                "label": {
+                  "kind": "text",
+                  "required": true,
+                  "maxLength": 100
+                },
+                "href": {
+                  "kind": "link",
+                  "required": true,
+                  "maxLength": 2048
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "bindings": {
+      "menu": [
+        "navigation.menu"
+      ]
+    }
+  },
+  "header": {
+    "type": "header",
+    "label": "Header",
+    "category": "chrome",
+    "contractVersion": 1,
+    "schemas": [
+      {
+        "version": 1,
+        "fields": {
+          "logo": {
+            "kind": "image",
+            "role": "content",
+            "required": false
+          },
+          "sticky": {
+            "kind": "boolean",
+            "role": "presentation",
+            "required": false,
+            "default": false
+          }
+        }
+      }
+    ],
+    "bindings": {
+      "menu": [
+        "navigation.menu"
+      ]
+    }
+  },
+  "hero-carousel": {
+    "type": "hero-carousel",
+    "label": "Hero carousel",
+    "category": "content",
+    "contractVersion": 1,
+    "schemas": [
+      {
+        "version": 1,
+        "fields": {}
+      }
+    ],
+    "bindings": {
+      "slides": [
+        "carousel.slides"
       ]
     }
   },
@@ -357,6 +481,74 @@ export const blockManifests = {
 } as const;
 
 export const bindingManifests = {
+  "carousel.slides": {
+    "provider": "carousel.slides",
+    "maxResults": 12,
+    "endpoint": "GET /api/v1/carousel/public/carousels",
+    "query": {
+      "slug": {
+        "type": "string",
+        "required": true,
+        "nullable": false,
+        "minLength": 1,
+        "maxLength": 64,
+        "noWhitespace": true
+      }
+    },
+    "requestMapping": {
+      "filter[slug]": "slug"
+    },
+    "output": {
+      "id": {
+        "type": "integer"
+      },
+      "slug": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string_or_null"
+      },
+      "slides": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "fields": {
+            "id": {
+              "type": "integer"
+            },
+            "position": {
+              "type": "integer"
+            },
+            "image_url": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string_or_null"
+            },
+            "target": {
+              "type": "string_or_null",
+              "options": [
+                "_self",
+                "_blank"
+              ]
+            },
+            "title": {
+              "type": "string_or_null"
+            },
+            "description": {
+              "type": "string_or_null"
+            },
+            "button_text": {
+              "type": "string_or_null"
+            },
+            "alt_text": {
+              "type": "string_or_null"
+            }
+          }
+        }
+      }
+    }
+  },
   "catalog.brands": {
     "provider": "catalog.brands",
     "maxResults": 24,
@@ -887,6 +1079,82 @@ export const bindingManifests = {
       },
       "created_at": {
         "type": "timestamp_or_null"
+      }
+    }
+  },
+  "navigation.menu": {
+    "provider": "navigation.menu",
+    "maxResults": 1,
+    "endpoint": "GET /api/v1/menu/public/menus",
+    "query": {
+      "location": {
+        "type": "string",
+        "required": true,
+        "nullable": false,
+        "options": [
+          "header",
+          "footer"
+        ]
+      }
+    },
+    "requestMapping": {
+      "filter[location]": "location"
+    },
+    "output": {
+      "id": {
+        "type": "integer"
+      },
+      "location": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string_or_null"
+      },
+      "links": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "fields": {
+            "id": {
+              "type": "integer"
+            },
+            "title": {
+              "type": "string_or_null"
+            },
+            "url": {
+              "type": "string"
+            },
+            "target": {
+              "type": "string"
+            },
+            "position": {
+              "type": "integer"
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "id": {
+                    "type": "integer"
+                  },
+                  "title": {
+                    "type": "string_or_null"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "target": {
+                    "type": "string"
+                  },
+                  "position": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     }
   }

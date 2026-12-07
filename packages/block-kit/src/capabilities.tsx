@@ -13,8 +13,33 @@ export interface NewsletterResult {
   message?: string;
 }
 
+/** A flattened, host-safe navigation item for chrome blocks. */
+export interface ChromeNavItem {
+  id: number;
+  title: string | null;
+  href: string;
+  target: "_self" | "_blank";
+  children: ChromeNavItem[];
+}
+
+/**
+ * Host chrome widgets (theme composition): the storefront injects its
+ * interactive header widgets through these slots — full parity on the
+ * storefront, inert placeholders in the editor canvas. The provider
+ * value is constructed client-side, so no function or element crosses
+ * a server→client boundary.
+ */
+export interface BlockChromeCapabilities {
+  /** The storefront's interactive utility row (search, cart, account…). */
+  utilityBar?: ReactNode;
+  /** The storefront's mobile drawer over the resolved nav items. */
+  mobileMenu?: (items: ChromeNavItem[]) => ReactNode;
+}
+
 export interface BlockCapabilities {
   submitNewsletter: (email: string) => Promise<NewsletterResult>;
+  /** Host chrome widgets; absent outside the storefront. */
+  chrome?: BlockChromeCapabilities;
 }
 
 export const inertCapabilities: BlockCapabilities = {

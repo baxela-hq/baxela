@@ -21,6 +21,12 @@ export interface BlockContext {
   formatMoney: (baseAmount: string | null) => string | null;
   storeName: string;
   href: (path: string) => string;
+  /**
+   * Host resolver for binding-served media storage keys (carousel slide
+   * images arrive as keys, not media-map ids). Absent hosts — the editor
+   * canvas — fall back to the raw key.
+   */
+  resolveMedia?: (storageKey: string) => string;
 }
 
 export interface SlotResult<T = unknown> {

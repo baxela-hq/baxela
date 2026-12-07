@@ -28,6 +28,8 @@ const providerFiles: Array<[string, string]> = [
   ["catalog.categories", "fixtures/bindings/catalog.categories.json"],
   ["catalog.brands", "fixtures/bindings/catalog.brands.json"],
   ["content.posts", "fixtures/bindings/content.posts.json"],
+  ["navigation.menu", "fixtures/bindings/navigation.menu.json"],
+  ["carousel.slides", "fixtures/bindings/carousel.slides.json"],
 ];
 
 describe("binding query parity fixtures P/C/B/S", () => {
