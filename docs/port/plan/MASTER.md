@@ -1,6 +1,6 @@
 # Baxela Backend Port Plan — Laravel → NestJS
 
-**Version:** 1.1 (pre-execution structure revision) · **Date:** 2026-12-07 · **Status:** v1.0 approved by review round 4 (9.5/10, commit 1d079d08); v1.1 = owner structure decisions. **Execution authorized by owner 2026-12-07** (explicit instruction supersedes the earlier 10/10 gate). Phase B executed on `port/b-inventory` (d2b35508); Phase A running owner-side in parallel.
+**Version:** 1.1 (pre-execution structure revision) · **Date:** 2026-12-07 · **Status:** v1.0 approved by review round 4 (9.5/10, commit 1d079d08); v1.1 = owner structure decisions. **Execution authorized by owner 2026-12-07; all phases agent-executed** (decision #8 amended). Progress: **B done** (`port/b-inventory` @ d2b35508 — note: live tree has a new `Carousel` module, owner phase decision pending) · **C done** (`port/c-workspace` @ 4000fa5c..d13beb7c, off main — workspace+tooling+scaffold+compose, all gates green) · **D next**.
 **Inputs:** `docs/port/HANDOFF.md` (prior research session), fresh codebase measurement of 2026-12-05, four scoping answers from the owner (verification, scope, Builder placement, doc layout), round-1 review findings R1-01..R1-17 (verified against Laravel source + `docs/plans/multi-tenancy.md` rev 4.10 before incorporation).
 **Companion:** `docs/port/plan/phases/` — one self-contained file per phase. Phase files are the executable units handed to agents.
 
@@ -36,7 +36,7 @@ From `docs/port/HANDOFF.md` (carried forward):
 5. **spatie/laravel-query-builder is replaced by a custom ~300 LOC query service** — contract-critical, param format must match byte-for-byte (Phase F).
 6. **Contracts package:** `packages/contracts` generated from the NestJS swagger export via openapi-typescript; drift alarm is a local script (no CI exists — local verification only, per standing rule until a server is deployed).
 7. **Extensions re-bet on TS/npm** (install lifecycle wraps `pnpm add --ignore-scripts`, restart-to-activate, rollback discipline). Extension system ports LAST among backend features (Phase AH). Marketplace npm facade is post-launch, out of scope.
-8. **Owner hand-writes the initial app** (Phases C, D) to learn Node/TS/NestJS properly. During those phases AI is explainer/reviewer, never generator. From Phase E on, agents execute.
+8. **~~Owner hand-writes the initial app~~ (AMENDED 2026-12-07):** the owner originally reserved Phases C–D as hand-written learning phases. By explicit instruction ("implement all of phases by yourself"), **all phases are agent-executed**; D's exit interview is dropped. The learning goal is deferred to the owner's own study alongside the port.
 9. Seeders port as `@Injectable()` classes run by one `db:seed` nest-commander command with an explicit `SEED_ORDER`; reference seeds (upsert, prod-safe, per-tenant) are split from demo seeds (dev-only).
 
 From this session (owner answers, 2026-12-05):

@@ -45,4 +45,10 @@ Any application code beyond the boot template (that's D): no TypeORM, no swagger
 
 ## Ported log
 
-(executing owner fills this in.)
+**2026-12-07 (Phase C executed, ZCode agent, branch `port/c-workspace` off `main` @ 6b3561bf):**
+
+- **Scope changed to a delta job:** the owner's template-builder work already landed a pnpm workspace on main (members: storefront, builder, packages/*; root package.json + lockfile). C added only what was missing.
+- Delivered: `apps/api` workspace member; root tooling (turbo 2.11, tsconfig.base, eslint flat base, prettier, `.nvmrc` 24); apps/api Nest 11 scaffold (boot-verified: `GET /api/v1` → `{"app":"baxela-api","status":"phase-c-scaffold"}`) + `apps/api/AGENTS.md`; compose `api` dev service (node:24, loopback 8090, repo-root mount per the builder-service pattern); OQ-1 applied (hook + convention doc now split `api` / `api-collections`); OQ-2 contracts README; root AGENTS.md updated.
+- **Deviations/decisions:** (1) admin NOT added to workspace members (owner's deliberate scoping — integration deferred to owner); (2) local port default 8090, not 3000 — host 3000 is the storefront container (collision found during boot test); (3) `.nvmrc` pins 24 but local toolchain runs node 22.22 — engines left unpinned, containers are the node:24 runtime; (4) compose `api` service has no healthcheck yet (needs D's `/health`); boot verified locally instead of `compose up` to avoid touching the owner's running stack; (5) full `pnpm -r build` NOT run (storefront/builder builds are the owner's existing flow; api typecheck/build/lint green); (6) sharp/Playwright node-24 validation deferred to D/M (no api Dockerfile yet).
+- Exit criteria "owner can explain every file" **dropped** (decision #8 amended — owner ordered full agent execution).
+
