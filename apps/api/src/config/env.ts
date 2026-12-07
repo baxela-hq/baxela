@@ -19,6 +19,21 @@ const envSchema = z.object({
     DATABASE_USERNAME: z.string().default('baxela'),
     DATABASE_PASSWORD: z.string().default('password'),
     DATABASE_NAME: z.string().default('baxela_nest'),
+
+    // Phase F: queue (BullMQ/Redis), tenancy knobs, storage roots, retention.
+    REDIS_HOST: z.string().default('127.0.0.1'),
+    REDIS_PORT: z.coerce.number().int().positive().default(6379),
+    QUEUE_REDIS_HOST: z.string().optional(),
+    QUEUE_REDIS_PORT: z.coerce.number().int().positive().optional(),
+    TRUSTED_PROXIES: z.string().default(''),
+    TENANCY_FALLBACK_HOSTS: z.string().default('localhost,127.0.0.1'),
+    TENANCY_CENTRAL_HOSTS: z.string().default(''),
+    IDEMPOTENCY_TTL_MINUTES: z.coerce.number().int().min(1).default(1),
+    FAILED_JOBS_RETENTION_DAYS: z.coerce.number().int().min(1).default(30),
+    QUEUE_BACKLOG_THRESHOLD: z.coerce.number().int().min(1).default(100),
+    STORAGE_PRIVATE_ROOT: z.string().default('storage/app/private'),
+    STORAGE_PUBLIC_ROOT: z.string().default('storage/app/public'),
+    STORAGE_TRASH_ROOT: z.string().default('storage/app/trash'),
 });
 
 export type Env = z.infer<typeof envSchema>;

@@ -6,8 +6,12 @@ import { appConfig, databaseConfig } from './config/app.config';
 import { env } from './config/env';
 import { CoreEventsModule } from './core/events/events.module';
 import { CoreGatewaysModule } from './core/gateways/gateways.module';
+import { CoreKernelModule } from './core/core-kernel.module';
 import { RequestContextMiddleware } from './core/context/request-context.middleware';
+import { NormalizeTenantRequestMiddleware } from './core/tenancy/normalize-tenant-request.middleware';
+import { SetSecurityHeadersMiddleware } from './core/http/security-headers.middleware';
 import { HealthModule } from './health/health.module';
+import { ConsoleModule } from './console/seed.command';
 import { AppController } from './app.controller';
 
 @Module({
@@ -42,14 +46,27 @@ import { AppController } from './app.controller';
         }),
         CoreEventsModule, // @Global: EventEmitter2 wired for domain events
         CoreGatewaysModule, // @Global: GatewayRegistry for cross-module capability resolution
+        CoreKernelModule, // Phase F engine room (global): tenancy, queue, idempotency, reference
         HealthModule,
+        ConsoleModule, // nest-commander host (db:seed)
     ],
     controllers: [AppController],
 })
 export class AppModule implements NestModule {
-    // Runs before route handlers, after framework middleware — the ALS store
-    // is available to everything below (actions, gateways, event listeners).
+    // Global middleware order (Stage 1 before routing; then per-route ALS
+    // context; security headers wrap every response — S.3):
+    //   1. NormalizeTenantRequest — pure transport normalization (§3.1)
+    //   2. RequestContext (ALS) — request-scoped store for everything below
+    //   3. SetSecurityHeaders — CSP + conditional HSTS
+    // Stage 2 (ResolveTenantGuard) is an APP_GUARD: guards run after global
+    // middleware, on the matched route, ahead of auth — Laravel's position.
     configure(consumer: MiddlewareConsumer): void {
-        consumer.apply(RequestContextMiddleware).forRoutes('*');
+        consumer
+            .apply(NormalizeTenantRequestMiddleware)
+            .forRoutes('*')
+            .apply(RequestContextMiddleware)
+            .forRoutes('*')
+            .apply(SetSecurityHeadersMiddleware)
+            .forRoutes('*');
     }
 }

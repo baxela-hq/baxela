@@ -57,6 +57,34 @@ services:
                 condition: service_healthy
             redis:
                 condition: service_healthy
+
+    # BullMQ worker (OQ-8): same image, worker entrypoint.
+    api-worker:
+        logging: *default-logging
+        image: node:24-bookworm-slim
+        restart: unless-stopped
+        working_dir: /app
+        command: >
+            sh -c "corepack enable && pnpm install --frozen-lockfile
+            && pnpm --filter api build && node apps/api/dist/worker.js"
+        volumes:
+            - ./:/app
+            - /app/node_modules
+            - /app/apps/api/node_modules
+            - /app/apps/api/dist
+        environment:
+            NODE_ENV: development
+            DATABASE_HOST: postgres
+            DATABASE_PORT: 5432
+            DATABASE_USERNAME: ${DEV_DB_USERNAME:-baxela}
+            DATABASE_PASSWORD: ${DEV_DB_PASSWORD:-password}
+            DATABASE_NAME: baxela_nest
+            REDIS_HOST: redis
+        depends_on:
+            postgres:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
         networks:
             default: null
             proxy:
@@ -300,6 +328,8 @@ services:
             DATABASE_NAME: baxela_nest
         depends_on:
             postgres:
+                condition: service_healthy
+            redis:
                 condition: service_healthy
         healthcheck:
             # Phase D endpoint (terminus, pings the baxela_nest database).

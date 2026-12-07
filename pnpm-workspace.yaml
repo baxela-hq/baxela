@@ -15,6 +15,7 @@ allowBuilds:
   '@scarf/scarf': false
   "@swc/core": true
   esbuild: true
+  msgpackr-extract: set this to true or false
   sharp: false
   unrs-resolver: false
 

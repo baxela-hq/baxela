@@ -19,7 +19,9 @@ export const databaseConfig = registerAs('database', () => ({
     namingStrategy: new SnakeNamingStrategy(),
     // Non-negotiable (OQ-4): explicit migrations only; synchronize is NEVER enabled.
     synchronize: false,
-    // Entities/migrations register via forFeature + explicit migration files;
-    // globs are intentionally NOT auto-loaded in the app (data-source.ts owns them for the CLI).
+    // Entities register via TypeOrmModule.forFeature in each module
+    // (autoLoadEntities) — no runtime globs; data-source.ts owns the globs
+    // for the migration/seeding CLI.
+    autoLoadEntities: true,
     logging: env.NODE_ENV === 'development',
 }));

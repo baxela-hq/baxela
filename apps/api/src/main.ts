@@ -22,7 +22,10 @@ async function bootstrap(): Promise<void> {
     }
 
     app.useLogger(app.get(Logger));
-    app.use(helmet());
+    // helmet baseline minus the two headers our middleware owns conditionally:
+    // CSP (S.3 D2: default-src 'none') and HSTS (only on genuinely secure
+    // requests — S.3 D3). Laravel's nginx keeps its own baseline headers.
+    app.use(helmet({ contentSecurityPolicy: false, hsts: false }));
     app.enableCors({
         origin: appCfg.corsOrigins,
         credentials: true,

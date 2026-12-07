@@ -125,7 +125,21 @@ const tenants = this.registry.resolve<TenantGateway>(GATEWAY_TOKENS.TENANT, 'Ten
 
 Duplicate real registrations fail the boot (`register` throws); unresolved tokens return a fail-closed proxy throwing `core.gateway.unimplemented` (503). The startup log prints the resolution map (real vs fail-closed). Checkout-participating gateways additionally take a `CheckoutTransactionContext` (`src/core/gateways/checkout-transaction-context.ts`) where they write — the S-phase contract.
 
-### Mapper / response envelope
+### Tenancy runtime (Phase F) — the three enforcement mechanisms
+
+`TenantContextService` (`core/tenancy/tenant-context.service.ts`) is the port of Laravel's TenantContext: modes INACTIVE/TENANT/CENTRAL, snapshot stack, `runForTenant`/`runCentral`, `cachePrefix()`. State lives in the ALS store (Laravel used a process singleton; Node serves concurrent requests per process), with a process-global fallback for CLI. **Never** query tenant tables outside MODE_TENANT.
+
+1. **`TenantRepository`** (`core/db/tenant.repository.ts`) — extend it for every tenant-owned entity's repo. Reads get the tenant predicate (CENTRAL passes through; INACTIVE throws — platform-tier entities declare `static platformTier()`); `save()` stamps `tenant_id` and rejects mismatches; `update()` rejects `tenant_id` changes.
+2. **`tenantScopedQb()` + lint bans** (`core/tenancy/tenant-scoped.ts` + `eslint.config.mjs`) — the only sanctioned raw-builder path. `src/modules/**` may not import `Repository`/`EntityManager`/`DataSource` from typeorm nor call `.createQueryBuilder(`; kernel code may not call `context.central()/runCentral()` outside `core/tenancy/**`.
+3. **DB triggers** — migration `999999_create_tenant_id_immutability_triggers` generates `BEFORE UPDATE` triggers over `TenantTableInventory` (96 store-owned tables; tables created by later phases are picked up by the AO schema gate — documented divergence from Laravel's throw-on-missing).
+
+Stage 1 (`NormalizeTenantRequestMiddleware`, global) normalizes transport signals; Stage 2 (`ResolveTenantGuard`, first APP_GUARD) applies the six-audience grammar from the `@RouteName('api.…')` metadata and resolves in Laravel's priority order (X-Tenant-Id admin-only → X-Tenant-Host public/user → Host → fallback list → 404 `core.tenant.not_found`). `DevDefaultTenantGateway` registers only when `TENANT_DEV_DEFAULT=1` in non-production — the stand-in for J's real gateway (production stays fail-closed).
+
+### Queue + idempotency (Phase F)
+
+Dispatch helpers stamp `{tenant_id?, central_operation?}` markers (§6.1); `withTenantLifecycle()` wraps every job attempt (push → init from payload → run → pop+restore). Workers consume via `src/worker.ts` (compose `api-worker`); failed jobs mirror into the `failed_jobs` table (OQ-8 mapping in `core/queue/oq-8-queue-mapping.md`). Idempotency is the full §6.6 contract — `IdempotencyInterceptor` (reserve ON CONFLICT DO NOTHING, fenced completion, fenced reclamation, replay) + `IdempotencyCommitMarker.mark()` inside the action's transaction. Query lists go through `QueryService.apply(qb, spec, req.query)` (`core/query/param-format.md` documents the spatie param format and the `http.400` rejection envelope).
+
+**TypeORM 1.x gotcha:** `dataSource.query()` on UPDATE/DELETE/INSERT … RETURNING returns `[rows, affected]` — destructure before counting, `.length` lies.
 
 Controllers extend `BaseController` and return via `respondSingle` / `respondCollection` / `respondPaginated(page, req)` — never hand-roll `{data, meta, links}`; `src/core/http/paginator.ts` reproduces Laravel's `LengthAwarePaginator` serialization exactly (windowed `meta.links` with `...` gaps, `&laquo; Previous`/`Next &raquo;` labels, `path?page=N` URLs, per_page clamped `[1,100]` default 15).
 
