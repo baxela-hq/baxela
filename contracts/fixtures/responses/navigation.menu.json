@@ -1,0 +1,36 @@
+{
+    "id": 1,
+    "location": "header",
+    "is_active": true,
+    "title": "Main navigation",
+    "links": [
+        {
+            "id": 1,
+            "parent_id": null,
+            "position": 1,
+            "url": "/",
+            "target": "_self",
+            "title": "Home",
+            "children": []
+        },
+        {
+            "id": 2,
+            "parent_id": null,
+            "position": 2,
+            "url": "/products",
+            "target": "_self",
+            "title": "Catalog",
+            "children": [
+                {
+                    "id": 3,
+                    "parent_id": 2,
+                    "position": 1,
+                    "url": "/products?sort=new",
+                    "target": "_blank",
+                    "title": "New arrivals",
+                    "children": []
+                }
+            ]
+        }
+    ]
+}

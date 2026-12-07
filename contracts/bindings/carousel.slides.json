@@ -1,0 +1,27 @@
+{
+  "provider": "carousel.slides",
+  "maxResults": 12,
+  "endpoint": "GET /api/v1/carousel/public/carousels",
+  "query": {
+    "slug": { "type": "string", "required": true, "nullable": false, "minLength": 1, "maxLength": 64, "noWhitespace": true }
+  },
+  "requestMapping": {
+    "filter[slug]": "slug"
+  },
+  "output": {
+    "id": { "type": "integer" },
+    "slug": { "type": "string" },
+    "title": { "type": "string_or_null" },
+    "slides": { "type": "array", "items": { "type": "object", "fields": {
+      "id": { "type": "integer" },
+      "position": { "type": "integer" },
+      "image_url": { "type": "string" },
+      "url": { "type": "string_or_null" },
+      "target": { "type": "string_or_null", "options": ["_self", "_blank"] },
+      "title": { "type": "string_or_null" },
+      "description": { "type": "string_or_null" },
+      "button_text": { "type": "string_or_null" },
+      "alt_text": { "type": "string_or_null" }
+    } } }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "hero-carousel",
+  "label": "Hero carousel",
+  "category": "content",
+  "contractVersion": 1,
+  "schemas": [
+    {
+      "version": 1,
+      "fields": {}
+    }
+  ],
+  "bindings": {
+    "slides": ["carousel.slides"]
+  }
+}

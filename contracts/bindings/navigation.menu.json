@@ -1,0 +1,30 @@
+{
+  "provider": "navigation.menu",
+  "maxResults": 1,
+  "endpoint": "GET /api/v1/menu/public/menus",
+  "query": {
+    "location": { "type": "string", "required": true, "nullable": false, "options": ["header", "footer"] }
+  },
+  "requestMapping": {
+    "filter[location]": "location"
+  },
+  "output": {
+    "id": { "type": "integer" },
+    "location": { "type": "string" },
+    "title": { "type": "string_or_null" },
+    "links": { "type": "array", "items": { "type": "object", "fields": {
+      "id": { "type": "integer" },
+      "title": { "type": "string_or_null" },
+      "url": { "type": "string" },
+      "target": { "type": "string" },
+      "position": { "type": "integer" },
+      "children": { "type": "array", "items": { "type": "object", "fields": {
+        "id": { "type": "integer" },
+        "title": { "type": "string_or_null" },
+        "url": { "type": "string" },
+        "target": { "type": "string" },
+        "position": { "type": "integer" }
+      } } }
+    } } }
+  }
+}

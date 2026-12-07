@@ -1,0 +1,55 @@
+[
+ {
+  "id": "M1",
+  "verdict": "valid",
+  "query": {
+   "location": "header"
+  }
+ },
+ {
+  "id": "M2",
+  "verdict": "valid",
+  "query": {
+   "location": "footer"
+  }
+ },
+ {
+  "id": "M3",
+  "verdict": "invalid",
+  "query": {
+   "location": "sidebar"
+  },
+  "error": "query.rule:location"
+ },
+ {
+  "id": "M4",
+  "verdict": "invalid",
+  "query": {},
+  "error": "query.missing_key:location"
+ },
+ {
+  "id": "M5",
+  "verdict": "invalid",
+  "query": {
+   "location": null
+  },
+  "error": "query.null_not_allowed:location"
+ },
+ {
+  "id": "M6",
+  "verdict": "invalid",
+  "query": {
+   "location": "header",
+   "limit": 5
+  },
+  "error": "query.unknown_key:limit"
+ },
+ {
+  "id": "M7",
+  "verdict": "invalid",
+  "query": {
+   "location": 3
+  },
+  "error": "query.type:location"
+ }
+]

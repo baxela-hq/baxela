@@ -1,0 +1,18 @@
+{
+  "type": "header",
+  "label": "Header",
+  "category": "chrome",
+  "contractVersion": 1,
+  "schemas": [
+    {
+      "version": 1,
+      "fields": {
+        "logo": { "kind": "image", "role": "content", "required": false },
+        "sticky": { "kind": "boolean", "role": "presentation", "required": false, "default": false }
+      }
+    }
+  ],
+  "bindings": {
+    "menu": ["navigation.menu"]
+  }
+}

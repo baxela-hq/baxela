@@ -1,0 +1,7 @@
+{
+  "contractVersion": 1,
+  "themes": [
+    { "value": "default", "type": "coded", "label": "Default" },
+    { "value": "bazaar", "type": "block", "label": "Bazaar" }
+  ]
+}

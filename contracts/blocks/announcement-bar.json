@@ -1,0 +1,16 @@
+{
+  "type": "announcement-bar",
+  "label": "Announcement bar",
+  "category": "chrome",
+  "contractVersion": 1,
+  "schemas": [
+    {
+      "version": 1,
+      "fields": {
+        "text": { "kind": "richtext", "role": "content", "required": true, "maxLength": 500 },
+        "href": { "kind": "link", "role": "content", "required": false, "maxLength": 2048 }
+      }
+    }
+  ],
+  "bindings": {}
+}

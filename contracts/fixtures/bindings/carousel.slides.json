@@ -1,0 +1,56 @@
+[
+ {
+  "id": "S1",
+  "verdict": "valid",
+  "query": {
+   "slug": "home-hero"
+  }
+ },
+ {
+  "id": "S2",
+  "verdict": "invalid",
+  "query": {
+   "slug": ""
+  },
+  "error": "query.rule:slug"
+ },
+ {
+  "id": "S3",
+  "verdict": "invalid",
+  "query": {
+   "slug": "has space"
+  },
+  "error": "query.rule:slug"
+ },
+ {
+  "id": "S4",
+  "verdict": "invalid",
+  "query": {},
+  "error": "query.missing_key:slug"
+ },
+ {
+  "id": "S5",
+  "verdict": "invalid",
+  "query": {
+   "slug": null
+  },
+  "error": "query.null_not_allowed:slug"
+ },
+ {
+  "id": "S6",
+  "verdict": "invalid",
+  "query": {
+   "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "error": "query.rule:slug"
+ },
+ {
+  "id": "S7",
+  "verdict": "invalid",
+  "query": {
+   "slug": "home-hero",
+   "limit": 12
+  },
+  "error": "query.unknown_key:limit"
+ }
+]

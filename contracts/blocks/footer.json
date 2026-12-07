@@ -1,0 +1,32 @@
+{
+  "type": "footer",
+  "label": "Footer",
+  "category": "chrome",
+  "contractVersion": 1,
+  "schemas": [
+    {
+      "version": 1,
+      "fields": {
+        "tagline": { "kind": "textarea", "role": "content", "required": false, "maxLength": 500 },
+        "copyrightText": { "kind": "text", "role": "content", "required": false, "maxLength": 200 },
+        "legalLinks": {
+          "kind": "array",
+          "role": "content",
+          "required": false,
+          "minItems": 0,
+          "maxItems": 6,
+          "items": {
+            "kind": "object",
+            "fields": {
+              "label": { "kind": "text", "required": true, "maxLength": 100 },
+              "href": { "kind": "link", "required": true, "maxLength": 2048 }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "menu": ["navigation.menu"]
+  }
+}

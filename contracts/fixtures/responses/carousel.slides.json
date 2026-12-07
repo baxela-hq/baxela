@@ -1,0 +1,19 @@
+{
+    "id": 1,
+    "slug": "home-hero",
+    "is_active": true,
+    "title": "Home hero",
+    "slides": [
+        {
+            "id": 1,
+            "position": 1,
+            "image_url": "carousel/slides/home-hero-01.jpg",
+            "url": "/campaign",
+            "target": "_self",
+            "title": "Winter campaign",
+            "description": "Up to 40% off selected lines.",
+            "button_text": "Shop now",
+            "alt_text": "Winter campaign banner"
+        }
+    ]
+}
