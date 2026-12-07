@@ -12,7 +12,7 @@ overrides:
 
 allowBuilds:
   "@parcel/watcher": true
-  '@scarf/scarf': set this to true or false
+  '@scarf/scarf': false
   "@swc/core": true
   esbuild: true
   sharp: false
