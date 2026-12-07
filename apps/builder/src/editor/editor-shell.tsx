@@ -24,8 +24,10 @@ import {
   fetchPageLayout,
   fetchPageTypeLayout,
   fetchTemplate,
+  fetchThemeLayout,
   savePageLayout,
   savePageTypeLayout,
+  saveThemeLayout,
   updateTemplate,
   type BuilderContext,
 } from "../api/endpoints";
@@ -54,6 +56,7 @@ import { MediaOriginBanners, useMediaOriginBanner } from "./media-origin-banner"
 export type EditorTarget =
   | { kind: "page"; pageId: string; language: string }
   | { kind: "pageType"; pageType: string; language: string }
+  | { kind: "themeLayout"; theme: string; region: string; language: string }
   | { kind: "template"; templateId: string };
 
 const EMPTY_DOCUMENT: LayoutDocumentData = { version: 1, blocks: [] };
@@ -152,14 +155,16 @@ export default function EditorShell({
             ? await fetchPageLayout(target.pageId, target.language)
             : target.kind === "pageType"
               ? await fetchPageTypeLayout(target.pageType, target.language)
-              : await (async () => {
-                const template = await fetchTemplate(target.templateId);
-                return {
-                  revision: template.revision ?? 0,
-                  layout: template.layout ?? null,
-                  media: template.media ?? {},
-                };
-              })();
+              : target.kind === "themeLayout"
+                ? await fetchThemeLayout(target.theme, target.region, target.language)
+                : await (async () => {
+                  const template = await fetchTemplate(target.templateId);
+                  return {
+                    revision: template.revision ?? 0,
+                    layout: template.layout ?? null,
+                    media: template.media ?? {},
+                  };
+                })();
         if (cancelled) return;
         setStoreContext(context);
         setRevision(payload.revision);
@@ -266,6 +271,9 @@ export default function EditorShell({
       } else if (target.kind === "pageType") {
         const saved = await savePageTypeLayout(target.pageType, target.language, revision, document);
         setRevision(saved.revision);
+      } else if (target.kind === "themeLayout") {
+        const saved = await saveThemeLayout(target.theme, target.region, target.language, revision, document);
+        setRevision(saved.revision);
       } else {
         const saved = await updateTemplate(target.templateId, {
           name: templateName,
@@ -320,7 +328,9 @@ export default function EditorShell({
             ? `Page ${target.pageId} · ${target.language} · revision ${revision}`
             : target.kind === "pageType"
               ? `${target.pageType === "product" ? "Product page" : "Category page"} · ${target.language} · revision ${revision}`
-              : `Template ${target.templateId} · revision ${revision}`}
+              : target.kind === "themeLayout"
+                ? `Theme ${target.theme} · ${target.region} · ${target.language} · revision ${revision}`
+                : `Template ${target.templateId} · revision ${revision}`}
         </span>
         {target.kind === "page" ? (
           <button

@@ -110,6 +110,30 @@ export function savePageTypeLayout(
     .then((body) => dataOf<LayoutPayload>(body));
 }
 
+/** Theme composition: a block theme's region layout — the page-type
+ *  payload contract keyed by theme + region. */
+export function fetchThemeLayout(
+  theme: string,
+  region: string,
+  language: string,
+): Promise<LayoutPayload> {
+  return apiClient()
+    .get<unknown>(`/builder/admin/themes/${theme}/layouts/${region}/${language}`)
+    .then((body) => dataOf<LayoutPayload>(body));
+}
+
+export function saveThemeLayout(
+  theme: string,
+  region: string,
+  language: string,
+  revision: number,
+  layout: LayoutDocumentData,
+): Promise<LayoutPayload> {
+  return apiClient()
+    .put<unknown>(`/builder/admin/themes/${theme}/layouts/${region}/${language}`, { revision, layout })
+    .then((body) => dataOf<LayoutPayload>(body));
+}
+
 export function applyTemplateToPage(
   pageId: string | number,
   language: string,

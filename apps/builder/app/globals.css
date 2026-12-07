@@ -1,2 +1,35 @@
 @import "tailwindcss";
 @source "../../../packages/blocks/src";
+
+/* Neutral stand-ins for the storefront's semantic tokens, so the chrome
+   blocks (announcement bar, header, footer, hero carousel) preview with
+   reasonable colors on the canvas. The storefront owns the real palette
+   (apps/storefront/app/globals.css); these are preview-only fallbacks. */
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --primary: #171717;
+  --primary-foreground: #ffffff;
+  --secondary-text: #6b7280;
+  --muted: #f4f4f5;
+  --border: #d1d5db;
+  --border-light: #e5e7eb;
+  --accent: #16a8b1;
+  --accent-foreground: #ffffff;
+  --radius: 8px;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary-text: var(--secondary-text);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-light: var(--border-light);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --radius-default: var(--radius);
+}
+
