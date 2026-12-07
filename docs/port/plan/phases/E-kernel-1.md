@@ -53,4 +53,14 @@ F consumes: schema consts, base entities, errors, events, gateways. G's normaliz
 
 ## Ported log
 
-(executing agent fills this in.)
+Executed 2026-12-07 on `port/e-kernel-1` @ 9f9d7619 (off `port/d-foundation` @ b55ea46d). All steps done; acceptance criteria met.
+
+- **Errors (step 3):** `src/core/errors/` — `BaseException`, `ValidationException`, `exception-mapper`, `all-exceptions.filter` (byte-parity envelope + Sentry tags `{code, isSafe}`, env-gated), `validation.factory` (class-validator → Laravel `{field: [messages]}`), `i18n/messages.ts` (full `Core/lang/en/errors.php` port + `registerErrorCatalog` + `:param` interpolation). Deliverable `envelope.spec.md` written with Laravel file:line citations per field.
+- **Parity bug caught pre-G:** JS `split('.', 2)` truncates; PHP `explode('.', c, 2)` keeps the remainder — `resolveTranslationKey` now slices on the first dot (codes like `contact.email.required` would have lost their key tail).
+- **Context/events (steps 4-5):** ALS `RequestContext` + middleware (wired via `AppModule.configure`); `DomainEvent` base + `MustBeAudited`; **all 81** `Core/Contracts/Events` classes ported to `src/core/events/contracts/<family>/` (snake_case props identical; PHP promoted + declared-prop shapes unified as TS constructor promotion; `FillTrait`/`ToArrayTrait` semantics preserved). Exactly 4 events carry the audit marker (PHP-verified).
+- **Gateways (step 6):** `GATEWAY_TOKENS` (34 tokens incl. Bindings family), `GatewayRegistry` (register-duplicate-throws, resolve-or-fail-closed Proxy → `core.gateway.unimplemented` 503, startup resolution-map log) in a `@Global` module; `CheckoutTransactionContext` defined; Core/Tenant/User gateway interfaces ported (DTO fields finalize in F/J/L against tables).
+- **Entities (step 7):** `columns.ts` (PK bases, SOFT_DELETE, TENANT_COLUMN), `BaseEntity` (bigint string PK, timestamp precision 0), `SoftDeleteEntity`.
+- **HTTP (steps 8-10):** `pagination.ts` (clamp [1,100]/15; intval-vs-FILTER_VALIDATE_INT semantics preserved per param), `paginator.ts` — exact `LengthAwarePaginator` port incl. `UrlWindow` slider (`onEachSide` 3), `linkCollection` entry key order, `&laquo; Previous`/`Next &raquo;` labels, `path?page=N` URLs; `mapper.ts` (`{data}` / `{data,meta,links}`); `BaseController`.
+- **Verification (steps 11-12):** booted with a temp probe (deleted, uncommitted): 404/422/400/500/503 envelopes byte-match `Modules/Core/lang/en/errors.php:6-10`; paginated meta/links match vendor paginator (slider branches + empty-page edges tested); per_page=5000 clamps to 100. Gates: typecheck/lint/build green.
+- **Docs (steps 2/13):** worked examples in `apps/api/AGENTS.md` (column consts spread pattern, error catalog registration, event emit/subscribe, GatewayRegistry registration/resolution, mapper helpers).
+- **Deferred (with reason):** pino child-logger binding to ALS context — `genReqId` already threads `x-request-id` through every log line; revisit in F if parity specs need request-scoped fields. No Core routes ported (F owns reference-data) per acceptance criteria.
