@@ -11,6 +11,16 @@
       "secondary": "Unsere Geschichte"
     }
   },
+  "carousel": {
+    "labels": {
+      "region": "Kampagnen-Highlights"
+    },
+    "actions": {
+      "previous_slide": "Vorherige Folie",
+      "next_slide": "Nächste Folie",
+      "go_to_slide": "Zur Folie {number} gehen"
+    }
+  },
   "categories": {
     "texts": {
       "title": "Nach Kategorie einkaufen"

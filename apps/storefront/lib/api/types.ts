@@ -616,3 +616,25 @@ export interface ApiOrderReturn {
   created_at: string | null;
   updated_at: string | null;
 }
+
+export interface ApiCarouselSlide {
+  id: number;
+  position: number | null;
+  /** Host-independent storage key — resolve with mediaUrl(). */
+  image_url: string;
+  url: string | null;
+  target: string | null;
+  title: string | null;
+  description: string | null;
+  button_text: string | null;
+  alt_text: string | null;
+}
+
+/** Carousel public show endpoint; list rows carry no `slides`. */
+export interface ApiCarousel {
+  id: number;
+  slug: string;
+  is_active: boolean;
+  title: string | null;
+  slides?: ApiCarouselSlide[];
+}

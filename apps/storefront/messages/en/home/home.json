@@ -11,6 +11,16 @@
       "secondary": "Our story"
     }
   },
+  "carousel": {
+    "labels": {
+      "region": "Featured campaigns"
+    },
+    "actions": {
+      "previous_slide": "Previous slide",
+      "next_slide": "Next slide",
+      "go_to_slide": "Go to slide {number}"
+    }
+  },
   "categories": {
     "texts": {
       "title": "Shop by category"

@@ -8,7 +8,9 @@ import { Button } from "@/components/ui/button";
 import ProductCard from "@/components/product-card";
 import PostCard from "@/components/blog/post-card";
 import { NewsletterForm } from "@/components/newsletter-form";
+import { HeroCarousel } from "@/components/home-hero-carousel";
 import { mediaUrl } from "@/lib/media-url";
+import { fetchCarousel } from "@/lib/api/site";
 import { serverApiGet } from "@/lib/api/server";
 import type {
   ApiBrand,
@@ -24,7 +26,11 @@ export default async function CodedHomepage() {
 
   // Curated featured products; a fresh store with nothing curated yet
   // falls back to the newest products so the section never sits empty.
-  const [categoriesPage, brandsPage, featuredPage, featuredPostsPage] =
+  // The hero carousel rides along: an active `home-hero` carousel
+  // replaces the static hero below, and fetchCarousel's null (backend
+  // unreachable, unknown slug, no slides) keeps the static hero — the
+  // same degrade-gracefully contract as every other section here.
+  const [categoriesPage, brandsPage, featuredPage, featuredPostsPage, carousel] =
     await Promise.all([
       serverApiGet<Paginated<ApiPublicCategory>>(
         "/catalog/public/categories?featured=true&per_page=4"
@@ -38,7 +44,10 @@ export default async function CodedHomepage() {
       serverApiGet<Paginated<ApiPost>>(
         "/content/public/posts?featured=true&per_page=3"
       ).catch(() => null),
+      fetchCarousel("home-hero"),
     ]);
+
+  const slides = carousel?.slides ?? [];
 
   const categories = (categoriesPage?.data ?? []).slice(0, 4);
   let featured = featuredPage?.data ?? [];
@@ -72,7 +81,11 @@ export default async function CodedHomepage() {
 
   return (
     <>
-      {/* Hero */}
+      {/* Hero: the store's admin-managed carousel when one is active,
+          the coded static hero otherwise */}
+      {slides.length > 0 ? (
+        <HeroCarousel slides={slides} />
+      ) : (
       <section className="border-b border-border-light">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 md:grid-cols-2 md:py-28">
           <div>
@@ -108,6 +121,7 @@ export default async function CodedHomepage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Categories */}
       {categories.length > 0 ? (

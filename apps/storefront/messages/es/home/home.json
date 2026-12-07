@@ -11,6 +11,16 @@
       "secondary": "Nuestra historia"
     }
   },
+  "carousel": {
+    "labels": {
+      "region": "Campañas destacadas"
+    },
+    "actions": {
+      "previous_slide": "Diapositiva anterior",
+      "next_slide": "Diapositiva siguiente",
+      "go_to_slide": "Ir a la diapositiva {number}"
+    }
+  },
   "categories": {
     "texts": {
       "title": "Compra por categoría"

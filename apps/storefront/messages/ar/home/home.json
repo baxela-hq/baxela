@@ -11,6 +11,16 @@
       "secondary": "قصتنا"
     }
   },
+  "carousel": {
+    "labels": {
+      "region": "حملات مميزة"
+    },
+    "actions": {
+      "previous_slide": "الشريحة السابقة",
+      "next_slide": "الشريحة التالية",
+      "go_to_slide": "الانتقال إلى الشريحة {number}"
+    }
+  },
   "categories": {
     "texts": {
       "title": "تسوّق حسب الفئة"

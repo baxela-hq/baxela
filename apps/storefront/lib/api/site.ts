@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { api } from "./client";
 import { serverApiGet } from "./server";
-import type { ApiActiveCurrency, ApiActiveLanguage, ApiCurrency, ApiMenu, ApiSetting } from "./types";
+import type { ApiActiveCurrency, ApiActiveLanguage, ApiCarousel, ApiCurrency, ApiMenu, ApiSetting } from "./types";
 
 // Public site menus — header (nav) and footer (link columns) both come from
 // the Menu module. Returns null when the backend is unreachable so the
@@ -9,6 +9,17 @@ import type { ApiActiveCurrency, ApiActiveLanguage, ApiCurrency, ApiMenu, ApiSet
 export async function fetchMenu(location: string): Promise<ApiMenu | null> {
   try {
     return await serverApiGet<ApiMenu>(`/menu/public/menus/${location}`);
+  } catch {
+    return null;
+  }
+}
+
+// Public hero carousel by its admin-managed slug. Same contract as
+// fetchMenu: null when the backend is unreachable (or the slug is
+// unknown/inactive) so the coded homepage falls back to its static hero.
+export async function fetchCarousel(slug: string): Promise<ApiCarousel | null> {
+  try {
+    return await serverApiGet<ApiCarousel>(`/carousel/public/carousels/${slug}`);
   } catch {
     return null;
   }

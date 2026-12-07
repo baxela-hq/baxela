@@ -11,6 +11,16 @@
       "secondary": "داستان ما"
     }
   },
+  "carousel": {
+    "labels": {
+      "region": "کمپین‌های ویژه"
+    },
+    "actions": {
+      "previous_slide": "اسلاید قبلی",
+      "next_slide": "اسلاید بعدی",
+      "go_to_slide": "رفتن به اسلاید {number}"
+    }
+  },
   "categories": {
     "texts": {
       "title": "خرید بر اساس دسته"

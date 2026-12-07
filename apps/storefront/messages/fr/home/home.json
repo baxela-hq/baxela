@@ -11,6 +11,16 @@
       "secondary": "Notre histoire"
     }
   },
+  "carousel": {
+    "labels": {
+      "region": "Campagnes en vedette"
+    },
+    "actions": {
+      "previous_slide": "Diapositive précédente",
+      "next_slide": "Diapositive suivante",
+      "go_to_slide": "Aller à la diapositive {number}"
+    }
+  },
   "categories": {
     "texts": {
       "title": "Acheter par catégorie"
