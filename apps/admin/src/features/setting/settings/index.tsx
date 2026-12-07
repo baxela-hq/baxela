@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { getRouteApi } from '@tanstack/react-router'
@@ -41,11 +41,13 @@ import {
   formSchema,
   defaultValues,
   buildSettingsValues,
-  STOREFRONT_THEMES,
+  FALLBACK_THEME_REGISTRY,
   type SettingsForm,
 } from './data/schema'
+import { ThemeLayoutEditor, type ThemeRegion } from './components/theme-layout-editor'
 import { useUpdateSettings } from './hooks/use-setting-mutations'
 import { useSettings } from './hooks/use-settings'
+import { useThemeRegistry } from './hooks/use-theme-registry'
 
 const route = getRouteApi('/_authenticated/settings/store')
 
@@ -74,12 +76,15 @@ export function SettingsStore() {
 
   const { data: currencies, isLoading: currenciesLoading } = useCurrencies()
 
+  const { data: registry } = useThemeRegistry()
+
   const updateSettings = useUpdateSettings()
 
   const languagesSafe = languages ?? []
   const currenciesSafe = currencies ?? []
   const settingsSafe = settings ?? []
   const timezonesSafe = timezones ?? {}
+  const themesSafe = registry ?? FALLBACK_THEME_REGISTRY
   const isLoading = settingsLoading || languagesLoading || currenciesLoading
 
   const hasAnnouncementGroup = settingsSafe.some(
@@ -101,9 +106,9 @@ export function SettingsStore() {
 
   useEffect(() => {
     if (!isLoading) {
-      form.reset(buildSettingsValues(languagesSafe, settingsSafe))
+      form.reset(buildSettingsValues(languagesSafe, settingsSafe, themesSafe))
     }
-  }, [isLoading]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isLoading, themesSafe]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSubmit = (values: SettingsForm) => {
     updateSettings.mutate({
@@ -112,6 +117,17 @@ export function SettingsStore() {
       currencies: currenciesSafe,
     })
   }
+
+  // Theme composition: the customize entry points appear for the
+  // selected block theme; the region editor starts from the store's
+  // default language.
+  const [editorRegion, setEditorRegion] = useState<ThemeRegion | null>(null)
+  const selectedThemeValue = form.watch('storefront_theme')
+  const selectedTheme = themesSafe.find(
+    (theme) => theme.value === selectedThemeValue
+  )
+  const defaultLanguageCode =
+    languagesSafe.find((language) => language.is_default)?.code ?? 'en'
 
   if (isLoading) return <SkeletonWidget />
 
@@ -357,9 +373,10 @@ export function SettingsStore() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            {STOREFRONT_THEMES.map((theme) => (
-                              <SelectItem key={theme} value={theme}>
-                                {tLabel(`themes.${theme}`)}
+                            {themesSafe.map((theme) => (
+                              <SelectItem key={theme.value} value={theme.value}>
+                                {theme.label} (
+                                {tLabel(`themes.types.${theme.type}`)})
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -371,6 +388,45 @@ export function SettingsStore() {
                       </FormItem>
                     )}
                   />
+
+                  {selectedTheme?.type === 'block' && (
+                    <div className='grid gap-2'>
+                      <p className='text-sm font-medium'>
+                        {tLabel('themes.customize.title')}
+                      </p>
+                      <p className='text-sm text-muted-foreground'>
+                        {tLabel('themes.customize.description')}
+                      </p>
+                      <div className='flex flex-wrap gap-2'>
+                        {(['header', 'footer', 'home'] as ThemeRegion[]).map(
+                          (region) => (
+                            <Button
+                              key={region}
+                              type='button'
+                              variant='outline'
+                              size='sm'
+                              onClick={() =>
+                                setEditorRegion(
+                                  editorRegion === region ? null : region
+                                )
+                              }
+                            >
+                              {tLabel(`themes.customize.${region}`)}
+                            </Button>
+                          )
+                        )}
+                      </div>
+                      <ThemeLayoutEditor
+                        theme={selectedTheme.value}
+                        region={editorRegion ?? 'header'}
+                        language={defaultLanguageCode}
+                        open={editorRegion !== null}
+                        onOpenChange={(open) =>
+                          setEditorRegion(open ? editorRegion : null)
+                        }
+                      />
+                    </div>
+                  )}
                 </TabsContent>
               )}
 

@@ -10,7 +10,18 @@
       "announcement": "Anuncio",
       "theme": "Tema",
       "themes": {
-        "default": "Predeterminado (Baxela)"
+        "default": "Predeterminado (Baxela)",
+        "types": {
+          "coded": "Codificado",
+          "block": "Basado en bloques"
+        },
+        "customize": {
+          "title": "Personalizar el diseño del tema",
+          "description": "Abre el constructor para editar la composición de cabecera, pie o inicio de este tema. Las regiones vaciadas vuelven al diseño estándar.",
+          "header": "Cabecera",
+          "footer": "Pie de página",
+          "home": "Página de inicio"
+        }
       },
       "currency": "Moneda",
       "languages": "Idiomas",

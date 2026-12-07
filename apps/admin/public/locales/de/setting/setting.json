@@ -10,7 +10,18 @@
       "announcement": "Ankündigung",
       "theme": "Design",
       "themes": {
-        "default": "Standard (Baxela)"
+        "default": "Standard (Baxela)",
+        "types": {
+          "coded": "Codebasiert",
+          "block": "Blockbasiert"
+        },
+        "customize": {
+          "title": "Theme-Layout anpassen",
+          "description": "Öffne den Builder, um Kopf-, Fuß- oder Startseitenkomposition dieses Themes zu bearbeiten. Geleerte Bereiche fallen auf das Standardlayout zurück.",
+          "header": "Kopfbereich",
+          "footer": "Fußbereich",
+          "home": "Startseite"
+        }
       },
       "currency": "Währung",
       "languages": "Sprachen",

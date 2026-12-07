@@ -10,7 +10,18 @@
       "announcement": "Announcement",
       "theme": "Theme",
       "themes": {
-        "default": "Default (Baxela)"
+        "default": "Default (Baxela)",
+        "types": {
+          "coded": "Coded",
+          "block": "Block-based"
+        },
+        "customize": {
+          "title": "Customize the theme layout",
+          "description": "Open the builder to edit this theme's header, footer or home composition. Regions you clear fall back to the storefront's standard layout.",
+          "header": "Header",
+          "footer": "Footer",
+          "home": "Home page"
+        }
       },
       "currency": "Currency",
       "languages": "Languages",

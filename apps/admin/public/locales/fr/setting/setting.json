@@ -10,7 +10,18 @@
       "announcement": "Annonce",
       "theme": "Thème",
       "themes": {
-        "default": "Par défaut (Baxela)"
+        "default": "Par défaut (Baxela)",
+        "types": {
+          "coded": "Codé",
+          "block": "À base de blocs"
+        },
+        "customize": {
+          "title": "Personnaliser la mise en page du thème",
+          "description": "Ouvrez le constructeur pour modifier la composition de l'en-tête, du pied de page ou de l'accueil de ce thème. Les zones vidées reviennent à la mise en page standard.",
+          "header": "En-tête",
+          "footer": "Pied de page",
+          "home": "Page d'accueil"
+        }
       },
       "currency": "Devise",
       "languages": "Langues",

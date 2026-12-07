@@ -30,12 +30,22 @@ export const translatableSettingSchema = z.object({
 })
 export type TranslatableSettingForm = z.infer<typeof translatableSettingSchema>
 
-// Storefront theme registry — must stay in sync with the storefront's
-// SITE_THEMES (apps/storefront/lib/theme.ts); the storefront falls back to
-// its default theme for unknown values.
-export const STOREFRONT_THEMES = ['default'] as const
-export const DEFAULT_STOREFRONT_THEME: (typeof STOREFRONT_THEMES)[number] =
-  'default'
+// Storefront theme registry — fetched from the backend's projection of
+// the canonical contracts/themes.json (GET setting/admin/theme-registry),
+// so the admin never keeps a hand-maintained copy in sync with the
+// storefront. The backend's SettingRequest enforces the registry on
+// write; this fallback only covers the pre-load frame.
+export interface ThemeRegistryEntry {
+  value: string
+  type: 'coded' | 'block'
+  label: string
+}
+
+export const FALLBACK_THEME_REGISTRY: ThemeRegistryEntry[] = [
+  { value: 'default', type: 'coded', label: 'Default' },
+]
+
+export const DEFAULT_STOREFRONT_THEME = 'default'
 
 export const formSchema = z.object({
   website_title: translatableSettingSchema,
@@ -46,7 +56,9 @@ export const formSchema = z.object({
   prices_include_tax: z.boolean(),
   announcement_bar_enabled: z.boolean(),
   announcement_text: translatableSettingSchema,
-  storefront_theme: z.enum(STOREFRONT_THEMES),
+  // Registry-enforced server-side (SettingRequest); the form accepts
+  // any string and falls back to the default for unknown values.
+  storefront_theme: z.string().min(1),
   store_legal_name: z.string(),
   store_legal_address: z.string(),
   store_tax_id: z.string(),
@@ -96,7 +108,8 @@ function buildTranslatableValues(
 
 export function buildSettingsValues(
   languages: Language[],
-  settings: Setting[]
+  settings: Setting[],
+  themes: ThemeRegistryEntry[] = FALLBACK_THEME_REGISTRY
 ): SettingsForm {
   const byName = new Map(settings.map((setting) => [setting.name, setting]))
 
@@ -120,8 +133,8 @@ export function buildSettingsValues(
       languages,
       byName.get('announcement_text')
     ),
-    storefront_theme: (STOREFRONT_THEMES as readonly string[]).includes(
-      byName.get('storefront_theme')?.value ?? ''
+    storefront_theme: themes.some(
+      (theme) => theme.value === byName.get('storefront_theme')?.value
     )
       ? (byName.get('storefront_theme')
           ?.value as SettingsForm['storefront_theme'])
