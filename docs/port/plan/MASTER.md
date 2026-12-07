@@ -1,6 +1,6 @@
 # Baxela Backend Port Plan — Laravel → NestJS
 
-**Version:** 1.1 (pre-execution structure revision) · **Date:** 2026-12-07 · **Status:** v1.0 approved by review round 4 (9.5/10, commit 1d079d08); v1.1 folds in the owner's structure decisions before Phase H freezes them; implementation remains blocked pending owner authorization (10/10 rule)
+**Version:** 1.1 (pre-execution structure revision) · **Date:** 2026-12-07 · **Status:** v1.0 approved by review round 4 (9.5/10, commit 1d079d08); v1.1 = owner structure decisions. **Execution authorized by owner 2026-12-07** (explicit instruction supersedes the earlier 10/10 gate). Phase B executed on `port/b-inventory` (d2b35508); Phase A running owner-side in parallel.
 **Inputs:** `docs/port/HANDOFF.md` (prior research session), fresh codebase measurement of 2026-12-05, four scoping answers from the owner (verification, scope, Builder placement, doc layout), round-1 review findings R1-01..R1-17 (verified against Laravel source + `docs/plans/multi-tenancy.md` rev 4.10 before incorporation).
 **Companion:** `docs/port/plan/phases/` — one self-contained file per phase. Phase files are the executable units handed to agents.
 
