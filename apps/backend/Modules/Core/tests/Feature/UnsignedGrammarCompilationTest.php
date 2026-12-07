@@ -12,7 +12,6 @@ use Modules\Core\Support\Database\Grammars\PostgresUnsignedGrammar;
  * (driver-independent SQL generation); live-CHECK assertions on a real
  * PostgreSQL server run in phase D.
  */
-
 function unsignedGrammarSql(callable $definition): string
 {
     // A scratch connection carries the grammar; the default test

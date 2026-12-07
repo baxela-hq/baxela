@@ -3,6 +3,7 @@
 namespace Modules\Core\Support\Database\Grammars;
 
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Schema\ColumnDefinition;
 use Illuminate\Database\Schema\Grammars\PostgresGrammar;
 use Illuminate\Support\Fluent;
 
@@ -41,7 +42,7 @@ class PostgresUnsignedGrammar extends PostgresGrammar
      * carrying the ->unsigned / ->name properties); larastan cannot see
      * the framework's own Fluent magic, hence the local typed alias.
      *
-     * @param  \Illuminate\Database\Schema\ColumnDefinition  $column
+     * @param  ColumnDefinition  $column
      */
     /** @param Fluent<array-key, mixed> $column */
     protected function modifyUnsigned(Blueprint $blueprint, Fluent $column): ?string
@@ -62,7 +63,7 @@ class PostgresUnsignedGrammar extends PostgresGrammar
      * widening it would silently break serial semantics (the
      * migrations-table regression this guard prevents).
      *
-     * @param Fluent<array-key, mixed> $column
+     * @param  Fluent<array-key, mixed>  $column
      */
     protected function typeSmallInteger(Fluent $column): string
     {

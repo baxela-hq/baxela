@@ -5,6 +5,7 @@ use Modules\Auth\Models\Role;
 use Modules\Auth\Models\User;
 use Modules\Auth\Schemas\User\UserSchema;
 use Modules\Auth\Tests\Feature\HelperTrait;
+use Modules\Core\Contracts\Gateways\Auth\AccessGatewayInterface;
 
 uses(RefreshDatabase::class);
 uses(HelperTrait::class);
@@ -16,7 +17,7 @@ it('lists roles as reference data', function () {
     // The listing is scoped to the active store (§5): the platform
     // NULL-team rows are never listed, so the store's own roles are
     // seeded for the assertion.
-    app(\Modules\Core\Contracts\Gateways\Auth\AccessGatewayInterface::class)->seedTenantRoles(1);
+    app(AccessGatewayInterface::class)->seedTenantRoles(1);
 
     $response = $this->getJson($this->baseUrl('/admin/roles'));
 

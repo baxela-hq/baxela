@@ -3,8 +3,10 @@
 namespace Modules\Core\Console\Commands;
 
 use Illuminate\Console\Command;
+use Modules\Core\Contracts\Gateways\Tenant\TenantGatewayInterface;
 use Modules\Core\Models\TransferRemap;
 use Modules\Core\Schemas\TransferRemap\TransferRemapSchema;
+use Modules\Core\Support\Tenancy\TenantContext;
 use Modules\Core\Support\Transfer\TransferFile;
 
 /**
@@ -34,8 +36,8 @@ class TransferClearRemapsCommand extends Command
         // Tenant fan-out (multi-tenancy §6.10, §6.7.2): remaps are
         // store-owned rows — the purge runs per store under its context,
         // never as an unscoped installation-wide delete.
-        $tenants = app(\Modules\Core\Contracts\Gateways\Tenant\TenantGatewayInterface::class);
-        $context = app(\Modules\Core\Support\Tenancy\TenantContext::class);
+        $tenants = app(TenantGatewayInterface::class);
+        $context = app(TenantContext::class);
 
         $count = 0;
 

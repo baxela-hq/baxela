@@ -6,6 +6,10 @@ use Modules\Auth\Models\Role;
 use Modules\Auth\Models\User;
 use Modules\Auth\Schemas\GuardsEnum;
 use Modules\Auth\Schemas\User\UserSchema;
+use Modules\Core\Support\Tenancy\TenantContext;
+use Modules\Tenant\Database\Seeders\TenantDatabaseSeeder;
+use Modules\Tenant\Models\Tenant;
+use Modules\Tenant\Models\TenantMembership;
 
 uses(RefreshDatabase::class);
 
@@ -35,8 +39,8 @@ function createUserWithRole(string $roleName, array $permissionNames): User
     // demands an active membership in the resolved (default) store. The
     // default tenant row is seeded first: memberships FK the tenants
     // table (runtime mirrors tests/TestCase::withDefaultStoreMembership).
-    $tenantId = (int) \Modules\Tenant\Models\Tenant::query()->firstOrCreate(
-        ['slug' => \Modules\Tenant\Database\Seeders\TenantDatabaseSeeder::DEFAULT_SLUG],
+    $tenantId = (int) Tenant::query()->firstOrCreate(
+        ['slug' => TenantDatabaseSeeder::DEFAULT_SLUG],
         ['name' => 'Default Store', 'email' => 'store@localhost', 'status' => 'active'],
     )->getKey();
 
@@ -44,17 +48,16 @@ function createUserWithRole(string $roleName, array $permissionNames): User
     // and the membership run as the default store, and the context stays
     // there for the rest of the test so every pivot and every resolved
     // request agree.
-    app(\Modules\Core\Support\Tenancy\TenantContext::class)->runForTenant($tenantId, function () use ($user, $role): void {
+    app(TenantContext::class)->runForTenant($tenantId, function () use ($user, $role): void {
         $user->assignRole($role);
-        \Modules\Tenant\Models\TenantMembership::query()->create([
+        TenantMembership::query()->create([
             'user_id' => $user->getKey(),
             'status' => 'active',
             'is_owner' => true,
             'joined_at' => now(),
         ]);
     });
-    app(\Modules\Core\Support\Tenancy\TenantContext::class)->forTenant($tenantId);
-
+    app(TenantContext::class)->forTenant($tenantId);
 
     return $user;
 }

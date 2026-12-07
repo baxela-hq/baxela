@@ -9,7 +9,6 @@ use Illuminate\Support\Str;
 use Modules\Core\Contracts\Gateways\Auth\AccessGatewayInterface;
 use Modules\Core\Support\Tenancy\AuthorizeTenantAccess;
 use Modules\Core\Utils\Auth;
-use Spatie\Permission\PermissionRegistrar;
 
 class PermissionMiddleware
 {

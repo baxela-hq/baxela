@@ -5,7 +5,12 @@ use Modules\Auth\Models\Role;
 use Modules\Auth\Models\User;
 use Modules\Auth\Schemas\GuardsEnum;
 use Modules\Auth\Schemas\User\UserSchema;
+use Modules\Auth\Support\PlatformRoleAssignment;
 use Modules\Auth\Tests\Feature\HelperTrait;
+use Modules\Core\Support\Tenancy\TenantContext;
+use Modules\Tenant\Database\Seeders\TenantDatabaseSeeder;
+use Modules\Tenant\Models\Tenant;
+use Modules\Tenant\Models\TenantMembership;
 
 uses(RefreshDatabase::class);
 uses(HelperTrait::class);
@@ -34,8 +39,8 @@ function userManagerUser(): User
     // demands an active membership in the resolved (default) store. The
     // default tenant row is seeded first: memberships FK the tenants
     // table (runtime mirrors tests/TestCase::withDefaultStoreMembership).
-    $tenantId = (int) \Modules\Tenant\Models\Tenant::query()->firstOrCreate(
-        ['slug' => \Modules\Tenant\Database\Seeders\TenantDatabaseSeeder::DEFAULT_SLUG],
+    $tenantId = (int) Tenant::query()->firstOrCreate(
+        ['slug' => TenantDatabaseSeeder::DEFAULT_SLUG],
         ['name' => 'Default Store', 'email' => 'store@localhost', 'status' => 'active'],
     )->getKey();
 
@@ -43,17 +48,16 @@ function userManagerUser(): User
     // and the membership run as the default store, and the context stays
     // there for the rest of the test so every pivot and every resolved
     // request agree.
-    app(\Modules\Core\Support\Tenancy\TenantContext::class)->runForTenant($tenantId, function () use ($user, $role): void {
+    app(TenantContext::class)->runForTenant($tenantId, function () use ($user, $role): void {
         $user->assignRole($role);
-        \Modules\Tenant\Models\TenantMembership::query()->create([
+        TenantMembership::query()->create([
             'user_id' => $user->getKey(),
             'status' => 'active',
             'is_owner' => true,
             'joined_at' => now(),
         ]);
     });
-    app(\Modules\Core\Support\Tenancy\TenantContext::class)->forTenant($tenantId);
-
+    app(TenantContext::class)->forTenant($tenantId);
 
     return $user;
 }
@@ -156,7 +160,7 @@ it('denies a non-super-admin touching the roles of a super-admin', function () {
     // written under the built-in default team and this test's context is
     // the seeded default row — the team-filtered relation would answer
     // empty for a perfectly intact assignment.
-    expect(\Modules\Auth\Support\PlatformRoleAssignment::holdsSuperAdmin($superAdminUser->fresh()))->toBeTrue();
+    expect(PlatformRoleAssignment::holdsSuperAdmin($superAdminUser->fresh()))->toBeTrue();
 });
 
 it('lets a non-super-admin manage non-super-admin roles', function () {

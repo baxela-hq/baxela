@@ -32,8 +32,8 @@ return new class extends Migration
                 throw new RuntimeException(
                     "Tenant immutability table [{$table}] is missing. This migration requires"
                     ." every module's tables to exist, so it only runs under the globally"
-                    ." date-sorted `php artisan migrate:fresh` — not `module:migrate-fresh`"
-                    ." (module-by-module order leaves later modules unmigrated when Core runs)."
+                    .' date-sorted `php artisan migrate:fresh` — not `module:migrate-fresh`'
+                    .' (module-by-module order leaves later modules unmigrated when Core runs).'
                 );
             }
             if (! Schema::hasColumn($table, $column)) {
