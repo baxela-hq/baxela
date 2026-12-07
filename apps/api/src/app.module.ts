@@ -1,9 +1,12 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { LoggerModule } from 'nestjs-pino';
 import { appConfig, databaseConfig } from './config/app.config';
 import { env } from './config/env';
+import { CoreEventsModule } from './core/events/events.module';
+import { CoreGatewaysModule } from './core/gateways/gateways.module';
+import { RequestContextMiddleware } from './core/context/request-context.middleware';
 import { HealthModule } from './health/health.module';
 import { AppController } from './app.controller';
 
@@ -37,8 +40,16 @@ import { AppController } from './app.controller';
         TypeOrmModule.forRootAsync({
             useFactory: () => databaseConfig(),
         }),
+        CoreEventsModule, // @Global: EventEmitter2 wired for domain events
+        CoreGatewaysModule, // @Global: GatewayRegistry for cross-module capability resolution
         HealthModule,
     ],
     controllers: [AppController],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+    // Runs before route handlers, after framework middleware — the ALS store
+    // is available to everything below (actions, gateways, event listeners).
+    configure(consumer: MiddlewareConsumer): void {
+        consumer.apply(RequestContextMiddleware).forRoutes('*');
+    }
+}

@@ -8,6 +8,7 @@ import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
 import { appConfig } from './config/app.config';
 import { AllExceptionsFilter } from './core/errors/all-exceptions.filter';
+import { validationExceptionFactory } from './core/errors/validation.factory';
 
 async function bootstrap(): Promise<void> {
     const app = await NestFactory.create(AppModule, { bufferLogs: true });
@@ -32,13 +33,16 @@ async function bootstrap(): Promise<void> {
     app.enableShutdownHooks(); // graceful drain: TypeORM pool closes on shutdown signal
 
     // Global validation (fixed-shape payloads: unknown keys hard-error,
-    // mirroring Laravel FormRequests) + the error-envelope placeholder filter.
+    // mirroring Laravel FormRequests). The exceptionFactory converts
+    // class-validator errors into Laravel's {field: [messages]} shape, which
+    // AllExceptionsFilter maps to the http.422 envelope with an errors key.
     app.useGlobalPipes(
         new ValidationPipe({
             whitelist: true,
             forbidNonWhitelisted: true,
             transform: true,
             validateCustomDecorators: true,
+            exceptionFactory: validationExceptionFactory,
         }),
     );
     app.useGlobalFilters(new AllExceptionsFilter());

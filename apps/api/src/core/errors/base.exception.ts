@@ -1,16 +1,18 @@
-import { HttpException, HttpStatus } from '@nestjs/common';
+import { HttpException } from '@nestjs/common';
 
-// Skeleton only — Phase E extracts the exact Laravel envelope and finalizes
-// fields, i18n resolution, and the core.errors.500 fallback for !isSafe.
+// Port of Modules\Core\Exceptions\BaseException — fields are the parity
+// contract: {code, httpStatus=400, meta={}, isSafe=true, messageParams=[]}.
+// Rendering lives in all-exceptions.filter (format_exception_response parity);
+// message resolution in i18n/messages (ExceptionHelper parity).
 export class BaseException extends HttpException {
     constructor(
         public readonly code: string,
-        public readonly httpStatus: HttpStatus,
+        public readonly httpStatus: number = 400,
         public readonly meta: Record<string, unknown> = {},
         public readonly isSafe: boolean = true,
+        public readonly messageParams: Record<string, unknown> = {},
     ) {
-        // The Nest-internal payload is a placeholder; the global filter
-        // (all-exceptions.filter.ts) renders the public envelope.
-        super({ code, meta, isSafe }, httpStatus);
+        // Internal payload unused — the filter renders from the public fields.
+        super('BaseException', httpStatus);
     }
 }

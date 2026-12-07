@@ -38,6 +38,97 @@ src/
 - **Money**: integer minor units in arithmetic; decimal strings at the API boundary; never JS floats.
 - **Tenancy** (Phase F): tenant-owned entities extend the tenant base; raw query-builder access only via `tenantScopedQb()`; direct Repository/EntityManager/DataSource use on tenant tables is lint-banned.
 
+## Kernel patterns (Phase E — worked examples)
+
+### Column consts + entity (ADR-013)
+
+Shared bases live in `src/core/entities/columns.ts` (`PK`, `PK_AND_TIMESTAMPS`, `PK_AND_CREATED_AT`, `SOFT_DELETE`, `TENANT_COLUMN`). Worked example — a module entity ports `Schemas/{Entity}Schema` as a const object next to the class:
+
+```ts
+// modules/contact/entities/contact-message.entity.ts
+import { BaseEntity } from '../../core/entities/base.entity';
+import { PK_AND_TIMESTAMPS } from '../../core/entities/columns';
+
+// Spread the shared bases in, then add entity columns — the port of
+// Schemas/{Entity}Schema + the PkAndTimestamps/SoftDelete traits.
+export const CONTACT_MESSAGE_COLUMNS = {
+    TABLE: 'contact_messages',
+    ...PK_AND_TIMESTAMPS,
+    NAME: 'name',
+    EMAIL: 'email',
+    PHONE: 'phone',
+    SUBJECT: 'subject',
+    CONTENT: 'content',
+    STATUS: 'status',
+    IP_ADDRESS: 'ip_address',
+} as const;
+
+export class ContactMessage extends BaseEntity {
+    // ...column decorators referencing CONTACT_MESSAGE_COLUMNS.* — no literals
+}
+```
+
+Never hardcode a table/column string outside the const object; mappers/DTOs/actions import the consts.
+
+### Errors
+
+Throw `BaseException(code, httpStatus?, meta?, isSafe?)` from actions. Module error catalogs register at module init:
+
+```ts
+// modules/contact/exceptions/lang/en/errors.ts
+import { registerErrorCatalog } from '../../../../core/errors/i18n/messages';
+
+export const CONTACT_ERRORS = {
+    email: { required: 'The email field is required.' },
+};
+registerErrorCatalog('contact', CONTACT_ERRORS); // module initializer
+
+// anywhere in the module:
+import { BaseException } from '../../../../core/errors/base.exception';
+throw new BaseException('contact.email.required', 400, { field: 'email' });
+```
+
+Envelope shape + message resolution: see `src/core/errors/envelope.spec.md` (cites the Laravel file:line for every field). DTO validation errors need no work — the global pipe + filter already render `http.422` with `{field: [messages]}`.
+
+### Events
+
+Contract events are typed classes under `src/core/events/contracts/<family>/` — names and snake_case props identical to `Modules/Core/Contracts/Events/*` (all 81 ported in E). Producers construct and emit; consumers subscribe by class:
+
+```ts
+import { ContactMessageCreatedEvent } from '../../core/events/contracts/contact';
+
+this.events.emit(ContactMessageCreatedEvent.eventName(), new ContactMessageCreatedEvent(/* props */));
+
+// listener (any module — no import of the producer module):
+@OnEvent(ContactMessageCreatedEvent.eventName())
+handleContactCreated(e: ContactMessageCreatedEvent) { /* ... */ }
+```
+
+Events implementing `MustBeAudited` (search-admission override, tenant central ops, idempotency-unresolved) carry `readonly _mustBeAudited = true as const` — the audit listener treats them as preconditions, not afterthoughts.
+
+### Gateways + registry (R3-02 — one resolution mechanism)
+
+Consumers NEVER inject a provider under a gateway token. Owning modules register; everyone resolves through the global `GatewayRegistry`:
+
+```ts
+// owning module's initializer (e.g. Tenant module in J):
+export class TenantModule implements OnModuleInit {
+    constructor(private readonly registry: GatewayRegistry, private readonly impl: TenantGatewayImpl) {}
+    onModuleInit(): void {
+        this.registry.register(GATEWAY_TOKENS.TENANT, 'TenantGateway', this.impl);
+    }
+}
+
+// consumer (any module, no import of Tenant):
+const tenants = this.registry.resolve<TenantGateway>(GATEWAY_TOKENS.TENANT, 'TenantGateway');
+```
+
+Duplicate real registrations fail the boot (`register` throws); unresolved tokens return a fail-closed proxy throwing `core.gateway.unimplemented` (503). The startup log prints the resolution map (real vs fail-closed). Checkout-participating gateways additionally take a `CheckoutTransactionContext` (`src/core/gateways/checkout-transaction-context.ts`) where they write — the S-phase contract.
+
+### Mapper / response envelope
+
+Controllers extend `BaseController` and return via `respondSingle` / `respondCollection` / `respondPaginated(page, req)` — never hand-roll `{data, meta, links}`; `src/core/http/paginator.ts` reproduces Laravel's `LengthAwarePaginator` serialization exactly (windowed `meta.links` with `...` gaps, `&laquo; Previous`/`Next &raquo;` labels, `path?page=N` URLs, per_page clamped `[1,100]` default 15).
+
 ## Commands
 
 ```sh
