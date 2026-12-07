@@ -29,14 +29,12 @@ class PermissionMiddleware
     public function handle(Request $request, Closure $next)
     {
         if (! Auth::check()) {
-            file_put_contents('/tmp/pm.log', 'DENY A\n', FILE_APPEND);
             throw new AuthorizationException;
         }
 
         $name = $request->route()?->getName();
 
         if ($name === null || ! preg_match('/^api\.[^.]+\.admin\.[^.]+(\.[^.]+)*$/', $name)) {
-            file_put_contents('/tmp/pm.log', 'DENY B\n', FILE_APPEND);
             throw new AuthorizationException;
         }
 

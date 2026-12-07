@@ -236,9 +236,8 @@ it('rejects malformed successful responses', function (string $body) {
         MARKETPLACE_HOST.'/*' => Http::response($body, 200),
     ]);
 
-    $dbg = $this->getJson($this->adminUrl('/extensions/updates'));
-    fwrite(STDERR, '[dbg2] '.substr($dbg->getContent(), 0, 300)."\n");
-    $dbg->assertOk()
+    $this->getJson($this->adminUrl('/extensions/updates'))
+        ->assertOk()
         ->assertJsonPath('data.availability', 'marketplace_error')
         ->assertJsonPath('data.cached', false)
         ->assertJsonPath('data.data', []);

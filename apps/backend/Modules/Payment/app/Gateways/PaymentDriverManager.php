@@ -19,10 +19,8 @@ class PaymentDriverManager
         $driver = config("payment.drivers.{$name}");
 
         if (is_null($driver)) {
-            file_put_contents('/tmp/fn.log', 'MISS name='.var_export($name, true)."\n", FILE_APPEND);
             throw PaymentException::methodNotSupported();
         }
-        file_put_contents('/tmp/fn.log', 'HIT name='.var_export($name, true)."\n", FILE_APPEND);
 
         return app($driver);
     }
