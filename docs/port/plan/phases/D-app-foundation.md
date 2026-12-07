@@ -42,4 +42,10 @@ Core kernel port (E/F), parity tooling (G), any module.
 
 ## Ported log
 
-(executing owner fills this in.)
+**2026-12-07 (Phase D executed, ZCode agent, branch `port/d-foundation` @ b1380148+f35bee40, stacked on C):**
+
+- Delivered: full bootstrap (helmet, CORS, pino+request-id+redaction, global prefix/versioning, shutdown hooks, env-gated Sentry init); zod env validation (dotenv preload inside env.ts); TypeORM → `baxela_nest` (SnakeNamingStrategy **rewritten in core** — TypeORM 1.x dropped the built-in; synchronize never); terminus health (postgres ping green, 9ms); swagger dev-only at /docs/api; global ValidationPipe (whitelist/forbidNonWhitelisted/transform) + BaseException skeleton + placeholder envelope filter (verified: 404 → `{code,message,meta}`); migration scripts (run/revert/show) **proven end-to-end** with a throwaway hello migration (run → table exists → revert → zero tables/rows → file deleted); compose api service gained DATABASE_* env + healthcheck + stop_grace_period + postgres dependency.
+- **2026 stack notes for later phases:** @nestjs/config v12 — `ConfigService.get(symbol KEY)` returns undefined (string keys work; we bypass via pure factory calls); TypeORM 1.x (SnakeNamingStrategy gone, cli.js still present); tsx/esbuild lacks decorator metadata — **app dev/build must go through tsc (`nest start --watch`); tsx only for DI-free scripts**; class-validator/class-transformer are required deps of ValidationPipe (were missing initially).
+- Verification: typecheck/build/lint = 0; boot: health 200 `{status:ok,postgres:up}`, swagger paths [api/v1, api/v1/health], x-request-id echoed; SIGTERM → clean exit + port release (the "successfully shutdown" log line wasn't captured through the watcher — follow up when pino wiring finalizes in E).
+- Exit interview **dropped** (decision #8 amended). AppController scaffold route stays for now — remove before Phase I's first contracts regen so it never enters the OpenAPI document.
+
