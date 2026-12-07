@@ -290,6 +290,25 @@ services:
             - /app/apps/api/dist
         environment:
             NODE_ENV: development
+            PORT: 3000
+            # In-container overrides: postgres is reachable by service name
+            # inside the network (host .env assumes the loopback publish).
+            DATABASE_HOST: postgres
+            DATABASE_PORT: 5432
+            DATABASE_USERNAME: ${DEV_DB_USERNAME:-baxela}
+            DATABASE_PASSWORD: ${DEV_DB_PASSWORD:-password}
+            DATABASE_NAME: baxela_nest
+        depends_on:
+            postgres:
+                condition: service_healthy
+        healthcheck:
+            # Phase D endpoint (terminus, pings the baxela_nest database).
+            test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 30s
+        stop_grace_period: 10s
 
     postgres:
         logging: *default-logging
