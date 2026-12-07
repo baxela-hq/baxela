@@ -25,7 +25,7 @@ esac
 
 # Whitelisted types and scopes (see docs/COMMIT_CONVENTION.md).
 TYPES='feat|fix|refactor|perf|docs|style|test|build|chore|ci|revert'
-APP_SCOPES='backend|admin|storefront|builder|api|infra'
+APP_SCOPES='backend|admin|storefront|builder|api|api-collections|infra'
 ROOT_SCOPES='monorepo|deps|compose|packages'
 SEG='[a-z0-9][a-z0-9._-]*'
 
@@ -42,7 +42,7 @@ reject() {
     printf 'Examples:\n'
     printf '  feat(backend/catalog): add product shipping dimensions\n'
     printf '  fix(admin): handle expired tokens on sign-in\n'
-    printf '  chore(api): add Bruno collection for media endpoints\n'
+    printf '  chore(api-collections): add bruno collection for media endpoints\n'
     printf '  build(infra): add mysql healthcheck to compose\n\n'
     printf 'See docs/COMMIT_CONVENTION.md. Bypass with: git commit --no-verify\n'
     exit 1
