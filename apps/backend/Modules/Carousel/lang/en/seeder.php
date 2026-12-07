@@ -6,7 +6,7 @@ return [
         'description' => 'Homepage main banner carousel',
         'slides' => [
             'summer-sale' => [
-                'image' => 'summer-sale.jpg',
+                'image' => 'summer-sale-campaign.jpg',
                 'url' => '/products',
                 'target' => '_self',
                 'title' => 'Summer Sale',
@@ -15,7 +15,7 @@ return [
                 'alt_text' => 'Summer sale campaign banner',
             ],
             'new-arrivals' => [
-                'image' => 'new-arrivals.jpg',
+                'image' => 'new-arrivals-campaign.jpg',
                 'url' => '/products?sort=newest',
                 'target' => '_self',
                 'title' => 'New Arrivals',
@@ -24,7 +24,7 @@ return [
                 'alt_text' => 'New arrivals campaign banner',
             ],
             'free-shipping' => [
-                'image' => 'free-shipping.jpg',
+                'image' => 'free-shipping-campaign.jpg',
                 'url' => null,
                 'target' => null,
                 'title' => 'Free Shipping',
