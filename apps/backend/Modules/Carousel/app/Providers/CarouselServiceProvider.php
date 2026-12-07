@@ -2,6 +2,8 @@
 
 namespace Modules\Carousel\Providers;
 
+use Modules\Carousel\Gateways\CarouselBindingGateway;
+use Modules\Core\Contracts\Gateways\Bindings\CarouselBindingGatewayInterface;
 use Nwidart\Modules\Support\ModuleServiceProvider;
 
 class CarouselServiceProvider extends ModuleServiceProvider
@@ -15,6 +17,11 @@ class CarouselServiceProvider extends ModuleServiceProvider
      * The lowercase version of the module name.
      */
     protected string $nameLower = 'carousel';
+
+    /** @var array<class-string, class-string> */
+    public array $bindings = [
+        CarouselBindingGatewayInterface::class => CarouselBindingGateway::class,
+    ];
 
     /**
      * Command classes to register.

@@ -45,6 +45,8 @@ it('gives the binding query fixtures the same verdicts', function (mixed $case, 
         'catalog.categories.json' => 'catalog.categories',
         'catalog.brands.json' => 'catalog.brands',
         'content.posts.json' => 'content.posts',
+        'navigation.menu.json' => 'navigation.menu',
+        'carousel.slides.json' => 'carousel.slides',
     ];
     foreach ($map as $file => $provider) {
         $cases = json_decode((string) file_get_contents(__DIR__.'/../../../../../../contracts/fixtures/bindings/'.$file), false, 512, JSON_THROW_ON_ERROR);
@@ -116,6 +118,16 @@ it('validates provider outputs O1-O11 against the golden item', function (mixed 
 
     return $cases;
 });
+
+it('validates the theme-composition golden responses against their contracts', function (string $file, string $provider) {
+    $validator = app(BindingQueryValidator::class);
+    $item = json_decode((string) file_get_contents(__DIR__.'/../../../../../../contracts/fixtures/responses/'.$file), false, 512, JSON_THROW_ON_ERROR);
+
+    expect($validator->validateOutput($item, $provider))->toBeEmpty();
+})->with([
+    'navigation.menu' => ['navigation.menu.json', 'navigation.menu'],
+    'carousel.slides' => ['carousel.slides.json', 'carousel.slides'],
+]);
 
 it('validates a posts categories entry reduced to its id (O11)', function () {
     $validator = app(BindingQueryValidator::class);

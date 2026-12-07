@@ -5,6 +5,8 @@ namespace Modules\Builder\Console\Commands;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Modules\Carousel\Models\Carousel;
+use Modules\Carousel\Models\CarouselSlide;
 use Modules\Catalog\Models\Brand;
 use Modules\Catalog\Models\Category;
 use Modules\Catalog\Models\Product;
@@ -12,13 +14,17 @@ use Modules\Catalog\Models\ProductTranslation;
 use Modules\Catalog\Models\Variant;
 use Modules\Content\Models\Post;
 use Modules\Content\Models\PostCategory;
+use Modules\Core\Contracts\Gateways\Bindings\CarouselBindingGatewayInterface;
 use Modules\Core\Contracts\Gateways\Bindings\CatalogBindingGatewayInterface;
 use Modules\Core\Contracts\Gateways\Bindings\ContentBindingGatewayInterface;
+use Modules\Core\Contracts\Gateways\Bindings\MenuBindingGatewayInterface;
 use Modules\Core\Models\Language;
 use Modules\Core\Support\Tenancy\TenantContext;
 use Modules\Discount\Models\Promotion;
 use Modules\Media\Models\Media;
 use Modules\Media\Support\MediaObjectKey;
+use Modules\Menu\Models\Menu;
+use Modules\Menu\Models\MenuLink;
 
 /**
  * Regenerates contracts/fixtures/responses/*.json from the real
@@ -36,8 +42,12 @@ class GenerateBindingFixturesCommand extends Command
 
     protected $description = 'Regenerate binding golden-response fixtures from the live gateways';
 
-    public function handle(CatalogBindingGatewayInterface $catalog, ContentBindingGatewayInterface $content): int
-    {
+    public function handle(
+        CatalogBindingGatewayInterface $catalog,
+        ContentBindingGatewayInterface $content,
+        MenuBindingGatewayInterface $menu,
+        CarouselBindingGatewayInterface $carousel,
+    ): int {
         if (! in_array(app()->environment(), ['local', 'testing'], true)) {
             $this->error('Binding fixtures are generated only in local/testing environments.');
 
@@ -51,7 +61,7 @@ class GenerateBindingFixturesCommand extends Command
         try {
             DB::beginTransaction();
 
-            [$product, $category, $brand, $post] = $this->seedCanonicalRows();
+            [$product, $category, $brand, $post, $headerMenu, $heroCarousel] = $this->seedCanonicalRows();
 
             $goldens = [
                 'catalog.products.json' => $this->findItem(
@@ -69,6 +79,14 @@ class GenerateBindingFixturesCommand extends Command
                 'content.posts.json' => $this->findItem(
                     $content->listPostsForBinding(['featured' => false, 'category_slug' => null, 'limit' => 24], 'en'),
                     (int) $post->getKey()
+                ),
+                'navigation.menu.json' => $this->findItem(
+                    $menu->listMenusForBinding(['location' => 'header'], 'en'),
+                    (int) $headerMenu->getKey()
+                ),
+                'carousel.slides.json' => $this->findItem(
+                    $carousel->listCarouselsForBinding(['slug' => 'home-hero'], 'en'),
+                    (int) $heroCarousel->getKey()
                 ),
             ];
 
@@ -107,7 +125,7 @@ class GenerateBindingFixturesCommand extends Command
         throw new \RuntimeException("Golden source id {$id} was not rendered by its gateway.");
     }
 
-    /** @return array{0: Product, 1: Category, 2: Brand, 3: Post} */
+    /** @return array{0: Product, 1: Category, 2: Brand, 3: Post, 4: Menu, 5: Carousel} */
     private function seedCanonicalRows(): array
     {
         $language = Language::query()->firstOrCreate(
@@ -213,6 +231,73 @@ class GenerateBindingFixturesCommand extends Command
             'updated_at' => '2026-10-20 07:55:00',
         ])->save();
 
-        return [$product->refresh(), $category, $brand, $post->refresh()];
+        $headerMenu = Menu::factory()->create([
+            'location' => 'header',
+            'is_active' => true,
+        ]);
+        $headerMenu->translations()->create([
+            'language_id' => $languageId,
+            'title' => 'Main navigation',
+        ]);
+        $homeLink = MenuLink::factory()->create([
+            'menu_id' => $headerMenu->getKey(),
+            'parent_id' => null,
+            'position' => 1,
+            'url' => '/',
+            'target' => '_self',
+        ]);
+        $homeLink->translations()->create([
+            'language_id' => $languageId,
+            'title' => 'Home',
+        ]);
+        $catalogLink = MenuLink::factory()->create([
+            'menu_id' => $headerMenu->getKey(),
+            'parent_id' => null,
+            'position' => 2,
+            'url' => '/products',
+            'target' => '_self',
+        ]);
+        $catalogLink->translations()->create([
+            'language_id' => $languageId,
+            'title' => 'Catalog',
+        ]);
+        $newArrivalsLink = MenuLink::factory()->create([
+            'menu_id' => $headerMenu->getKey(),
+            'parent_id' => $catalogLink->getKey(),
+            'position' => 1,
+            'url' => '/products?sort=new',
+            'target' => '_blank',
+        ]);
+        $newArrivalsLink->translations()->create([
+            'language_id' => $languageId,
+            'title' => 'New arrivals',
+        ]);
+
+        $heroCarousel = Carousel::factory()->create([
+            'slug' => 'home-hero',
+            'is_active' => true,
+        ]);
+        $heroCarousel->translations()->create([
+            'language_id' => $languageId,
+            'title' => 'Home hero',
+        ]);
+        $heroSlide = CarouselSlide::factory()->create([
+            'carousel_id' => $heroCarousel->getKey(),
+            'position' => 1,
+            'is_active' => true,
+            'image_media_id' => $media->getKey(),
+            'image_url' => 'carousel/slides/home-hero-01.jpg',
+            'url' => '/campaign',
+            'target' => '_self',
+        ]);
+        $heroSlide->translations()->create([
+            'language_id' => $languageId,
+            'title' => 'Winter campaign',
+            'description' => 'Up to 40% off selected lines.',
+            'button_text' => 'Shop now',
+            'alt_text' => 'Winter campaign banner',
+        ]);
+
+        return [$product->refresh(), $category, $brand, $post->refresh(), $headerMenu->refresh(), $heroCarousel->refresh()];
     }
 }

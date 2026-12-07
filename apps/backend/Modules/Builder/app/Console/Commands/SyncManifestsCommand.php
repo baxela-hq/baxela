@@ -8,7 +8,9 @@ use RuntimeException;
 /**
  * Generates the PHP projections of the canonical contracts
  * (plan §3.3, §3.4): Modules/Builder/{block-manifests,binding-manifests,
- * rich-text}.php from contracts/*.json.
+ * rich-text}.php from contracts/*.json, and Modules/Core/theme-registry.php
+ * from contracts/themes.json (Core-side because both the Setting and
+ * Builder modules consume it).
  */
 class SyncManifestsCommand extends Command
 {
@@ -39,7 +41,15 @@ class SyncManifestsCommand extends Command
 
         self::write($module.'/rich-text.php', self::decode($contracts.'/rich-text.json'));
 
-        $this->info('Synced '.count($blocks).' block manifests, '.count($bindings).' binding manifests and rich-text.json.');
+        $themes = [];
+        foreach (self::decode($contracts.'/themes.json')['themes'] ?? [] as $theme) {
+            $themes[(string) ($theme['value'] ?? '')] = $theme;
+        }
+        // Declaration order is preserved (unlike the manifests above): the
+        // contract's first entry is the default storefront theme.
+        self::write(module_path('Core').'/theme-registry.php', $themes);
+
+        $this->info('Synced '.count($blocks).' block manifests, '.count($bindings).' binding manifests, rich-text.json and '.count($themes).' themes.');
 
         return self::SUCCESS;
     }

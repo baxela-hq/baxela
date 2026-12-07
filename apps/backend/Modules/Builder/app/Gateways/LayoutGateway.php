@@ -57,6 +57,14 @@ class LayoutGateway implements LayoutGatewayInterface
         return $document;
     }
 
+    public function hasAny(LayoutOwner $owner): bool
+    {
+        return BuilderDocument::query()
+            ->where(BuilderDocumentSchema::OWNER_TYPE, $owner->kind)
+            ->where(BuilderDocumentSchema::OWNER_ID, $owner->id)
+            ->exists();
+    }
+
     public function save(LayoutTarget $target, LayoutDocument $document, int $expectedRevision): LayoutDocument
     {
         $this->requireTransaction();

@@ -13,6 +13,6 @@ class ListCarouselController extends Controller
 
     public function __invoke(): AnonymousResourceCollection
     {
-        return CarouselResource::collection($this->action->handle());
+        return CarouselResource::collection($this->action->handle(request()));
     }
 }

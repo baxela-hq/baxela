@@ -11,6 +11,7 @@ use Modules\Core\Models\Currency;
 use Modules\Core\Models\Language;
 use Modules\Core\Schemas\Currency\CurrencySchema;
 use Modules\Core\Schemas\Language\LanguageSchema;
+use Modules\Core\Support\Themes\ThemeRegistry;
 use Modules\Setting\Models\Setting;
 use Modules\Setting\Schemas\Setting\SettingNameEnum;
 use Modules\Setting\Schemas\Setting\SettingSchema;
@@ -186,6 +187,14 @@ class SettingRequest extends FormRequest
         if ($name === SettingNameEnum::PRICES_INCLUDE_TAX->value
             && ! in_array($value, ['0', '1'], true)) {
             $fail('The pricing mode must be 0 or 1.');
+        }
+
+        // Storefront themes come from the canonical registry
+        // (contracts/themes.json → ThemeRegistry) — the setting must not
+        // accept values the storefront would silently fall back from.
+        if ($name === SettingNameEnum::STOREFRONT_THEME->value
+            && ! ThemeRegistry::has((string) $value)) {
+            $fail('The storefront theme is not registered.');
         }
     }
 

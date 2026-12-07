@@ -26,6 +26,12 @@ final readonly class LayoutOwner
         return new self(LayoutOwnerKind::PageType, self::validId($id));
     }
 
+    /** Theme composition: a block theme's region layout owner. */
+    public static function themeLayout(int $id): self
+    {
+        return new self(LayoutOwnerKind::ThemeLayout, self::validId($id));
+    }
+
     private static function validId(int $id): int
     {
         if ($id < 1) {

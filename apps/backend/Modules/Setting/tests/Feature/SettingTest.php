@@ -56,10 +56,34 @@ it('persists the storefront theme setting', function () {
     Setting::factory()->create(['name' => 'storefront_theme', 'value' => 'default']);
 
     $this->patchJson($this->baseUrl('/admin/settings'), [
-        ['name' => 'storefront_theme', 'value' => 'midnight', 'translations' => null],
+        ['name' => 'storefront_theme', 'value' => 'bazaar', 'translations' => null],
     ])->assertOk();
 
-    expect(Setting::query()->where('name', 'storefront_theme')->first()->value)->toBe('midnight');
+    expect(Setting::query()->where('name', 'storefront_theme')->first()->value)->toBe('bazaar');
+});
+
+it('rejects a storefront theme outside the registry', function () {
+    $this->actingAs($this->superAdminUser());
+    Setting::factory()->create(['name' => 'storefront_theme', 'value' => 'default']);
+
+    $this->patchJson($this->baseUrl('/admin/settings'), [
+        ['name' => 'storefront_theme', 'value' => 'midnight', 'translations' => null],
+    ])->assertUnprocessable();
+
+    expect(Setting::query()->where('name', 'storefront_theme')->first()->value)->toBe('default');
+});
+
+it('serves the theme registry to admins', function () {
+    $this->actingAs($this->superAdminUser());
+
+    $response = $this->getJson($this->baseUrl('/admin/theme-registry'))
+        ->assertOk();
+
+    $themes = collect((array) $response->json('data'));
+
+    expect($themes->pluck('value')->all())->toContain('default', 'bazaar')
+        ->and($themes->firstWhere('value', 'bazaar')['type'])->toBe('block')
+        ->and($themes->firstWhere('value', 'default')['type'])->toBe('coded');
 });
 
 it('syncs the default language and currency flags onto the core records', function () {

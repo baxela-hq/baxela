@@ -35,6 +35,16 @@ final readonly class LayoutTarget
         return new self(LayoutOwner::pageType($pageTypeId), $languageId);
     }
 
+    /** Theme composition: a block theme's region layout, language-scoped like a page type. */
+    public static function themeLayoutLanguage(int $themeLayoutId, int $languageId): self
+    {
+        if ($languageId < 1) {
+            throw new InvalidArgumentException('Layout language id must be at least 1.');
+        }
+
+        return new self(LayoutOwner::themeLayout($themeLayoutId), $languageId);
+    }
+
     public function kind(): LayoutOwnerKind
     {
         return $this->owner->kind;

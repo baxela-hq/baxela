@@ -10,6 +10,8 @@ use Modules\Builder\Http\Controllers\Admin\Data\ListBuilderDataImportsController
 use Modules\Builder\Http\Controllers\Admin\Data\PreviewBuilderDataImportController;
 use Modules\Builder\Http\Controllers\Admin\PageType\SavePageTypeLayoutController;
 use Modules\Builder\Http\Controllers\Admin\PageType\ShowPageTypeLayoutController;
+use Modules\Builder\Http\Controllers\Admin\ThemeLayout\SaveThemeLayoutController;
+use Modules\Builder\Http\Controllers\Admin\ThemeLayout\ShowThemeLayoutController;
 use Modules\Builder\Http\Controllers\Admin\Template\CreateTemplateController;
 use Modules\Builder\Http\Controllers\Admin\Template\CreateTemplateFromPageController;
 use Modules\Builder\Http\Controllers\Admin\Template\DeleteTemplateController;
@@ -29,6 +31,14 @@ Route::middleware(['auth:sanctum', PermissionMiddleware::class])->prefix('admin'
     // GET/PUT contract as a page's layout, keyed by type + language.
     Route::get('/page-types/{type}/layouts/{language}', ShowPageTypeLayoutController::class)->name('page-types.layout.show');
     Route::put('/page-types/{type}/layouts/{language}', SavePageTypeLayoutController::class)->name('page-types.layout.update');
+
+    // Theme composition: per-store layouts for a block theme's regions
+    // (header/footer/home) — the page-type GET/PUT contract keyed by
+    // theme + region + language. Permission names derive from the route
+    // names (builder.admin.themes.layout.show|update), covered by the
+    // owner wildcard like the rest of the builder family.
+    Route::get('/themes/{theme}/layouts/{region}/{language}', ShowThemeLayoutController::class)->name('themes.layout.show');
+    Route::put('/themes/{theme}/layouts/{region}/{language}', SaveThemeLayoutController::class)->name('themes.layout.update');
 
     Route::post('/templates/from-page', CreateTemplateFromPageController::class)->name('templates.from-page');
     Route::get('/templates', ListTemplatesController::class)->name('templates.list');

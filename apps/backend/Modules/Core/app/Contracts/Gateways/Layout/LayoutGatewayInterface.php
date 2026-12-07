@@ -11,6 +11,9 @@ interface LayoutGatewayInterface
     /** Null when the layout was never saved. */
     public function find(LayoutTarget $target): ?LayoutDocument;
 
+    /** Whether the owner has any saved document, in any language (theme-composition adoption check). */
+    public function hasAny(LayoutOwner $owner): bool;
+
     /** Validates, replaces, increments. Throws on a stale revision. */
     public function save(LayoutTarget $target, LayoutDocument $document, int $expectedRevision): LayoutDocument;
 

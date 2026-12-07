@@ -3,6 +3,8 @@
 namespace Modules\Menu\Providers;
 
 use Illuminate\Console\Scheduling\Schedule;
+use Modules\Core\Contracts\Gateways\Bindings\MenuBindingGatewayInterface;
+use Modules\Menu\Gateways\MenuBindingGateway;
 use Nwidart\Modules\Support\ModuleServiceProvider;
 
 class MenuServiceProvider extends ModuleServiceProvider
@@ -16,6 +18,11 @@ class MenuServiceProvider extends ModuleServiceProvider
      * The lowercase version of the module name.
      */
     protected string $nameLower = 'menu';
+
+    /** @var array<class-string, class-string> */
+    public array $bindings = [
+        MenuBindingGatewayInterface::class => MenuBindingGateway::class,
+    ];
 
     /**
      * Command classes to register.

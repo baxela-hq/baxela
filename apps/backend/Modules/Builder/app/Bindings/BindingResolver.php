@@ -5,8 +5,10 @@ namespace Modules\Builder\Bindings;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Modules\Builder\Layout\BindingQueryValidator;
+use Modules\Core\Contracts\Gateways\Bindings\CarouselBindingGatewayInterface;
 use Modules\Core\Contracts\Gateways\Bindings\CatalogBindingGatewayInterface;
 use Modules\Core\Contracts\Gateways\Bindings\ContentBindingGatewayInterface;
+use Modules\Core\Contracts\Gateways\Bindings\MenuBindingGatewayInterface;
 use Throwable;
 
 /**
@@ -19,6 +21,8 @@ class BindingResolver
     public function __construct(
         private readonly CatalogBindingGatewayInterface $catalog,
         private readonly ContentBindingGatewayInterface $content,
+        private readonly MenuBindingGatewayInterface $menu,
+        private readonly CarouselBindingGatewayInterface $carousel,
         private readonly BindingQueryValidator $validator,
     ) {}
 
@@ -124,6 +128,8 @@ class BindingResolver
             'catalog.categories' => $this->catalog->listCategoriesForBinding($query, $locale),
             'catalog.brands' => $this->catalog->listBrandsForBinding($query, $locale),
             'content.posts' => $this->content->listPostsForBinding($query, $locale),
+            'navigation.menu' => $this->menu->listMenusForBinding($query, $locale),
+            'carousel.slides' => $this->carousel->listCarouselsForBinding($query, $locale),
             default => $this->dispatchExtra($provider, $query, $locale),
         };
     }
