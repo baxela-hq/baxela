@@ -1,6 +1,6 @@
 # Baxela Backend Port Plan — Laravel → NestJS
 
-**Version:** 1.0 (approved execution baseline) · **Date:** 2026-12-06 · **Status:** architecture + plan approved by review round 4 (9.5/10, commit 1d079d08); **implementation remains blocked pending owner authorization** (owner rule: no implementation until a 10/10 round or explicit go)
+**Version:** 1.1 (pre-execution structure revision) · **Date:** 2026-12-07 · **Status:** v1.0 approved by review round 4 (9.5/10, commit 1d079d08); v1.1 folds in the owner's structure decisions before Phase H freezes them; implementation remains blocked pending owner authorization (10/10 rule)
 **Inputs:** `docs/port/HANDOFF.md` (prior research session), fresh codebase measurement of 2026-12-05, four scoping answers from the owner (verification, scope, Builder placement, doc layout), round-1 review findings R1-01..R1-17 (verified against Laravel source + `docs/plans/multi-tenancy.md` rev 4.10 before incorporation).
 **Companion:** `docs/port/plan/phases/` — one self-contained file per phase. Phase files are the executable units handed to agents.
 
@@ -16,6 +16,7 @@
 
 | Version | Date | Change |
 |---|---|---|
+| 1.1 | 2026-12-07 | Owner structure decisions (pre-H, ADR-013/014): schema const objects colocate with their entity files (separate `schemas/` dir removed; `module.ts` metadata at module root); DTOs stay separate from entities (API shape ≠ persistence shape); `transformers/` renamed `mappers/` (plain functions + response interfaces — the `RES_*` home; avoids class-transformer confusion); `actions/` naming retained for 1:1 port mapping. Loop step 2/9 and §4 tree/conventions updated. No dependency or ownership changes. |
 | 1.0 | 2026-12-06 | Promotion per round-4 approval (9.5/10 at 1d079d08): six round-3-revised phase headers reconciled (E, Q, S, T, U, Y → v1.0); MASTER status = approved execution baseline. Implementation gated on owner authorization (10/10 rule). |
 | 0.4 | 2026-12-06 | Round-3 corrections (5 findings): V/W phase-file dependencies aligned to the S₁ milestone (R3-01); gateway provider-resolution mechanism made concrete in E — Core `GatewayRegistry` + registration + composition-root resolution + startup exactly-one validation + proof tests (R3-02); Q's goal wording aligned with the separate Catalog transfer step (R3-03); MASTER §7 Bruno scope name + stale v0.2 footer fixed (R3-04); S₁ release record artifact defined in S (R3-05). |
 | 0.3 | 2026-12-06 | Round-2 corrections (9 findings): architecture tree purged of "scope subscriber" + six-audience controller dirs (§4); `S-contract-ready` milestone formalized — T/U/V/W gate on the approved checkout contract, not completed S; S/V dependencies corrected (+Q for CatalogGateway); pre-transaction vs transaction-bound checkout phases documented (S) incl. Catalog/Core gateways and the savepoint note; explicit `CheckoutTransactionContext` propagation API (S/Y); fail-closed default gateway adapters (E/S); Transfer participant step added to loop §5 + every participant phase (H,L,N,O,T,U,V,W,X,Y,Q,AB); Catalog's separate pre-standard transfer implementation respected (Q); `requiresPhase` capability registry + global sweep (G/K/AO); OpenAPI comparison dimensions expanded (I/OQ-12); AE no-op branch reconciled with tenant-policy testing; stale v0.1 headers + A-ADR/H/AO anachronisms fixed. |
@@ -118,12 +119,13 @@ apps/api/src/
     entities/                    #   shared/reference entities (countries, currencies, languages, regions, extensions)
     console/                     #   nest-commander host, db:seed, SEED_ORDER
   modules/<module>/              # one Nest module per Laravel module, same lower-kebab name
-    schemas/                     #   table/column/REQ/RES constants (port of Schemas/*)
-    entities/                    #   TypeORM entities + migrations
-    dto/                         #   request DTOs (class-validator), one per entity, shared create/update
+    module.ts                    #   NAME, NAME_LOWER, DB_PREFIX, ROUTE_PREFIX (port of Schemas\Module.php)
+    entities/                    #   TypeORM entities, each exporting its table/column const object (port of Schemas\{Entity}Schema)
+    migrations/                  #   TypeORM migrations (DDL parity)
+    dto/                         #   request DTOs (class-validator), one per entity, shared create/update — API shape, separate from entities by design
     actions/                     #   injectable action classes (single handle()) — port of Actions/*
     controllers/{admin,public,user,webhook,machine,onboarding}/   # six audiences; most modules use a subset
-    transformers/                #   response mappers producing the identical JSON shape
+    mappers/                     #   response mappers: plain functions + response interfaces (the RES_* home; port of Transformers/*Resource)
     events/  jobs/  listeners/
     gateways/                    #   implementations of core gateway interfaces
     seeders/                     #   reference/ and demo/ split
@@ -135,9 +137,9 @@ packages/parity/                 # golden-master harness (Phase G)
 
 Conventions carried over from `apps/backend/AGENTS.md` (binding for all phases):
 
-- **Schema constants everywhere** — never hardcode table/column names; `schemas/` ports `Schemas\{Entity}Schema` + `Schemas\Module` (NAME, DB_PREFIX, ROUTE_PREFIX) as TS const objects; shared traits (`PkAndTimestampsTrait`, `SoftDeleteTrait`, …) become spreadable base const objects.
-- **Audience directories** under controllers (and actions/transformers/dto) follow the six-audience grammar of `ResolveTenant`: `admin/ public/ user/ webhook/ machine/ onboarding/` (most modules use only the first four; Webhooks owns `machine`, Tenant owns `onboarding`). Webhook routes never require auth — each driver verifies its own signature, and Payment webhooks resolve the tenant from `{tenantSlug}`; machine routes authenticate via machine tokens (`EnsureMachineToken` equivalent, abilities + rate limits); onboarding is tenant-neutral (MODE_INACTIVE) and allowlisted. Unclassified/unnamed API routes fail closed.
-- **Thin controllers → Actions.** Controllers inject an action + DTO-validate + return a transformer result. Business logic lives in action classes with one `handle()`. Multi-table writes use transactions with `report(e)`-equivalent logging before re-throwing a module exception.
+- **Column constants everywhere, colocated with entities (ADR-013)** — never hardcode table/column names; each entity file exports its const object (port of `Schemas\{Entity}Schema`) next to the entity class; `module.ts` holds NAME/DB_PREFIX/ROUTE_PREFIX; shared traits (`PkAndTimestampsTrait`, `SoftDeleteTrait`, …) become spreadable base const objects in core. DTOs remain separate files — the API payload shape is not the persistence shape.
+- **Audience directories** under controllers (and actions/mappers/dto) follow the six-audience grammar of `ResolveTenant`: `admin/ public/ user/ webhook/ machine/ onboarding/` (most modules use only the first four; Webhooks owns `machine`, Tenant owns `onboarding`). Webhook routes never require auth — each driver verifies its own signature, and Payment webhooks resolve the tenant from `{tenantSlug}`; machine routes authenticate via machine tokens (`EnsureMachineToken` equivalent, abilities + rate limits); onboarding is tenant-neutral (MODE_INACTIVE) and allowlisted. Unclassified/unnamed API routes fail closed.
+- **Thin controllers → Actions.** Controllers inject an action + DTO-validate + return a mapped response. Business logic lives in action classes with one `handle()`. Multi-table writes use transactions with `report(e)`-equivalent logging before re-throwing a module exception.
 - **One DTO per entity** shared by create and update; create-vs-update distinguished by route `id` param (used by the slug-unique validator). **The `sometimes` rule stays forbidden:** every request key is always present, values may be `null`.
 - **Error envelope:** module error-code enums (`module.entity.failure` dotted codes), exceptions carrying `{code, httpStatus, meta, isSafe}`, one global exception filter rendering the exact Laravel JSON envelope; messages resolve from module `lang/errors` maps with `core.errors.500` fallback when `isSafe = false`.
 - **Route identity:** paths (`/api/v1/{module-prefix}/...`) and Laravel route names (`{module}.{area}.{entity}.{action}`) are preserved byte-for-byte; the permission middleware derives the required permission from the route name exactly as today (super-admin bypass included).
@@ -151,7 +153,7 @@ Every Core responsibility has exactly one owning phase — executing agents chec
 
 | Core responsibility (Laravel) | Owner |
 |---|---|
-| Errors, envelope, schema-constants system, base entities, request context, event bus + contract events, gateway interfaces, pagination, transformer base, `AssignRequestId`, `RequestLogger` | E |
+| Errors, envelope, column-const colocation convention, base entities, request context, event bus + contract events, gateway interfaces + GatewayRegistry, pagination, mapper base, `AssignRequestId`, `RequestLogger` | E |
 | QueryService, tenancy runtime (both middleware stages + machine/onboarding grammar + context reset), token + machine-token infra, guards, BullMQ lifecycle (§6.1), idempotency (§6.6), scheduler, slugs/language, storage, reference data + seed framework, `SetSecurityHeaders`, `TrustProxies`, failed-job admin APIs, currency-sync endpoint | F |
 | Security headers implementation detail | F (declared in E's conventions) |
 | Sentry/observability bootstrap (env-gated) | D (wiring), E (envelope integration) |
@@ -170,14 +172,14 @@ Defined once here; module phases reference the steps by number and add module-sp
 
 0. **Pre-flight:** re-run `scripts/port-inventory.sh` for this module; diff against the phase file's recorded numbers; list drift; re-read this phase file + the module's Laravel source tree.
 1. **Read the module end-to-end** in this order: `Schemas/` → `database/migrations` → `app/Models` → `app/Http/Requests` → `app/Actions` → `app/Http/Controllers` → `app/Transformers` → events/jobs/listeners → `app/Gateways` → `routes/api/*.php` → `lang/en/*` → `config/config.php` → `database/seeders` → `tests/` (read-only, as spec material).
-2. **Schema constants** → `modules/<m>/schemas/`.
+2. **Column constants** → colocated in each entity file (`modules/<m>/entities/`), with `module.ts` metadata at the module root.
 3. **Migrations → TypeORM entities + migrations.** DDL parity is mandatory (same tables, columns, types, defaults, FKs incl. composite `tenant_id` FKs, short index names). Schema-diff gate vs the Laravel dev DB (§10).
 4. **Models → entities** (+ relations, casts, scopes), tenant-scope registration for store-owned tables, soft deletes; repositories only where Laravel had `Repositories/`.
 5. **Requests → DTOs** (class-validator; fixed-shape rule; language-map pipe for `translations.*.language` codes→ids).
 6. **Errors:** port `ErrorCodeEnum`, exception classes, `lang/en/errors.php` → `exceptions/lang`.
 7. **Actions → action services** (single `handle()`; transactions; module exceptions).
 8. **Controllers** (thin; audience dirs; identical paths, names, status codes).
-9. **Transformers → response mappers** producing byte-identical JSON shapes (incl. wrapping/null semantics).
+9. **Transformers → mappers**: plain functions + response interfaces (`modules/<m>/mappers/`) producing byte-identical JSON shapes (incl. wrapping/null semantics).
 10. **Events/jobs/listeners:** contract events typed in `core/events`; module events + BullMQ jobs; listeners registered on the event bus.
 11. **Gateways:** implement core gateway interfaces for this module's exported reads. **11b. Transfer participant (R2-04):** if B's transfer catalog lists a participant for this module, it ports in THIS phase (before freeze) — AD only orchestrates; it cannot add participants to frozen modules. Catalog is the exception: its transfer surface is a separate pre-standard implementation (`catalog/admin/data/*`), ported as-is in Q, not folded into the standard registry.
 12. **Seeders:** reference vs demo split; register in `SEED_ORDER`.
@@ -366,4 +368,4 @@ Status per round-1 review + source verification. **Resolved** items are decided 
 
 ---
 
-*End of MASTER v1.0. Phase files follow in `phases/`.*
+*End of MASTER v1.1. Phase files follow in `phases/`.*

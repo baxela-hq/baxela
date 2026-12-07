@@ -12,7 +12,7 @@ Laravel source: `apps/backend/Modules/Contact/**`. Read `docs/plans/` for any co
 
 1. Loop step 0 (pre-flight) exactly as written; log drift vs the 2026-12-05 numbers in this file.
 2. Loop steps 1–13 for Contact in order. Known shape (verify while reading): public contact-submit endpoint, admin inbox read/manage, contact messages storage; audience split public/admin. Port mapping:
-   - `Schemas/{Contact,ContactMessage}Schema.php`, `Schemas/Module.php` → `modules/contact/schemas/`
+   - `Schemas/*Schema.php` constants → colocated in `modules/contact/entities/*.entity.ts`; `Schemas/Module.php` → `modules/contact/module.ts` (ADR-013)
    - 2 migrations → entities + TypeORM migrations (tenant-scoped tables per §4.4 classification — check Contact's tables there)
    - 4 requests → shared-per-entity DTOs (fixed-shape, `sometimes` ban)
    - `ErrorCodeEnum` + exceptions + `lang/en/errors.php` → error enum + `exceptions/lang/errors.ts`

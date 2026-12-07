@@ -11,7 +11,7 @@ Laravel source: `apps/backend/Modules/Catalog/{app/{Schemas,Models,Repositories}
 ## Steps
 
 1. Loop 0 with care: Catalog is 19,081 LOC total — this phase touches only `Schemas/` (all entity schemas + Module.php), `Models/` (27), `Repositories/`, and `database/migrations/` (23). Read every model fully; map the relation graph on paper first (products ↔ categories ↔ options ↔ option values ↔ variants ↔ `variant_option_values` pivot ↔ images ↔ translations).
-2. Schema constants for every entity (pattern from E; the pilot template applies).
+2. Column constants for every entity, colocated in the entity files (ADR-013 pattern from E; the pilot template applies).
 3. Migrations → TypeORM migrations IN LARAVEL'S DATE ORDER (cross-module FK deps matter — e.g. media references, tenant composites): products, categories (+nesting/parent), `*_translations` tables (title/slug/description keyed by language_id), options + option values (+translations), variants, pivot, images, category-product pivots, any catalog settings tables. Composite FKs carry `tenant_id` (§4.3); short index names ≤58 chars.
 4. Entities: fillable↔assignable semantics don't exist in TypeORM — instead enforce via repository create-inputs (documented per entity); casts (decimal→string, enums, json) mapped; `SlugTrait` via F; tenant scope registration for every store-owned table (§4.4 list — verify each); soft deletes where present.
 5. Repository/query methods for scopes Laravel models define (active, visible, by-slug-per-language…) — as named repository methods, since ActiveQuery magic doesn't translate.

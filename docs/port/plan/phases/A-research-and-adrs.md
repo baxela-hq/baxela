@@ -53,6 +53,8 @@ Each ADR = context, decision, consequences, one page:
 - ADR-010 Realtime strategy — OQ-7 is RESOLVED (round 1): socket.io + client swap; the ADR records the decision and its consequences, not an open question.
 - ADR-011 Money/decimal handling — integer minor units for commerce arithmetic, decimal strings at the API boundary (per MASTER §4); never JS floats.
 - ADR-012 i18n of error messages and seeder lang files.
+- ADR-013 Entity schema colocation (owner decision, 2026-12-07): table/column const objects live in their entity files — no separate `schemas/` directory; per-module `module.ts` holds NAME/DB_PREFIX/ROUTE_PREFIX; DTOs stay separate from entities (API payload shape ≠ persistence shape).
+- ADR-014 Response mapping & action naming (owner decision, 2026-12-07): Laravel "Transformers" port to `mappers/` — plain functions + response interfaces (the `RES_*` home; "transformers" would collide with class-transformer); `actions/` naming retained for the 1:1 Laravel→Nest file mapping.
 
 ## Exit criteria (all must hold before C starts)
 
