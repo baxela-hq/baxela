@@ -67,7 +67,7 @@ import { Route as AuthenticatedCatalogDataIndexRouteImport } from './routes/_aut
 import { Route as AuthenticatedCatalogCategoriesIndexRouteImport } from './routes/_authenticated/catalog/categories/index'
 import { Route as AuthenticatedCatalogBrandsIndexRouteImport } from './routes/_authenticated/catalog/brands/index'
 import { Route as AuthenticatedCatalogAttributesIndexRouteImport } from './routes/_authenticated/catalog/attributes/index'
-import { Route as AuthenticatedAuditLogsIndexRouteImport } from './routes/_authenticated/audit/logs/index'
+import { Route as AuthenticatedCarouselCarouselsIndexRouteImport } from './routes/_authenticated/carousel/carousels/index'
 import { Route as AuthenticatedDiscountPromotionsCreateRouteImport } from './routes/_authenticated/discount/promotions/create'
 import { Route as AuthenticatedContentPostsCreateRouteImport } from './routes/_authenticated/content/posts/create'
 import { Route as AuthenticatedContentPagesCreateRouteImport } from './routes/_authenticated/content/pages/create'
@@ -76,6 +76,7 @@ import { Route as AuthenticatedCatalogAttributesTemplatesRouteImport } from './r
 import { Route as AuthenticatedCatalogAttributesGroupsRouteImport } from './routes/_authenticated/catalog/attributes/groups'
 import { Route as AuthenticatedMenuMenuLinksIdIndexRouteImport } from './routes/_authenticated/menu/menu-links/$id/index'
 import { Route as AuthenticatedCatalogOptionValuesIdIndexRouteImport } from './routes/_authenticated/catalog/option-values/$id/index'
+import { Route as AuthenticatedCarouselSlidesIdIndexRouteImport } from './routes/_authenticated/carousel/slides/$id/index'
 import { Route as AuthenticatedSupportTicketsIdShowRouteImport } from './routes/_authenticated/support/tickets/$id/show'
 import { Route as AuthenticatedOrderOrdersIdShowRouteImport } from './routes/_authenticated/order/orders/$id/show'
 import { Route as AuthenticatedDiscountPromotionsIdEditRouteImport } from './routes/_authenticated/discount/promotions/$id/edit'
@@ -422,10 +423,10 @@ const AuthenticatedCatalogAttributesIndexRoute =
     path: '/',
     getParentRoute: () => AuthenticatedCatalogAttributesRouteRoute,
   } as any)
-const AuthenticatedAuditLogsIndexRoute =
-  AuthenticatedAuditLogsIndexRouteImport.update({
-    id: '/audit/logs/',
-    path: '/audit/logs/',
+const AuthenticatedCarouselCarouselsIndexRoute =
+  AuthenticatedCarouselCarouselsIndexRouteImport.update({
+    id: '/carousel/carousels/',
+    path: '/carousel/carousels/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedDiscountPromotionsCreateRoute =
@@ -474,6 +475,12 @@ const AuthenticatedCatalogOptionValuesIdIndexRoute =
   AuthenticatedCatalogOptionValuesIdIndexRouteImport.update({
     id: '/catalog/option-values/$id/',
     path: '/catalog/option-values/$id/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCarouselSlidesIdIndexRoute =
+  AuthenticatedCarouselSlidesIdIndexRouteImport.update({
+    id: '/carousel/slides/$id/',
+    path: '/carousel/slides/$id/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedSupportTicketsIdShowRoute =
@@ -548,7 +555,7 @@ export interface FileRoutesByFullPath {
   '/content/pages/create': typeof AuthenticatedContentPagesCreateRoute
   '/content/posts/create': typeof AuthenticatedContentPostsCreateRoute
   '/discount/promotions/create': typeof AuthenticatedDiscountPromotionsCreateRoute
-  '/audit/logs': typeof AuthenticatedAuditLogsIndexRoute
+  '/carousel/carousels': typeof AuthenticatedCarouselCarouselsIndexRoute
   '/catalog/attributes/': typeof AuthenticatedCatalogAttributesIndexRoute
   '/catalog/brands': typeof AuthenticatedCatalogBrandsIndexRoute
   '/catalog/categories': typeof AuthenticatedCatalogCategoriesIndexRoute
@@ -590,6 +597,7 @@ export interface FileRoutesByFullPath {
   '/discount/promotions/$id/edit': typeof AuthenticatedDiscountPromotionsIdEditRoute
   '/order/orders/$id/show': typeof AuthenticatedOrderOrdersIdShowRoute
   '/support/tickets/$id/show': typeof AuthenticatedSupportTicketsIdShowRoute
+  '/carousel/slides/$id': typeof AuthenticatedCarouselSlidesIdIndexRoute
   '/catalog/option-values/$id': typeof AuthenticatedCatalogOptionValuesIdIndexRoute
   '/menu/menu-links/$id': typeof AuthenticatedMenuMenuLinksIdIndexRoute
   '/catalog/attributes/values/$id': typeof AuthenticatedCatalogAttributesValuesIdIndexRoute
@@ -621,7 +629,7 @@ export interface FileRoutesByTo {
   '/content/pages/create': typeof AuthenticatedContentPagesCreateRoute
   '/content/posts/create': typeof AuthenticatedContentPostsCreateRoute
   '/discount/promotions/create': typeof AuthenticatedDiscountPromotionsCreateRoute
-  '/audit/logs': typeof AuthenticatedAuditLogsIndexRoute
+  '/carousel/carousels': typeof AuthenticatedCarouselCarouselsIndexRoute
   '/catalog/attributes': typeof AuthenticatedCatalogAttributesIndexRoute
   '/catalog/brands': typeof AuthenticatedCatalogBrandsIndexRoute
   '/catalog/categories': typeof AuthenticatedCatalogCategoriesIndexRoute
@@ -663,6 +671,7 @@ export interface FileRoutesByTo {
   '/discount/promotions/$id/edit': typeof AuthenticatedDiscountPromotionsIdEditRoute
   '/order/orders/$id/show': typeof AuthenticatedOrderOrdersIdShowRoute
   '/support/tickets/$id/show': typeof AuthenticatedSupportTicketsIdShowRoute
+  '/carousel/slides/$id': typeof AuthenticatedCarouselSlidesIdIndexRoute
   '/catalog/option-values/$id': typeof AuthenticatedCatalogOptionValuesIdIndexRoute
   '/menu/menu-links/$id': typeof AuthenticatedMenuMenuLinksIdIndexRoute
   '/catalog/attributes/values/$id': typeof AuthenticatedCatalogAttributesValuesIdIndexRoute
@@ -698,7 +707,7 @@ export interface FileRoutesById {
   '/_authenticated/content/pages/create': typeof AuthenticatedContentPagesCreateRoute
   '/_authenticated/content/posts/create': typeof AuthenticatedContentPostsCreateRoute
   '/_authenticated/discount/promotions/create': typeof AuthenticatedDiscountPromotionsCreateRoute
-  '/_authenticated/audit/logs/': typeof AuthenticatedAuditLogsIndexRoute
+  '/_authenticated/carousel/carousels/': typeof AuthenticatedCarouselCarouselsIndexRoute
   '/_authenticated/catalog/attributes/': typeof AuthenticatedCatalogAttributesIndexRoute
   '/_authenticated/catalog/brands/': typeof AuthenticatedCatalogBrandsIndexRoute
   '/_authenticated/catalog/categories/': typeof AuthenticatedCatalogCategoriesIndexRoute
@@ -740,6 +749,7 @@ export interface FileRoutesById {
   '/_authenticated/discount/promotions/$id/edit': typeof AuthenticatedDiscountPromotionsIdEditRoute
   '/_authenticated/order/orders/$id/show': typeof AuthenticatedOrderOrdersIdShowRoute
   '/_authenticated/support/tickets/$id/show': typeof AuthenticatedSupportTicketsIdShowRoute
+  '/_authenticated/carousel/slides/$id/': typeof AuthenticatedCarouselSlidesIdIndexRoute
   '/_authenticated/catalog/option-values/$id/': typeof AuthenticatedCatalogOptionValuesIdIndexRoute
   '/_authenticated/menu/menu-links/$id/': typeof AuthenticatedMenuMenuLinksIdIndexRoute
   '/_authenticated/catalog/attributes/values/$id/': typeof AuthenticatedCatalogAttributesValuesIdIndexRoute
@@ -775,7 +785,7 @@ export interface FileRouteTypes {
     | '/content/pages/create'
     | '/content/posts/create'
     | '/discount/promotions/create'
-    | '/audit/logs'
+    | '/carousel/carousels'
     | '/catalog/attributes/'
     | '/catalog/brands'
     | '/catalog/categories'
@@ -817,6 +827,7 @@ export interface FileRouteTypes {
     | '/discount/promotions/$id/edit'
     | '/order/orders/$id/show'
     | '/support/tickets/$id/show'
+    | '/carousel/slides/$id'
     | '/catalog/option-values/$id'
     | '/menu/menu-links/$id'
     | '/catalog/attributes/values/$id'
@@ -848,7 +859,7 @@ export interface FileRouteTypes {
     | '/content/pages/create'
     | '/content/posts/create'
     | '/discount/promotions/create'
-    | '/audit/logs'
+    | '/carousel/carousels'
     | '/catalog/attributes'
     | '/catalog/brands'
     | '/catalog/categories'
@@ -890,6 +901,7 @@ export interface FileRouteTypes {
     | '/discount/promotions/$id/edit'
     | '/order/orders/$id/show'
     | '/support/tickets/$id/show'
+    | '/carousel/slides/$id'
     | '/catalog/option-values/$id'
     | '/menu/menu-links/$id'
     | '/catalog/attributes/values/$id'
@@ -924,7 +936,7 @@ export interface FileRouteTypes {
     | '/_authenticated/content/pages/create'
     | '/_authenticated/content/posts/create'
     | '/_authenticated/discount/promotions/create'
-    | '/_authenticated/audit/logs/'
+    | '/_authenticated/carousel/carousels/'
     | '/_authenticated/catalog/attributes/'
     | '/_authenticated/catalog/brands/'
     | '/_authenticated/catalog/categories/'
@@ -966,6 +978,7 @@ export interface FileRouteTypes {
     | '/_authenticated/discount/promotions/$id/edit'
     | '/_authenticated/order/orders/$id/show'
     | '/_authenticated/support/tickets/$id/show'
+    | '/_authenticated/carousel/slides/$id/'
     | '/_authenticated/catalog/option-values/$id/'
     | '/_authenticated/menu/menu-links/$id/'
     | '/_authenticated/catalog/attributes/values/$id/'
@@ -1389,11 +1402,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCatalogAttributesIndexRouteImport
       parentRoute: typeof AuthenticatedCatalogAttributesRouteRoute
     }
-    '/_authenticated/audit/logs/': {
-      id: '/_authenticated/audit/logs/'
-      path: '/audit/logs'
-      fullPath: '/audit/logs'
-      preLoaderRoute: typeof AuthenticatedAuditLogsIndexRouteImport
+    '/_authenticated/carousel/carousels/': {
+      id: '/_authenticated/carousel/carousels/'
+      path: '/carousel/carousels'
+      fullPath: '/carousel/carousels'
+      preLoaderRoute: typeof AuthenticatedCarouselCarouselsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/discount/promotions/create': {
@@ -1450,6 +1463,13 @@ declare module '@tanstack/react-router' {
       path: '/catalog/option-values/$id'
       fullPath: '/catalog/option-values/$id'
       preLoaderRoute: typeof AuthenticatedCatalogOptionValuesIdIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/carousel/slides/$id/': {
+      id: '/_authenticated/carousel/slides/$id/'
+      path: '/carousel/slides/$id'
+      fullPath: '/carousel/slides/$id'
+      preLoaderRoute: typeof AuthenticatedCarouselSlidesIdIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/support/tickets/$id/show': {
@@ -1564,7 +1584,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedContentPagesCreateRoute: typeof AuthenticatedContentPagesCreateRoute
   AuthenticatedContentPostsCreateRoute: typeof AuthenticatedContentPostsCreateRoute
   AuthenticatedDiscountPromotionsCreateRoute: typeof AuthenticatedDiscountPromotionsCreateRoute
-  AuthenticatedAuditLogsIndexRoute: typeof AuthenticatedAuditLogsIndexRoute
+  AuthenticatedCarouselCarouselsIndexRoute: typeof AuthenticatedCarouselCarouselsIndexRoute
   AuthenticatedCatalogBrandsIndexRoute: typeof AuthenticatedCatalogBrandsIndexRoute
   AuthenticatedCatalogCategoriesIndexRoute: typeof AuthenticatedCatalogCategoriesIndexRoute
   AuthenticatedCatalogDataIndexRoute: typeof AuthenticatedCatalogDataIndexRoute
@@ -1605,6 +1625,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDiscountPromotionsIdEditRoute: typeof AuthenticatedDiscountPromotionsIdEditRoute
   AuthenticatedOrderOrdersIdShowRoute: typeof AuthenticatedOrderOrdersIdShowRoute
   AuthenticatedSupportTicketsIdShowRoute: typeof AuthenticatedSupportTicketsIdShowRoute
+  AuthenticatedCarouselSlidesIdIndexRoute: typeof AuthenticatedCarouselSlidesIdIndexRoute
   AuthenticatedCatalogOptionValuesIdIndexRoute: typeof AuthenticatedCatalogOptionValuesIdIndexRoute
   AuthenticatedMenuMenuLinksIdIndexRoute: typeof AuthenticatedMenuMenuLinksIdIndexRoute
 }
@@ -1630,7 +1651,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedContentPostsCreateRoute: AuthenticatedContentPostsCreateRoute,
   AuthenticatedDiscountPromotionsCreateRoute:
     AuthenticatedDiscountPromotionsCreateRoute,
-  AuthenticatedAuditLogsIndexRoute: AuthenticatedAuditLogsIndexRoute,
+  AuthenticatedCarouselCarouselsIndexRoute:
+    AuthenticatedCarouselCarouselsIndexRoute,
   AuthenticatedCatalogBrandsIndexRoute: AuthenticatedCatalogBrandsIndexRoute,
   AuthenticatedCatalogCategoriesIndexRoute:
     AuthenticatedCatalogCategoriesIndexRoute,
@@ -1690,6 +1712,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOrderOrdersIdShowRoute: AuthenticatedOrderOrdersIdShowRoute,
   AuthenticatedSupportTicketsIdShowRoute:
     AuthenticatedSupportTicketsIdShowRoute,
+  AuthenticatedCarouselSlidesIdIndexRoute:
+    AuthenticatedCarouselSlidesIdIndexRoute,
   AuthenticatedCatalogOptionValuesIdIndexRoute:
     AuthenticatedCatalogOptionValuesIdIndexRoute,
   AuthenticatedMenuMenuLinksIdIndexRoute:
