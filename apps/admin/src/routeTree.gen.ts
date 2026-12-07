@@ -68,6 +68,7 @@ import { Route as AuthenticatedCatalogCategoriesIndexRouteImport } from './route
 import { Route as AuthenticatedCatalogBrandsIndexRouteImport } from './routes/_authenticated/catalog/brands/index'
 import { Route as AuthenticatedCatalogAttributesIndexRouteImport } from './routes/_authenticated/catalog/attributes/index'
 import { Route as AuthenticatedCarouselCarouselsIndexRouteImport } from './routes/_authenticated/carousel/carousels/index'
+import { Route as AuthenticatedAuditLogsIndexRouteImport } from './routes/_authenticated/audit/logs/index'
 import { Route as AuthenticatedDiscountPromotionsCreateRouteImport } from './routes/_authenticated/discount/promotions/create'
 import { Route as AuthenticatedContentPostsCreateRouteImport } from './routes/_authenticated/content/posts/create'
 import { Route as AuthenticatedContentPagesCreateRouteImport } from './routes/_authenticated/content/pages/create'
@@ -430,6 +431,12 @@ const AuthenticatedCarouselCarouselsIndexRoute =
     path: '/carousel/carousels/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAuditLogsIndexRoute =
+  AuthenticatedAuditLogsIndexRouteImport.update({
+    id: '/audit/logs/',
+    path: '/audit/logs/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDiscountPromotionsCreateRoute =
   AuthenticatedDiscountPromotionsCreateRouteImport.update({
     id: '/discount/promotions/create',
@@ -562,6 +569,7 @@ export interface FileRoutesByFullPath {
   '/content/pages/create': typeof AuthenticatedContentPagesCreateRoute
   '/content/posts/create': typeof AuthenticatedContentPostsCreateRoute
   '/discount/promotions/create': typeof AuthenticatedDiscountPromotionsCreateRoute
+  '/audit/logs': typeof AuthenticatedAuditLogsIndexRoute
   '/carousel/carousels': typeof AuthenticatedCarouselCarouselsIndexRoute
   '/catalog/attributes/': typeof AuthenticatedCatalogAttributesIndexRoute
   '/catalog/brands': typeof AuthenticatedCatalogBrandsIndexRoute
@@ -637,6 +645,7 @@ export interface FileRoutesByTo {
   '/content/pages/create': typeof AuthenticatedContentPagesCreateRoute
   '/content/posts/create': typeof AuthenticatedContentPostsCreateRoute
   '/discount/promotions/create': typeof AuthenticatedDiscountPromotionsCreateRoute
+  '/audit/logs': typeof AuthenticatedAuditLogsIndexRoute
   '/carousel/carousels': typeof AuthenticatedCarouselCarouselsIndexRoute
   '/catalog/attributes': typeof AuthenticatedCatalogAttributesIndexRoute
   '/catalog/brands': typeof AuthenticatedCatalogBrandsIndexRoute
@@ -716,6 +725,7 @@ export interface FileRoutesById {
   '/_authenticated/content/pages/create': typeof AuthenticatedContentPagesCreateRoute
   '/_authenticated/content/posts/create': typeof AuthenticatedContentPostsCreateRoute
   '/_authenticated/discount/promotions/create': typeof AuthenticatedDiscountPromotionsCreateRoute
+  '/_authenticated/audit/logs/': typeof AuthenticatedAuditLogsIndexRoute
   '/_authenticated/carousel/carousels/': typeof AuthenticatedCarouselCarouselsIndexRoute
   '/_authenticated/catalog/attributes/': typeof AuthenticatedCatalogAttributesIndexRoute
   '/_authenticated/catalog/brands/': typeof AuthenticatedCatalogBrandsIndexRoute
@@ -795,6 +805,7 @@ export interface FileRouteTypes {
     | '/content/pages/create'
     | '/content/posts/create'
     | '/discount/promotions/create'
+    | '/audit/logs'
     | '/carousel/carousels'
     | '/catalog/attributes/'
     | '/catalog/brands'
@@ -870,6 +881,7 @@ export interface FileRouteTypes {
     | '/content/pages/create'
     | '/content/posts/create'
     | '/discount/promotions/create'
+    | '/audit/logs'
     | '/carousel/carousels'
     | '/catalog/attributes'
     | '/catalog/brands'
@@ -948,6 +960,7 @@ export interface FileRouteTypes {
     | '/_authenticated/content/pages/create'
     | '/_authenticated/content/posts/create'
     | '/_authenticated/discount/promotions/create'
+    | '/_authenticated/audit/logs/'
     | '/_authenticated/carousel/carousels/'
     | '/_authenticated/catalog/attributes/'
     | '/_authenticated/catalog/brands/'
@@ -1422,6 +1435,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCarouselCarouselsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/audit/logs/': {
+      id: '/_authenticated/audit/logs/'
+      path: '/audit/logs'
+      fullPath: '/audit/logs'
+      preLoaderRoute: typeof AuthenticatedAuditLogsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/discount/promotions/create': {
       id: '/_authenticated/discount/promotions/create'
       path: '/discount/promotions/create'
@@ -1604,6 +1624,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedContentPagesCreateRoute: typeof AuthenticatedContentPagesCreateRoute
   AuthenticatedContentPostsCreateRoute: typeof AuthenticatedContentPostsCreateRoute
   AuthenticatedDiscountPromotionsCreateRoute: typeof AuthenticatedDiscountPromotionsCreateRoute
+  AuthenticatedAuditLogsIndexRoute: typeof AuthenticatedAuditLogsIndexRoute
   AuthenticatedCarouselCarouselsIndexRoute: typeof AuthenticatedCarouselCarouselsIndexRoute
   AuthenticatedCatalogBrandsIndexRoute: typeof AuthenticatedCatalogBrandsIndexRoute
   AuthenticatedCatalogCategoriesIndexRoute: typeof AuthenticatedCatalogCategoriesIndexRoute
@@ -1672,6 +1693,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedContentPostsCreateRoute: AuthenticatedContentPostsCreateRoute,
   AuthenticatedDiscountPromotionsCreateRoute:
     AuthenticatedDiscountPromotionsCreateRoute,
+  AuthenticatedAuditLogsIndexRoute: AuthenticatedAuditLogsIndexRoute,
   AuthenticatedCarouselCarouselsIndexRoute:
     AuthenticatedCarouselCarouselsIndexRoute,
   AuthenticatedCatalogBrandsIndexRoute: AuthenticatedCatalogBrandsIndexRoute,
