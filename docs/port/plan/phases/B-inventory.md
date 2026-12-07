@@ -39,4 +39,11 @@ Writing any NestJS code; judging or changing Laravel code; measurement of admin/
 
 ## Ported log
 
-(executing agent fills this in.)
+**2026-12-07 (Phase B executed, ZCode agent, branch `port/b-inventory` at plan v1.1):**
+
+- Scripts: `scripts/port-inventory.sh` (POSIX sh, optional REPO_ROOT arg, markdown to stdout) + `scripts/port-routes.py` (authoritative `artisan route:list --json` classification; framework/platform/public-exception special cases).
+- Measured source: **live dev tree** at `6b3561bf` (+uncommitted) — freshest Laravel, matching what the parity harness will record against. Docs record the commit in their headers.
+- Numbers: **24 modules** (was 23 at planning), 115,027 prod LOC, 50,174 test LOC, **473 classified API routes** (0 unclassified, 0 unnamed; 1 framework route = `/broadcasting/auth`, AG's replacement).
+- **Drift found vs plan v1.1:** (1) NEW module **Carousel** — 2,161 LOC, 13 routes, imports Core, imported by Builder; needs an owner phase decision (import-graph analysis #4). (2) Builder grew 3,502 → 5,162 LOC (expected; AI re-measures). (3) **Search is live** — six `catalog:search:*`/`reindex` commands + worker-death assumption; AE's "dormant" hypothesis is settled toward outcome (a).
+- Cycle analyses: Core→Order = exactly one DTO import (inversion: move `GetOrderOutput` Core-side); Auth↔Audit broken via contract events in K/AC; Webhooks machine controllers read Order/Catalog models directly (→ gateway calls in AA).
+- Acceptance criteria: all seven docs + both scripts committed; script idempotent (re-run diff clean).
