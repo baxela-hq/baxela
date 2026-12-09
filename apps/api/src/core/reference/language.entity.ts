@@ -46,7 +46,7 @@ export class Language extends BaseEntity {
     @Column({ type: 'boolean', default: false })
     declare isDefault: boolean;
 
-    @Column({ type: 'smallint', unsigned: true, nullable: true })
+    @Column({ type: 'integer', nullable: true })
     declare position: number | null;
 
     @Column({ type: 'varchar', length: 255, nullable: true })

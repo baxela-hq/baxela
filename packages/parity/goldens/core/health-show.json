@@ -1,7 +1,7 @@
 {
   "specId": "health-show",
   "module": "core",
-  "recordedAt": "2026-12-09T17:57:57.277Z",
+  "recordedAt": "2026-12-09T20:42:04.006Z",
   "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
   "responses": [
     {
@@ -18,7 +18,7 @@
       "body": {
         "data": {
           "status": "ok",
-          "checked_at": "2026-12-09T17:57:57+00:00",
+          "checked_at": "2026-12-09T20:42:04+00:00",
           "checks": {
             "database": {
               "0": {

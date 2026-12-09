@@ -60,8 +60,16 @@ export async function runSchemaGate(opts: { update?: boolean; quiet?: boolean })
         failing = findings.filter((f) => !f.allowed);
         const functionEntries: AllowEntry[] = failing
             .filter((f) => f.kind === 'function')
-            .map((f) => ({ kind: f.kind, name: f.name, status: 'not_ported', reason: inferFunctionReason(f.name) ?? `Function ${f.name} exists in Laravel only; owning phase not yet ported` }))
-            .filter((e) => e.status === 'not_ported');
+            .map(
+                (f): AllowEntry => ({
+                    kind: f.kind,
+                    name: f.name,
+                    status: 'not_ported',
+                    reason:
+                        inferFunctionReason(f.name) ??
+                        `Function ${f.name} exists in Laravel only; owning phase not yet ported`,
+                }),
+            );
         mergeEntries(list, functionEntries);
         findings = compareSchemas(laravel, nest, makeAllowLookup(list));
         failing = findings.filter((f) => !f.allowed);

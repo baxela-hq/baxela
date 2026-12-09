@@ -5,19 +5,7 @@
       "kind": "check",
       "name": "core_idempotency_keys.core_idempotency_keys_status_check",
       "status": "accepted_divergence",
-      "reason": "Semantically identical enum-membership CHECK; PostgreSQL renders the cast differently depending on the construction path (element-wise ::text vs array ::text[] \u2014 compare introspect normalizeDef output). Equal membership set {processing, completed}; revisit only if the gate ever needs canonical cast rendering."
-    },
-    {
-      "kind": "column",
-      "name": "core_currencies.decimal_places",
-      "status": "accepted_divergence",
-      "reason": "Live Laravel DB is stale vs its own migration: the current migration declares unsignedTinyInteger (Postgres grammar -> smallint, which Nest matches). Live shows integer, created before that migration edit; converges on the owner's next migrate:fresh. Nest is canonical."
-    },
-    {
-      "kind": "column",
-      "name": "core_languages.position",
-      "status": "accepted_divergence",
-      "reason": "Live Laravel DB is stale vs its own migration: unsignedSmallInteger -> smallint (Nest matches); live shows integer from an earlier create. Converges on the owner's next migrate:fresh. Nest is canonical."
+      "reason": "Semantically identical enum-membership CHECK; PostgreSQL renders the cast differently by construction path (element-wise ::text vs array ::text[]). Equal membership set {processing, completed}. Revisit only if the gate needs canonical cast rendering."
     },
     {
       "kind": "function",

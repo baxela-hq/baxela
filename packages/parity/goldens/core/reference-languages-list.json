@@ -1,7 +1,7 @@
 {
   "specId": "reference-languages-list",
   "module": "core",
-  "recordedAt": "2026-12-09T17:57:57.791Z",
+  "recordedAt": "2026-12-09T20:42:04.599Z",
   "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
   "responses": [
     {
@@ -28,6 +28,34 @@
             "code": "fa",
             "name": "Persian",
             "native_name": "فارسی",
+            "is_rtl": true,
+            "is_default": false
+          },
+          {
+            "code": "de",
+            "name": "German",
+            "native_name": "Deutsch",
+            "is_rtl": false,
+            "is_default": false
+          },
+          {
+            "code": "fr",
+            "name": "French",
+            "native_name": "Français",
+            "is_rtl": false,
+            "is_default": false
+          },
+          {
+            "code": "es",
+            "name": "Spanish",
+            "native_name": "Español",
+            "is_rtl": false,
+            "is_default": false
+          },
+          {
+            "code": "ar",
+            "name": "Arabic",
+            "native_name": "العربية",
             "is_rtl": true,
             "is_default": false
           }

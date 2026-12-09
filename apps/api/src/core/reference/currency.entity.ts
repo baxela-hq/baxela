@@ -30,7 +30,7 @@ export class Currency extends BaseEntity {
     @Column({ type: 'varchar', length: 255, nullable: true })
     declare nativeName: string | null;
 
-    @Column({ type: 'smallint', unsigned: true, default: 2 })
+    @Column({ type: 'integer', default: 2 })
     declare decimalPlaces: number;
 
     @Column({ type: 'varchar', length: 255, nullable: true })

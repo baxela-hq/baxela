@@ -57,7 +57,7 @@ function validateNormalizer(file: string, spec: Spec, n: NormalizerSpec): void {
         }
         const segments = parsePath(f);
         const first = segments[0]?.key;
-        if (segments.length === 1 && first !== null && ENVELOPE_ROOTS.has(first)) {
+        if (segments.length === 1 && first !== null && first !== undefined && ENVELOPE_ROOTS.has(first)) {
             throw new SpecSafetyError(
                 file,
                 `normalizer '${n.rule}' targets envelope root '${f}' — normalize named leaf fields, never the whole object`,

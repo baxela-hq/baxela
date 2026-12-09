@@ -46,6 +46,12 @@ function authHeaders(auth: AuthSpec | undefined): Record<string, string> {
 export function requestHeaders(request: RequestSpec, auth: AuthSpec | undefined): Record<string, string> {
     const headers: Record<string, string> = {
         Accept: 'application/json',
+        // Pin the locale: Laravel localizes error envelopes by
+        // Accept-Language, and its headerless fallback picks the first
+        // ACTIVE language in unordered DB order (ar after a 6-language
+        // reseed) — recording would be nondeterministic without this.
+        // Specs may override; per-locale specs come with the i18n catalogs.
+        'Accept-Language': 'en',
         ...authHeaders(auth),
         ...(request.headers ?? {}),
     };

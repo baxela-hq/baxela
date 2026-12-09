@@ -1,7 +1,7 @@
 {
   "specId": "error-regions-required",
   "module": "core",
-  "recordedAt": "2026-12-09T17:57:57.051Z",
+  "recordedAt": "2026-12-09T20:42:03.732Z",
   "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
   "responses": [
     {

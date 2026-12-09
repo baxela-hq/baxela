@@ -1,7 +1,7 @@
 {
   "specId": "reference-currency-default",
   "module": "core",
-  "recordedAt": "2026-12-09T17:57:57.667Z",
+  "recordedAt": "2026-12-09T20:42:04.438Z",
   "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
   "responses": [
     {
