@@ -1,4 +1,4 @@
-#!/usr/bin/env -S npx tsx
+#!/usr/bin/env -S tsx
 // Parity CLI. Commands mirror the phase contract:
 //   parity:check  --module=x   replay committed goldens against Nest
 //   parity:record --module=x   capture Laravel into goldens/
