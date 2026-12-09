@@ -4,7 +4,8 @@
 // layout for a block theme's region — the same editor shell as a page,
 // over the builder module's theme-layout endpoints. The theme and
 // region travel through load AND save, so one theme's composition can
-// never overwrite another's.
+// never overwrite another's. Reached full-page from /themes (the admin
+// panel's customize entry points deep-link here too).
 
 import { Suspense } from "react";
 import dynamic from "next/dynamic";
@@ -26,7 +27,6 @@ function ThemeRegionEditor() {
   const theme = typeof params.theme === "string" ? params.theme : String(params.theme ?? "");
   const region = typeof params.region === "string" ? params.region : String(params.region ?? "");
   const language = searchParams.get("lang") || "en";
-  const embedded = searchParams.get("embed") === "1";
 
   if (theme === "" || !KNOWN_REGIONS.has(region)) {
     return (
@@ -39,7 +39,6 @@ function ThemeRegionEditor() {
   return (
     <EditorShell
       target={{ kind: "themeLayout", theme, region, language }}
-      embedded={embedded}
     />
   );
 }

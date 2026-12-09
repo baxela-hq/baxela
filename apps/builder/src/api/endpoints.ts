@@ -110,6 +110,30 @@ export function savePageTypeLayout(
     .then((body) => dataOf<LayoutPayload>(body));
 }
 
+export interface BuilderThemeInfo {
+  value: string;
+  type: "coded" | "block";
+  label: string;
+}
+
+export interface BuilderLanguage {
+  code: string;
+  name: string;
+  is_default: boolean;
+}
+
+/** GET builder/admin/themes — the Themes landing payload: registry plus
+ *  the store's active languages, so the page builds region links per
+ *  language from one response. */
+export function fetchThemesOverview(): Promise<{
+  themes: BuilderThemeInfo[];
+  languages: BuilderLanguage[];
+}> {
+  return apiClient()
+    .get<unknown>("/builder/admin/themes")
+    .then((body) => dataOf<{ themes: BuilderThemeInfo[]; languages: BuilderLanguage[] }>(body));
+}
+
 /** Theme composition: a block theme's region layout — the page-type
  *  payload contract keyed by theme + region. */
 export function fetchThemeLayout(

@@ -348,6 +348,9 @@ export default function EditorShell({
             <button type="button" onClick={() => router.push("/templates")}>
               Templates
             </button>
+            <button type="button" onClick={() => router.push("/themes")}>
+              Themes
+            </button>
           </>
         )}
         {saving ? <span>Saving…</span> : null}
