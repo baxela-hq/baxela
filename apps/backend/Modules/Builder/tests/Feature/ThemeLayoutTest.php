@@ -337,3 +337,21 @@ it('resolves bindings for the new providers through the canvas resolver', functi
     expect($results[0]['status'])->toBe('empty')
         ->and($results[0]['items'])->toBe([]);
 });
+
+it('lists the theme registry with the store languages for the builder themes page', function () {
+    $this->actingAs($this->superAdminUser());
+
+    $this->getJson($this->baseUrl('/admin/themes'))
+        ->assertOk()
+        ->assertJsonCount(2, 'data.themes')
+        ->assertJsonPath('data.themes.0.value', 'default')
+        ->assertJsonPath('data.themes.0.type', 'coded')
+        ->assertJsonPath('data.themes.1.value', 'bazaar')
+        ->assertJsonPath('data.themes.1.type', 'block')
+        ->assertJsonPath('data.languages.0.code', 'en')
+        ->assertJsonPath('data.languages.0.is_default', true);
+});
+
+it('denies the themes listing without authentication', function () {
+    $this->getJson($this->baseUrl('/admin/themes'))->assertUnauthorized();
+});
