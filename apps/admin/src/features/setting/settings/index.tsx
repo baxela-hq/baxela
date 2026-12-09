@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { getRouteApi } from '@tanstack/react-router'
@@ -44,7 +44,7 @@ import {
   FALLBACK_THEME_REGISTRY,
   type SettingsForm,
 } from './data/schema'
-import { ThemeLayoutEditor, type ThemeRegion } from './components/theme-layout-editor'
+import { useThemeRegionEditor, type ThemeRegion } from './hooks/use-theme-region-editor'
 import { useUpdateSettings } from './hooks/use-setting-mutations'
 import { useSettings } from './hooks/use-settings'
 import { useThemeRegistry } from './hooks/use-theme-registry'
@@ -119,9 +119,9 @@ export function SettingsStore() {
   }
 
   // Theme composition: the customize entry points appear for the
-  // selected block theme; the region editor starts from the store's
-  // default language.
-  const [editorRegion, setEditorRegion] = useState<ThemeRegion | null>(null)
+  // selected block theme; each opens the builder's region editor in a
+  // new tab, starting from the store's default language.
+  const themeRegionEditor = useThemeRegionEditor()
   const selectedThemeValue = form.watch('storefront_theme')
   const selectedTheme = themesSafe.find(
     (theme) => theme.value === selectedThemeValue
@@ -397,34 +397,43 @@ export function SettingsStore() {
                       <p className='text-sm text-muted-foreground'>
                         {tLabel('themes.customize.description')}
                       </p>
-                      <div className='flex flex-wrap gap-2'>
-                        {(['header', 'footer', 'home'] as ThemeRegion[]).map(
-                          (region) => (
-                            <Button
-                              key={region}
-                              type='button'
-                              variant='outline'
-                              size='sm'
-                              onClick={() =>
-                                setEditorRegion(
-                                  editorRegion === region ? null : region
-                                )
-                              }
-                            >
-                              {tLabel(`themes.customize.${region}`)}
-                            </Button>
-                          )
-                        )}
-                      </div>
-                      <ThemeLayoutEditor
-                        theme={selectedTheme.value}
-                        region={editorRegion ?? 'header'}
-                        language={defaultLanguageCode}
-                        open={editorRegion !== null}
-                        onOpenChange={(open) =>
-                          setEditorRegion(open ? editorRegion : null)
-                        }
-                      />
+                      {themeRegionEditor.available ? (
+                        <div className='flex flex-wrap gap-2'>
+                          {(['header', 'footer', 'home'] as ThemeRegion[]).map(
+                            (region) => (
+                              <Button
+                                key={region}
+                                type='button'
+                                variant='outline'
+                                size='sm'
+                                disabled={themeRegionEditor.opening}
+                                onClick={() =>
+                                  void themeRegionEditor.open(
+                                    selectedTheme.value,
+                                    region,
+                                    defaultLanguageCode
+                                  )
+                                }
+                              >
+                                {themeRegionEditor.opening ? (
+                                  <LoaderIcon className='animate-spin' />
+                                ) : null}
+                                {tLabel(`themes.customize.${region}`)}
+                              </Button>
+                            )
+                          )}
+                        </div>
+                      ) : (
+                        <p role='alert' className='text-sm text-red-500'>
+                          VITE_BUILDER_URL is not configured — the theme
+                          editors open in the builder app.
+                        </p>
+                      )}
+                      {themeRegionEditor.error ? (
+                        <p role='alert' className='text-sm text-red-500'>
+                          {themeRegionEditor.error}
+                        </p>
+                      ) : null}
                     </div>
                   )}
                 </TabsContent>
