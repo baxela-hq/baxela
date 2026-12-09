@@ -6,8 +6,50 @@ import { applyNormalizers } from './normalize.js';
 import { pretty, unifiedDiff } from './util.js';
 import { pickRecordedHeaders, redactBody } from './redact.js';
 import { compareBinary, describeBinary } from './binary.js';
+import { config } from './config.js';
 import type { AuthSpec, GoldenResponse, RequestSpec, Spec } from './types.js';
 import type { RawResponse } from './http.js';
+
+// Engine-level base-URL canonicalization — the ONE normalization that is
+// not a per-spec opt-in, because the two stacks are *defined* to live on
+// different base URLs (Laravel :8085, Nest :8090). Scope is exactly the
+// paginator's absolute URLs: top-level links.{first,last,prev,next},
+// meta.path, meta.links[].url. Everything else (media/file URLs in data)
+// stays opt-in via the 'fileUrls' rule. Applied symmetrically at diff
+// time only — goldens are stored raw (the Laravel truth).
+const BASE_PLACEHOLDER = '{{base}}';
+
+function stripBase(value: unknown, base: string): unknown {
+    return typeof value === 'string' && value.startsWith(base) ? BASE_PLACEHOLDER + value.slice(base.length) : value;
+}
+
+export function canonicalizeBaseUrls(body: unknown, base: string): unknown {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return body;
+    const root = structuredClone(body) as Record<string, unknown>;
+
+    if (root['links'] && typeof root['links'] === 'object' && !Array.isArray(root['links'])) {
+        const links = { ...(root['links'] as Record<string, unknown>) };
+        for (const key of ['first', 'last', 'prev', 'next']) {
+            links[key] = stripBase(links[key], base);
+        }
+        root['links'] = links;
+    }
+
+    if (root['meta'] && typeof root['meta'] === 'object' && !Array.isArray(root['meta'])) {
+        const meta = { ...(root['meta'] as Record<string, unknown>) };
+        meta['path'] = stripBase(meta['path'], base);
+        if (Array.isArray(meta['links'])) {
+            meta['links'] = meta['links'].map((entry) =>
+                entry && typeof entry === 'object'
+                    ? { ...(entry as object), url: stripBase((entry as Record<string, unknown>)['url'], base) }
+                    : entry,
+            );
+        }
+        root['meta'] = meta;
+    }
+
+    return root;
+}
 
 export interface ResponseDiff {
     equal: boolean;
@@ -65,8 +107,8 @@ export function diffResponse(spec: Spec, golden: GoldenResponse, actual: RawResp
         'actual.headers',
     );
 
-    const expectedNorm = applyNormalizers(golden.body, spec).body;
-    const actualNorm = applyNormalizers(actual.json, spec).body;
+    const expectedNorm = applyNormalizers(canonicalizeBaseUrls(golden.body, config.laravelBaseUrl), spec).body;
+    const actualNorm = applyNormalizers(canonicalizeBaseUrls(actual.json, config.nestBaseUrl), spec).body;
     const bodyDiff = unifiedDiff(pretty(expectedNorm).split('\n'), pretty(actualNorm).split('\n'), 'golden.body', 'actual.body');
 
     const statusNote = golden.status === actual.status ? '' : `status: ${golden.status} != ${actual.status}\n`;

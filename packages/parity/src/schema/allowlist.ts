@@ -52,6 +52,19 @@ export function makeAllowLookup(list: Allowlist): AllowLookup {
     };
 }
 
+/**
+ * Functions cannot cascade from a table entry, so not-yet-ported engines'
+ * functions are classified by name. Returns null when the function is not
+ * recognizably owned by a future phase (a genuine divergence).
+ */
+export function inferFunctionReason(name: string): string | null {
+    if (name.startsWith('baxela_media')) return 'Media module function (Phase M not ported)';
+    if (name.startsWith('prevent_tenant_id_change')) {
+        return 'Stale live-DB function: the current Laravel migration already renamed it to baxela_forbid_tenant_id_change (which Nest has); disappears on the owner\'s next migrate:fresh';
+    }
+    return null;
+}
+
 /** Best-effort owning-module/phase reason for a not-yet-ported object. */
 export function inferReason(table: string): string {
     const rules: Array<[RegExp, string]> = [

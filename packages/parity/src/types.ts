@@ -52,6 +52,8 @@ export interface NormalizerSpec {
     sortBy?: string;
     /** Required on every normalizer: the logged reason it is safe (forbidden move guard). */
     reason: string;
+    /** enumValues only: the declared engine-specific values that canonicalize to a placeholder. */
+    values?: string[];
 }
 
 export type BinaryCompare = 'sha256' | 'decoded' | 'structure';

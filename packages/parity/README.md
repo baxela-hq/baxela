@@ -113,10 +113,12 @@ never normalized.**
 | Rule | Allowed | Enforced |
 | --- | --- | --- |
 | `ids` | Explicit id fields only; optional stable fixture map (`fixtureMap`) so cross-entity identity still verifies. | Free-text/wildcard masking rejected; missing fields + fixture map rejected; pagination meta rejected. |
-| `timestamps` | Only explicitly named fields. | Whole-object / `*` rejected. Canonicalized to epoch seconds (both sides). |
+| `timestamps` | Only explicitly named fields. | Whole-object / `*` rejected. Canonicalized to epoch seconds (both sides). | Canonicalizes parseable timestamps to `<ts>` (the tick can never match; parseability is asserted). |
 | `fileUrls` | Strip scheme + host only. | Tenant segment + object path are preserved (path only). |
 | `sortArraysByKey` | Only semantically unordered collections. | `reason` must say “unordered”. |
 | `tokens` | Token/OTP fields → shape descriptor. | Raw values are never stored. |
+| `enumValues` | Engine-specific values (queue driver names) → declared-set placeholder. | At least two declared `values`; any UNDECLARED value still diffs loudly. |
+
 
 **The forbidden move:** normalizing away a real diff without a logged reason in
 `notes`. A spec with any `normalize` entry must have non-empty `notes` that

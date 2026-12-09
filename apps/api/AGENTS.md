@@ -175,7 +175,7 @@ Rules every module phase follows (MASTER loop step 14):
 
 Current bootstrap: `pnpm parity:check` is green except the **known health-route
 drift** (`api.core.public.health.show` is `/core/public/health` in Laravel, while
-Nest still serves `/health` from the D foundation). It is surfaced, not hidden.
+FIXED in review: the route moved to `core/public/health` (byte-parity with `api.core.public.health.show`); the D `/health` route was dead under F's guard (unclassified) and is gone.
 
 ## Commands
 
@@ -190,7 +190,7 @@ pnpm build | typecheck | lint  # turbo across the workspace (from root)
 
 **Why `nest start --watch` and not tsx for the app:** esbuild-based runners (tsx) do not emit decorator metadata, so NestJS constructor injection silently resolves `undefined`. Anything needing DI runs through tsc (dev/build); tsx is fine for DI-free scripts (data-source/migrations). `db:seed` arrives with the Core console (Phase F).
 
-Local dev port: **8090** (host 3000/3001 are the storefront/builder containers). Health: `GET /api/v1/health` (terminus, pings `baxela_nest`). Swagger (dev-only): `/docs/api`.
+Local dev port: **8090** (host 3000/3001 are the storefront/builder containers). Health: `GET /api/v1/core/public/health` (Laravel-shape stack health: database/redis/queue checks, 503 when down; `?strict=1` escalates). Swagger (dev-only): `/docs/api`.
 
 ## Environment
 

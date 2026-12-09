@@ -11,6 +11,7 @@ import { compareSchemas, type Finding } from './compare.js';
 import { introspect } from './introspect.js';
 import {
     entryKey,
+    inferFunctionReason,
     inferReason,
     loadAllowlist,
     makeAllowLookup,
@@ -52,7 +53,16 @@ export async function runSchemaGate(opts: { update?: boolean; quiet?: boolean })
         mergeEntries(list, tableEntries);
 
         // Whatever still fails on already-ported objects is a real divergence
-        // G is surfacing — record it loudly, never silently.
+        // G is surfacing — record it loudly, never silently. Reasons carry the
+        // finding's context (kind + table + detail); a bare label with no
+        // substance is hand-waving and fails review.
+        findings = compareSchemas(laravel, nest, makeAllowLookup(list));
+        failing = findings.filter((f) => !f.allowed);
+        const functionEntries: AllowEntry[] = failing
+            .filter((f) => f.kind === 'function')
+            .map((f) => ({ kind: f.kind, name: f.name, status: 'not_ported', reason: inferFunctionReason(f.name) ?? `Function ${f.name} exists in Laravel only; owning phase not yet ported` }))
+            .filter((e) => e.status === 'not_ported');
+        mergeEntries(list, functionEntries);
         findings = compareSchemas(laravel, nest, makeAllowLookup(list));
         failing = findings.filter((f) => !f.allowed);
         const divergenceEntries: AllowEntry[] = failing.map((f) => ({
@@ -61,8 +71,8 @@ export async function runSchemaGate(opts: { update?: boolean; quiet?: boolean })
             status: 'accepted_divergence',
             reason:
                 f.status === 'MISSING'
-                    ? `Not yet ported on an existing table: ${f.detail ?? ''}`.trim()
-                    : `G surfaced a real divergence on an already-ported object (${f.status}): ${f.detail ?? ''}`.trim(),
+                    ? `${f.kind} exists in Laravel (baxela_backend) but not in Nest on already-ported table ${f.table ?? '(no table)'}${f.detail ? `; ${f.detail}` : ''}`
+                    : `${f.status === 'EXTRA' ? 'Nest-only object' : 'Definition mismatch'} on already-ported ${f.kind} ${f.table ? `${f.table}.` : ''}${f.name}${f.detail ? `; ${f.detail}` : ''}`,
         }));
         mergeEntries(list, divergenceEntries);
         saveAllowlist(list);

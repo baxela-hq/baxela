@@ -182,7 +182,8 @@ export class IdempotencyInterceptor implements NestInterceptor {
             throw new IdempotencyUnresolvedException({ claim_id: String(row.id) });
         }
 
-        if (row.expiresAt.getTime() >= Date.now()) {
+        // Laravel expired(): a NULL expires_at counts as expired (reclaimable).
+        if (row.expiresAt !== null && row.expiresAt.getTime() >= Date.now()) {
             throw new IdempotencyInProgressException();
         }
 

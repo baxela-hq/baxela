@@ -1,5 +1,5 @@
 // Port of core_languages (reference data, platform-tier).
-import { Column, Entity } from 'typeorm';
+import { Column, Entity, Index } from 'typeorm';
 import { BaseEntity } from '../entities/base.entity';
 import { PK_AND_TIMESTAMPS } from '../entities/columns';
 
@@ -20,8 +20,9 @@ export const LANGUAGE_COLUMNS = {
 } as const;
 
 @Entity(LANGUAGE_COLUMNS.TABLE)
+@Index('core_languages_locale_unique', ['locale'], { unique: true })
 export class Language extends BaseEntity {
-    @Column({ type: 'char', length: 5, unique: true })
+    @Column({ type: 'char', length: 5 })
     declare locale: string;
 
     @Column({ type: 'varchar', length: 255 })

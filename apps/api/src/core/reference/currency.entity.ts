@@ -1,6 +1,6 @@
 // Port of core_currencies (reference data, platform-tier). exchange_rate
 // is decimal(16,8) — string at the boundary, never a JS float (money rule).
-import { Column, Entity } from 'typeorm';
+import { Column, Entity, Index } from 'typeorm';
 import { BaseEntity } from '../entities/base.entity';
 import { PK_AND_TIMESTAMPS } from '../entities/columns';
 
@@ -19,8 +19,9 @@ export const CURRENCY_COLUMNS = {
 } as const;
 
 @Entity(CURRENCY_COLUMNS.TABLE)
+@Index('core_currencies_code_unique', ['code'], { unique: true })
 export class Currency extends BaseEntity {
-    @Column({ type: 'char', length: 3, unique: true })
+    @Column({ type: 'char', length: 3 })
     declare code: string;
 
     @Column({ type: 'varchar', length: 255 })

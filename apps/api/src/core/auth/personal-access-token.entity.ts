@@ -25,6 +25,7 @@ export const PERSONAL_ACCESS_TOKEN_COLUMNS = {
 @Index('personal_access_tokens_tokenable_type_tokenable_id_index', ['tokenableType', 'tokenableId'])
 @Index('personal_access_tokens_expires_at_index', ['expiresAt'])
 // Partial index parity: ON (tenant_id) WHERE tenant_id IS NOT NULL (in the migration).
+@Index('personal_access_tokens_token_unique', ['token'], { unique: true })
 export class PersonalAccessToken extends BaseEntity {
     @PrimaryColumn({ type: 'bigint' })
     declare id: string; // bigint PK as string; numeric callers cast
@@ -38,7 +39,7 @@ export class PersonalAccessToken extends BaseEntity {
     @Column({ name: PERSONAL_ACCESS_TOKEN_COLUMNS.NAME, type: 'text' })
     declare name: string;
 
-    @Column({ name: PERSONAL_ACCESS_TOKEN_COLUMNS.TOKEN, type: 'varchar', length: 64, unique: true })
+    @Column({ name: PERSONAL_ACCESS_TOKEN_COLUMNS.TOKEN, type: 'varchar', length: 64 })
     declare token: string; // sha256(plaintext) — never the plaintext
 
     /** JSON array of ability strings ('orders.read', …); '*' refused for machine tokens. */

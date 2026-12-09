@@ -3,333 +3,39 @@
   "entries": [
     {
       "kind": "check",
-      "name": "core_countries.core_countries_id_check",
+      "name": "core_idempotency_keys.core_idempotency_keys_status_check",
       "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
-    },
-    {
-      "kind": "check",
-      "name": "core_currencies.core_currencies_id_check",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
-    },
-    {
-      "kind": "check",
-      "name": "core_extensions.core_extensions_id_check",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
-    },
-    {
-      "kind": "check",
-      "name": "core_idempotency_keys.core_idempotency_keys_id_check",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
-    },
-    {
-      "kind": "check",
-      "name": "core_idempotency_keys.core_idempotency_keys_tenant_id_check",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
-    },
-    {
-      "kind": "check",
-      "name": "core_idempotency_keys.core_idempotency_keys_user_id_check",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
-    },
-    {
-      "kind": "check",
-      "name": "core_languages.core_languages_id_check",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
-    },
-    {
-      "kind": "check",
-      "name": "core_languages.core_languages_position_check",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
-    },
-    {
-      "kind": "check",
-      "name": "core_regions.core_regions_id_check",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
-    },
-    {
-      "kind": "check",
-      "name": "failed_jobs.failed_jobs_id_check",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
-    },
-    {
-      "kind": "check",
-      "name": "personal_access_tokens.personal_access_tokens_id_check",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
-    },
-    {
-      "kind": "check",
-      "name": "personal_access_tokens.personal_access_tokens_tenant_id_check",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
-    },
-    {
-      "kind": "check",
-      "name": "personal_access_tokens.personal_access_tokens_tokenable_id_check",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
-    },
-    {
-      "kind": "column",
-      "name": "core_countries.created_at",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
-    },
-    {
-      "kind": "column",
-      "name": "core_countries.updated_at",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
-    },
-    {
-      "kind": "column",
-      "name": "core_currencies.created_at",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
+      "reason": "Semantically identical enum-membership CHECK; PostgreSQL renders the cast differently depending on the construction path (element-wise ::text vs array ::text[] \u2014 compare introspect normalizeDef output). Equal membership set {processing, completed}; revisit only if the gate ever needs canonical cast rendering."
     },
     {
       "kind": "column",
       "name": "core_currencies.decimal_places",
       "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={integer NOT NULL default=2} nest={smallint NOT NULL default=2}"
-    },
-    {
-      "kind": "column",
-      "name": "core_currencies.updated_at",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
-    },
-    {
-      "kind": "column",
-      "name": "core_extensions.created_at",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
-    },
-    {
-      "kind": "column",
-      "name": "core_extensions.updated_at",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
-    },
-    {
-      "kind": "column",
-      "name": "core_idempotency_keys.claim_token",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={varchar(255) NULL default=-} nest={varchar(64) NULL default=-}"
-    },
-    {
-      "kind": "column",
-      "name": "core_idempotency_keys.created_at",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NOT NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
-    },
-    {
-      "kind": "column",
-      "name": "core_idempotency_keys.expires_at",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=-}"
-    },
-    {
-      "kind": "column",
-      "name": "core_idempotency_keys.response",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={json NULL default=-} nest={jsonb NULL default=-}"
-    },
-    {
-      "kind": "column",
-      "name": "core_idempotency_keys.status",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={varchar(255) NOT NULL default='processing'::character varying} nest={varchar(32) NOT NULL default=-}"
-    },
-    {
-      "kind": "column",
-      "name": "core_languages.created_at",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
+      "reason": "Live Laravel DB is stale vs its own migration: the current migration declares unsignedTinyInteger (Postgres grammar -> smallint, which Nest matches). Live shows integer, created before that migration edit; converges on the owner's next migrate:fresh. Nest is canonical."
     },
     {
       "kind": "column",
       "name": "core_languages.position",
       "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={integer NULL default=-} nest={smallint NULL default=-}"
-    },
-    {
-      "kind": "column",
-      "name": "core_languages.updated_at",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
-    },
-    {
-      "kind": "column",
-      "name": "core_regions.created_at",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
-    },
-    {
-      "kind": "column",
-      "name": "core_regions.updated_at",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
-    },
-    {
-      "kind": "column",
-      "name": "failed_jobs.exception",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={text NOT NULL default=-} nest={text NULL default=-}"
-    },
-    {
-      "kind": "column",
-      "name": "failed_jobs.payload",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={text NOT NULL default=-} nest={jsonb NOT NULL default=-}"
-    },
-    {
-      "kind": "column",
-      "name": "personal_access_tokens.created_at",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
-    },
-    {
-      "kind": "column",
-      "name": "personal_access_tokens.updated_at",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
+      "reason": "Live Laravel DB is stale vs its own migration: unsignedSmallInteger -> smallint (Nest matches); live shows integer from an earlier create. Converges on the owner's next migrate:fresh. Nest is canonical."
     },
     {
       "kind": "function",
       "name": "baxela_media_generation_no_unretire()",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
+      "status": "not_ported",
+      "reason": "Media module function (Phase M not ported)"
     },
     {
       "kind": "function",
       "name": "baxela_media_tenant_immutable()",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
+      "status": "not_ported",
+      "reason": "Media module function (Phase M not ported)"
     },
     {
       "kind": "function",
       "name": "prevent_tenant_id_change()",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
-    },
-    {
-      "kind": "index",
-      "name": "core_countries_code_key",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (EXTRA):"
-    },
-    {
-      "kind": "index",
-      "name": "core_countries_code_unique",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
-    },
-    {
-      "kind": "index",
-      "name": "core_countries_code3_key",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (EXTRA):"
-    },
-    {
-      "kind": "index",
-      "name": "core_countries_code3_unique",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
-    },
-    {
-      "kind": "index",
-      "name": "core_currencies_code_key",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (EXTRA):"
-    },
-    {
-      "kind": "index",
-      "name": "core_currencies_code_unique",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
-    },
-    {
-      "kind": "index",
-      "name": "core_extensions_slug_key",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (EXTRA):"
-    },
-    {
-      "kind": "index",
-      "name": "core_extensions_slug_unique",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
-    },
-    {
-      "kind": "index",
-      "name": "core_idempotency_keys_tenant_id_principal_key_key_key",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (EXTRA):"
-    },
-    {
-      "kind": "index",
-      "name": "core_idempotency_keys_tenant_principal_key_unique",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
-    },
-    {
-      "kind": "index",
-      "name": "core_languages_locale_key",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (EXTRA):"
-    },
-    {
-      "kind": "index",
-      "name": "core_languages_locale_unique",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
-    },
-    {
-      "kind": "index",
-      "name": "core_regions_code_key",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (EXTRA):"
-    },
-    {
-      "kind": "index",
-      "name": "core_regions_code_unique",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
-    },
-    {
-      "kind": "index",
-      "name": "failed_jobs_uuid_key",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (EXTRA):"
-    },
-    {
-      "kind": "index",
-      "name": "failed_jobs_uuid_unique",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
-    },
-    {
-      "kind": "index",
-      "name": "personal_access_tokens_token_key",
-      "status": "accepted_divergence",
-      "reason": "G surfaced a real divergence on an already-ported object (EXTRA):"
-    },
-    {
-      "kind": "index",
-      "name": "personal_access_tokens_token_unique",
-      "status": "accepted_divergence",
-      "reason": "Not yet ported on an existing table:"
+      "status": "not_ported",
+      "reason": "Stale live-DB function: the current Laravel migration already renamed it to baxela_forbid_tenant_id_change (which Nest has); disappears on the owner's next migrate:fresh"
     },
     {
       "kind": "table",
@@ -449,25 +155,25 @@
       "kind": "table",
       "name": "carousel_carousel_translations",
       "status": "not_ported",
-      "reason": "Carousel (unassigned — owner phase decision pending)"
+      "reason": "Carousel (unassigned \u2014 owner phase decision pending)"
     },
     {
       "kind": "table",
       "name": "carousel_carousels",
       "status": "not_ported",
-      "reason": "Carousel (unassigned — owner phase decision pending)"
+      "reason": "Carousel (unassigned \u2014 owner phase decision pending)"
     },
     {
       "kind": "table",
       "name": "carousel_slide_translations",
       "status": "not_ported",
-      "reason": "Carousel (unassigned — owner phase decision pending)"
+      "reason": "Carousel (unassigned \u2014 owner phase decision pending)"
     },
     {
       "kind": "table",
       "name": "carousel_slides",
       "status": "not_ported",
-      "reason": "Carousel (unassigned — owner phase decision pending)"
+      "reason": "Carousel (unassigned \u2014 owner phase decision pending)"
     },
     {
       "kind": "table",

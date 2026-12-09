@@ -14,7 +14,7 @@ export class SpecSafetyError extends Error {
     }
 }
 
-const RULES = ['ids', 'timestamps', 'fileUrls', 'sortArraysByKey', 'tokens'] as const;
+const RULES = ['ids', 'timestamps', 'fileUrls', 'sortArraysByKey', 'tokens', 'enumValues'] as const;
 
 /** Pagination metadata is never normalized (MASTER R1-12). */
 function isForbiddenPaginationField(path: string): boolean {
@@ -48,9 +48,20 @@ function validateNormalizer(file: string, spec: Spec, n: NormalizerSpec): void {
             );
         }
     }
+    // Envelope roots are whole-object masks in disguise: normalizing
+    // 'data'/'meta'/… directly would rewrite everything under them.
+    const ENVELOPE_ROOTS = new Set(['data', 'meta', 'links', 'errors', 'message', 'code']);
     for (const f of fields) {
         if (f.trim() === '' || f === '*' || f === 'body' || f === '.' || parsePath(f).length === 0) {
             throw new SpecSafetyError(file, `normalizer '${n.rule}' field '${f}' is not a concrete path`);
+        }
+        const segments = parsePath(f);
+        const first = segments[0]?.key;
+        if (segments.length === 1 && first !== null && ENVELOPE_ROOTS.has(first)) {
+            throw new SpecSafetyError(
+                file,
+                `normalizer '${n.rule}' targets envelope root '${f}' — normalize named leaf fields, never the whole object`,
+            );
         }
         if (isForbiddenPaginationField(f)) {
             throw new SpecSafetyError(
@@ -78,6 +89,13 @@ function validateNormalizer(file: string, spec: Spec, n: NormalizerSpec): void {
     }
     if (n.rule === 'tokens' && fields.length === 0) {
         throw new SpecSafetyError(file, `normalizer 'tokens' must name the token fields (never store raw values)`);
+    }
+    if (n.rule === 'enumValues') {
+        // Engine-specific values (queue driver names, …): every interchangeable
+        // value is DECLARED, so an unexpected value still diffs loudly.
+        if (!n.values || n.values.length < 2) {
+            throw new SpecSafetyError(file, `normalizer 'enumValues' must declare at least two interchangeable values`);
+        }
     }
 }
 

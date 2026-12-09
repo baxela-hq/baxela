@@ -42,18 +42,19 @@ export class IdempotencyKey {
     @Column({ type: 'varchar', length: 255 })
     declare key: string;
 
-    /** enum('processing','completed') via CHECK in the migration. */
-    @Column({ type: 'varchar', length: 32 })
+    /** Laravel enum ⇒ varchar(255) + named enum-membership CHECK (migration). */
+    @Column({ type: 'varchar', length: 255, default: 'processing' })
     declare status: string;
 
-    @Column({ type: 'varchar', length: 64, nullable: true })
+    @Column({ type: 'varchar', length: 255, nullable: true })
     declare claimToken: string | null;
 
+    /** Laravel `json` column (not jsonb) — parity with the oracle DDL. */
     @Column({ type: 'json', nullable: true })
     declare response: Record<string, unknown> | null;
 
-    @Column({ type: 'timestamp', precision: 0 })
-    declare expiresAt: Date;
+    @Column({ type: 'timestamp', precision: 0, nullable: true })
+    declare expiresAt: Date | null;
 
     @Column({ type: 'timestamp', precision: 0, nullable: true })
     declare committedAt: Date | null;

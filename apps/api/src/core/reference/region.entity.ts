@@ -14,12 +14,13 @@ export const REGION_COLUMNS = {
 
 @Entity(REGION_COLUMNS.TABLE)
 @Index('core_regions_country_code_index', ['countryCode'])
+@Index('core_regions_code_unique', ['code'], { unique: true })
 export class Region extends BaseEntity {
     @Column({ type: 'char', length: 2 })
     declare countryCode: string;
 
     /** Canonical form 'US-CA'. */
-    @Column({ type: 'varchar', length: 10, unique: true })
+    @Column({ type: 'varchar', length: 10 })
     declare code: string;
 
     @Column({ type: 'varchar', length: 255 })

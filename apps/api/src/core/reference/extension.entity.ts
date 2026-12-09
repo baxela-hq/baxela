@@ -14,8 +14,9 @@ export const EXTENSION_COLUMNS = {
 
 @Entity(EXTENSION_COLUMNS.TABLE)
 @Index('core_extensions_enabled_index', ['enabled'])
+@Index('core_extensions_slug_unique', ['slug'], { unique: true })
 export class Extension extends BaseEntity {
-    @Column({ type: 'varchar', length: 255, unique: true })
+    @Column({ type: 'varchar', length: 255 })
     declare slug: string;
 
     @Column({ type: 'boolean', default: true })

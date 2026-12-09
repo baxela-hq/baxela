@@ -319,6 +319,10 @@ services:
         environment:
             NODE_ENV: development
             PORT: 3000
+            # Dev-only stand-in for the TenantGateway until J; the compose
+            # healthcheck target (core/public/health) is a public-audience
+            # route and needs tenant resolution even inside the container.
+            TENANT_DEV_DEFAULT: 1
             # In-container overrides: postgres is reachable by service name
             # inside the network (host .env assumes the loopback publish).
             DATABASE_HOST: postgres
@@ -333,7 +337,7 @@ services:
                 condition: service_healthy
         healthcheck:
             # Phase D endpoint (terminus, pings the baxela_nest database).
-            test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+            test: ["CMD-SHELL", "node -e \"fetch('http://localhost:3000/api/v1/core/public/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
             interval: 15s
             timeout: 5s
             retries: 10

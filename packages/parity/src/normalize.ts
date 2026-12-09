@@ -23,12 +23,12 @@ function loadMapping(name: string): Mapping {
 }
 
 function normalizeTimestamp(v: unknown): unknown {
+    // A ticking field can never match between record and replay — canonicalize
+    // to a placeholder while still asserting the value parses as a timestamp
+    // (anything else passes through and DIFFs).
     if (v === null || v === undefined) return v;
-    if (typeof v === 'number') return v;
-    if (typeof v === 'string') {
-        const ms = Date.parse(v);
-        if (!Number.isNaN(ms)) return Math.floor(ms / 1000);
-    }
+    if (typeof v === 'number') return Number.isFinite(v) ? '<ts>' : v;
+    if (typeof v === 'string' && !Number.isNaN(Date.parse(v))) return '<ts>';
     return v;
 }
 
@@ -70,6 +70,14 @@ function applyOne(body: unknown, n: NormalizerSpec, warnings: string[]): unknown
         case 'tokens': {
             let out = body;
             for (const f of fields) out = mapAtPath(out, f, (v) => (v === null || v === undefined ? v : redactValue(v)));
+            return out;
+        }
+        case 'enumValues': {
+            const allowed = new Set(n.values ?? []);
+            let out = body;
+            for (const f of fields) {
+                out = mapAtPath(out, f, (v) => (allowed.has(String(v)) ? `<enum:${[...(n.values ?? [])].sort().join('|')}>` : v));
+            }
             return out;
         }
         case 'sortArraysByKey': {

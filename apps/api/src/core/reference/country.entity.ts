@@ -1,5 +1,5 @@
 // Port of core_countries (reference data, platform-tier — no tenant_id).
-import { Column, Entity } from 'typeorm';
+import { Column, Entity, Index } from 'typeorm';
 import { BaseEntity } from '../entities/base.entity';
 import { PK_AND_TIMESTAMPS } from '../entities/columns';
 
@@ -15,11 +15,13 @@ export const COUNTRY_COLUMNS = {
 } as const;
 
 @Entity(COUNTRY_COLUMNS.TABLE)
+@Index('core_countries_code_unique', ['code'], { unique: true })
+@Index('core_countries_code3_unique', ['code3'], { unique: true })
 export class Country extends BaseEntity {
-    @Column({ type: 'char', length: 2, unique: true })
+    @Column({ type: 'char', length: 2 })
     declare code: string;
 
-    @Column({ type: 'char', length: 3, unique: true })
+    @Column({ type: 'char', length: 3 })
     declare code3: string;
 
     @Column({ type: 'varchar', length: 255 })

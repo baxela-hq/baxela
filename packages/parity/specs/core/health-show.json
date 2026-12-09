@@ -1,7 +1,32 @@
 {
   "id": "health-show",
   "module": "core",
-  "request": { "method": "GET", "path": "/core/public/health" },
-  "auth": { "mode": "none" },
-  "notes": "KNOWN DRIFT (surfaced, not papered over): Laravel route api.core.public.health.show lives at /core/public/health, but Nest currently serves /health (D foundation) and the tenancy guard shadows it. This spec is expected to DIFF until route alignment lands as a follow-up fix."
+  "request": {
+    "method": "GET",
+    "path": "/core/public/health"
+  },
+  "auth": {
+    "mode": "none"
+  },
+  "normalize": [
+    {
+      "rule": "timestamps",
+      "fields": [
+        "data.checked_at"
+      ],
+      "reason": "checked_at is the probe clock \u2014 two stacks can never tick the same instant; presence and timestamp parseability are still asserted"
+    },
+    {
+      "rule": "enumValues",
+      "fields": [
+        "data.checks.queue.driver"
+      ],
+      "values": [
+        "database",
+        "bullmq"
+      ],
+      "reason": "driver names the queue engine \u2014 'database' on Laravel, 'bullmq' on the Nest port (OQ-8 engine swap); both values are declared so any OTHER value still diffs loudly. pending/failed counts beside it compare exactly"
+    }
+  ],
+  "notes": "Route api.core.public.health.show \u2014 ported in the G senior review (the D /health route was dead under the tenancy guard). timestamps for the probe clock; enumValues for the OQ-8 queue-engine name."
 }
