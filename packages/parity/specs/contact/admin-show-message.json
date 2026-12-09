@@ -1,0 +1,14 @@
+{
+  "id": "admin-show-message",
+  "module": "contact",
+  "request": {
+    "method": "GET",
+    "path": "/contact/admin/messages/2",
+    "tenantId": 1
+  },
+  "auth": {
+    "mode": "super-admin"
+  },
+  "requiresPhase": "K",
+  "notes": "Admin show. Needs auth (K)."
+}

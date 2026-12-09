@@ -1,6 +1,6 @@
 {
   "_comment": "Capability registry (MASTER §5 step 14, R2-05). Each completed phase appends its letter here in the same commit that fills the phase's ported log. `requiresPhase: X` in a spec resolves against this list: present => the spec runs; absent => skipped-with-report. The phase that lands X performs a global sweep of every spec waiting on it. AO asserts this list leaves zero unresolvable skips.",
-  "completedPhases": ["A", "B", "C", "D", "E", "F", "G"],
+  "completedPhases": ["A", "B", "C", "D", "E", "F", "G", "H"],
   "capabilities": {
     "A": "Research, learning & ADRs",
     "B": "Backend inventory & import graph",

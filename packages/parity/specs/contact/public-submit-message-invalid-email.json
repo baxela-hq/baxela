@@ -1,0 +1,19 @@
+{
+  "id": "public-submit-message-invalid-email",
+  "module": "contact",
+  "request": {
+    "method": "POST",
+    "path": "/contact/public/messages",
+    "body": {
+      "name": "Jane Doe",
+      "email": "not-an-email",
+      "phone": null,
+      "subject": "s",
+      "content": "c"
+    }
+  },
+  "auth": {
+    "mode": "none"
+  },
+  "notes": "Error family 422: single-rule violation (email)."
+}

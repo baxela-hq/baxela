@@ -11,10 +11,12 @@ import { Module } from '@nestjs/common';
 import cliDataSource from '../data-source';
 
 import { CoreDatabaseSeeder } from '../core/reference/core-database.seeder';
+import { ContactDatabaseSeeder } from '../modules/contact/seeders/contact-database.seeder';
 
 /** Canonical order — mirrors `module:seed Core Auth Tenant Media …`. */
 export const SEEDERS = [
     { name: 'Core', create: (ds: typeof cliDataSource) => new CoreDatabaseSeeder(ds) },
+    { name: 'Contact', create: (ds: typeof cliDataSource) => new ContactDatabaseSeeder(ds) },
     // Auth → J registers; Tenant → J; Media → M; Catalog → N; …
 ] as const;
 

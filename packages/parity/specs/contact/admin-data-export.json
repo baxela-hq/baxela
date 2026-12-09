@@ -1,0 +1,14 @@
+{
+  "id": "admin-data-export",
+  "module": "contact",
+  "request": {
+    "method": "GET",
+    "path": "/contact/admin/data/export",
+    "tenantId": 1
+  },
+  "auth": {
+    "mode": "super-admin"
+  },
+  "requiresPhase": "AD",
+  "notes": "Module data export — Core transfer file plane (Phase AD)."
+}

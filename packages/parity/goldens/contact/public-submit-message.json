@@ -1,0 +1,36 @@
+{
+  "specId": "public-submit-message",
+  "module": "contact",
+  "recordedAt": "2026-12-09T23:03:22.121Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "POST",
+        "path": "/contact/public/messages",
+        "body": {
+          "name": "Jane Doe",
+          "email": "jane.parity@example.test",
+          "phone": null,
+          "subject": "Question about my order",
+          "content": "Where is my order?"
+        }
+      },
+      "authMode": "none",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "data": {
+          "id": 9,
+          "status": "unread",
+          "created_at": "2026-12-09T23:03:22.000000Z"
+        }
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

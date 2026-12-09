@@ -50,4 +50,14 @@ export default [
             ],
         },
     },
+    {
+        // Module seeders run through the DI-free CLI DataSource (tsx), outside
+        // the request/tenant-scope path — the raw-access ban targets request
+        // handlers. Carve-out added by the Contact pilot (Phase H).
+        files: ['src/modules/**/seeders/**/*.ts'],
+        rules: {
+            'no-restricted-imports': 'off',
+            'no-restricted-syntax': 'off',
+        },
+    },
 ];

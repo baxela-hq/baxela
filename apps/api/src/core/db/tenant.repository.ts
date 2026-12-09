@@ -85,14 +85,18 @@ export abstract class TenantRepository<Entity extends TenantScopedEntity> extend
         const state = currentTenancyState();
         const list = Array.isArray(entityOrEntities) ? entityOrEntities : [entityOrEntities];
         for (const entity of list) {
-            const given = (entity as { tenantId?: number | null }).tenantId ?? null;
+            // A read-back bigint tenant_id is a string via pg; the context id is
+            // a number. Compare numerically (Phase H calibration) or every
+            // update path throws a false ownership violation.
+            const raw = (entity as { tenantId?: number | string | null }).tenantId;
+            const given = raw === null || raw === undefined ? null : Number(raw);
             if (state.mode === TENANT_MODE.TENANT) {
                 const expected = state.tenantId as number;
-                if (given !== null && given !== undefined && given !== expected) {
+                if (given !== null && given !== expected) {
                     throw new TenantOwnershipException(this.metadata.name, given, expected);
                 }
                 (entity as { tenantId?: number | null }).tenantId = expected;
-            } else if (given === null || given === undefined) {
+            } else if (given === null) {
                 if (!this.isPlatformTier) throw new TenantContextMissingException(this.metadata.name);
             }
         }

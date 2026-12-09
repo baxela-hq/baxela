@@ -405,18 +405,6 @@
     },
     {
       "kind": "table",
-      "name": "contact_messages",
-      "status": "not_ported",
-      "reason": "Contact (Phase H)"
-    },
-    {
-      "kind": "table",
-      "name": "contact_newsletter_subscribers",
-      "status": "not_ported",
-      "reason": "Contact (Phase H)"
-    },
-    {
-      "kind": "table",
       "name": "content_featured_items",
       "status": "not_ported",
       "reason": "Content (Phase N)"

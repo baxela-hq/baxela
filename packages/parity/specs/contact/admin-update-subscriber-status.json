@@ -1,0 +1,17 @@
+{
+  "id": "admin-update-subscriber-status",
+  "module": "contact",
+  "request": {
+    "method": "PATCH",
+    "path": "/contact/admin/newsletter-subscribers/1/status",
+    "body": {
+      "status": "unsubscribed"
+    },
+    "tenantId": 1
+  },
+  "auth": {
+    "mode": "super-admin"
+  },
+  "requiresPhase": "K",
+  "notes": "Admin status update. Needs auth (K)."
+}

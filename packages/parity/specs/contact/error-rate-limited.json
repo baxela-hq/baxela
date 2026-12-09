@@ -4,9 +4,31 @@
   "request": {
     "method": "POST",
     "path": "/contact/public/messages",
-    "body": { "name": "Parity", "email": "parity@example.test", "subject": "x", "content": "y" }
+    "body": {
+      "name": "Parity",
+      "email": "parity@example.test",
+      "subject": "x",
+      "content": "y"
+    }
   },
-  "auth": { "mode": "none" },
-  "requiresPhase": "H",
-  "notes": "Error family 429: contact-submit throttle -> http.429 after the limit. Contact routes land in H; skipped-with-report until then."
+  "auth": {
+    "mode": "none"
+  },
+  "notes": "generatedIds: the created message id is server-generated (masked). timestamps: created_at ticks. NOTE (pilot finding): a single request records 201, not 429 — the throttle is exercised by the auth/rate-limit work (K); see the ported log.",
+  "normalize": [
+    {
+      "rule": "generatedIds",
+      "fields": [
+        "data.id"
+      ],
+      "reason": "server-generated id on the created row"
+    },
+    {
+      "rule": "timestamps",
+      "fields": [
+        "data.created_at"
+      ],
+      "reason": "created_at ticks"
+    }
+  ]
 }

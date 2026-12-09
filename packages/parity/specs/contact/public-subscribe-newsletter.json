@@ -1,0 +1,32 @@
+{
+  "id": "public-subscribe-newsletter",
+  "module": "contact",
+  "request": {
+    "method": "POST",
+    "path": "/contact/public/newsletter-subscribers",
+    "body": {
+      "email": "reader.parity@example.test"
+    }
+  },
+  "auth": {
+    "mode": "none"
+  },
+  "notes": "generatedIds: the created subscriber's surrogate id is server-generated (masked). timestamps: created_at/updated_at tick. email, locale and status are asserted exactly.",
+  "normalize": [
+    {
+      "rule": "generatedIds",
+      "fields": [
+        "data.id"
+      ],
+      "reason": "server-generated auto-increment id; no stable cross-environment value"
+    },
+    {
+      "rule": "timestamps",
+      "fields": [
+        "data.created_at",
+        "data.updated_at"
+      ],
+      "reason": "timestamps tick between record and replay"
+    }
+  ]
+}

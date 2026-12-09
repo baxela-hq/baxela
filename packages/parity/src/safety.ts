@@ -14,7 +14,7 @@ export class SpecSafetyError extends Error {
     }
 }
 
-const RULES = ['ids', 'timestamps', 'fileUrls', 'sortArraysByKey', 'tokens', 'enumValues'] as const;
+const RULES = ['ids', 'timestamps', 'fileUrls', 'sortArraysByKey', 'tokens', 'enumValues', 'generatedIds'] as const;
 
 /** Pagination metadata is never normalized (MASTER R1-12). */
 function isForbiddenPaginationField(path: string): boolean {

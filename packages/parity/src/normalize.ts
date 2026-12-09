@@ -48,6 +48,16 @@ function applyIds(v: unknown, mapping: Mapping | null): unknown {
     return v;
 }
 
+// Server-generated surrogate keys (an INSERT's auto-increment id) have no
+// stable cross-environment value. Mask only id-shaped scalars so a missing or
+// non-numeric value still diffs loudly.
+function maskGeneratedId(v: unknown): unknown {
+    if (v === null || v === undefined) return v;
+    if (typeof v === 'number') return Number.isFinite(v) ? '<generated-id>' : v;
+    if (typeof v === 'string' && /^-?\d+$/.test(v)) return '<generated-id>';
+    return v;
+}
+
 function applyOne(body: unknown, n: NormalizerSpec, warnings: string[]): unknown {
     const fields = n.fields ?? [];
     switch (n.rule) {
@@ -55,6 +65,11 @@ function applyOne(body: unknown, n: NormalizerSpec, warnings: string[]): unknown
             const mapping = n.fixtureMap ? loadMapping(n.fixtureMap) : null;
             let out = body;
             for (const f of fields) out = mapAtPath(out, f, (v) => applyIds(v, mapping));
+            return out;
+        }
+        case 'generatedIds': {
+            let out = body;
+            for (const f of fields) out = mapAtPath(out, f, maskGeneratedId);
             return out;
         }
         case 'timestamps': {

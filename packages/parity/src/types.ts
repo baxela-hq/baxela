@@ -36,7 +36,7 @@ export interface Capture {
 }
 
 /** The four opt-in normalizer rules (MASTER R1-12); each is safety-bounded. */
-export type NormalizerRule = 'ids' | 'timestamps' | 'fileUrls' | 'sortArraysByKey' | 'tokens' | 'enumValues';
+export type NormalizerRule = 'ids' | 'timestamps' | 'fileUrls' | 'sortArraysByKey' | 'tokens' | 'enumValues' | 'generatedIds';
 
 export interface NormalizerSpec {
     rule: NormalizerRule;

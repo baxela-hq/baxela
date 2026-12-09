@@ -1,0 +1,35 @@
+{
+  "specId": "public-subscribe-newsletter-invalid-email",
+  "module": "contact",
+  "recordedAt": "2026-12-09T23:03:22.337Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "POST",
+        "path": "/contact/public/newsletter-subscribers",
+        "body": {
+          "email": "not-an-email"
+        }
+      },
+      "authMode": "none",
+      "status": 422,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "Validation failed",
+        "code": "http.422",
+        "errors": {
+          "email": [
+            "The email field must be a valid email address."
+          ]
+        },
+        "meta": []
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

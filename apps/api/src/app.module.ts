@@ -12,6 +12,7 @@ import { NormalizeTenantRequestMiddleware } from './core/tenancy/normalize-tenan
 import { SetSecurityHeadersMiddleware } from './core/http/security-headers.middleware';
 import { HealthModule } from './health/health.module';
 import { ConsoleModule } from './console/seed.command';
+import { ContactModule } from './modules/contact/contact.module';
 import { AppController } from './app.controller';
 
 @Module({
@@ -49,6 +50,7 @@ import { AppController } from './app.controller';
         CoreKernelModule, // Phase F engine room (global): tenancy, queue, idempotency, reference
         HealthModule,
         ConsoleModule, // nest-commander host (db:seed)
+        ContactModule, // Phase H pilot module
     ],
     controllers: [AppController],
 })

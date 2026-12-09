@@ -20,6 +20,11 @@ export default new DataSource({
     namingStrategy: new SnakeNamingStrategy(),
     synchronize: false, // never (OQ-4)
     entities: [__dirname + '/**/*.entity{.ts,.js}'],
-    migrations: [__dirname + '/migrations/*{.ts,.js}'],
+    migrations: [
+        __dirname + '/migrations/*{.ts,.js}',
+        // Per-module migrations (MASTER §4: modules/<m>/migrations/) — the CLI
+        // must see them too (Phase H calibration).
+        __dirname + '/modules/**/migrations/*{.ts,.js}',
+    ],
     logging: process.env.NODE_ENV === 'development',
 });

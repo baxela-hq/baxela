@@ -1,0 +1,35 @@
+{
+  "specId": "error-rate-limited",
+  "module": "contact",
+  "recordedAt": "2026-12-09T23:03:20.998Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "POST",
+        "path": "/contact/public/messages",
+        "body": {
+          "name": "Parity",
+          "email": "parity@example.test",
+          "subject": "x",
+          "content": "y"
+        }
+      },
+      "authMode": "none",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "data": {
+          "id": 8,
+          "status": "unread",
+          "created_at": "2026-12-09T23:03:20.000000Z"
+        }
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

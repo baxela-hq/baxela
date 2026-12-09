@@ -45,6 +45,10 @@ async function bootstrap(): Promise<void> {
             forbidNonWhitelisted: true,
             transform: true,
             validateCustomDecorators: true,
+            // Laravel reports ONE message per rule chain (a missing `required`
+            // value never also reports `string`/`max`). stopAtFirstError +
+            // Laravel-message decorators reproduce that (Phase H calibration).
+            stopAtFirstError: true,
             exceptionFactory: validationExceptionFactory,
         }),
     );

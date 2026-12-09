@@ -1,0 +1,14 @@
+{
+  "id": "admin-delete-subscriber",
+  "module": "contact",
+  "request": {
+    "method": "DELETE",
+    "path": "/contact/admin/newsletter-subscribers/99999999",
+    "tenantId": 1
+  },
+  "auth": {
+    "mode": "super-admin"
+  },
+  "requiresPhase": "K",
+  "notes": "Admin delete (non-existent id -> 404). Needs auth (K)."
+}
