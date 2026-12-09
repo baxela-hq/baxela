@@ -143,6 +143,40 @@ Dispatch helpers stamp `{tenant_id?, central_operation?}` markers (§6.1); `with
 
 Controllers extend `BaseController` and return via `respondSingle` / `respondCollection` / `respondPaginated(page, req)` — never hand-roll `{data, meta, links}`; `src/core/http/paginator.ts` reproduces Laravel's `LengthAwarePaginator` serialization exactly (windowed `meta.links` with `...` gaps, `&laquo; Previous`/`Next &raquo;` labels, `path?page=N` URLs, per_page clamped `[1,100]` default 15).
 
+## Parity harness (Phase G) — `packages/parity`
+
+Laravel is the oracle. Verification is **record → replay → diff**, not a test
+suite. Full reference: `packages/parity/README.md`.
+
+```sh
+pnpm parity:record --module=<m>   # capture Laravel -> committed goldens
+pnpm parity:check  --module=<m>   # replay goldens against Nest (exit 1 on DIFF/ERROR)
+pnpm parity:schema                # expanded DDL gate vs the Laravel dev DB
+pnpm parity:capabilities --sweep  # completed phases + specs still waiting
+```
+
+Rules every module phase follows (MASTER loop step 14):
+
+- **One spec per route family + one per error family** (`400/401/403/404/409/422/` `429/500` where the module produces them), under `packages/parity/specs/<module>/`.
+- Specs that need auth/tenancy/machine tokens are authored now but carry
+  `requiresPhase: K` (or the owning phase, e.g. `Y` for checkout). They are
+  **skipped-with-report**, never silently passed; the completing phase does the
+  global sweep.
+- **Normalizers are opt-in and safety-checked in code** (`specs` are rejected at
+  load if they try to mask pagination meta, use a wildcard, or normalize without
+  a logged reason). The forbidden move: normalizing away a real diff without a
+  written reason in `notes`.
+- Goldens are redacted before writing (Authorization/cookies/OTP/tokens never
+  stored raw). The recorder never reseeds/wipes the Laravel dev DB.
+- The expanded schema gate compares tables, columns, FKs, indexes (incl. partial
+  predicates), CHECKs, triggers + trigger functions, sequences, enums and
+  views/functions. Not-yet-ported objects live in `schema-allowlist.json` with
+  written reasons; anything else (including a dropped trigger) fails.
+
+Current bootstrap: `pnpm parity:check` is green except the **known health-route
+drift** (`api.core.public.health.show` is `/core/public/health` in Laravel, while
+Nest still serves `/health` from the D foundation). It is surfaced, not hidden.
+
 ## Commands
 
 ```sh
@@ -165,7 +199,7 @@ Copy `.env.example` → `.env`. Env validation (fail-fast) lands in Phase D. Dev
 ## Verification per change
 
 1. `pnpm --filter api typecheck && pnpm --filter api lint && pnpm --filter api build` — all three, every time.
-2. Phase-scoped parity runs once the harness exists (`pnpm parity:check --module=…`).
+2. Phase-scoped parity: `pnpm parity:check --module=…` (record first if the module's goldens changed: `pnpm parity:record --module=…`). `pnpm parity:schema` after any migration.
 3. Heavy commands: `nice -n 10`, one at a time (owner's 4-core machine).
 
 ## Commits

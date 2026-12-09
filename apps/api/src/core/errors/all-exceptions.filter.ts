@@ -35,12 +35,16 @@ export class AllExceptionsFilter implements ExceptionFilter {
         const meta = { ...mapped.meta };
         const errors = (meta.errors as Record<string, unknown> | undefined) ?? {};
         delete meta.errors;
+        // Laravel's ExceptionHelper returns a PHP array; an empty one encodes
+        // as `[]`, never `{}`. The boot probe in E recorded `{}` in error;
+        // the oracle emits `[]` (verified 2026-12-09). Match it exactly.
+        const metaOut: Record<string, unknown> | unknown[] = Object.keys(meta).length === 0 ? [] : meta;
 
         response.status(mapped.httpStatus).json({
             message: resolveErrorMessage(mapped.code, mapped.isSafe, mapped.messageParams),
             code: mapped.code,
             errors,
-            meta,
+            meta: metaOut,
         });
     }
 }

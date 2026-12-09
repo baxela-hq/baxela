@@ -1,0 +1,9 @@
+{
+  "id": "invoice-pdf-download",
+  "module": "order",
+  "request": { "method": "GET", "path": "/order/admin/invoices/1/pdf" },
+  "auth": { "mode": "super-admin" },
+  "requiresPhase": "Y",
+  "binary": { "compare": "decoded", "media": "pdf" },
+  "notes": "Binary spec (first-class representation): status + content-type/disposition + content-length + SHA-256, with decoded (text/metadata + rendered page) comparison rather than byte equality. Invoices land in Y; skipped-with-report until then."
+}

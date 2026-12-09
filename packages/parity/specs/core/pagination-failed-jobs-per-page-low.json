@@ -1,0 +1,8 @@
+{
+  "id": "pagination-failed-jobs-per-page-low",
+  "module": "core",
+  "request": { "method": "GET", "path": "/core/admin/failed-jobs", "query": { "per_page": 0, "page": 1 } },
+  "auth": { "mode": "super-admin" },
+  "requiresPhase": "K",
+  "notes": "Pagination family (per-page boundary low): per_page clamps to [1,100]. Requires auth (K)."
+}

@@ -24,8 +24,13 @@ export class ListCurrenciesAction {
     constructor(@InjectRepository(Currency) private readonly currencies: Repository<Currency>) {}
 
     async handle(): Promise<Currency[]> {
-        // Public surface: active currencies only, ordered by name.
-        return this.currencies.find({ where: { isActive: true }, order: { name: 'ASC' } });
+        // Laravel's CoreGateway::getActiveCurrencies orders by is_default
+        // DESC (Public ActiveCurrencyResource shape). Match the order so a
+        // list replay is not a false diff.
+        return this.currencies.find({
+            where: { isActive: true },
+            order: { isDefault: 'DESC', name: 'ASC' },
+        });
     }
 }
 
@@ -51,7 +56,9 @@ export class ListLanguagesAction {
 export class ListRegionsAction {
     constructor(@InjectRepository(Region) private readonly regions: Repository<Region>) {}
 
-    async handle(): Promise<Region[]> {
-        return this.regions.find({ order: { name: 'ASC' } });
+    async handle(countryCode: string): Promise<Region[]> {
+        // Laravel's ListRegionController uppercases and filters by the
+        // required country_code; the resource emits only {code, name}.
+        return this.regions.find({ where: { countryCode: countryCode.toUpperCase() }, order: { name: 'ASC' } });
     }
 }

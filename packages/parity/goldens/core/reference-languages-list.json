@@ -1,0 +1,40 @@
+{
+  "specId": "reference-languages-list",
+  "module": "core",
+  "recordedAt": "2026-12-09T17:57:57.791Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "GET",
+        "path": "/core/public/languages"
+      },
+      "authMode": "none",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "data": [
+          {
+            "code": "en",
+            "name": "English",
+            "native_name": "English",
+            "is_rtl": false,
+            "is_default": true
+          },
+          {
+            "code": "fa",
+            "name": "Persian",
+            "native_name": "فارسی",
+            "is_rtl": true,
+            "is_default": false
+          }
+        ]
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

@@ -61,14 +61,19 @@ into Laravel's `{field: [messages]}` shape on the global `ValidationPipe`
 `BaseException` parity: `code`, `httpStatus` (default 400), `meta = []`,
 `isSafe = true`, `messageParams = []` — `src/core/errors/base.exception.ts`.
 
-## Verified responses (boot probe, then removed)
+## Verified responses (Phase G golden-master, 2026-12-09)
+
+The empty-`meta` cases were corrected in Phase G: `ExceptionHelper::filter_exception_meta`
+returns a PHP **array**, and an empty PHP array encodes as `[]`, not `{}`. The
+filter now renders `meta: []` when there are no meta keys (verified against the
+running Laravel oracle), so error envelopes byte-match.
 
 | Case | Response |
 | ---- | -------- |
-| unknown route | `{"message":"Resource not found","code":"http.404","errors":{},"meta":{}}` |
-| DTO validation | `{"message":"Validation failed","code":"http.422","errors":{"name":["name must be longer than or equal to 3 characters"],"email":["email must be an email"]},"meta":{}}` |
+| unknown route | `{"message":"Resource not found","code":"http.404","errors":{},"meta":[]}` |
+| DTO validation | `{"message":"Validation failed","code":"http.422","errors":{"name":["name must be longer than or equal to 3 characters"],"email":["email must be an email"]},"meta":[]}` |
 | module-coded throw | `{"message":"contact.email.required","code":"contact.email.required","errors":{},"meta":{"field":"email"}}` (no registered Contact catalog yet → code-as-message fallback, rule 4) |
-| unsafe throw | `{"message":"Something went wrong","code":"http.500","errors":{},"meta":{}}` |
+| unsafe throw | `{"message":"Something went wrong","code":"http.500","errors":{},"meta":[]}` |
 | unimplemented gateway | `{"message":"This capability is not available yet.","code":"core.gateway.unimplemented","errors":{},"meta":{"gateway":"TenantGateway"}}` |
 
 Catalog strings verified against `Modules/Core/lang/en/errors.php:6-10`.

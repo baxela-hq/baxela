@@ -1,0 +1,8 @@
+{
+  "id": "error-unauthorized",
+  "module": "core",
+  "request": { "method": "GET", "path": "/core/admin/failed-jobs" },
+  "auth": { "mode": "none" },
+  "requiresPhase": "K",
+  "notes": "Error family 401: admin list without a token must render http.401. Guard/auth land in K; skipped-with-report until then."
+}

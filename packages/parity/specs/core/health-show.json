@@ -1,0 +1,7 @@
+{
+  "id": "health-show",
+  "module": "core",
+  "request": { "method": "GET", "path": "/core/public/health" },
+  "auth": { "mode": "none" },
+  "notes": "KNOWN DRIFT (surfaced, not papered over): Laravel route api.core.public.health.show lives at /core/public/health, but Nest currently serves /health (D foundation) and the tenancy guard shadows it. This spec is expected to DIFF until route alignment lands as a follow-up fix."
+}

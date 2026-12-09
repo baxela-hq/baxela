@@ -1,0 +1,45 @@
+{
+  "specId": "health-show",
+  "module": "core",
+  "recordedAt": "2026-12-09T17:57:57.277Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "GET",
+        "path": "/core/public/health"
+      },
+      "authMode": "none",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "data": {
+          "status": "ok",
+          "checked_at": "2026-12-09T17:57:57+00:00",
+          "checks": {
+            "database": {
+              "0": {
+                "?column?": 1
+              },
+              "status": "ok"
+            },
+            "redis": {
+              "status": "ok"
+            },
+            "queue": {
+              "status": "ok",
+              "driver": "database",
+              "pending": 0,
+              "failed": 0
+            }
+          }
+        }
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

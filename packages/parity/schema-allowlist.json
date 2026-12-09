@@ -1,0 +1,1175 @@
+{
+  "_comment": "Objects the schema gate tolerates, each with a written reason. `not_ported` = the owning module/phase has not landed yet. `accepted_divergence` = a real difference G surfaced on an already-ported object and is reporting to the owner (never silent). A table-level `not_ported` entry cascades to its columns/indexes/constraints/triggers. Removing an entry makes the gate strict again.",
+  "entries": [
+    {
+      "kind": "check",
+      "name": "core_countries.core_countries_id_check",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "check",
+      "name": "core_currencies.core_currencies_id_check",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "check",
+      "name": "core_extensions.core_extensions_id_check",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "check",
+      "name": "core_idempotency_keys.core_idempotency_keys_id_check",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "check",
+      "name": "core_idempotency_keys.core_idempotency_keys_tenant_id_check",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "check",
+      "name": "core_idempotency_keys.core_idempotency_keys_user_id_check",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "check",
+      "name": "core_languages.core_languages_id_check",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "check",
+      "name": "core_languages.core_languages_position_check",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "check",
+      "name": "core_regions.core_regions_id_check",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "check",
+      "name": "failed_jobs.failed_jobs_id_check",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "check",
+      "name": "personal_access_tokens.personal_access_tokens_id_check",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "check",
+      "name": "personal_access_tokens.personal_access_tokens_tenant_id_check",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "check",
+      "name": "personal_access_tokens.personal_access_tokens_tokenable_id_check",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "column",
+      "name": "core_countries.created_at",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
+    },
+    {
+      "kind": "column",
+      "name": "core_countries.updated_at",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
+    },
+    {
+      "kind": "column",
+      "name": "core_currencies.created_at",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
+    },
+    {
+      "kind": "column",
+      "name": "core_currencies.decimal_places",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={integer NOT NULL default=2} nest={smallint NOT NULL default=2}"
+    },
+    {
+      "kind": "column",
+      "name": "core_currencies.updated_at",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
+    },
+    {
+      "kind": "column",
+      "name": "core_extensions.created_at",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
+    },
+    {
+      "kind": "column",
+      "name": "core_extensions.updated_at",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
+    },
+    {
+      "kind": "column",
+      "name": "core_idempotency_keys.claim_token",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={varchar(255) NULL default=-} nest={varchar(64) NULL default=-}"
+    },
+    {
+      "kind": "column",
+      "name": "core_idempotency_keys.created_at",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NOT NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
+    },
+    {
+      "kind": "column",
+      "name": "core_idempotency_keys.expires_at",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=-}"
+    },
+    {
+      "kind": "column",
+      "name": "core_idempotency_keys.response",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={json NULL default=-} nest={jsonb NULL default=-}"
+    },
+    {
+      "kind": "column",
+      "name": "core_idempotency_keys.status",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={varchar(255) NOT NULL default='processing'::character varying} nest={varchar(32) NOT NULL default=-}"
+    },
+    {
+      "kind": "column",
+      "name": "core_languages.created_at",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
+    },
+    {
+      "kind": "column",
+      "name": "core_languages.position",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={integer NULL default=-} nest={smallint NULL default=-}"
+    },
+    {
+      "kind": "column",
+      "name": "core_languages.updated_at",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
+    },
+    {
+      "kind": "column",
+      "name": "core_regions.created_at",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
+    },
+    {
+      "kind": "column",
+      "name": "core_regions.updated_at",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
+    },
+    {
+      "kind": "column",
+      "name": "failed_jobs.exception",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={text NOT NULL default=-} nest={text NULL default=-}"
+    },
+    {
+      "kind": "column",
+      "name": "failed_jobs.payload",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={text NOT NULL default=-} nest={jsonb NOT NULL default=-}"
+    },
+    {
+      "kind": "column",
+      "name": "personal_access_tokens.created_at",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
+    },
+    {
+      "kind": "column",
+      "name": "personal_access_tokens.updated_at",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (MISMATCH): lara={timestamp(0) NULL default=-} nest={timestamp(0) NOT NULL default=current_timestamp}"
+    },
+    {
+      "kind": "function",
+      "name": "baxela_media_generation_no_unretire()",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "function",
+      "name": "baxela_media_tenant_immutable()",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "function",
+      "name": "prevent_tenant_id_change()",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "index",
+      "name": "core_countries_code_key",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (EXTRA):"
+    },
+    {
+      "kind": "index",
+      "name": "core_countries_code_unique",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "index",
+      "name": "core_countries_code3_key",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (EXTRA):"
+    },
+    {
+      "kind": "index",
+      "name": "core_countries_code3_unique",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "index",
+      "name": "core_currencies_code_key",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (EXTRA):"
+    },
+    {
+      "kind": "index",
+      "name": "core_currencies_code_unique",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "index",
+      "name": "core_extensions_slug_key",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (EXTRA):"
+    },
+    {
+      "kind": "index",
+      "name": "core_extensions_slug_unique",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "index",
+      "name": "core_idempotency_keys_tenant_id_principal_key_key_key",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (EXTRA):"
+    },
+    {
+      "kind": "index",
+      "name": "core_idempotency_keys_tenant_principal_key_unique",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "index",
+      "name": "core_languages_locale_key",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (EXTRA):"
+    },
+    {
+      "kind": "index",
+      "name": "core_languages_locale_unique",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "index",
+      "name": "core_regions_code_key",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (EXTRA):"
+    },
+    {
+      "kind": "index",
+      "name": "core_regions_code_unique",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "index",
+      "name": "failed_jobs_uuid_key",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (EXTRA):"
+    },
+    {
+      "kind": "index",
+      "name": "failed_jobs_uuid_unique",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "index",
+      "name": "personal_access_tokens_token_key",
+      "status": "accepted_divergence",
+      "reason": "G surfaced a real divergence on an already-ported object (EXTRA):"
+    },
+    {
+      "kind": "index",
+      "name": "personal_access_tokens_token_unique",
+      "status": "accepted_divergence",
+      "reason": "Not yet ported on an existing table:"
+    },
+    {
+      "kind": "table",
+      "name": "audit_logs",
+      "status": "not_ported",
+      "reason": "Auth/Audit (Phases K/AC)"
+    },
+    {
+      "kind": "table",
+      "name": "auth_model_has_permissions",
+      "status": "not_ported",
+      "reason": "Auth/Audit (Phases K/AC)"
+    },
+    {
+      "kind": "table",
+      "name": "auth_model_has_roles",
+      "status": "not_ported",
+      "reason": "Auth/Audit (Phases K/AC)"
+    },
+    {
+      "kind": "table",
+      "name": "auth_otp_codes",
+      "status": "not_ported",
+      "reason": "Auth/Audit (Phases K/AC)"
+    },
+    {
+      "kind": "table",
+      "name": "auth_permissions",
+      "status": "not_ported",
+      "reason": "Auth/Audit (Phases K/AC)"
+    },
+    {
+      "kind": "table",
+      "name": "auth_role_has_permissions",
+      "status": "not_ported",
+      "reason": "Auth/Audit (Phases K/AC)"
+    },
+    {
+      "kind": "table",
+      "name": "auth_roles",
+      "status": "not_ported",
+      "reason": "Auth/Audit (Phases K/AC)"
+    },
+    {
+      "kind": "table",
+      "name": "auth_sign_in_lockouts",
+      "status": "not_ported",
+      "reason": "Auth/Audit (Phases K/AC)"
+    },
+    {
+      "kind": "table",
+      "name": "auth_social_accounts",
+      "status": "not_ported",
+      "reason": "Auth/Audit (Phases K/AC)"
+    },
+    {
+      "kind": "table",
+      "name": "auth_two_factor_challenges",
+      "status": "not_ported",
+      "reason": "Auth/Audit (Phases K/AC)"
+    },
+    {
+      "kind": "table",
+      "name": "auth_user_devices",
+      "status": "not_ported",
+      "reason": "Auth/Audit (Phases K/AC)"
+    },
+    {
+      "kind": "table",
+      "name": "auth_users",
+      "status": "not_ported",
+      "reason": "Auth/Audit (Phases K/AC)"
+    },
+    {
+      "kind": "table",
+      "name": "builder_blocks",
+      "status": "not_ported",
+      "reason": "Builder (Phase AI)"
+    },
+    {
+      "kind": "table",
+      "name": "builder_documents",
+      "status": "not_ported",
+      "reason": "Builder (Phase AI)"
+    },
+    {
+      "kind": "table",
+      "name": "builder_page_types",
+      "status": "not_ported",
+      "reason": "Builder (Phase AI)"
+    },
+    {
+      "kind": "table",
+      "name": "builder_templates",
+      "status": "not_ported",
+      "reason": "Builder (Phase AI)"
+    },
+    {
+      "kind": "table",
+      "name": "builder_theme_layouts",
+      "status": "not_ported",
+      "reason": "Builder (Phase AI)"
+    },
+    {
+      "kind": "table",
+      "name": "cache",
+      "status": "not_ported",
+      "reason": "Framework table (Laravel-only; no Nest equivalent yet)"
+    },
+    {
+      "kind": "table",
+      "name": "cache_locks",
+      "status": "not_ported",
+      "reason": "Framework table (Laravel-only; no Nest equivalent yet)"
+    },
+    {
+      "kind": "table",
+      "name": "carousel_carousel_translations",
+      "status": "not_ported",
+      "reason": "Carousel (unassigned — owner phase decision pending)"
+    },
+    {
+      "kind": "table",
+      "name": "carousel_carousels",
+      "status": "not_ported",
+      "reason": "Carousel (unassigned — owner phase decision pending)"
+    },
+    {
+      "kind": "table",
+      "name": "carousel_slide_translations",
+      "status": "not_ported",
+      "reason": "Carousel (unassigned — owner phase decision pending)"
+    },
+    {
+      "kind": "table",
+      "name": "carousel_slides",
+      "status": "not_ported",
+      "reason": "Carousel (unassigned — owner phase decision pending)"
+    },
+    {
+      "kind": "table",
+      "name": "cart_cart_items",
+      "status": "not_ported",
+      "reason": "Cart (Phase S)"
+    },
+    {
+      "kind": "table",
+      "name": "cart_carts",
+      "status": "not_ported",
+      "reason": "Cart (Phase S)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_attribute_group_translations",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_attribute_groups",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_attribute_template_groups",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_attribute_templates",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_attribute_translations",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_attribute_value_translations",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_attribute_values",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_attributes",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_brand_translations",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_brands",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_categories",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_category_attribute",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_category_product",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_category_translations",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_featured_items",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_images",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_imports",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_option_translations",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_option_value_translations",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_option_values",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_options",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_product_attribute_values",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_product_comment_reactions",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_product_comments",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_product_seo_translations",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_product_shipping",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_product_translations",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_products",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_search_admissions",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_search_gate",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_search_operations",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_search_product_cursors",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_search_replay_applied",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_search_retired_products",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_search_worker_heartbeats",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_search_writer_leases",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_variant_option_values",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "catalog_variants",
+      "status": "not_ported",
+      "reason": "Catalog (Phases P/Q/R)"
+    },
+    {
+      "kind": "table",
+      "name": "contact_messages",
+      "status": "not_ported",
+      "reason": "Contact (Phase H)"
+    },
+    {
+      "kind": "table",
+      "name": "contact_newsletter_subscribers",
+      "status": "not_ported",
+      "reason": "Contact (Phase H)"
+    },
+    {
+      "kind": "table",
+      "name": "content_featured_items",
+      "status": "not_ported",
+      "reason": "Content (Phase N)"
+    },
+    {
+      "kind": "table",
+      "name": "content_page_seo_translations",
+      "status": "not_ported",
+      "reason": "Content (Phase N)"
+    },
+    {
+      "kind": "table",
+      "name": "content_page_translations",
+      "status": "not_ported",
+      "reason": "Content (Phase N)"
+    },
+    {
+      "kind": "table",
+      "name": "content_pages",
+      "status": "not_ported",
+      "reason": "Content (Phase N)"
+    },
+    {
+      "kind": "table",
+      "name": "content_post_categories",
+      "status": "not_ported",
+      "reason": "Content (Phase N)"
+    },
+    {
+      "kind": "table",
+      "name": "content_post_category_post",
+      "status": "not_ported",
+      "reason": "Content (Phase N)"
+    },
+    {
+      "kind": "table",
+      "name": "content_post_category_translations",
+      "status": "not_ported",
+      "reason": "Content (Phase N)"
+    },
+    {
+      "kind": "table",
+      "name": "content_post_comments",
+      "status": "not_ported",
+      "reason": "Content (Phase N)"
+    },
+    {
+      "kind": "table",
+      "name": "content_post_product",
+      "status": "not_ported",
+      "reason": "Content (Phase N)"
+    },
+    {
+      "kind": "table",
+      "name": "content_post_seo_translations",
+      "status": "not_ported",
+      "reason": "Content (Phase N)"
+    },
+    {
+      "kind": "table",
+      "name": "content_post_translations",
+      "status": "not_ported",
+      "reason": "Content (Phase N)"
+    },
+    {
+      "kind": "table",
+      "name": "content_posts",
+      "status": "not_ported",
+      "reason": "Content (Phase N)"
+    },
+    {
+      "kind": "table",
+      "name": "core_transfer_locks",
+      "status": "not_ported",
+      "reason": "Core module (Phase F partial; transfer/data endpoints land in AD)"
+    },
+    {
+      "kind": "table",
+      "name": "discount_coupons",
+      "status": "not_ported",
+      "reason": "Discount (Phase T)"
+    },
+    {
+      "kind": "table",
+      "name": "discount_promotion_categories",
+      "status": "not_ported",
+      "reason": "Discount (Phase T)"
+    },
+    {
+      "kind": "table",
+      "name": "discount_promotion_products",
+      "status": "not_ported",
+      "reason": "Discount (Phase T)"
+    },
+    {
+      "kind": "table",
+      "name": "discount_promotions",
+      "status": "not_ported",
+      "reason": "Discount (Phase T)"
+    },
+    {
+      "kind": "table",
+      "name": "discount_redemptions",
+      "status": "not_ported",
+      "reason": "Discount (Phase T)"
+    },
+    {
+      "kind": "table",
+      "name": "inventory_inventory_stocks",
+      "status": "not_ported",
+      "reason": "Inventory (Phase W)"
+    },
+    {
+      "kind": "table",
+      "name": "job_batches",
+      "status": "not_ported",
+      "reason": "Framework table (Laravel-only; no Nest equivalent yet)"
+    },
+    {
+      "kind": "table",
+      "name": "jobs",
+      "status": "not_ported",
+      "reason": "Framework table (Laravel-only; no Nest equivalent yet)"
+    },
+    {
+      "kind": "table",
+      "name": "media_deletion_intents",
+      "status": "not_ported",
+      "reason": "Media (Phase M)"
+    },
+    {
+      "kind": "table",
+      "name": "media_folders",
+      "status": "not_ported",
+      "reason": "Media (Phase M)"
+    },
+    {
+      "kind": "table",
+      "name": "media_media",
+      "status": "not_ported",
+      "reason": "Media (Phase M)"
+    },
+    {
+      "kind": "table",
+      "name": "media_media_outbox",
+      "status": "not_ported",
+      "reason": "Media (Phase M)"
+    },
+    {
+      "kind": "table",
+      "name": "media_object_generations",
+      "status": "not_ported",
+      "reason": "Media (Phase M)"
+    },
+    {
+      "kind": "table",
+      "name": "media_object_locks",
+      "status": "not_ported",
+      "reason": "Media (Phase M)"
+    },
+    {
+      "kind": "table",
+      "name": "menu_menu_link_translations",
+      "status": "not_ported",
+      "reason": "Menu (Phase O)"
+    },
+    {
+      "kind": "table",
+      "name": "menu_menu_links",
+      "status": "not_ported",
+      "reason": "Menu (Phase O)"
+    },
+    {
+      "kind": "table",
+      "name": "menu_menu_translations",
+      "status": "not_ported",
+      "reason": "Menu (Phase O)"
+    },
+    {
+      "kind": "table",
+      "name": "menu_menus",
+      "status": "not_ported",
+      "reason": "Menu (Phase O)"
+    },
+    {
+      "kind": "table",
+      "name": "notification_notifications",
+      "status": "not_ported",
+      "reason": "Notification (Phase Z)"
+    },
+    {
+      "kind": "table",
+      "name": "notification_preferences",
+      "status": "not_ported",
+      "reason": "Notification (Phase Z)"
+    },
+    {
+      "kind": "table",
+      "name": "notification_push_subscriptions",
+      "status": "not_ported",
+      "reason": "Notification (Phase Z)"
+    },
+    {
+      "kind": "table",
+      "name": "notification_telegram_subscriptions",
+      "status": "not_ported",
+      "reason": "Notification (Phase Z)"
+    },
+    {
+      "kind": "table",
+      "name": "order_credit_notes",
+      "status": "not_ported",
+      "reason": "Order (Phase Y)"
+    },
+    {
+      "kind": "table",
+      "name": "order_document_sequences",
+      "status": "not_ported",
+      "reason": "Order (Phase Y)"
+    },
+    {
+      "kind": "table",
+      "name": "order_invoice_items",
+      "status": "not_ported",
+      "reason": "Order (Phase Y)"
+    },
+    {
+      "kind": "table",
+      "name": "order_invoices",
+      "status": "not_ported",
+      "reason": "Order (Phase Y)"
+    },
+    {
+      "kind": "table",
+      "name": "order_order_addresses",
+      "status": "not_ported",
+      "reason": "Order (Phase Y)"
+    },
+    {
+      "kind": "table",
+      "name": "order_order_items",
+      "status": "not_ported",
+      "reason": "Order (Phase Y)"
+    },
+    {
+      "kind": "table",
+      "name": "order_orders",
+      "status": "not_ported",
+      "reason": "Order (Phase Y)"
+    },
+    {
+      "kind": "table",
+      "name": "order_returns",
+      "status": "not_ported",
+      "reason": "Order (Phase Y)"
+    },
+    {
+      "kind": "table",
+      "name": "password_reset_tokens",
+      "status": "not_ported",
+      "reason": "Framework table (Laravel-only; no Nest equivalent yet)"
+    },
+    {
+      "kind": "table",
+      "name": "payment_driver_credentials",
+      "status": "not_ported",
+      "reason": "Payment (Phase X)"
+    },
+    {
+      "kind": "table",
+      "name": "payment_payment_methods",
+      "status": "not_ported",
+      "reason": "Payment (Phase X)"
+    },
+    {
+      "kind": "table",
+      "name": "payment_payments",
+      "status": "not_ported",
+      "reason": "Payment (Phase X)"
+    },
+    {
+      "kind": "table",
+      "name": "payment_refunds",
+      "status": "not_ported",
+      "reason": "Payment (Phase X)"
+    },
+    {
+      "kind": "table",
+      "name": "sessions",
+      "status": "not_ported",
+      "reason": "Framework table (Laravel-only; no Nest equivalent yet)"
+    },
+    {
+      "kind": "table",
+      "name": "setting_settings",
+      "status": "not_ported",
+      "reason": "Setting module (Phase L)"
+    },
+    {
+      "kind": "table",
+      "name": "setting_translations",
+      "status": "not_ported",
+      "reason": "Setting module (Phase L)"
+    },
+    {
+      "kind": "table",
+      "name": "shipping_method_translations",
+      "status": "not_ported",
+      "reason": "Shipping (Phase V)"
+    },
+    {
+      "kind": "table",
+      "name": "shipping_methods",
+      "status": "not_ported",
+      "reason": "Shipping (Phase V)"
+    },
+    {
+      "kind": "table",
+      "name": "shipping_rates",
+      "status": "not_ported",
+      "reason": "Shipping (Phase V)"
+    },
+    {
+      "kind": "table",
+      "name": "shipping_shipments",
+      "status": "not_ported",
+      "reason": "Shipping (Phase V)"
+    },
+    {
+      "kind": "table",
+      "name": "shipping_zone_countries",
+      "status": "not_ported",
+      "reason": "Shipping (Phase V)"
+    },
+    {
+      "kind": "table",
+      "name": "shipping_zones",
+      "status": "not_ported",
+      "reason": "Shipping (Phase V)"
+    },
+    {
+      "kind": "table",
+      "name": "support_ticket_messages",
+      "status": "not_ported",
+      "reason": "Support (Phase AB)"
+    },
+    {
+      "kind": "table",
+      "name": "support_tickets",
+      "status": "not_ported",
+      "reason": "Support (Phase AB)"
+    },
+    {
+      "kind": "table",
+      "name": "tax_classes",
+      "status": "not_ported",
+      "reason": "Tax (Phase U)"
+    },
+    {
+      "kind": "table",
+      "name": "tax_rates",
+      "status": "not_ported",
+      "reason": "Tax (Phase U)"
+    },
+    {
+      "kind": "table",
+      "name": "tenant_currencies",
+      "status": "not_ported",
+      "reason": "Tenant module (Phase J)"
+    },
+    {
+      "kind": "table",
+      "name": "tenant_domains",
+      "status": "not_ported",
+      "reason": "Tenant module (Phase J)"
+    },
+    {
+      "kind": "table",
+      "name": "tenant_languages",
+      "status": "not_ported",
+      "reason": "Tenant module (Phase J)"
+    },
+    {
+      "kind": "table",
+      "name": "tenant_memberships",
+      "status": "not_ported",
+      "reason": "Tenant module (Phase J)"
+    },
+    {
+      "kind": "table",
+      "name": "tenant_tenants",
+      "status": "not_ported",
+      "reason": "Tenant module (Phase J)"
+    },
+    {
+      "kind": "table",
+      "name": "transfer_imports",
+      "status": "not_ported",
+      "reason": "Laravel object; owning phase not yet ported"
+    },
+    {
+      "kind": "table",
+      "name": "transfer_installation",
+      "status": "not_ported",
+      "reason": "Laravel object; owning phase not yet ported"
+    },
+    {
+      "kind": "table",
+      "name": "transfer_remaps",
+      "status": "not_ported",
+      "reason": "Laravel object; owning phase not yet ported"
+    },
+    {
+      "kind": "table",
+      "name": "user_addresses",
+      "status": "not_ported",
+      "reason": "User module (Phase L)"
+    },
+    {
+      "kind": "table",
+      "name": "user_users",
+      "status": "not_ported",
+      "reason": "User module (Phase L)"
+    },
+    {
+      "kind": "table",
+      "name": "user_wishlist_items",
+      "status": "not_ported",
+      "reason": "User module (Phase L)"
+    },
+    {
+      "kind": "table",
+      "name": "webhook_deliveries",
+      "status": "not_ported",
+      "reason": "Outbound webhooks (Phase AA)"
+    },
+    {
+      "kind": "table",
+      "name": "webhook_endpoints",
+      "status": "not_ported",
+      "reason": "Outbound webhooks (Phase AA)"
+    },
+    {
+      "kind": "table",
+      "name": "webhook_events",
+      "status": "not_ported",
+      "reason": "Outbound webhooks (Phase AA)"
+    }
+  ]
+}

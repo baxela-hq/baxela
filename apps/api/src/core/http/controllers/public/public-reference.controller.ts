@@ -1,10 +1,16 @@
 // Core public reference reads — paths/names byte-identical
-// (api.core.public.*, Modules/Core/routes/api/public.php). Mapper shapes
-// mirror the public Resources (id/code/code3/name/native_name/emoji; the
-// public country resource hides phone_code).
-import { Controller, Get, NotFoundException } from '@nestjs/common';
+// (api.core.public.*, Modules/Core/routes/api/public.php). Mapper field sets
+// mirror the Laravel Public resources exactly (verified against the running
+// oracle in Phase G):
+//   countries  -> Public\Country\CountryResource       {id, code, name}
+//   currencies -> Public\Currency\ActiveCurrencyResource {code..exchange_rate}
+//   currency   -> Public\Currency\CurrencyResource       {code..decimal_places}
+//   languages  -> Public\Language\ActiveLanguageResource {code..is_default}
+//   regions    -> ListRegionController                   {code, name}, country_code required
+import { Controller, Get, NotFoundException, Query } from '@nestjs/common';
 import { BaseController } from '../../base.controller';
 import { RouteName } from '../../../tenancy/route-name.decorator';
+import { ValidationException } from '../../../errors/validation.exception';
 import {
     ListCountriesAction,
     ListCurrenciesAction,
@@ -29,9 +35,9 @@ export class PublicReferenceController extends BaseController {
     @RouteName('api.core.public.countries.list')
     async listCountries() {
         const rows = await this.countries.handle();
-        return this.respondCollection(
-            rows.map((c) => ({ id: c.id, code: c.code, code3: c.code3, name: c.name, native_name: c.nativeName, emoji: c.emoji })),
-        );
+        // id stays a TypeORM bigint string; the harness 'ids' normalizer
+        // canonicalizes it against Laravel's numeric id (stable identity).
+        return this.respondCollection(rows.map((c) => ({ id: c.id, code: c.code, name: c.name })));
     }
 
     @Get('currencies')
@@ -39,7 +45,16 @@ export class PublicReferenceController extends BaseController {
     async listCurrencies() {
         const rows = await this.currencies.handle();
         return this.respondCollection(
-            rows.map((c) => ({ id: c.id, code: c.code, name: c.name, symbol: c.symbol, is_symbol_right: c.isSymbolRight })),
+            rows.map((c) => ({
+                code: c.code,
+                name: c.name,
+                native_name: c.nativeName,
+                symbol: c.symbol,
+                is_default: c.isDefault,
+                is_symbol_right: c.isSymbolRight,
+                decimal_places: c.decimalPlaces,
+                exchange_rate: c.exchangeRate,
+            })),
         );
     }
 
@@ -49,11 +64,13 @@ export class PublicReferenceController extends BaseController {
         const currency = await this.defaultCurrency.handle();
         if (!currency) throw new NotFoundException();
         return this.respondSingle({
-            id: currency.id,
             code: currency.code,
             name: currency.name,
+            native_name: currency.nativeName,
             symbol: currency.symbol,
+            is_default: currency.isDefault,
             is_symbol_right: currency.isSymbolRight,
+            decimal_places: currency.decimalPlaces,
         });
     }
 
@@ -62,14 +79,29 @@ export class PublicReferenceController extends BaseController {
     async listLanguages() {
         const rows = await this.languages.handle();
         return this.respondCollection(
-            rows.map((l) => ({ id: l.id, locale: l.locale, name: l.name, native_name: l.nativeName, is_rtl: l.isRtl })),
+            rows.map((l) => ({
+                code: l.code,
+                name: l.name,
+                native_name: l.nativeName,
+                is_rtl: l.isRtl,
+                is_default: l.isDefault,
+            })),
         );
     }
 
     @Get('regions')
     @RouteName('api.core.public.regions.list')
-    async listRegions() {
-        const rows = await this.regionsAction.handle();
-        return this.respondCollection(rows.map((r) => ({ id: r.id, country_code: r.countryCode, code: r.code, name: r.name })));
+    async listRegions(@Query('country_code') countryCode?: string) {
+        // Laravel validates country_code required|string|size:2 and renders
+        // its http.422 envelope. Reproduce the same messages (the filter maps
+        // meta to [] exactly like Laravel's empty PHP array).
+        if (countryCode === undefined || countryCode === '') {
+            throw new ValidationException({ country_code: ['The country code field is required.'] });
+        }
+        if (countryCode.length !== 2) {
+            throw new ValidationException({ country_code: ['The country code field must be 2 characters.'] });
+        }
+        const rows = await this.regionsAction.handle(countryCode);
+        return this.respondCollection(rows.map((r) => ({ code: r.code, name: r.name })));
     }
 }

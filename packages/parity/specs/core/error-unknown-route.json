@@ -1,0 +1,7 @@
+{
+  "id": "error-unknown-route",
+  "module": "core",
+  "request": { "method": "GET", "path": "/core/public/does-not-exist" },
+  "auth": { "mode": "none" },
+  "notes": "Error family 404: unknown route -> http.404 envelope (empty meta serializes as [])."
+}

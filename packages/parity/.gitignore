@@ -1,0 +1,4 @@
+# Per-run reports and diffs are generated artifacts, never committed.
+.runs/
+node_modules/
+dist/

@@ -1,0 +1,7 @@
+{
+  "id": "reference-currencies-list",
+  "module": "core",
+  "request": { "method": "GET", "path": "/core/public/currencies" },
+  "auth": { "mode": "none" },
+  "notes": "ActiveCurrencyResource: code, name, native_name, symbol, is_default, is_symbol_right, decimal_places, exchange_rate. Ordered is_default DESC. No normalization needed."
+}

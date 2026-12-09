@@ -7,7 +7,13 @@
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
     "test": "turbo run test",
-    "parity": "turbo run parity"
+    "parity": "turbo run parity",
+    "parity:record": "pnpm --filter @baxela/parity exec tsx src/cli.ts record",
+    "parity:check": "pnpm --filter @baxela/parity exec tsx src/cli.ts check",
+    "parity:replay": "pnpm --filter @baxela/parity exec tsx src/cli.ts replay",
+    "parity:schema": "pnpm --filter @baxela/parity exec tsx src/cli.ts schema",
+    "parity:bruno": "pnpm --filter @baxela/parity exec tsx src/cli.ts bruno",
+    "parity:capabilities": "pnpm --filter @baxela/parity exec tsx src/cli.ts capabilities"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

@@ -1,0 +1,12 @@
+{
+  "id": "error-rate-limited",
+  "module": "contact",
+  "request": {
+    "method": "POST",
+    "path": "/contact/public/messages",
+    "body": { "name": "Parity", "email": "parity@example.test", "subject": "x", "content": "y" }
+  },
+  "auth": { "mode": "none" },
+  "requiresPhase": "H",
+  "notes": "Error family 429: contact-submit throttle -> http.429 after the limit. Contact routes land in H; skipped-with-report until then."
+}

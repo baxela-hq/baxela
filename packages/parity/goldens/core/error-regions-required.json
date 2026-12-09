@@ -1,0 +1,32 @@
+{
+  "specId": "error-regions-required",
+  "module": "core",
+  "recordedAt": "2026-12-09T17:57:57.051Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "GET",
+        "path": "/core/public/regions"
+      },
+      "authMode": "none",
+      "status": 422,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "Validation failed",
+        "code": "http.422",
+        "errors": {
+          "country_code": [
+            "The country code field is required."
+          ]
+        },
+        "meta": []
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

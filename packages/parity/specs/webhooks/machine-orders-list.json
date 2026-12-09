@@ -1,0 +1,8 @@
+{
+  "id": "machine-orders-list",
+  "module": "webhooks",
+  "request": { "method": "GET", "path": "/webhooks/machine/orders" },
+  "auth": { "mode": "machine", "abilities": ["orders.read"] },
+  "requiresPhase": "AA",
+  "notes": "Machine-actor capability (R1-10): machine token with orders.read. The token infra lands in K, but the machine routes are owned by Webhooks (AA), so this gates on the later capability to avoid a false 404 after K unskips it."
+}

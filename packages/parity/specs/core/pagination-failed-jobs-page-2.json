@@ -1,0 +1,8 @@
+{
+  "id": "pagination-failed-jobs-page-2",
+  "module": "core",
+  "request": { "method": "GET", "path": "/core/admin/failed-jobs", "query": { "page": 2 } },
+  "auth": { "mode": "super-admin" },
+  "requiresPhase": "K",
+  "notes": "Pagination family (page 2): prev/next links, current_page/last_page. Requires auth (K)."
+}

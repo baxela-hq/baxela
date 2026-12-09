@@ -1,0 +1,14 @@
+{
+  "id": "reference-countries-list",
+  "module": "core",
+  "request": { "method": "GET", "path": "/core/public/countries" },
+  "auth": { "mode": "none" },
+  "notes": "ids: Laravel serializes bigint ids as JSON numbers; TypeORM bigint entities serialize them as strings ('1'). Coercing the explicitly named id field to a number keeps identity (same entity => same value) without masking a real difference.",
+  "normalize": [
+    {
+      "rule": "ids",
+      "fields": ["data[].id"],
+      "reason": "bigint id is a number on Laravel and a string on TypeORM; numeric coercion preserves identity"
+    }
+  ]
+}

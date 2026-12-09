@@ -1,0 +1,7 @@
+{
+  "id": "reference-languages-list",
+  "module": "core",
+  "request": { "method": "GET", "path": "/core/public/languages" },
+  "auth": { "mode": "none" },
+  "notes": "ActiveLanguageResource: code, name, native_name, is_rtl, is_default; ordered by position. Data-state sensitive: the committed golden reflects the live Laravel seed state (en/fa active). If Laravel is reseeded (6 active), re-record this spec."
+}
