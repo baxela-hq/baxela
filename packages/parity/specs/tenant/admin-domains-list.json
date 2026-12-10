@@ -9,6 +9,27 @@
   "auth": {
     "mode": "super-admin"
   },
-  "requiresPhase": "K",
-  "notes": "Authenticated admin route (auth:sanctum + PermissionMiddleware); staged for K."
+  "notes": "Authenticated admin domains list. The 'ids' normalization canonicalizes TypeORM bigint ids (strings); the 'timestamps' normalization erases engine-generated times.",
+  "normalize": [
+    {
+      "rule": "ids",
+      "fields": [
+        "data[].id",
+        "data[].tenant_id"
+      ],
+      "reason": "TypeORM bigint surfaces ids as strings; Laravel emits numbers \u2014 canonicalize numeric ids so identity is preserved."
+    },
+    {
+      "rule": "timestamps",
+      "fields": [
+        "data[].created_at",
+        "data[].updated_at",
+        "data[].verified_at",
+        "data[].verification_expires_at",
+        "data[].released_at",
+        "data[].cooling_off_until"
+      ],
+      "reason": "created/updated/verified timestamps are engine-generated and tick between record and replay; canonicalize after asserting they parse."
+    }
+  ]
 }

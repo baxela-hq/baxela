@@ -1,8 +1,15 @@
 {
   "id": "pagination-failed-jobs-page-1",
   "module": "core",
-  "request": { "method": "GET", "path": "/core/admin/failed-jobs", "query": { "page": 1 } },
-  "auth": { "mode": "super-admin" },
-  "requiresPhase": "K",
+  "request": {
+    "method": "GET",
+    "path": "/core/admin/failed-jobs",
+    "query": {
+      "page": 1
+    }
+  },
+  "auth": {
+    "mode": "super-admin"
+  },
   "notes": "Pagination family (page 1): spatie LengthAwarePaginator envelope {data, links, meta}; meta is never normalized. Route needs auth (K). Nest's failed-jobs list must switch to QueryService + respondPaginated in K (currently respondCollection)."
 }

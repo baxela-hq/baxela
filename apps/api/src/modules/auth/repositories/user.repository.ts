@@ -4,6 +4,17 @@
 import { TenantRepository } from '../../../core/db/tenant.repository';
 import { User, USER_COLUMNS } from '../entities/user.entity';
 
+/** The sign-in credential projection (snake_case: raw query rows). */
+export interface AuthUserRow {
+    id: string;
+    email: string;
+    password: string;
+    email_verified_at: Date | null;
+    is_active: boolean;
+    comment: string | null;
+    two_factor_confirmed_at: Date | null;
+}
+
 export class AuthUserRepository extends TenantRepository<User> {
     /** Port of AccessGateway::getUserEmailsByIds. */
     async emailsByIds(ids: Array<number | string>): Promise<Record<string, string>> {
@@ -48,6 +59,35 @@ export class AuthUserRepository extends TenantRepository<User> {
             this.create({ email, password: passwordHash, isActive: false } as Partial<User> as User),
         );
         return Number(saved.id);
+    }
+
+    /** The credential fields sign-in needs (id/email/password/verified/active/2FA). */
+    async findAuthByEmail(email: string): Promise<AuthUserRow | null> {
+        const rows = (await this.query(
+            `SELECT id, email, password, email_verified_at, is_active, comment, two_factor_confirmed_at
+             FROM ${USER_COLUMNS.TABLE} WHERE ${USER_COLUMNS.EMAIL} = $1 LIMIT 1`,
+            [email],
+        )) as Array<Record<string, unknown>>;
+        return rows.length > 0 ? (rows[0] as unknown as AuthUserRow) : null;
+    }
+
+    /** The same projection by id (me endpoints). */
+    async findAuthById(userId: number): Promise<AuthUserRow | null> {
+        const rows = (await this.query(
+            `SELECT id, email, password, email_verified_at, is_active, comment, two_factor_confirmed_at
+             FROM ${USER_COLUMNS.TABLE} WHERE id = $1 LIMIT 1`,
+            [userId],
+        )) as Array<Record<string, unknown>>;
+        return rows.length > 0 ? (rows[0] as unknown as AuthUserRow) : null;
+    }
+
+    /** An active user (machine-token owner liveness check — EnsureMachineToken). */
+    async isActiveById(userId: number): Promise<boolean> {
+        const rows = (await this.query(
+            `SELECT 1 FROM ${USER_COLUMNS.TABLE} WHERE id = $1 AND ${USER_COLUMNS.IS_ACTIVE} = true LIMIT 1`,
+            [userId],
+        )) as unknown[];
+        return rows.length > 0;
     }
 
     /** User::findOrFail precondition — plain existence (no lock). */

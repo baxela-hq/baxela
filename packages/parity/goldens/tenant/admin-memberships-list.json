@@ -1,0 +1,43 @@
+{
+  "specId": "admin-memberships-list",
+  "module": "tenant",
+  "recordedAt": "2026-12-10T20:42:49.460Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "GET",
+        "path": "/tenant/admin/memberships",
+        "tenantId": 1
+      },
+      "authMode": "admin",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "data": [
+          {
+            "id": 1,
+            "user_id": 1,
+            "email": "info@baxela.com",
+            "status": "active",
+            "is_owner": true,
+            "joined_at": "2026-12-09T20:32:30+00:00"
+          },
+          {
+            "id": 2,
+            "user_id": 2,
+            "email": "admin@baxela.com",
+            "status": "active",
+            "is_owner": true,
+            "joined_at": "2026-12-09T20:32:30+00:00"
+          }
+        ]
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

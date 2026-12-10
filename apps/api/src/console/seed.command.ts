@@ -11,15 +11,17 @@ import { Module } from '@nestjs/common';
 import cliDataSource from '../data-source';
 
 import { CoreDatabaseSeeder } from '../core/reference/core-database.seeder';
+import { AuthDatabaseSeeder } from '../modules/auth/seeders/auth-database.seeder';
 import { ContactDatabaseSeeder } from '../modules/contact/seeders/contact-database.seeder';
 import { TenantDatabaseSeeder } from '../modules/tenant/seeders/tenant-database.seeder';
 
 /** Canonical order — mirrors `module:seed Core Auth Tenant Media …`. */
 export const SEEDERS = [
     { name: 'Core', create: (ds: typeof cliDataSource) => new CoreDatabaseSeeder(ds) },
+    { name: 'Auth', create: (ds: typeof cliDataSource) => new AuthDatabaseSeeder(ds) },
     { name: 'Tenant', create: (ds: typeof cliDataSource) => new TenantDatabaseSeeder(ds) },
     { name: 'Contact', create: (ds: typeof cliDataSource) => new ContactDatabaseSeeder(ds) },
-    // Auth → J registers; Tenant → J; Media → M; Catalog → N; …
+    // Media → M; Catalog → N; …
 ] as const;
 
 @Command({ name: 'db:seed', description: 'Seed reference + demo data in canonical module order' })

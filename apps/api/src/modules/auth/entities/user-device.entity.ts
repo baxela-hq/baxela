@@ -18,6 +18,9 @@ export class UserDevice extends BaseEntity {
         return true;
     }
 
+    /** Type-only: satisfies TenantRepository's TenantScopedEntity. */
+    declare tenantId?: number | null;
+
     @Column({ name: USER_DEVICE_COLUMNS.USER_ID, type: 'bigint' })
     declare userId: number;
 

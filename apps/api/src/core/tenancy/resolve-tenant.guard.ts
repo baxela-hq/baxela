@@ -17,6 +17,7 @@ import { TENANCY_CONFIG } from './tenancy.config';
 import { TenantNotFoundException } from './tenancy.exceptions';
 import { TenantContextService } from './tenant-context.service';
 import { ResolvesMachineTenantService } from './resolves-machine-tenant.service';
+import { PrincipalResolver } from '../auth/principal-resolver.service';
 import { TenantResolved } from './tenant-resolved.event';
 import type { TenantSnapshotDto, TenantGateway } from '../gateways/interfaces/tenant.gateway';
 import { GATEWAY_TOKENS } from '../gateways/tokens';
@@ -32,6 +33,7 @@ export class ResolveTenantGuard implements CanActivate {
         private readonly reflector: Reflector,
         private readonly gateways: GatewayRegistry,
         private readonly machineTenant: ResolvesMachineTenantService,
+        private readonly principals: PrincipalResolver,
         private readonly context: TenantContextService,
         private readonly events: EventEmitter2,
     ) {}
@@ -181,10 +183,9 @@ export class ResolveTenantGuard implements CanActivate {
      * full auth flows; this is the identification-only read.
      */
     private async preAuthPrincipal(req: TenantSignalCarrier): Promise<number | null> {
-        void req;
-        // K wires the token service's user resolution here. Until K lands
-        // there is no user token surface to read.
-        return null;
+        // Identification-only read of the bearer token's user (Sanctum) — it
+        // grants nothing; §3.2 remains the authorization boundary (K, R1-05).
+        return this.principals.resolveUserId(bearerOf(req as unknown as Request));
     }
 
     private tenants(): TenantGateway {

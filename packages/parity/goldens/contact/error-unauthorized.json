@@ -1,0 +1,29 @@
+{
+  "specId": "error-unauthorized",
+  "module": "contact",
+  "recordedAt": "2026-12-10T20:41:02.430Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "GET",
+        "path": "/contact/admin/messages",
+        "tenantId": 1
+      },
+      "authMode": "none",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "Unauthorized",
+        "code": "http.401",
+        "errors": {},
+        "meta": []
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

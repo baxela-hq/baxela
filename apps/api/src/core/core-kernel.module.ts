@@ -15,6 +15,7 @@ import { CoreQueryModule } from './query/query.module';
 import { CoreQueueModule } from './queue/queue.module';
 import { CoreScheduler } from './scheduler/core.scheduler';
 import { TokenService } from './auth/token.service';
+import { PrincipalResolver } from './auth/principal-resolver.service';
 import { PersonalAccessToken } from './auth/personal-access-token.entity';
 import { IdempotencyKey } from './idempotency/idempotency-key.entity';
 import { IdempotencyInterceptor } from './idempotency/idempotency.interceptor';
@@ -59,6 +60,7 @@ import { CurrencySyncController, FailedJobsAdminController } from './http/contro
         StorageService,
         CoreScheduler,
         TokenService,
+        PrincipalResolver,
         IdempotencyInterceptor,
         ListCountriesAction,
         ListCurrenciesAction,
@@ -76,6 +78,7 @@ import { CurrencySyncController, FailedJobsAdminController } from './http/contro
         SlugService,
         StorageService,
         TokenService,
+        PrincipalResolver,
         IdempotencyInterceptor,
         CoreQueueModule,
     ],

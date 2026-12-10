@@ -1,9 +1,9 @@
 // Auth module — port of Modules\Auth (K). Wires the 11 installation-level
-// entities and re-registers the REAL AccessGateway under
-// GATEWAY_TOKENS.AUTH_ACCESS (replacing the dev stand-in). The token/permission/
-// tenant-access/machine guards, the 41 routes and the flows are the remaining
-// K work (see the completion note).
+// entities, the REAL AccessGateway under GATEWAY_TOKENS.AUTH_ACCESS, the
+// unified guard stack (token → permission/§3.2 → machine), and the sign-in /
+// account flows. See the completion note for the deliberate partials.
 import { Module, type OnModuleInit } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { provideTenantRepository } from '../../core/db/tenant-repository.provider';
 import { GatewayRegistry } from '../../core/gateways/gateway-registry';
@@ -25,7 +25,20 @@ import { AuthPermissionRepository } from './repositories/permission.repository';
 import { ModelHasRoleRepository } from './repositories/model-has-role.repository';
 import { ModelHasPermissionRepository } from './repositories/model-has-permission.repository';
 import { RoleHasPermissionRepository } from './repositories/role-has-permission.repository';
+import { SignInLockoutRepository } from './repositories/sign-in-lockout.repository';
+import { UserDeviceRepository } from './repositories/user-device.repository';
 import { AccessGatewayImpl } from './gateways/access.gateway.impl';
+import { AuthorizeTenantAccess } from './support/authorize-tenant-access';
+import { SignInLockoutService } from './services/sign-in-lockout.service';
+import { SignInAction } from './actions/public/sign-in.action';
+import { MeAction, SignOutAction } from './actions/user/account.actions';
+import { SignInController } from './controllers/public/sign-in.controller';
+import { UserAccountController } from './controllers/user/account.controller';
+import { AuthTokenGuard } from './guards/auth-token.guard';
+import { PermissionGuard } from './guards/permission.guard';
+import { MachineTokenGuard } from './guards/machine-token.guard';
+// Side-effect: register the `auth` error catalog.
+import './exceptions/lang/errors';
 
 export const AUTH_ENTITIES = [
     User,
@@ -43,6 +56,7 @@ export const AUTH_ENTITIES = [
 
 @Module({
     imports: [TypeOrmModule.forFeature([...AUTH_ENTITIES])],
+    controllers: [SignInController, UserAccountController],
     providers: [
         provideTenantRepository(AuthUserRepository, User),
         provideTenantRepository(AuthRoleRepository, AuthRole),
@@ -50,7 +64,19 @@ export const AUTH_ENTITIES = [
         provideTenantRepository(ModelHasRoleRepository, ModelHasRole),
         provideTenantRepository(ModelHasPermissionRepository, ModelHasPermission),
         provideTenantRepository(RoleHasPermissionRepository, RoleHasPermission),
+        provideTenantRepository(SignInLockoutRepository, SignInLockout),
+        provideTenantRepository(UserDeviceRepository, UserDevice),
         AccessGatewayImpl,
+        AuthorizeTenantAccess,
+        SignInLockoutService,
+        SignInAction,
+        MeAction,
+        SignOutAction,
+        // Guard order after ResolveTenantGuard: token (401) → permission/§3.2
+        // (403) → machine (raw 401). Registered in this order.
+        { provide: APP_GUARD, useClass: AuthTokenGuard },
+        { provide: APP_GUARD, useClass: PermissionGuard },
+        { provide: APP_GUARD, useClass: MachineTokenGuard },
     ],
 })
 export class AuthModule implements OnModuleInit {

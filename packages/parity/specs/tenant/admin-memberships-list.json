@@ -10,6 +10,24 @@
     "mode": "admin",
     "permission": "x"
   },
-  "requiresPhase": "K",
-  "notes": "Authenticated admin route (auth:sanctum + PermissionMiddleware); staged for K."
+  "notes": "Authenticated admin memberships list. The 'ids' normalization canonicalizes TypeORM bigint ids (strings) for membership and user ids; the 'timestamps' normalization erases joined_at.",
+  "normalize": [
+    {
+      "rule": "ids",
+      "fields": [
+        "data[].id",
+        "data[].user_id"
+      ],
+      "reason": "TypeORM bigint surfaces ids as strings; Laravel emits numbers \u2014 canonicalize numeric ids so identity is preserved."
+    },
+    {
+      "rule": "timestamps",
+      "fields": [
+        "data[].joined_at",
+        "data[].created_at",
+        "data[].updated_at"
+      ],
+      "reason": "created/updated/verified timestamps are engine-generated and tick between record and replay; canonicalize after asserting they parse."
+    }
+  ]
 }

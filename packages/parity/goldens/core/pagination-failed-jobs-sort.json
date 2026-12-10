@@ -1,0 +1,35 @@
+{
+  "specId": "pagination-failed-jobs-sort",
+  "module": "core",
+  "recordedAt": "2026-12-10T20:42:44.829Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "GET",
+        "path": "/core/admin/failed-jobs",
+        "query": {
+          "sort": "-failed_at",
+          "page": 1
+        }
+      },
+      "authMode": "super-admin",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "The store could not be found",
+        "code": "core.tenant.not_found",
+        "errors": {},
+        "meta": {
+          "reason": "unknown_host",
+          "host": ""
+        }
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

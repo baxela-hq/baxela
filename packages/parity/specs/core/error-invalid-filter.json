@@ -4,9 +4,14 @@
   "request": {
     "method": "GET",
     "path": "/core/admin/failed-jobs",
-    "query": { "filter": { "totally_unknown": "x" } }
+    "query": {
+      "filter": {
+        "totally_unknown": "x"
+      }
+    }
   },
-  "auth": { "mode": "super-admin" },
-  "requiresPhase": "K",
+  "auth": {
+    "mode": "super-admin"
+  },
   "notes": "Error family 400: spatie InvalidFilterQuery -> http.400 (Laravel's catalog has no 400 key, so the code renders as the message). The failed-jobs list must use QueryService in K; skipped until auth lands."
 }

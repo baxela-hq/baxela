@@ -38,5 +38,21 @@ export class TenantDatabaseSeeder {
                 [tenantId, domain, primary],
             );
         }
+
+        // The platform super-admins are the default store's owners (Laravel's
+        // TenantDatabaseSeeder grants this through the Auth gateway; the
+        // DI-free CLI seeder writes its OWN table directly). The owner ROLE
+        // and its wildcards are seeded by the Auth seeder. Ownership carries
+        // ownership semantics only — platform authority stays the NULL-team
+        // super-admin role.
+        await this.dataSource.query(
+            `INSERT INTO tenant_memberships (tenant_id, user_id, status, is_owner, joined_at, created_at, updated_at)
+             SELECT $1::bigint, u.id, 'active', true, now(), now(), now()
+             FROM auth_users u
+             WHERE NOT EXISTS (
+                 SELECT 1 FROM tenant_memberships m WHERE m.tenant_id = $1::bigint AND m.user_id = u.id
+             )`,
+            [tenantId],
+        );
     }
 }

@@ -19,6 +19,9 @@ export class SignInLockout {
         return true;
     }
 
+    /** Type-only: satisfies TenantRepository's TenantScopedEntity. */
+    declare tenantId?: number | null;
+
     @PrimaryColumn({ name: SIGN_IN_LOCKOUT_COLUMNS.EMAIL_HASH, type: 'char', length: 64 })
     declare emailHash: string;
 

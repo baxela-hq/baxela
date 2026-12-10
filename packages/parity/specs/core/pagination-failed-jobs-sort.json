@@ -1,8 +1,16 @@
 {
   "id": "pagination-failed-jobs-sort",
   "module": "core",
-  "request": { "method": "GET", "path": "/core/admin/failed-jobs", "query": { "sort": "-failed_at", "page": 1 } },
-  "auth": { "mode": "super-admin" },
-  "requiresPhase": "K",
+  "request": {
+    "method": "GET",
+    "path": "/core/admin/failed-jobs",
+    "query": {
+      "sort": "-failed_at",
+      "page": 1
+    }
+  },
+  "auth": {
+    "mode": "super-admin"
+  },
   "notes": "Pagination family (sort variant): '-' desc on an allowed sort. Requires auth (K)."
 }

@@ -1,8 +1,15 @@
 {
   "id": "pagination-failed-jobs-empty",
   "module": "core",
-  "request": { "method": "GET", "path": "/core/admin/failed-jobs", "query": { "page": 99999 } },
-  "auth": { "mode": "super-admin" },
-  "requiresPhase": "K",
+  "request": {
+    "method": "GET",
+    "path": "/core/admin/failed-jobs",
+    "query": {
+      "page": 99999
+    }
+  },
+  "auth": {
+    "mode": "super-admin"
+  },
   "notes": "Pagination family (empty result): data [], from/to null, last_page still positive. Requires auth (K)."
 }

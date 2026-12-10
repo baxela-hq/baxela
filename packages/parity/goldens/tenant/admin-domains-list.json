@@ -1,0 +1,51 @@
+{
+  "specId": "admin-domains-list",
+  "module": "tenant",
+  "recordedAt": "2026-12-10T20:42:49.317Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "GET",
+        "path": "/tenant/admin/tenants/1/domains",
+        "tenantId": 1
+      },
+      "authMode": "super-admin",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "data": [
+          {
+            "id": 1,
+            "tenant_id": 1,
+            "domain": "localhost",
+            "status": "verified",
+            "is_primary": true,
+            "verified_at": "2026-12-09T20:32:30.000000Z",
+            "verification_method": null,
+            "verification_expires_at": null,
+            "released_at": null,
+            "cooling_off_until": null
+          },
+          {
+            "id": 2,
+            "tenant_id": 1,
+            "domain": "127.0.0.1",
+            "status": "verified",
+            "is_primary": false,
+            "verified_at": "2026-12-09T20:32:30.000000Z",
+            "verification_method": null,
+            "verification_expires_at": null,
+            "released_at": null,
+            "cooling_off_until": null
+          }
+        ]
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

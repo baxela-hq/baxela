@@ -9,6 +9,7 @@ import { AppModule } from './app.module';
 import { appConfig } from './config/app.config';
 import { buildOpenApiDocument } from './openapi';
 import { AllExceptionsFilter } from './core/errors/all-exceptions.filter';
+import { MachineTokenRejectedFilter } from './modules/auth/exceptions/machine-token-rejected.filter';
 import { validationExceptionFactory } from './core/errors/validation.factory';
 
 async function bootstrap(): Promise<void> {
@@ -53,7 +54,7 @@ async function bootstrap(): Promise<void> {
             exceptionFactory: validationExceptionFactory,
         }),
     );
-    app.useGlobalFilters(new AllExceptionsFilter());
+    app.useGlobalFilters(new AllExceptionsFilter(), new MachineTokenRejectedFilter());
 
     // OpenAPI — mirrors Laravel's local-only /docs/api policy: dev-only mount.
     // packages/contracts (Phase I) generates from this document.

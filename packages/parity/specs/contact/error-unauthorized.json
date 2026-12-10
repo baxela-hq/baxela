@@ -9,6 +9,5 @@
   "auth": {
     "mode": "none"
   },
-  "requiresPhase": "K",
   "notes": "Error family 401: admin list without a token. Needs auth (K)."
 }
