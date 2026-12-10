@@ -149,3 +149,24 @@ Fixed in review (gates re-run green after):
 Nit for the flows pass: the port's lang catalog carries `two_factor.not_enrolled`/`already_enrolled` + `sso.*` keys absent from Laravel's `errors.php` at freeze — confirm against `ErrorCodeEnum` when those flows port (likely newer codes).
 
 Merged: `main` fast-forward `1e29322a → d8e02546`. Verdict: **partial, as disclosed** — the guard stack, sign-in/out/me and the first sweep tranche are solid; 2FA/OTP/reset/Google/SSO/sessions/machine issuance, 37 routes, CASL factories, leftovers d/e/g and the fixture-parity specs remain.
+
+## Ported log — K-completion pass 3 (2026-12-11) — PARTIAL
+
+Executed on `port/k-auth` @ `09c0b2fa` (base `d8e02546`; freeze `1884268c`). Shipped the **machine-token surface (R1-10) + a proven machine-guard probe** — the reviewer's item 6 — leaving 2FA/OTP/reset/Google/SSO/sessions/CRUD and the sweep for the next pass.
+
+**Machine tokens (3 routes, byte-identical):** `POST /api/v1/auth/admin/machine-tokens` (`api.auth.admin.machine-tokens.create`, 201), `GET …/machine-tokens` (`.list`), `DELETE …/machine-tokens/{id}` (`.revoke`, 204). Nest ops 44 → **48**.
+- `CreateMachineTokenAction` ports `CreateMachineTokenController`: `Rule::exists` on `user_id` → **422** (not 404 — matching the FormRequest, not `findOrFail`); the token is bound to the context tenant (`tenant_id`, never a header) with explicit abilities; `MachineTokenDto` enforces the default-deny allow-list (`orders.read`/`products.read`) so a `*` token is unmintable.
+- `ListMachineTokensAction` ports the deliberately **un-scoped** query verbatim (`abilities IN ('["orders.read"]','["products.read"]') OR abilities::jsonb @> …`, `ORDER BY created_at DESC`) — a cross-tenant read baked into Laravel, replicated not fixed.
+- `RevokeMachineTokenAction` → `findById` → 404 envelope when absent, else delete → 204.
+- **Audit rows are NOT written** (`Modules\Audit` ports in L) — the actions are the seam for the contract events then (deviation).
+
+**Machine guard proven on a dev-only probe** (`GET /api/v1/auth/machine/probe`, `api.auth.machine.probe`, `@RequireAbility('orders.read')`; registered only when `NODE_ENV !== production`):
+- no token / user-session token / expired / wildcard `*` → **404** `core.tenant.not_found` `{reason: invalid_machine_token}` (ResolveTenantGuard, matching Laravel);
+- **inactive owner → the RAW `{"message":"Machine routes require a scoped bearer token."}` 401** (EnsureMachineToken path);
+- wrong ability → **403 `{"message":"Forbidden","code":"http.403",…}`** (matches the oracle probe exactly); right ability → **200**;
+- revoke → 204 then **404**; unknown id → 404.
+Also **extended `AuthTokenGuard` to the `machine` audience** (Laravel wraps machine routes in `auth:sanctum` too — `Webhooks/routes/api/machine.php:16`).
+
+**Gates:** `parity:check` **PASS 32 · DIFF 0 · SKIPPED 33 · ERROR 0** (unchanged — no new specs, no regression); `parity:schema` PASSED (2431/0); `parity:openapi-diff` **0 blockers / 427 accepted** (3 retired; 404 decorators added for create/revoke); contracts gen ×2 deterministic (`06efb108…`) + `check` green; api typecheck + lint + full `pnpm build` **4/4**.
+
+**Not done:** 2FA (still fails closed with a 500 — the loudest gap), OTP/activation/password-reset, Google sign-in, SSO, sessions admin, permission/role CRUD, the remaining 34 routes, RBAC CASL factories + a fail-closed route-name probe, the sweep/fixture-parity specs, and leftovers d/e/g. `google-sign-in.md` unread.
