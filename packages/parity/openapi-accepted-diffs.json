@@ -1,0 +1,4081 @@
+{
+  "entries": [
+    {
+      "match": {
+        "path": "/audit/admin/logs",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Audit not ported (path /audit)",
+      "expiryPhase": "AC"
+    },
+    {
+      "match": {
+        "path": "/audit/admin/logs/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Audit not ported (path /audit)",
+      "expiryPhase": "AC"
+    },
+    {
+      "match": {
+        "path": "/auth/admin/account",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/admin/machine-tokens",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/admin/machine-tokens",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/admin/machine-tokens/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/admin/permissions",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/admin/roles",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/admin/roles",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/admin/roles/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/admin/roles/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/admin/sso/builder-ticket",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/admin/stats",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/admin/users",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/admin/users",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/admin/users/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/admin/users/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/admin/users/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/admin/users/{id}/sessions",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/admin/users/{id}/sessions",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/admin/users/{id}/sessions/{tokenId}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/public/auth/2fa/enrollment/confirm",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/public/auth/2fa/enrollment/secret",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/public/auth/2fa/verify",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/public/auth/account-activation/request",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/public/auth/account-activation/verify",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/public/auth/google",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/public/auth/google/nonce",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/public/auth/reset-password/request",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/public/auth/reset-password/verify",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/public/auth/signin",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/public/auth/signup",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/public/auth/sso/builder-ticket/redeem",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/user/2fa/confirm",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/user/2fa/disable",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/user/2fa/enable",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/user/2fa/recovery-codes",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/user/2fa/status",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/user/account/me",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/user/account/sessions",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/user/account/sessions",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/user/account/sessions/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/auth/user/account/sign-out",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Auth not ported (path /auth)",
+      "expiryPhase": "K"
+    },
+    {
+      "match": {
+        "path": "/builder/admin/bindings/resolve",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Builder not ported (path /builder)",
+      "expiryPhase": "AI"
+    },
+    {
+      "match": {
+        "path": "/builder/admin/blocks",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Builder not ported (path /builder)",
+      "expiryPhase": "AI"
+    },
+    {
+      "match": {
+        "path": "/builder/admin/context",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Builder not ported (path /builder)",
+      "expiryPhase": "AI"
+    },
+    {
+      "match": {
+        "path": "/builder/admin/data/export",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Builder not ported (path /builder)",
+      "expiryPhase": "AI"
+    },
+    {
+      "match": {
+        "path": "/builder/admin/data/import",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Builder not ported (path /builder)",
+      "expiryPhase": "AI"
+    },
+    {
+      "match": {
+        "path": "/builder/admin/data/import/preview",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Builder not ported (path /builder)",
+      "expiryPhase": "AI"
+    },
+    {
+      "match": {
+        "path": "/builder/admin/data/imports",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Builder not ported (path /builder)",
+      "expiryPhase": "AI"
+    },
+    {
+      "match": {
+        "path": "/builder/admin/page-types/{type}/layouts/{language}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Builder not ported (path /builder)",
+      "expiryPhase": "AI"
+    },
+    {
+      "match": {
+        "path": "/builder/admin/page-types/{type}/layouts/{language}",
+        "method": "PUT"
+      },
+      "category": "missing-path",
+      "reason": "Builder not ported (path /builder)",
+      "expiryPhase": "AI"
+    },
+    {
+      "match": {
+        "path": "/builder/admin/templates",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Builder not ported (path /builder)",
+      "expiryPhase": "AI"
+    },
+    {
+      "match": {
+        "path": "/builder/admin/templates",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Builder not ported (path /builder)",
+      "expiryPhase": "AI"
+    },
+    {
+      "match": {
+        "path": "/builder/admin/templates/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Builder not ported (path /builder)",
+      "expiryPhase": "AI"
+    },
+    {
+      "match": {
+        "path": "/builder/admin/templates/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Builder not ported (path /builder)",
+      "expiryPhase": "AI"
+    },
+    {
+      "match": {
+        "path": "/builder/admin/templates/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Builder not ported (path /builder)",
+      "expiryPhase": "AI"
+    },
+    {
+      "match": {
+        "path": "/builder/admin/templates/from-page",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Builder not ported (path /builder)",
+      "expiryPhase": "AI"
+    },
+    {
+      "match": {
+        "path": "/builder/admin/themes",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Builder not ported (path /builder)",
+      "expiryPhase": "AI"
+    },
+    {
+      "match": {
+        "path": "/builder/admin/themes/{theme}/layouts/{region}/{language}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Builder not ported (path /builder)",
+      "expiryPhase": "AI"
+    },
+    {
+      "match": {
+        "path": "/builder/admin/themes/{theme}/layouts/{region}/{language}",
+        "method": "PUT"
+      },
+      "category": "missing-path",
+      "reason": "Builder not ported (path /builder)",
+      "expiryPhase": "AI"
+    },
+    {
+      "match": {
+        "path": "/builder/public/page-types/{type}/layouts/{language}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Builder not ported (path /builder)",
+      "expiryPhase": "AI"
+    },
+    {
+      "match": {
+        "path": "/builder/public/themes/{theme}/layouts/{region}/{language}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Builder not ported (path /builder)",
+      "expiryPhase": "AI"
+    },
+    {
+      "match": {
+        "path": "/carousel/admin/carousels",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "expiryPhase": "AO"
+    },
+    {
+      "match": {
+        "path": "/carousel/admin/carousels",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "expiryPhase": "AO"
+    },
+    {
+      "match": {
+        "path": "/carousel/admin/carousels/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "expiryPhase": "AO"
+    },
+    {
+      "match": {
+        "path": "/carousel/admin/carousels/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "expiryPhase": "AO"
+    },
+    {
+      "match": {
+        "path": "/carousel/admin/carousels/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "expiryPhase": "AO"
+    },
+    {
+      "match": {
+        "path": "/carousel/admin/carousels/{id}/slides",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "expiryPhase": "AO"
+    },
+    {
+      "match": {
+        "path": "/carousel/admin/carousels/{id}/slides",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "expiryPhase": "AO"
+    },
+    {
+      "match": {
+        "path": "/carousel/admin/carousels/{id}/slides/{slideId}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "expiryPhase": "AO"
+    },
+    {
+      "match": {
+        "path": "/carousel/admin/carousels/{id}/slides/{slideId}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "expiryPhase": "AO"
+    },
+    {
+      "match": {
+        "path": "/carousel/admin/carousels/{id}/slides/{slideId}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "expiryPhase": "AO"
+    },
+    {
+      "match": {
+        "path": "/carousel/admin/carousels/{id}/slides/reorder",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "expiryPhase": "AO"
+    },
+    {
+      "match": {
+        "path": "/carousel/public/carousels",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "expiryPhase": "AO"
+    },
+    {
+      "match": {
+        "path": "/carousel/public/carousels/{slug}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "expiryPhase": "AO"
+    },
+    {
+      "match": {
+        "path": "/cart/public/cart-items",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Cart not ported (path /cart)",
+      "expiryPhase": "S"
+    },
+    {
+      "match": {
+        "path": "/cart/public/cart-items",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Cart not ported (path /cart)",
+      "expiryPhase": "S"
+    },
+    {
+      "match": {
+        "path": "/cart/public/cart-items/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Cart not ported (path /cart)",
+      "expiryPhase": "S"
+    },
+    {
+      "match": {
+        "path": "/cart/public/cart-items/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Cart not ported (path /cart)",
+      "expiryPhase": "S"
+    },
+    {
+      "match": {
+        "path": "/cart/user/cart-items",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Cart not ported (path /cart)",
+      "expiryPhase": "S"
+    },
+    {
+      "match": {
+        "path": "/cart/user/cart-items",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Cart not ported (path /cart)",
+      "expiryPhase": "S"
+    },
+    {
+      "match": {
+        "path": "/cart/user/cart-items/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Cart not ported (path /cart)",
+      "expiryPhase": "S"
+    },
+    {
+      "match": {
+        "path": "/cart/user/cart-items/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Cart not ported (path /cart)",
+      "expiryPhase": "S"
+    },
+    {
+      "match": {
+        "path": "/cart/user/cart/coupon",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Cart not ported (path /cart)",
+      "expiryPhase": "S"
+    },
+    {
+      "match": {
+        "path": "/cart/user/cart/coupon",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Cart not ported (path /cart)",
+      "expiryPhase": "S"
+    },
+    {
+      "match": {
+        "path": "/cart/user/cart/coupon",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Cart not ported (path /cart)",
+      "expiryPhase": "S"
+    },
+    {
+      "match": {
+        "path": "/cart/user/cart/tax-preview",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Cart not ported (path /cart)",
+      "expiryPhase": "S"
+    },
+    {
+      "match": {
+        "path": "/cart/user/checkout",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Cart not ported (path /cart)",
+      "expiryPhase": "S"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/attribute-groups",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/attribute-groups",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/attribute-groups/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/attribute-groups/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/attribute-groups/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/attribute-templates",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/attribute-templates",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/attribute-templates/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/attribute-templates/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/attribute-templates/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/attributes",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/attributes",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/attributes/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/attributes/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/attributes/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/attributes/{id}/values",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/attributes/{id}/values",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/attributes/{id}/values/{valueId}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/attributes/{id}/values/{valueId}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/attributes/{id}/values/{valueId}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/brands",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/brands",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/brands/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/brands/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/brands/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/categories",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/categories",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/categories/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/categories/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/categories/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/data/export",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/data/import",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/data/import",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/data/import/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/data/import/preview",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/featured",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/featured",
+        "method": "PUT"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/options",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/options",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/options/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/options/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/options/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/options/{id}/values",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/options/{id}/values",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/options/{id}/values/{valueId}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/options/{id}/values/{valueId}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/options/{id}/values/{valueId}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/product-comments",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/product-comments",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/product-comments/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/product-comments/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/product-comments/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/products",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/products",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/products/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/products/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/products/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/products/import",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/products/import",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/products/import/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/products/import/preview",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/admin/products/import/template",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/public/brands",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/public/brands/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/public/categories",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/public/options",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/public/products",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/public/products/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/public/products/{id}/comments",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/public/sitemap",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/user/product-comments/{id}/reaction",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/user/products/{id}/comment-reactions",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/catalog/user/products/{id}/comments",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Catalog not ported (path /catalog)",
+      "expiryPhase": "Q"
+    },
+    {
+      "match": {
+        "path": "/contact/admin/data/export",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Contact — partially ported (path /contact)",
+      "expiryPhase": "H"
+    },
+    {
+      "match": {
+        "path": "/contact/admin/data/import",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Contact — partially ported (path /contact)",
+      "expiryPhase": "H"
+    },
+    {
+      "match": {
+        "path": "/contact/admin/data/import/preview",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Contact — partially ported (path /contact)",
+      "expiryPhase": "H"
+    },
+    {
+      "match": {
+        "path": "/contact/admin/data/imports",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Contact — partially ported (path /contact)",
+      "expiryPhase": "H"
+    },
+    {
+      "match": {
+        "path": "/content/admin/data/export",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/data/import",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/data/import/preview",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/data/imports",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/featured",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/featured",
+        "method": "PUT"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/pages",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/pages",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/pages/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/pages/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/pages/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/pages/{id}/home",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/pages/{id}/layouts/{language}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/pages/{id}/layouts/{language}",
+        "method": "PUT"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/pages/{id}/layouts/{language}/apply-template",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/pages/{id}/status",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/post-categories",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/post-categories",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/post-categories/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/post-categories/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/post-categories/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/post-comments",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/post-comments",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/post-comments/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/post-comments/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/post-comments/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/posts",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/posts",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/posts/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/posts/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/admin/posts/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/public/home",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/public/pages",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/public/pages/{slug}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/public/post-categories",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/public/post-categories/{idOrSlug}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/public/posts",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/public/posts/{id}/comments",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/public/posts/{idOrSlug}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/public/sitemap",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/content/user/posts/{id}/comments",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Content not ported (path /content)",
+      "expiryPhase": "N"
+    },
+    {
+      "match": {
+        "path": "/core/admin/countries",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Core — partially ported (path /core)",
+      "expiryPhase": "AD"
+    },
+    {
+      "match": {
+        "path": "/core/admin/currencies",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Core — partially ported (path /core)",
+      "expiryPhase": "AD"
+    },
+    {
+      "match": {
+        "path": "/core/admin/currencies",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Core — partially ported (path /core)",
+      "expiryPhase": "AD"
+    },
+    {
+      "match": {
+        "path": "/core/admin/currencies/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Core — partially ported (path /core)",
+      "expiryPhase": "AD"
+    },
+    {
+      "match": {
+        "path": "/core/admin/data/export",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Core — partially ported (path /core)",
+      "expiryPhase": "AD"
+    },
+    {
+      "match": {
+        "path": "/core/admin/data/import",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Core — partially ported (path /core)",
+      "expiryPhase": "AD"
+    },
+    {
+      "match": {
+        "path": "/core/admin/data/import/preview",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Core — partially ported (path /core)",
+      "expiryPhase": "AD"
+    },
+    {
+      "match": {
+        "path": "/core/admin/data/imports",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Core — partially ported (path /core)",
+      "expiryPhase": "AD"
+    },
+    {
+      "match": {
+        "path": "/core/admin/extensions",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Core — partially ported (path /core)",
+      "expiryPhase": "AD"
+    },
+    {
+      "match": {
+        "path": "/core/admin/extensions/{vendor}/{package}/disable",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Core — partially ported (path /core)",
+      "expiryPhase": "AD"
+    },
+    {
+      "match": {
+        "path": "/core/admin/extensions/{vendor}/{package}/enable",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Core — partially ported (path /core)",
+      "expiryPhase": "AD"
+    },
+    {
+      "match": {
+        "path": "/core/admin/extensions/updates",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Core — partially ported (path /core)",
+      "expiryPhase": "AD"
+    },
+    {
+      "match": {
+        "path": "/core/admin/languages",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Core — partially ported (path /core)",
+      "expiryPhase": "AD"
+    },
+    {
+      "match": {
+        "path": "/core/admin/languages/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Core — partially ported (path /core)",
+      "expiryPhase": "AD"
+    },
+    {
+      "match": {
+        "path": "/core/admin/timezones",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Core — partially ported (path /core)",
+      "expiryPhase": "AD"
+    },
+    {
+      "match": {
+        "path": "/discount/admin/coupons",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Discount not ported (path /discount)",
+      "expiryPhase": "T"
+    },
+    {
+      "match": {
+        "path": "/discount/admin/coupons",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Discount not ported (path /discount)",
+      "expiryPhase": "T"
+    },
+    {
+      "match": {
+        "path": "/discount/admin/coupons/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Discount not ported (path /discount)",
+      "expiryPhase": "T"
+    },
+    {
+      "match": {
+        "path": "/discount/admin/coupons/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Discount not ported (path /discount)",
+      "expiryPhase": "T"
+    },
+    {
+      "match": {
+        "path": "/discount/admin/coupons/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Discount not ported (path /discount)",
+      "expiryPhase": "T"
+    },
+    {
+      "match": {
+        "path": "/discount/admin/data/export",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Discount not ported (path /discount)",
+      "expiryPhase": "T"
+    },
+    {
+      "match": {
+        "path": "/discount/admin/data/import",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Discount not ported (path /discount)",
+      "expiryPhase": "T"
+    },
+    {
+      "match": {
+        "path": "/discount/admin/data/import/preview",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Discount not ported (path /discount)",
+      "expiryPhase": "T"
+    },
+    {
+      "match": {
+        "path": "/discount/admin/data/imports",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Discount not ported (path /discount)",
+      "expiryPhase": "T"
+    },
+    {
+      "match": {
+        "path": "/discount/admin/promotions",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Discount not ported (path /discount)",
+      "expiryPhase": "T"
+    },
+    {
+      "match": {
+        "path": "/discount/admin/promotions",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Discount not ported (path /discount)",
+      "expiryPhase": "T"
+    },
+    {
+      "match": {
+        "path": "/discount/admin/promotions/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Discount not ported (path /discount)",
+      "expiryPhase": "T"
+    },
+    {
+      "match": {
+        "path": "/discount/admin/promotions/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Discount not ported (path /discount)",
+      "expiryPhase": "T"
+    },
+    {
+      "match": {
+        "path": "/discount/admin/promotions/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Discount not ported (path /discount)",
+      "expiryPhase": "T"
+    },
+    {
+      "match": {
+        "path": "/inventory/admin/data/export",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Inventory not ported (path /inventory)",
+      "expiryPhase": "W"
+    },
+    {
+      "match": {
+        "path": "/inventory/admin/data/import",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Inventory not ported (path /inventory)",
+      "expiryPhase": "W"
+    },
+    {
+      "match": {
+        "path": "/inventory/admin/data/import/preview",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Inventory not ported (path /inventory)",
+      "expiryPhase": "W"
+    },
+    {
+      "match": {
+        "path": "/inventory/admin/data/imports",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Inventory not ported (path /inventory)",
+      "expiryPhase": "W"
+    },
+    {
+      "match": {
+        "path": "/inventory/admin/inventory-stocks",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Inventory not ported (path /inventory)",
+      "expiryPhase": "W"
+    },
+    {
+      "match": {
+        "path": "/inventory/admin/inventory-stocks",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Inventory not ported (path /inventory)",
+      "expiryPhase": "W"
+    },
+    {
+      "match": {
+        "path": "/inventory/admin/inventory-stocks/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Inventory not ported (path /inventory)",
+      "expiryPhase": "W"
+    },
+    {
+      "match": {
+        "path": "/inventory/admin/inventory-stocks/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Inventory not ported (path /inventory)",
+      "expiryPhase": "W"
+    },
+    {
+      "match": {
+        "path": "/inventory/admin/inventory-stocks/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Inventory not ported (path /inventory)",
+      "expiryPhase": "W"
+    },
+    {
+      "match": {
+        "path": "/media/admin/folders",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Media not ported (path /media)",
+      "expiryPhase": "M"
+    },
+    {
+      "match": {
+        "path": "/media/admin/folders",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Media not ported (path /media)",
+      "expiryPhase": "M"
+    },
+    {
+      "match": {
+        "path": "/media/admin/folders/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Media not ported (path /media)",
+      "expiryPhase": "M"
+    },
+    {
+      "match": {
+        "path": "/media/admin/folders/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Media not ported (path /media)",
+      "expiryPhase": "M"
+    },
+    {
+      "match": {
+        "path": "/media/admin/media",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Media not ported (path /media)",
+      "expiryPhase": "M"
+    },
+    {
+      "match": {
+        "path": "/media/admin/media",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Media not ported (path /media)",
+      "expiryPhase": "M"
+    },
+    {
+      "match": {
+        "path": "/media/admin/media/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Media not ported (path /media)",
+      "expiryPhase": "M"
+    },
+    {
+      "match": {
+        "path": "/media/admin/media/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Media not ported (path /media)",
+      "expiryPhase": "M"
+    },
+    {
+      "match": {
+        "path": "/menu/admin/data/export",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Menu not ported (path /menu)",
+      "expiryPhase": "O"
+    },
+    {
+      "match": {
+        "path": "/menu/admin/data/import",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Menu not ported (path /menu)",
+      "expiryPhase": "O"
+    },
+    {
+      "match": {
+        "path": "/menu/admin/data/import/preview",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Menu not ported (path /menu)",
+      "expiryPhase": "O"
+    },
+    {
+      "match": {
+        "path": "/menu/admin/data/imports",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Menu not ported (path /menu)",
+      "expiryPhase": "O"
+    },
+    {
+      "match": {
+        "path": "/menu/admin/menus",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Menu not ported (path /menu)",
+      "expiryPhase": "O"
+    },
+    {
+      "match": {
+        "path": "/menu/admin/menus",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Menu not ported (path /menu)",
+      "expiryPhase": "O"
+    },
+    {
+      "match": {
+        "path": "/menu/admin/menus/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Menu not ported (path /menu)",
+      "expiryPhase": "O"
+    },
+    {
+      "match": {
+        "path": "/menu/admin/menus/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Menu not ported (path /menu)",
+      "expiryPhase": "O"
+    },
+    {
+      "match": {
+        "path": "/menu/admin/menus/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Menu not ported (path /menu)",
+      "expiryPhase": "O"
+    },
+    {
+      "match": {
+        "path": "/menu/admin/menus/{id}/links",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Menu not ported (path /menu)",
+      "expiryPhase": "O"
+    },
+    {
+      "match": {
+        "path": "/menu/admin/menus/{id}/links",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Menu not ported (path /menu)",
+      "expiryPhase": "O"
+    },
+    {
+      "match": {
+        "path": "/menu/admin/menus/{id}/links/{linkId}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Menu not ported (path /menu)",
+      "expiryPhase": "O"
+    },
+    {
+      "match": {
+        "path": "/menu/admin/menus/{id}/links/{linkId}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Menu not ported (path /menu)",
+      "expiryPhase": "O"
+    },
+    {
+      "match": {
+        "path": "/menu/admin/menus/{id}/links/{linkId}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Menu not ported (path /menu)",
+      "expiryPhase": "O"
+    },
+    {
+      "match": {
+        "path": "/menu/public/menus",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Menu not ported (path /menu)",
+      "expiryPhase": "O"
+    },
+    {
+      "match": {
+        "path": "/menu/public/menus/{location}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Menu not ported (path /menu)",
+      "expiryPhase": "O"
+    },
+    {
+      "match": {
+        "path": "/notification/admin/notification-preferences",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/notification/admin/notification-preferences",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/notification/admin/notifications",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/notification/admin/notifications/{id}/read",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/notification/admin/notifications/read-all",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/notification/admin/notifications/unread-count",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/notification/admin/push-subscriptions",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/notification/admin/push-subscriptions",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/notification/admin/push-subscriptions",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/notification/broadcasting/auth",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/notification/telegram/bot-info",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/notification/user/notifications",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/notification/user/notifications/{id}/read",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/notification/user/notifications/read-all",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/notification/user/notifications/unread-count",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/notification/user/push-subscriptions",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/notification/user/push-subscriptions",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/notification/user/push-subscriptions",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/notification/user/telegram/link",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/notification/user/telegram/subscription",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/notification/user/telegram/subscription",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/notification/user/telegram/test",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/notification/webhook/telegram",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/notification/webpush/vapid-public-key",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Notification not ported (path /notification)",
+      "expiryPhase": "Z"
+    },
+    {
+      "match": {
+        "path": "/onboarding/tenants",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Tenant onboarding not ported (path /onboarding)",
+      "expiryPhase": "J"
+    },
+    {
+      "match": {
+        "path": "/order/admin/credit-notes",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/admin/credit-notes/{id}/pdf",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/admin/data/export",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/admin/data/import",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/admin/data/import/preview",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/admin/data/imports",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/admin/invoices",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/admin/invoices/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/admin/invoices/{id}/pdf",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/admin/invoices/{id}/pdf/retry",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/admin/invoices/{id}/void",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/admin/orders",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/admin/orders/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/admin/orders/{id}/invoice",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/admin/orders/{id}/items",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/admin/orders/{orderId}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/admin/orders/resolve-code",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/admin/returns",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/admin/returns/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/admin/returns/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/admin/stats",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/user/invoices/{id}/pdf",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/user/orders",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/user/orders/{code}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/user/orders/{code}/cancel",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/user/orders/{code}/invoices",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/user/orders/{code}/items",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/user/orders/{code}/returns",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/user/returns",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/user/returns/{id}/cancel",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/order/user/returns/{id}/shipped",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Order not ported (path /order)",
+      "expiryPhase": "Y"
+    },
+    {
+      "match": {
+        "path": "/payment/admin/credentials",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Payment not ported (path /payment)",
+      "expiryPhase": "X"
+    },
+    {
+      "match": {
+        "path": "/payment/admin/credentials/{driver}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Payment not ported (path /payment)",
+      "expiryPhase": "X"
+    },
+    {
+      "match": {
+        "path": "/payment/admin/credentials/{driver}/{key}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Payment not ported (path /payment)",
+      "expiryPhase": "X"
+    },
+    {
+      "match": {
+        "path": "/payment/admin/data/export",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Payment not ported (path /payment)",
+      "expiryPhase": "X"
+    },
+    {
+      "match": {
+        "path": "/payment/admin/data/import",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Payment not ported (path /payment)",
+      "expiryPhase": "X"
+    },
+    {
+      "match": {
+        "path": "/payment/admin/data/import/preview",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Payment not ported (path /payment)",
+      "expiryPhase": "X"
+    },
+    {
+      "match": {
+        "path": "/payment/admin/data/imports",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Payment not ported (path /payment)",
+      "expiryPhase": "X"
+    },
+    {
+      "match": {
+        "path": "/payment/admin/methods",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Payment not ported (path /payment)",
+      "expiryPhase": "X"
+    },
+    {
+      "match": {
+        "path": "/payment/admin/methods/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Payment not ported (path /payment)",
+      "expiryPhase": "X"
+    },
+    {
+      "match": {
+        "path": "/payment/admin/payments",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Payment not ported (path /payment)",
+      "expiryPhase": "X"
+    },
+    {
+      "match": {
+        "path": "/payment/admin/payments/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Payment not ported (path /payment)",
+      "expiryPhase": "X"
+    },
+    {
+      "match": {
+        "path": "/payment/admin/payments/{id}/refunds",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Payment not ported (path /payment)",
+      "expiryPhase": "X"
+    },
+    {
+      "match": {
+        "path": "/payment/admin/payments/{id}/refunds",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Payment not ported (path /payment)",
+      "expiryPhase": "X"
+    },
+    {
+      "match": {
+        "path": "/payment/admin/refunds/{id}/resolve",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Payment not ported (path /payment)",
+      "expiryPhase": "X"
+    },
+    {
+      "match": {
+        "path": "/payment/user/methods",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Payment not ported (path /payment)",
+      "expiryPhase": "X"
+    },
+    {
+      "match": {
+        "path": "/payment/user/process",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Payment not ported (path /payment)",
+      "expiryPhase": "X"
+    },
+    {
+      "match": {
+        "path": "/payment/webhook/{tenantSlug}/{driver}",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Payment not ported (path /payment)",
+      "expiryPhase": "X"
+    },
+    {
+      "match": {
+        "path": "/setting/admin/data/export",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Setting not ported (path /setting)",
+      "expiryPhase": "L"
+    },
+    {
+      "match": {
+        "path": "/setting/admin/data/import",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Setting not ported (path /setting)",
+      "expiryPhase": "L"
+    },
+    {
+      "match": {
+        "path": "/setting/admin/data/import/preview",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Setting not ported (path /setting)",
+      "expiryPhase": "L"
+    },
+    {
+      "match": {
+        "path": "/setting/admin/data/imports",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Setting not ported (path /setting)",
+      "expiryPhase": "L"
+    },
+    {
+      "match": {
+        "path": "/setting/admin/settings",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Setting not ported (path /setting)",
+      "expiryPhase": "L"
+    },
+    {
+      "match": {
+        "path": "/setting/admin/settings",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Setting not ported (path /setting)",
+      "expiryPhase": "L"
+    },
+    {
+      "match": {
+        "path": "/setting/admin/theme-registry",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Setting not ported (path /setting)",
+      "expiryPhase": "L"
+    },
+    {
+      "match": {
+        "path": "/setting/public/settings",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Setting not ported (path /setting)",
+      "expiryPhase": "L"
+    },
+    {
+      "match": {
+        "path": "/shipping/admin/data/export",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/admin/data/import",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/admin/data/import/preview",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/admin/data/imports",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/admin/methods",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/admin/methods",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/admin/methods/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/admin/methods/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/admin/methods/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/admin/rates",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/admin/rates",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/admin/rates/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/admin/rates/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/admin/rates/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/admin/shipments",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/admin/shipments",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/admin/shipments/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/admin/shipments/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/admin/zones",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/admin/zones",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/admin/zones/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/admin/zones/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/admin/zones/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/user/methods",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/shipping/user/shipments/{code}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Shipping not ported (path /shipping)",
+      "expiryPhase": "V"
+    },
+    {
+      "match": {
+        "path": "/support/admin/data/export",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Support not ported (path /support)",
+      "expiryPhase": "AB"
+    },
+    {
+      "match": {
+        "path": "/support/admin/data/import",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Support not ported (path /support)",
+      "expiryPhase": "AB"
+    },
+    {
+      "match": {
+        "path": "/support/admin/data/import/preview",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Support not ported (path /support)",
+      "expiryPhase": "AB"
+    },
+    {
+      "match": {
+        "path": "/support/admin/data/imports",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Support not ported (path /support)",
+      "expiryPhase": "AB"
+    },
+    {
+      "match": {
+        "path": "/support/admin/tickets",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Support not ported (path /support)",
+      "expiryPhase": "AB"
+    },
+    {
+      "match": {
+        "path": "/support/admin/tickets/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Support not ported (path /support)",
+      "expiryPhase": "AB"
+    },
+    {
+      "match": {
+        "path": "/support/admin/tickets/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Support not ported (path /support)",
+      "expiryPhase": "AB"
+    },
+    {
+      "match": {
+        "path": "/support/admin/tickets/{id}/messages",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Support not ported (path /support)",
+      "expiryPhase": "AB"
+    },
+    {
+      "match": {
+        "path": "/support/admin/tickets/{id}/status",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Support not ported (path /support)",
+      "expiryPhase": "AB"
+    },
+    {
+      "match": {
+        "path": "/support/user/tickets",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Support not ported (path /support)",
+      "expiryPhase": "AB"
+    },
+    {
+      "match": {
+        "path": "/support/user/tickets",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Support not ported (path /support)",
+      "expiryPhase": "AB"
+    },
+    {
+      "match": {
+        "path": "/support/user/tickets/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Support not ported (path /support)",
+      "expiryPhase": "AB"
+    },
+    {
+      "match": {
+        "path": "/support/user/tickets/{id}/messages",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Support not ported (path /support)",
+      "expiryPhase": "AB"
+    },
+    {
+      "match": {
+        "path": "/support/user/tickets/{id}/status",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Support not ported (path /support)",
+      "expiryPhase": "AB"
+    },
+    {
+      "match": {
+        "path": "/tax/admin/data/export",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Tax not ported (path /tax)",
+      "expiryPhase": "U"
+    },
+    {
+      "match": {
+        "path": "/tax/admin/data/import",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Tax not ported (path /tax)",
+      "expiryPhase": "U"
+    },
+    {
+      "match": {
+        "path": "/tax/admin/data/import/preview",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Tax not ported (path /tax)",
+      "expiryPhase": "U"
+    },
+    {
+      "match": {
+        "path": "/tax/admin/data/imports",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Tax not ported (path /tax)",
+      "expiryPhase": "U"
+    },
+    {
+      "match": {
+        "path": "/tax/admin/tax-classes",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Tax not ported (path /tax)",
+      "expiryPhase": "U"
+    },
+    {
+      "match": {
+        "path": "/tax/admin/tax-classes",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Tax not ported (path /tax)",
+      "expiryPhase": "U"
+    },
+    {
+      "match": {
+        "path": "/tax/admin/tax-classes/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Tax not ported (path /tax)",
+      "expiryPhase": "U"
+    },
+    {
+      "match": {
+        "path": "/tax/admin/tax-classes/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Tax not ported (path /tax)",
+      "expiryPhase": "U"
+    },
+    {
+      "match": {
+        "path": "/tax/admin/tax-classes/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Tax not ported (path /tax)",
+      "expiryPhase": "U"
+    },
+    {
+      "match": {
+        "path": "/tax/admin/tax-rates",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Tax not ported (path /tax)",
+      "expiryPhase": "U"
+    },
+    {
+      "match": {
+        "path": "/tax/admin/tax-rates",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Tax not ported (path /tax)",
+      "expiryPhase": "U"
+    },
+    {
+      "match": {
+        "path": "/tax/admin/tax-rates/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Tax not ported (path /tax)",
+      "expiryPhase": "U"
+    },
+    {
+      "match": {
+        "path": "/tax/admin/tax-rates/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Tax not ported (path /tax)",
+      "expiryPhase": "U"
+    },
+    {
+      "match": {
+        "path": "/tax/admin/tax-rates/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Tax not ported (path /tax)",
+      "expiryPhase": "U"
+    },
+    {
+      "match": {
+        "path": "/tenant/admin/memberships",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Tenant not ported (path /tenant)",
+      "expiryPhase": "J"
+    },
+    {
+      "match": {
+        "path": "/tenant/admin/memberships",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Tenant not ported (path /tenant)",
+      "expiryPhase": "J"
+    },
+    {
+      "match": {
+        "path": "/tenant/admin/memberships/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Tenant not ported (path /tenant)",
+      "expiryPhase": "J"
+    },
+    {
+      "match": {
+        "path": "/tenant/admin/memberships/{id}/activate",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Tenant not ported (path /tenant)",
+      "expiryPhase": "J"
+    },
+    {
+      "match": {
+        "path": "/tenant/admin/memberships/{id}/roles",
+        "method": "PUT"
+      },
+      "category": "missing-path",
+      "reason": "Tenant not ported (path /tenant)",
+      "expiryPhase": "J"
+    },
+    {
+      "match": {
+        "path": "/tenant/admin/memberships/{id}/suspend",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Tenant not ported (path /tenant)",
+      "expiryPhase": "J"
+    },
+    {
+      "match": {
+        "path": "/tenant/admin/memberships/{id}/transfer-ownership",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Tenant not ported (path /tenant)",
+      "expiryPhase": "J"
+    },
+    {
+      "match": {
+        "path": "/tenant/admin/tenants",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Tenant not ported (path /tenant)",
+      "expiryPhase": "J"
+    },
+    {
+      "match": {
+        "path": "/tenant/admin/tenants",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Tenant not ported (path /tenant)",
+      "expiryPhase": "J"
+    },
+    {
+      "match": {
+        "path": "/tenant/admin/tenants/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Tenant not ported (path /tenant)",
+      "expiryPhase": "J"
+    },
+    {
+      "match": {
+        "path": "/tenant/admin/tenants/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Tenant not ported (path /tenant)",
+      "expiryPhase": "J"
+    },
+    {
+      "match": {
+        "path": "/tenant/admin/tenants/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Tenant not ported (path /tenant)",
+      "expiryPhase": "J"
+    },
+    {
+      "match": {
+        "path": "/tenant/admin/tenants/{id}/activate",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Tenant not ported (path /tenant)",
+      "expiryPhase": "J"
+    },
+    {
+      "match": {
+        "path": "/tenant/admin/tenants/{id}/domains",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Tenant not ported (path /tenant)",
+      "expiryPhase": "J"
+    },
+    {
+      "match": {
+        "path": "/tenant/admin/tenants/{id}/domains",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Tenant not ported (path /tenant)",
+      "expiryPhase": "J"
+    },
+    {
+      "match": {
+        "path": "/tenant/admin/tenants/{id}/domains/{domainId}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Tenant not ported (path /tenant)",
+      "expiryPhase": "J"
+    },
+    {
+      "match": {
+        "path": "/tenant/admin/tenants/{id}/domains/{domainId}/challenge",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Tenant not ported (path /tenant)",
+      "expiryPhase": "J"
+    },
+    {
+      "match": {
+        "path": "/tenant/admin/tenants/{id}/domains/{domainId}/verify",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Tenant not ported (path /tenant)",
+      "expiryPhase": "J"
+    },
+    {
+      "match": {
+        "path": "/tenant/admin/tenants/{id}/suspend",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Tenant not ported (path /tenant)",
+      "expiryPhase": "J"
+    },
+    {
+      "match": {
+        "path": "/transfer/admin/capabilities",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Operation not ported yet (path /transfer)",
+      "expiryPhase": "AO"
+    },
+    {
+      "match": {
+        "path": "/transfer/admin/imports",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Operation not ported yet (path /transfer)",
+      "expiryPhase": "AO"
+    },
+    {
+      "match": {
+        "path": "/transfer/admin/imports/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Operation not ported yet (path /transfer)",
+      "expiryPhase": "AO"
+    },
+    {
+      "match": {
+        "path": "/user/admin/data/export",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "User not ported (path /user)",
+      "expiryPhase": "L"
+    },
+    {
+      "match": {
+        "path": "/user/admin/data/import",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "User not ported (path /user)",
+      "expiryPhase": "L"
+    },
+    {
+      "match": {
+        "path": "/user/admin/data/import/preview",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "User not ported (path /user)",
+      "expiryPhase": "L"
+    },
+    {
+      "match": {
+        "path": "/user/admin/data/imports",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "User not ported (path /user)",
+      "expiryPhase": "L"
+    },
+    {
+      "match": {
+        "path": "/user/user/addresses",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "User not ported (path /user)",
+      "expiryPhase": "L"
+    },
+    {
+      "match": {
+        "path": "/user/user/addresses",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "User not ported (path /user)",
+      "expiryPhase": "L"
+    },
+    {
+      "match": {
+        "path": "/user/user/addresses/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "User not ported (path /user)",
+      "expiryPhase": "L"
+    },
+    {
+      "match": {
+        "path": "/user/user/addresses/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "User not ported (path /user)",
+      "expiryPhase": "L"
+    },
+    {
+      "match": {
+        "path": "/user/user/addresses/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "User not ported (path /user)",
+      "expiryPhase": "L"
+    },
+    {
+      "match": {
+        "path": "/user/user/profile",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "User not ported (path /user)",
+      "expiryPhase": "L"
+    },
+    {
+      "match": {
+        "path": "/user/user/profile",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "User not ported (path /user)",
+      "expiryPhase": "L"
+    },
+    {
+      "match": {
+        "path": "/user/user/wishlist-items",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "User not ported (path /user)",
+      "expiryPhase": "L"
+    },
+    {
+      "match": {
+        "path": "/user/user/wishlist-items",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "User not ported (path /user)",
+      "expiryPhase": "L"
+    },
+    {
+      "match": {
+        "path": "/user/user/wishlist-items/{product_id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "User not ported (path /user)",
+      "expiryPhase": "L"
+    },
+    {
+      "match": {
+        "path": "/webhooks/admin/deliveries",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Outbound webhooks not ported (path /webhooks)",
+      "expiryPhase": "AA"
+    },
+    {
+      "match": {
+        "path": "/webhooks/admin/deliveries/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Outbound webhooks not ported (path /webhooks)",
+      "expiryPhase": "AA"
+    },
+    {
+      "match": {
+        "path": "/webhooks/admin/deliveries/{id}/retry",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Outbound webhooks not ported (path /webhooks)",
+      "expiryPhase": "AA"
+    },
+    {
+      "match": {
+        "path": "/webhooks/admin/endpoints",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Outbound webhooks not ported (path /webhooks)",
+      "expiryPhase": "AA"
+    },
+    {
+      "match": {
+        "path": "/webhooks/admin/endpoints",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Outbound webhooks not ported (path /webhooks)",
+      "expiryPhase": "AA"
+    },
+    {
+      "match": {
+        "path": "/webhooks/admin/endpoints/{id}",
+        "method": "DELETE"
+      },
+      "category": "missing-path",
+      "reason": "Outbound webhooks not ported (path /webhooks)",
+      "expiryPhase": "AA"
+    },
+    {
+      "match": {
+        "path": "/webhooks/admin/endpoints/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Outbound webhooks not ported (path /webhooks)",
+      "expiryPhase": "AA"
+    },
+    {
+      "match": {
+        "path": "/webhooks/admin/endpoints/{id}",
+        "method": "PATCH"
+      },
+      "category": "missing-path",
+      "reason": "Outbound webhooks not ported (path /webhooks)",
+      "expiryPhase": "AA"
+    },
+    {
+      "match": {
+        "path": "/webhooks/admin/endpoints/{id}/regenerate-secret",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Outbound webhooks not ported (path /webhooks)",
+      "expiryPhase": "AA"
+    },
+    {
+      "match": {
+        "path": "/webhooks/admin/endpoints/{id}/test",
+        "method": "POST"
+      },
+      "category": "missing-path",
+      "reason": "Outbound webhooks not ported (path /webhooks)",
+      "expiryPhase": "AA"
+    },
+    {
+      "match": {
+        "path": "/webhooks/machine/orders",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Outbound webhooks not ported (path /webhooks)",
+      "expiryPhase": "AA"
+    },
+    {
+      "match": {
+        "path": "/webhooks/machine/orders/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Outbound webhooks not ported (path /webhooks)",
+      "expiryPhase": "AA"
+    },
+    {
+      "match": {
+        "path": "/webhooks/machine/products",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Outbound webhooks not ported (path /webhooks)",
+      "expiryPhase": "AA"
+    },
+    {
+      "match": {
+        "path": "/webhooks/machine/products/{id}",
+        "method": "GET"
+      },
+      "category": "missing-path",
+      "reason": "Outbound webhooks not ported (path /webhooks)",
+      "expiryPhase": "AA"
+    }
+  ]
+}

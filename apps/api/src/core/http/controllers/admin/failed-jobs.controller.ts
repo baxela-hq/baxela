@@ -5,7 +5,8 @@
 // Currency-sync endpoint: the FX engine registers with the FX_PROVIDER
 // token in the Setting phase; until then the gateway resolves fail-closed
 // (503 core.gateway.unimplemented) — never a fake sync.
-import { Controller, Delete, Get, NotFoundException, Param, Post } from '@nestjs/common';
+import { Controller, Delete, Get, HttpCode, NotFoundException, Param, Post } from '@nestjs/common';
+import { ApiConflictResponse, ApiNoContentResponse, ApiOkResponse, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { DataSource } from 'typeorm';
 import { Queue } from 'bullmq';
 import { BaseController } from '../../base.controller';
@@ -28,6 +29,7 @@ export interface FxSyncProvider {
     sync(): Promise<string>;
 }
 
+@ApiTags('Core (admin)')
 @Controller('core/admin/failed-jobs')
 export class FailedJobsAdminController extends BaseController {
     constructor(private readonly dataSource: DataSource) {
@@ -36,6 +38,8 @@ export class FailedJobsAdminController extends BaseController {
 
     @Get()
     @RouteName('api.core.admin.failed-jobs.list')
+    @ApiOkResponse({ schema: { type: 'object' } })
+    @ApiUnauthorizedResponse()
     async list() {
         const rows = await this.dataSource.query<FailedJobRow[]>(
             `SELECT id, uuid, connection, queue, payload, exception, failed_at FROM failed_jobs ORDER BY failed_at DESC`,
@@ -53,6 +57,8 @@ export class FailedJobsAdminController extends BaseController {
 
     @Get(':uuid')
     @RouteName('api.core.admin.failed-jobs.show')
+    @ApiOkResponse({ schema: { type: 'object' } })
+    @ApiUnauthorizedResponse()
     async show(@Param('uuid') uuid: string) {
         const rows = await this.dataSource.query<FailedJobRow[]>(
             `SELECT id, uuid, connection, queue, payload, exception, failed_at FROM failed_jobs WHERE uuid = $1`,
@@ -71,8 +77,11 @@ export class FailedJobsAdminController extends BaseController {
     }
 
     @Post(':uuid/retry')
+    @HttpCode(204)
     @RouteName('api.core.admin.failed-jobs.retry')
-    async retry(@Param('uuid') uuid: string) {
+    @ApiNoContentResponse()
+    @ApiUnauthorizedResponse()
+    async retry(@Param('uuid') uuid: string): Promise<void> {
         const rows = await this.dataSource.query<FailedJobRow[]>(`SELECT * FROM failed_jobs WHERE uuid = $1`, [uuid]);
         const row = rows[0];
         if (!row) throw new NotFoundException();
@@ -88,19 +97,20 @@ export class FailedJobsAdminController extends BaseController {
         await queue.add(payload.name ?? 'unknown', payload.data ?? payload, payload.opts ?? {});
         await queue.close();
         await this.dataSource.query(`DELETE FROM failed_jobs WHERE uuid = $1`, [uuid]);
-
-        return this.respondSingle({ retried: uuid });
     }
 
     @Delete(':uuid')
+    @HttpCode(204)
     @RouteName('api.core.admin.failed-jobs.delete')
-    async forget(@Param('uuid') uuid: string) {
+    @ApiNoContentResponse()
+    @ApiUnauthorizedResponse()
+    async forget(@Param('uuid') uuid: string): Promise<void> {
         const [deleted] = await this.dataSource.query(`DELETE FROM failed_jobs WHERE uuid = $1 RETURNING uuid`, [uuid]);
         if (deleted.length === 0) throw new NotFoundException();
-        return this.respondSingle({ forgotten: uuid });
     }
 }
 
+@ApiTags('Core (admin)')
 @Controller('core/admin/currencies')
 export class CurrencySyncController extends BaseController {
     constructor(private readonly gateways: GatewayRegistry) {
@@ -109,6 +119,9 @@ export class CurrencySyncController extends BaseController {
 
     @Post('sync-rates')
     @RouteName('api.core.admin.currencies.sync')
+    @ApiOkResponse({ schema: { type: 'object' } })
+    @ApiUnauthorizedResponse()
+    @ApiConflictResponse({ schema: { type: 'object' } })
     async sync() {
         const provider = this.gateways.resolve<FxSyncProvider>(GATEWAY_TOKENS.FX_PROVIDER, 'FxProvider');
         const outcome = await provider.sync();

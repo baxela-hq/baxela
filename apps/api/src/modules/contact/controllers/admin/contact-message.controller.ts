@@ -2,7 +2,14 @@
 // actions. Auth/permission arrive with Phase K (guard); route identity is
 // carried now so the tenancy guard classifies them (admin audience).
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Req } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+    ApiNoContentResponse,
+    ApiOkResponse,
+    ApiOperation,
+    ApiTags,
+    ApiUnauthorizedResponse,
+    ApiUnprocessableEntityResponse,
+} from '@nestjs/swagger';
 import type { Request } from 'express';
 import { BaseController } from '../../../../core/http/base.controller';
 import { RouteName } from '../../../../core/tenancy/route-name.decorator';
@@ -28,6 +35,8 @@ export class AdminContactMessageController extends BaseController {
     @Get('messages')
     @RouteName('api.contact.admin.messages.list')
     @ApiOperation({ summary: 'List contact messages (admin)' })
+    @ApiOkResponse({ schema: { type: 'object' } })
+    @ApiUnauthorizedResponse()
     async list(@Req() req: Request) {
         const page = await this.listAction.handle(req.query as Record<string, unknown>);
         return this.respondPaginated(page, req);
@@ -36,6 +45,8 @@ export class AdminContactMessageController extends BaseController {
     @Get('messages/:id')
     @RouteName('api.contact.admin.messages.show')
     @ApiOperation({ summary: 'Show a contact message (admin)' })
+    @ApiOkResponse({ schema: { type: 'object' } })
+    @ApiUnauthorizedResponse()
     async show(@Param('id') id: string) {
         return this.respondSingle(toAdminContactMessage(await this.showAction.handle(id)));
     }
@@ -43,6 +54,9 @@ export class AdminContactMessageController extends BaseController {
     @Patch('messages/:id/status')
     @RouteName('api.contact.admin.messages.update-status')
     @ApiOperation({ summary: 'Update a contact message status (admin)' })
+    @ApiOkResponse({ schema: { type: 'object' } })
+    @ApiUnauthorizedResponse()
+    @ApiUnprocessableEntityResponse()
     async updateStatus(@Param('id') id: string, @Body() dto: UpdateContactMessageStatusDto) {
         return this.respondSingle(toAdminContactMessage(await this.updateStatusAction.handle(id, dto)));
     }
@@ -51,6 +65,8 @@ export class AdminContactMessageController extends BaseController {
     @HttpCode(204)
     @RouteName('api.contact.admin.messages.delete')
     @ApiOperation({ summary: 'Delete a contact message (admin)' })
+    @ApiNoContentResponse()
+    @ApiUnauthorizedResponse()
     async remove(@Param('id') id: string): Promise<void> {
         await this.deleteAction.handle(id);
     }

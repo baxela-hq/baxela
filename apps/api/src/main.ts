@@ -1,12 +1,13 @@
 import 'reflect-metadata';
 import { ValidationPipe, VersioningType } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { SwaggerModule } from '@nestjs/swagger';
 import * as Sentry from '@sentry/nestjs';
 import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
 import { appConfig } from './config/app.config';
+import { buildOpenApiDocument } from './openapi';
 import { AllExceptionsFilter } from './core/errors/all-exceptions.filter';
 import { validationExceptionFactory } from './core/errors/validation.factory';
 
@@ -57,13 +58,7 @@ async function bootstrap(): Promise<void> {
     // OpenAPI — mirrors Laravel's local-only /docs/api policy: dev-only mount.
     // packages/contracts (Phase I) generates from this document.
     if (isDev) {
-        const doc = new DocumentBuilder()
-            .setTitle('Baxela API')
-            .setDescription('NestJS port of the Baxela backend — behavioral parity with apps/backend is the contract')
-            .setVersion('0.1.0')
-            .addBearerAuth()
-            .build();
-        SwaggerModule.setup('docs/api', app, SwaggerModule.createDocument(app, doc));
+        SwaggerModule.setup('docs/api', app, buildOpenApiDocument(app));
     }
 
     await app.listen(appCfg.port);

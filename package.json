@@ -12,6 +12,7 @@
     "parity:check": "pnpm --filter @baxela/parity exec tsx src/cli.ts check",
     "parity:replay": "pnpm --filter @baxela/parity exec tsx src/cli.ts replay",
     "parity:schema": "pnpm --filter @baxela/parity exec tsx src/cli.ts schema",
+    "parity:openapi-diff": "pnpm --filter @baxela/parity exec tsx src/cli.ts openapi-diff",
     "parity:bruno": "pnpm --filter @baxela/parity exec tsx src/cli.ts bruno",
     "parity:capabilities": "pnpm --filter @baxela/parity exec tsx src/cli.ts capabilities"
   },

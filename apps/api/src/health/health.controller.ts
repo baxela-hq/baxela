@@ -4,10 +4,12 @@
 // The D-foundation /health route is gone: F's ResolveTenantGuard failed
 // it closed (unclassified), and Laravel has exactly one health route.
 import { Controller, Get, HttpException, HttpStatus, Query } from '@nestjs/common';
+import { ApiOkResponse, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { BaseController } from '../core/http/base.controller';
 import { RouteName } from '../core/tenancy/route-name.decorator';
 import { ShowStackHealthAction } from './show-stack-health.action';
 
+@ApiTags('Core (public)')
 @Controller('core/public/health')
 export class HealthController extends BaseController {
     constructor(private readonly action: ShowStackHealthAction) {
@@ -16,6 +18,8 @@ export class HealthController extends BaseController {
 
     @Get()
     @RouteName('api.core.public.health.show')
+    @ApiQuery({ name: 'strict', required: false, type: String })
+    @ApiOkResponse({ schema: { type: 'object' } })
     async show(@Query('strict') strict?: string) {
         const health = await this.handleStrict(strict === '1' || strict === 'true');
         if (health.status === 'down') {

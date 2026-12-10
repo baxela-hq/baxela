@@ -8,6 +8,9 @@
         "typecheck": {},
         "lint": {},
         "test": {},
-        "parity": {}
+        "parity": {},
+        "@baxela/contracts#build": {
+            "dependsOn": ["api#build"]
+        }
     }
 }

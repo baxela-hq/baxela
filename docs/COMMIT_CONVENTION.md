@@ -60,7 +60,7 @@ builder/editor
 
 This project is organized around **DDD and modules**, so scope should reflect the module. Use as much granularity as is genuinely relevant — `backend/catalog` over a flat `backend` when the change is isolated to a module.
 
-Scope-to-app mapping: `backend` = `apps/backend` (Laravel), `api` = `apps/api` (NestJS port target), `api-collections` = the Bruno collection in `api/`, `admin`/`storefront`/`builder` = their apps.
+Scope-to-app mapping: `backend` = `apps/backend` (Laravel), `api` = `apps/api` (NestJS port target), `api-collections` = the Bruno collection in `api/`, `contracts` = `packages/contracts` (generated API types), `admin`/`storefront`/`builder` = their apps.
 
 For cross-cutting changes inside one app (config, refactor, infrastructure), the app alone is enough:
 

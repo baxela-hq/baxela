@@ -7,7 +7,9 @@
 //   currency   -> Public\Currency\CurrencyResource       {code..decimal_places}
 //   languages  -> Public\Language\ActiveLanguageResource {code..is_default}
 //   regions    -> ListRegionController                   {code, name}, country_code required
+// @Api* decorators feed the OpenAPI export (packages/contracts / parity:openapi-diff).
 import { Controller, Get, NotFoundException, Query } from '@nestjs/common';
+import { ApiNotFoundResponse, ApiOkResponse, ApiQuery, ApiTags, ApiUnprocessableEntityResponse } from '@nestjs/swagger';
 import { BaseController } from '../../base.controller';
 import { RouteName } from '../../../tenancy/route-name.decorator';
 import { ValidationException } from '../../../errors/validation.exception';
@@ -19,6 +21,7 @@ import {
     ShowDefaultCurrencyAction,
 } from './reference.actions';
 
+@ApiTags('Core (public)')
 @Controller('core/public')
 export class PublicReferenceController extends BaseController {
     constructor(
@@ -33,6 +36,7 @@ export class PublicReferenceController extends BaseController {
 
     @Get('countries')
     @RouteName('api.core.public.countries.list')
+    @ApiOkResponse({ schema: { type: 'object' } })
     async listCountries() {
         const rows = await this.countries.handle();
         // id stays a TypeORM bigint string; the harness 'ids' normalizer
@@ -42,6 +46,7 @@ export class PublicReferenceController extends BaseController {
 
     @Get('currencies')
     @RouteName('api.core.public.currencies.list')
+    @ApiOkResponse({ schema: { type: 'object' } })
     async listCurrencies() {
         const rows = await this.currencies.handle();
         return this.respondCollection(
@@ -60,6 +65,8 @@ export class PublicReferenceController extends BaseController {
 
     @Get('currency')
     @RouteName('api.core.public.currencies.default')
+    @ApiOkResponse({ schema: { type: 'object' } })
+    @ApiNotFoundResponse()
     async showDefaultCurrency() {
         const currency = await this.defaultCurrency.handle();
         if (!currency) throw new NotFoundException();
@@ -76,6 +83,7 @@ export class PublicReferenceController extends BaseController {
 
     @Get('languages')
     @RouteName('api.core.public.languages.list')
+    @ApiOkResponse({ schema: { type: 'object' } })
     async listLanguages() {
         const rows = await this.languages.handle();
         return this.respondCollection(
@@ -91,6 +99,9 @@ export class PublicReferenceController extends BaseController {
 
     @Get('regions')
     @RouteName('api.core.public.regions.list')
+    @ApiQuery({ name: 'country_code', required: true, type: String })
+    @ApiOkResponse({ schema: { type: 'object' } })
+    @ApiUnprocessableEntityResponse()
     async listRegions(@Query('country_code') countryCode?: string) {
         // Laravel validates country_code required|string|size:2 and renders
         // its http.422 envelope. Reproduce the same messages (the filter maps

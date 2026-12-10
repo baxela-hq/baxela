@@ -1,7 +1,7 @@
 // Port of Public\NewsletterSubscriber\SubscribeNewsletterController — 201
 // explicit (Laravel ->setStatusCode(201)).
 import { Body, Controller, HttpCode, Post, Req } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCreatedResponse, ApiOperation, ApiTags, ApiUnprocessableEntityResponse } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { BaseController } from '../../../../core/http/base.controller';
 import { RouteName } from '../../../../core/tenancy/route-name.decorator';
@@ -21,6 +21,8 @@ export class PublicNewsletterSubscriberController extends BaseController {
     @HttpCode(201)
     @RouteName('api.contact.public.newsletter-subscribers.subscribe')
     @ApiOperation({ summary: 'Subscribe to the newsletter (public)' })
+    @ApiCreatedResponse({ schema: { type: 'object' } })
+    @ApiUnprocessableEntityResponse()
     async subscribe(@Body() dto: SubscribeNewsletterDto, @Req() req: Request) {
         const record = await this.subscribeAction.handle(dto, resolveLocale(req));
         return this.respondSingle(toNewsletterSubscriber(record));

@@ -1,0 +1,27 @@
+{
+  "name": "@baxela/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "API types generated from the NestJS swagger export (openapi-typescript) + the drift alarm. Consumed by admin/storefront (AJ/AK).",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "gen": "tsx scripts/gen.ts",
+    "check": "tsx scripts/check.ts",
+    "build": "pnpm run check",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "openapi-typescript": "^7.13.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}

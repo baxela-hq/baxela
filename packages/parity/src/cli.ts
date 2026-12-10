@@ -11,6 +11,7 @@ import { loadCapabilities, loadSpecs, sweepSkips } from './loader.js';
 import { runHarness } from './runner.js';
 import { runSchemaGate } from './schema/index.js';
 import { runBruno } from './bruno.js';
+import { runOpenApiDiff } from './openapi-diff.js';
 
 interface Args {
     command: string;
@@ -75,6 +76,8 @@ async function main(): Promise<number> {
             return runHarness('check', { module: args.module, specId: args.specId });
         case 'schema':
             return runSchemaGate({ update: args.update });
+        case 'openapi-diff':
+            return runOpenApiDiff({ update: args.update });
         case 'bruno':
             if (!args.module) {
                 process.stdout.write('parity:bruno requires --module=<name>\n');
@@ -87,7 +90,7 @@ async function main(): Promise<number> {
         case '--help':
         case '-h':
             process.stdout.write(
-                'usage: parity <record|check|replay|schema|bruno|capabilities> [--module=x] [--spec=id] [--update] [--sweep]\n',
+                'usage: parity <record|check|replay|schema|openapi-diff|bruno|capabilities> [--module=x] [--spec=id] [--update] [--sweep]\n',
             );
             return 0;
         default:
