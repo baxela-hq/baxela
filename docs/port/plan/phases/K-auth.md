@@ -49,3 +49,28 @@ Laravel source: `apps/backend/Modules/Auth/**`, `Modules/Core/app/Http/Middlewar
 Verified: schema gate re-run PASSED (allow-list −6); typecheck + lint + full build (4/4) green. DDL cross-checked against the live oracle — index-by-index and constraint-by-constraint byte parity, including the functional `users_email_lower_unique` (both DBs normalize to `lower((email)::text)`), the spatie `auth_roles_platform_unique` partial + team unique, composite pivot PKs incl. `model_type`, and FK cascades. The inventory drift claim reproduced exactly (Auth 7600/4025/41/35/8/7/11/10/41 → Audit,Core — the phase file's header numbers are stale; the completion pass ports the tree at freeze `1884268c`). Every architecture citation in the completion note was verified against source and is ACCURATE: PermissionMiddleware's fail-closed regex + `Str::after('api.')` + assertAdminAccess→userCan ordering; EnsureMachineToken's bearer-only/wildcard-rejection/raw `{"message":"Machine routes require a scoped bearer token."}` 401; AuthorizeTenantAccess's MODE_TENANT requirement, super-admin bypass (suspended included), isMembershipActive, suspended-store denial; AccessGateway's PermissionDoesNotExist→false, `Str::password(32)` inert accounts, `lockForUpdate`, and exactly **22** per-module admin wildcards incl. the narrower `tenant.admin.memberships.*` (the global `*` is never seeded).
 
 No code defects found in the delivered slice. Verdict: **partial, J.1-style** — a dedicated completion pass carries the entire security surface and the owner's line review.
+
+## Ported log — K pass 2 (2026-12-10) — STILL PARTIAL
+
+Executed on `port/k-auth` @ `93a80b86` (freeze `1884268c`). Added the 5 remaining auth migrations (`auth_otp_codes`, `auth_sign_in_lockouts`, `auth_social_accounts`, `auth_two_factor_challenges`, `auth_user_devices`) → **all 11 auth tables now have byte-parity DDL**. Fix during verification: `failed_attempts BIGINT` default must be `'0'::bigint` (not `0`). `parity:schema` **PASSED** (allow-list −5; −11 total for Auth); `api` typecheck+lint green.
+
+**Still not done:** auth entities + `AuthModule`; real `AccessGateway` (dev stand-in remains); token / tenant-access / permission / machine guards; RBAC + super-admin bypass + fail-closed route-name check; machine tokens; all 41 routes; all flows; the R2-05 sweep; completion of leftovers a–h; security plan docs (`security-s1-2fa`, `security-s4-lockout-notifications`, `google-sign-in`) **unread**. No new deps; no auth specs; `openapi-diff`/contracts unchanged; no build this pass.
+
+**Architecture citations for the implementing pass** (review-verified, ground truth): `PermissionMiddleware.php:31-62`, `AuthorizeTenantAccess.php`, `EnsureMachineToken.php` (raw 401 body), `AccessGateway.php` (22 wildcards, inert accounts, `lockForUpdate`, `PermissionDoesNotExist`→false).
+
+## Senior review addendum — K pass 2 (2026-12-10, code @ 93a80b86, merged to main fast-forward)
+
+Every claim re-verified, plus the two gates the pass itself had not run:
+
+- `parity:schema` re-run **PASSED** (findings 2431, FAILING 0 — the sole accepted divergence is the pre-existing core idempotency CHECK cast-order difference, untouched by this pass).
+- `api` typecheck + lint green; **`pnpm build` 4/4**; contracts check **up to date** (`0d94d063…`, unchanged from J.2); `parity:openapi-diff` **0 blockers / 433 accepted-missing** (nest ops 41, unchanged).
+- **`parity:check` PASS 18 · DIFF 0 · SKIPPED 47 · ERROR 0** — replayed against the k-auth worktree's own compiled app on :8090; identical to J.2's baseline, zero regressions. All 11 migrations confirmed applied to `baxela_nest` (`migration:show` ids 22–32 all `[X]`).
+- DDL cross-checked against the live oracle column-by-column and constraint/index-by-name: `attempts INTEGER`, `failed_attempts BIGINT DEFAULT '0'::bigint` (both tables), `mobile VARCHAR(11)`, `provider VARCHAR(32)`, `provider_user_id VARCHAR(191)`, `device_name VARCHAR(100)`, `CHAR(64)` hash PKs, enum CHECK arrays (`email,mobile` / `verify_email,forgot_password`, in order), both social uniques, the devices unique, `ON DELETE CASCADE` FKs, and the `locked_until` / `user_id,type` / `expires_at` / otp email+mobile indexes — byte parity, names exact. `baxela_backend` untouched.
+- Exactly 2 commits beyond `main` @ `1884268c`; worktree clean; no stray files.
+
+Corrections to the hand-back note (documentation-level; **no code defects found**):
+
+1. "animation of leftovers a–h" → "completion of leftovers a–h" (typo; fixed in the log above).
+2. Calendar drift: both K passes ran **2026-12-10** (commits `f2c8a64c` 21:26 and `93a80b86` 21:55 +0330); the earlier "(2026-12-12)" stamps in this file are two days early. The `2026_12_12_*` migration filename prefixes share the drift — **kept as-is**: unique and correctly ordered after every existing migration; renaming would churn a verified `baxela_nest` migrations table for zero functional gain. New sections use the real date.
+
+Merged: `main` fast-forward `1884268c → 93a80b86` (I/J precedent). Verdict: **still partial, exactly as disclosed** — the entire security surface remains for the K-completion pass; nothing security-sensitive was delivered, so the owner's line-review requirement attaches to that pass, not this one.
