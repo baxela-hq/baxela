@@ -33,37 +33,7 @@
     },
     {
       "kind": "table",
-      "name": "auth_model_has_permissions",
-      "status": "not_ported",
-      "reason": "Auth/Audit (Phases K/AC)"
-    },
-    {
-      "kind": "table",
-      "name": "auth_model_has_roles",
-      "status": "not_ported",
-      "reason": "Auth/Audit (Phases K/AC)"
-    },
-    {
-      "kind": "table",
       "name": "auth_otp_codes",
-      "status": "not_ported",
-      "reason": "Auth/Audit (Phases K/AC)"
-    },
-    {
-      "kind": "table",
-      "name": "auth_permissions",
-      "status": "not_ported",
-      "reason": "Auth/Audit (Phases K/AC)"
-    },
-    {
-      "kind": "table",
-      "name": "auth_role_has_permissions",
-      "status": "not_ported",
-      "reason": "Auth/Audit (Phases K/AC)"
-    },
-    {
-      "kind": "table",
-      "name": "auth_roles",
       "status": "not_ported",
       "reason": "Auth/Audit (Phases K/AC)"
     },
@@ -88,12 +58,6 @@
     {
       "kind": "table",
       "name": "auth_user_devices",
-      "status": "not_ported",
-      "reason": "Auth/Audit (Phases K/AC)"
-    },
-    {
-      "kind": "table",
-      "name": "auth_users",
       "status": "not_ported",
       "reason": "Auth/Audit (Phases K/AC)"
     },
