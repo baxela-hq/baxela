@@ -1,0 +1,11 @@
+{
+  "id": "identification-unknown-tenant-id",
+  "module": "tenant",
+  "request": {
+    "method": "GET",
+    "path": "/core/admin/failed-jobs",
+    "tenantId": 999999
+  },
+  "auth": { "mode": "none" },
+  "notes": "Identification (§3.1): an admin route with an X-Tenant-Id that names no store resolves nothing and renders 404 core.tenant.not_found with meta {reason: unknown_tenant_id}. Identification runs before auth, so no token is needed to verify this refusal."
+}

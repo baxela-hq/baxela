@@ -1,0 +1,11 @@
+{
+  "id": "identification-unknown-host",
+  "module": "tenant",
+  "request": {
+    "method": "GET",
+    "path": "/core/public/countries",
+    "tenantHost": "nope.invalid"
+  },
+  "auth": { "mode": "none" },
+  "notes": "Identification (§3.1, §7): an unknown X-Tenant-Host on a public route resolves no store and renders 404 core.tenant.not_found with meta {reason: unknown_host, host}. No auth required — this is Stage-2 identification."
+}

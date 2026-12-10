@@ -13,6 +13,7 @@ import { SetSecurityHeadersMiddleware } from './core/http/security-headers.middl
 import { HealthModule } from './health/health.module';
 import { ConsoleModule } from './console/seed.command';
 import { ContactModule } from './modules/contact/contact.module';
+import { TenantModule } from './modules/tenant/tenant.module';
 import { AppController } from './app.controller';
 
 @Module({
@@ -51,6 +52,7 @@ import { AppController } from './app.controller';
         HealthModule,
         ConsoleModule, // nest-commander host (db:seed)
         ContactModule, // Phase H pilot module
+        TenantModule, // Phase J: tenancy identification + store selection
     ],
     controllers: [AppController],
 })

@@ -96,7 +96,7 @@ export class ResolveTenantGuard implements CanActivate {
         // it outranks every header. The parameter is `tenantSlug`.
         const slug = params['tenantSlug'];
         if (audience === 'webhook' && typeof slug === 'string') {
-            return this.requireServable(tenants.findBySlug(slug), 'unknown_webhook_slug');
+            return this.requireServable(await tenants.findBySlug(slug), 'unknown_webhook_slug');
         }
 
         if (audience === 'machine') {
@@ -111,7 +111,7 @@ export class ResolveTenantGuard implements CanActivate {
             // enter is §3.2's decision.
             const id = req[ATTR_TENANT_ID];
             if (id !== null && id !== undefined) {
-                return this.requireIdentified(tenants.find(id), 'unknown_tenant_id');
+                return this.requireIdentified(await tenants.find(id), 'unknown_tenant_id');
             }
 
             // On a central API host the store comes from the caller's memberships.
@@ -122,14 +122,14 @@ export class ResolveTenantGuard implements CanActivate {
             // Priority 2: X-Tenant-Host (public/user only) — the
             // storefront-forwarded host (§7). Never honored on admin routes.
             const tenantHost = stringOrNull(req[ATTR_TENANT_HOST]);
-            const resolved = tenantHost === null ? null : tenants.resolveByDomain(tenantHost);
+            const resolved = tenantHost === null ? null : await tenants.resolveByDomain(tenantHost);
             if (resolved !== null) {
                 return this.requireServable(resolved, 'suspended_tenant_host');
             }
         }
 
         // Priority 3: the Host itself (API served on a tenant domain).
-        const byHost = host === null ? null : tenants.resolveByDomain(host);
+        const byHost = host === null ? null : await tenants.resolveByDomain(host);
         if (byHost !== null) {
             return audience === 'admin'
                 ? this.requireIdentified(byHost, 'suspended_host')
@@ -138,7 +138,7 @@ export class ResolveTenantGuard implements CanActivate {
 
         // Priority 4: the fallback list (dev/legacy hosts only).
         if (this.hostMatches(host, TENANCY_CONFIG.fallbackHosts)) {
-            const fallback = tenants.defaultTenant();
+            const fallback = await tenants.defaultTenant();
             if (fallback !== null) {
                 return audience === 'admin'
                     ? this.requireIdentified(fallback, 'suspended_default_tenant')
@@ -163,11 +163,11 @@ export class ResolveTenantGuard implements CanActivate {
         const principal = await this.preAuthPrincipal(req);
         if (principal === null) return null;
 
-        const memberships = this.tenants().membershipsFor(principal);
+        const memberships = await this.tenants().membershipsFor(principal);
         if (memberships.length === 1) {
             // Suspension is §3.2's decision on the admin audience — a
             // super-admin entering to reactivate must still resolve.
-            return this.requireIdentified(this.tenants().find(memberships[0]!.id), 'membership_tenant_missing');
+            return this.requireIdentified(await this.tenants().find(memberships[0]!.id), 'membership_tenant_missing');
         }
         if (memberships.length === 0) {
             throw TenantNotFoundException.noMembership();

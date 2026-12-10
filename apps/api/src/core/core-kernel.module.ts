@@ -18,7 +18,6 @@ import { TokenService } from './auth/token.service';
 import { PersonalAccessToken } from './auth/personal-access-token.entity';
 import { IdempotencyKey } from './idempotency/idempotency-key.entity';
 import { IdempotencyInterceptor } from './idempotency/idempotency.interceptor';
-import { DevDefaultTenantGateway } from './gateways/dev-default-tenant.gateway';
 import { Country } from './reference/country.entity';
 import { Currency } from './reference/currency.entity';
 import { Language } from './reference/language.entity';
@@ -61,7 +60,6 @@ import { CurrencySyncController, FailedJobsAdminController } from './http/contro
         CoreScheduler,
         TokenService,
         IdempotencyInterceptor,
-        DevDefaultTenantGateway, // registers itself only when dev+TENANT_DEV_DEFAULT=1
         ListCountriesAction,
         ListCurrenciesAction,
         ShowDefaultCurrencyAction,

@@ -1,0 +1,32 @@
+{
+  "specId": "identification-unknown-host",
+  "module": "tenant",
+  "recordedAt": "2026-12-10T13:17:53.111Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "GET",
+        "path": "/core/public/countries",
+        "tenantHost": "nope.invalid"
+      },
+      "authMode": "none",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "The store could not be found",
+        "code": "core.tenant.not_found",
+        "errors": {},
+        "meta": {
+          "reason": "unknown_host",
+          "host": ""
+        }
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

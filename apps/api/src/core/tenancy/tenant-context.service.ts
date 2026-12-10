@@ -86,7 +86,7 @@ export class TenantContextService {
     }
 
     /** The resolved tenant's identity — null unless in tenant mode. */
-    tenant(): TenantSnapshotDto | null {
+    async tenant(): Promise<TenantSnapshotDto | null> {
         const s = store();
         if (s.mode !== TENANT_MODE.TENANT) return null;
         if (s.snapshot === null) {
@@ -94,7 +94,7 @@ export class TenantContextService {
                 GATEWAY_TOKENS.TENANT,
                 'TenantGateway',
             );
-            s.snapshot = s.tenantId !== null ? gateway.find(s.tenantId) : null;
+            s.snapshot = s.tenantId !== null ? await gateway.find(s.tenantId) : null;
         }
         return s.snapshot;
     }

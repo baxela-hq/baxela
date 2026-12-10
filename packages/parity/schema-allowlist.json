@@ -771,36 +771,6 @@
     },
     {
       "kind": "table",
-      "name": "tenant_currencies",
-      "status": "not_ported",
-      "reason": "Tenant module (Phase J)"
-    },
-    {
-      "kind": "table",
-      "name": "tenant_domains",
-      "status": "not_ported",
-      "reason": "Tenant module (Phase J)"
-    },
-    {
-      "kind": "table",
-      "name": "tenant_languages",
-      "status": "not_ported",
-      "reason": "Tenant module (Phase J)"
-    },
-    {
-      "kind": "table",
-      "name": "tenant_memberships",
-      "status": "not_ported",
-      "reason": "Tenant module (Phase J)"
-    },
-    {
-      "kind": "table",
-      "name": "tenant_tenants",
-      "status": "not_ported",
-      "reason": "Tenant module (Phase J)"
-    },
-    {
-      "kind": "table",
       "name": "transfer_imports",
       "status": "not_ported",
       "reason": "Laravel object; owning phase not yet ported"

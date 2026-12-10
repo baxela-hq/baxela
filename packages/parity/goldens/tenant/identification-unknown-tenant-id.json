@@ -1,0 +1,31 @@
+{
+  "specId": "identification-unknown-tenant-id",
+  "module": "tenant",
+  "recordedAt": "2026-12-10T13:17:53.202Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "GET",
+        "path": "/core/admin/failed-jobs",
+        "tenantId": 999999
+      },
+      "authMode": "none",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "The store could not be found",
+        "code": "core.tenant.not_found",
+        "errors": {},
+        "meta": {
+          "reason": "unknown_tenant_id"
+        }
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}
