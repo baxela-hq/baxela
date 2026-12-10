@@ -1,0 +1,29 @@
+{
+  "specId": "admin-message-not-found",
+  "module": "contact",
+  "recordedAt": "2026-12-10T21:03:43.640Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "GET",
+        "path": "/contact/admin/messages/99999999",
+        "tenantId": 1
+      },
+      "authMode": "super-admin",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "Resource not found",
+        "code": "http.404",
+        "errors": {},
+        "meta": []
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

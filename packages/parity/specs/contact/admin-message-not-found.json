@@ -9,6 +9,5 @@
   "auth": {
     "mode": "super-admin"
   },
-  "requiresPhase": "K",
   "notes": "Error family 404: admin show of a missing id. Needs auth (K)."
 }
