@@ -35,3 +35,17 @@ Laravel source: `apps/backend/Modules/Auth/**`, `Modules/Core/app/Http/Middlewar
 ## Ported log
 
 (executing agent fills this in.)
+
+## Ported log — PARTIAL (2026-12-12)
+
+**Phase K is not complete.** Executed on `port/k-auth` @ `f2c8a64c` (freeze `1884268c`). Shipped: **loop 0** (inventory re-run; **drift**: Auth 7600/4025/41/35/8/7/11/10/41 → Audit,Core — larger than the phase file's stale numbers; the completion pass ports the tree at freeze) and the **RBAC-core data layer** — `auth_users`, `auth_permissions`, `auth_roles`, `auth_model_has_roles`, `auth_model_has_permissions`, `auth_role_has_permissions` (byte DDL parity: functional lower-email unique, spatie-teams partial-unique + team indexes, composite model pivots). `parity:schema` **PASSED** (allow-list −6); `api` typecheck+lint green.
+
+**Not done:** guard + token flows, `AuthorizeTenantAccess` (§3.2), RBAC guard + CASL factories + super-admin bypass + fail-closed route-name check, machine-token guard, all 41 routes, every flow (register/lockout/reset/OTP/2FA/Google/sessions/permission-role CRUD), the R2-05 sweep, and inherited leftovers a–h from the J reviews. Auth data beyond RBAC (5 tables: otp_codes, sign_in_lockouts, social_accounts, two_factor_challenges, user_devices) remains allow-listed. No auth parity specs; `openapi-diff`/contracts unchanged (no new ops).
+
+**Leftover for K-completion:** everything except the 6 RBAC tables; plus the real `AccessGateway` (dev stand-in still registered), fixture actors for the harness auth modes, row-lock helper, provisioning transaction, unique-slug 422, default-tenant owner seeding, onboarding throttle.
+
+## Senior review addendum — K partial (2026-12-12, code @ f2c8a64c)
+
+Verified: schema gate re-run PASSED (allow-list −6); typecheck + lint + full build (4/4) green. DDL cross-checked against the live oracle — index-by-index and constraint-by-constraint byte parity, including the functional `users_email_lower_unique` (both DBs normalize to `lower((email)::text)`), the spatie `auth_roles_platform_unique` partial + team unique, composite pivot PKs incl. `model_type`, and FK cascades. The inventory drift claim reproduced exactly (Auth 7600/4025/41/35/8/7/11/10/41 → Audit,Core — the phase file's header numbers are stale; the completion pass ports the tree at freeze `1884268c`). Every architecture citation in the completion note was verified against source and is ACCURATE: PermissionMiddleware's fail-closed regex + `Str::after('api.')` + assertAdminAccess→userCan ordering; EnsureMachineToken's bearer-only/wildcard-rejection/raw `{"message":"Machine routes require a scoped bearer token."}` 401; AuthorizeTenantAccess's MODE_TENANT requirement, super-admin bypass (suspended included), isMembershipActive, suspended-store denial; AccessGateway's PermissionDoesNotExist→false, `Str::password(32)` inert accounts, `lockForUpdate`, and exactly **22** per-module admin wildcards incl. the narrower `tenant.admin.memberships.*` (the global `*` is never seeded).
+
+No code defects found in the delivered slice. Verdict: **partial, J.1-style** — a dedicated completion pass carries the entire security surface and the owner's line review.
