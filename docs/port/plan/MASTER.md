@@ -333,7 +333,7 @@ Maintained here; a module is frozen when its port phase starts (loop step 0 logs
 
 | Module | Frozen at commit | Ported in | Notes |
 |---|---|---|---|
-| Contact | 7137886c | H (`port/h-contact` @ 3d7e781b) | Public matrix green; admin/auth + module data specs staged (`requiresPhase: K` / `AD`); Contact DDL matching the oracle. |
+| Contact | 3d7e781b (review fixes @ 4d23939b) | H (`port/h-contact` @ 3d7e781b) | Public matrix green; admin/auth + module data specs staged (`requiresPhase: K` / `AD`); Contact DDL matching the oracle. |
 
 Urgent-bugfix protocol while a module is frozen: fix in Laravel (it serves traffic-in-dev), mirror in NestJS in the same change, add a parity spec reproducing the bug.
 

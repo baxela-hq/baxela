@@ -55,3 +55,15 @@ Executed 2026-12-10 on `port/h-contact` @ **3d7e781b** (off the verified stack t
 - **Calibration deliverables:** `docs/port/plan/_templates/module-phase-template.md` (the reusable phase skeleton) and `docs/port/plan/pilot-calibration.md` (14 loop-amendment proposals with evidence + effort numbers).
 
 **Freeze:** Contact frozen at `7137886c` (repo `main` HEAD at port start); ported in `port/h-contact` @ 3d7e781b.
+
+## Senior review addendum (2026-12-10, code @ 4d23939b)
+
+Review verified: all reported numbers reproduce exactly (PASS 15 · DIFF 0 · SKIPPED 27 stable ×2, schema 2661/1/PASSED, gates green); routes/names, mappers (field order incl.), DTO messages + decorator ordering (emulates Laravel rule order via class-validator's undefined-skipping), migration DDL, transfer staging, and all five kernel fixes are correct against Laravel source. `generatedIds` is properly fenced; secret grep clean; the block-kit lint failure genuinely pre-dates H.
+
+Fixed in review:
+1. **Contact seed order** (calibration item 12): Laravel's unordered `getActiveLanguages()` scan follows core_languages insertion order post-reseed (ar,en,fr,de,fa,es); the port seeded in position order — row ORDER would have DIFFed K's admin-list specs. Seeder now iterates `ORDER BY id`; both DBs re-canonicalized to the 6 seed rows.
+2. **`QueryService.partial` ILIKE → LIKE** (calibration item 11): both stacks run PostgreSQL; spatie uses case-sensitive LIKE. param-format.md's F-era "Laravel runs MySQL" note corrected.
+3. **Oracle/Nest test residue**: recording/replay POSTs had accumulated junk rows in both DBs — cleaned to canonical seed state. NOTE for K: recording a POST always mutates the oracle by one row; K's admin-list specs must either re-canonicalize after recording or use fixture resets (calibration item 8 extended).
+4. **MASTER §12 freeze hash** cited the owner's main commit (7137886c); corrected to the port commit.
+
+Clarification vs the handoff note: the 12 K/AD-staged specs have NO goldens yet (the recorder skips requiresPhase-unmet specs by design); they are recorded in K when the sweep unskips them. "Protected specs recorded" in the note was inaccurate.
