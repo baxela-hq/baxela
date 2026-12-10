@@ -1,0 +1,15 @@
+{
+  "id": "admin-memberships-remove",
+  "module": "tenant",
+  "request": {
+    "method": "DELETE",
+    "path": "/tenant/admin/memberships/99999999",
+    "tenantId": 1
+  },
+  "auth": {
+    "mode": "admin",
+    "permission": "x"
+  },
+  "requiresPhase": "K",
+  "notes": "404 for a missing membership. Staged K."
+}

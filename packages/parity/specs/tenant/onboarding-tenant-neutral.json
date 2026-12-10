@@ -1,0 +1,12 @@
+{
+  "id": "onboarding-tenant-neutral",
+  "module": "tenant",
+  "request": {
+    "method": "POST",
+    "path": "/onboarding/tenants",
+    "tenantHost": null,
+    "body": { "name": "Acme", "slug": "acme" }
+  },
+  "auth": { "mode": "none" },
+  "notes": "Onboarding is the tenant-neutral audience (§3.1, §6.5 Category 3): with NO tenant signal it is not refused with 404 core.tenant.not_found — Stage-2 resolution is skipped and the context stays INACTIVE. Without auth it renders 401. Proves the route is exempt from tenant resolution and leaks nothing."
+}

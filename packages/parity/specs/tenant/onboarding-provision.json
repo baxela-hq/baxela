@@ -1,0 +1,18 @@
+{
+  "id": "onboarding-provision",
+  "module": "tenant",
+  "request": {
+    "method": "POST",
+    "path": "/onboarding/tenants",
+    "body": {
+      "name": "Acme",
+      "slug": "acme"
+    }
+  },
+  "auth": {
+    "mode": "user",
+    "role": "admin"
+  },
+  "requiresPhase": "K",
+  "notes": "Tenant-neutral onboarding with a real user token; staged K."
+}

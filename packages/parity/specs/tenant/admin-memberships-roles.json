@@ -1,0 +1,20 @@
+{
+  "id": "admin-memberships-roles",
+  "module": "tenant",
+  "request": {
+    "method": "PUT",
+    "path": "/tenant/admin/memberships/1/roles",
+    "tenantId": 1,
+    "body": {
+      "role_ids": [
+        1
+      ]
+    }
+  },
+  "auth": {
+    "mode": "admin",
+    "permission": "x"
+  },
+  "requiresPhase": "K",
+  "notes": "Authenticated admin route (auth:sanctum + PermissionMiddleware); staged for K."
+}

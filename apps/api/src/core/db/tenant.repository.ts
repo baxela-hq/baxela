@@ -45,12 +45,13 @@ export abstract class TenantRepository<Entity extends TenantScopedEntity> extend
 
     /** TenantScope::apply — predicate per mode; INACTIVE fails closed. */
     private tenantPredicate(alias: string): { clause: string; tenantId: number } | null {
+        // Installation-level rows are never tenant-filtered, in any mode — the
+        // tenancy metadata tables (tenants/domains/memberships) are what the
+        // scope filters BY, not rows it scopes (Phase J.2).
+        if (this.isPlatformTier) return null;
         const state = currentTenancyState();
         if (state.mode === TENANT_MODE.CENTRAL) return null; // explicit, authorized cross-store
-        if (state.mode !== TENANT_MODE.TENANT) {
-            if (this.isPlatformTier) return null; // installation-wide rows
-            throw new TenantContextMissingException(this.metadata.name);
-        }
+        if (state.mode !== TENANT_MODE.TENANT) throw new TenantContextMissingException(this.metadata.name);
         return { clause: `${alias}.${TENANT_ID_COLUMN} = :__tenant_id`, tenantId: state.tenantId as number };
     }
 
@@ -82,6 +83,8 @@ export abstract class TenantRepository<Entity extends TenantScopedEntity> extend
     override save<T extends DeepPartial<Entity>>(entities: T[], options?: SaveOptions): Promise<T[]>;
     override save<T extends DeepPartial<Entity>>(entity: T, options?: SaveOptions): Promise<T>;
     override save<T extends DeepPartial<Entity>>(entityOrEntities: T | T[], options?: SaveOptions): Promise<T | T[]> {
+        // Installation-level rows carry no tenant ownership/stamp (§4.4).
+        if (this.isPlatformTier) return super.save(entityOrEntities as T, options);
         const state = currentTenancyState();
         const list = Array.isArray(entityOrEntities) ? entityOrEntities : [entityOrEntities];
         for (const entity of list) {
@@ -107,6 +110,7 @@ export abstract class TenantRepository<Entity extends TenantScopedEntity> extend
         criteria: FindOptionsWhere<Entity> | FindOptionsWhere<Entity>[],
         partialEntity: QueryDeepPartialEntity<Entity>,
     ): Promise<UpdateResult> {
+        if (this.isPlatformTier) return super.update(criteria, partialEntity);
         if (partialEntity && typeof partialEntity === 'object' && TENANT_ID_COLUMN in (partialEntity as object)) {
             throw new TenantOwnershipException(this.metadata.name); // tenant_id is immutable (§6.8)
         }
@@ -126,6 +130,7 @@ export abstract class TenantRepository<Entity extends TenantScopedEntity> extend
     override delete(
         criteria: FindOptionsWhere<Entity> | FindOptionsWhere<Entity>[],
     ): Promise<DeleteResult> {
+        if (this.isPlatformTier) return super.delete(criteria);
         const state = currentTenancyState();
         if (state.mode === TENANT_MODE.CENTRAL) {
             return super.delete(criteria);

@@ -149,13 +149,19 @@ export class CentralOperationsService {
     private caller(): string {
         const stack = new Error().stack ?? '';
         for (const line of stack.split('\n')) {
-            const match = line.match(/\((.+?):\d+:\d+\)/) ?? line.match(/at (\S+)/);
-            const at = match?.[1];
-            if (!at) continue;
-            // Skip frames inside the tenancy kernel itself.
-            if (at.includes(TENANCY_FILE_MARKER) || at.endsWith('central-operations.ts')) continue;
-            if (at.startsWith('node:')) continue;
-            return at;
+            // Skip frames inside this kernel's tenancy directory.
+            if (line.includes(TENANCY_FILE_MARKER) || line.includes('central-operations')) continue;
+            if (line.includes('node:')) continue;
+            const match = /at\s+(?:async\s+)?([\w$.]+)\s*\(/.exec(line);
+            if (!match) continue;
+            // Class-name identity (Laravel `static::class` parity): stable
+            // across source maps and dist. "CreateTenantAction.handle" -> the
+            // class is the second-to-last segment.
+            const parts = match[1]!.split('.');
+            if (parts.length < 2) continue;
+            const cls = parts[parts.length - 2]!;
+            if (cls === 'Object' || cls === 'Promise' || cls === 'Array') continue;
+            return cls;
         }
         return '(unknown)';
     }

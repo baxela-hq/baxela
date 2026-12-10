@@ -1,0 +1,15 @@
+{
+  "id": "admin-memberships-list",
+  "module": "tenant",
+  "request": {
+    "method": "GET",
+    "path": "/tenant/admin/memberships",
+    "tenantId": 1
+  },
+  "auth": {
+    "mode": "admin",
+    "permission": "x"
+  },
+  "requiresPhase": "K",
+  "notes": "Authenticated admin route (auth:sanctum + PermissionMiddleware); staged for K."
+}

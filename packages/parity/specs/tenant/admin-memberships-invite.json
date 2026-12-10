@@ -1,0 +1,18 @@
+{
+  "id": "admin-memberships-invite",
+  "module": "tenant",
+  "request": {
+    "method": "POST",
+    "path": "/tenant/admin/memberships",
+    "tenantId": 1,
+    "body": {
+      "email": "member@example.test"
+    }
+  },
+  "auth": {
+    "mode": "admin",
+    "permission": "x"
+  },
+  "requiresPhase": "K",
+  "notes": "Authenticated admin route (auth:sanctum + PermissionMiddleware); staged for K."
+}

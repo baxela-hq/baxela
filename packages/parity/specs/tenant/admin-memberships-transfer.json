@@ -1,0 +1,15 @@
+{
+  "id": "admin-memberships-transfer",
+  "module": "tenant",
+  "request": {
+    "method": "POST",
+    "path": "/tenant/admin/memberships/1/transfer-ownership",
+    "tenantId": 1
+  },
+  "auth": {
+    "mode": "admin",
+    "permission": "x"
+  },
+  "requiresPhase": "K",
+  "notes": "Authenticated admin route (auth:sanctum + PermissionMiddleware); staged for K."
+}

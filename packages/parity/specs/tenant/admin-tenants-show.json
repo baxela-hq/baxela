@@ -1,0 +1,14 @@
+{
+  "id": "admin-tenants-show",
+  "module": "tenant",
+  "request": {
+    "method": "GET",
+    "path": "/tenant/admin/tenants/1",
+    "tenantId": 1
+  },
+  "auth": {
+    "mode": "super-admin"
+  },
+  "requiresPhase": "K",
+  "notes": "Authenticated admin route (auth:sanctum + PermissionMiddleware); staged for K."
+}

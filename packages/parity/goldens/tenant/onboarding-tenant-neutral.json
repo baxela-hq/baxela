@@ -1,0 +1,33 @@
+{
+  "specId": "onboarding-tenant-neutral",
+  "module": "tenant",
+  "recordedAt": "2026-12-10T15:14:59.627Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "POST",
+        "path": "/onboarding/tenants",
+        "tenantHost": null,
+        "body": {
+          "name": "Acme",
+          "slug": "acme"
+        }
+      },
+      "authMode": "none",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "Unauthorized",
+        "code": "http.401",
+        "errors": {},
+        "meta": []
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

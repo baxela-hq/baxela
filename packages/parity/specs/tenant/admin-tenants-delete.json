@@ -1,0 +1,14 @@
+{
+  "id": "admin-tenants-delete",
+  "module": "tenant",
+  "request": {
+    "method": "DELETE",
+    "path": "/tenant/admin/tenants/99999999",
+    "tenantId": 1
+  },
+  "auth": {
+    "mode": "super-admin"
+  },
+  "requiresPhase": "K",
+  "notes": "Soft-delete; 404 for a missing id. Staged K."
+}

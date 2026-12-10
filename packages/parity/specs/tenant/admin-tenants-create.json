@@ -1,0 +1,19 @@
+{
+  "id": "admin-tenants-create",
+  "module": "tenant",
+  "request": {
+    "method": "POST",
+    "path": "/tenant/admin/tenants",
+    "tenantId": 1,
+    "body": {
+      "name": "Acme",
+      "email": "acme@example.test",
+      "slug": "acme"
+    }
+  },
+  "auth": {
+    "mode": "super-admin"
+  },
+  "requiresPhase": "K",
+  "notes": "Authenticated admin route (auth:sanctum + PermissionMiddleware); staged for K."
+}

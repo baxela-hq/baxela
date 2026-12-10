@@ -1,0 +1,14 @@
+{
+  "id": "admin-domains-release",
+  "module": "tenant",
+  "request": {
+    "method": "DELETE",
+    "path": "/tenant/admin/tenants/1/domains/1",
+    "tenantId": 1
+  },
+  "auth": {
+    "mode": "super-admin"
+  },
+  "requiresPhase": "K",
+  "notes": "Authenticated admin route (auth:sanctum + PermissionMiddleware); staged for K."
+}
