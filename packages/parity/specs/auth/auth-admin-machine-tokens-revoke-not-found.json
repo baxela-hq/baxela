@@ -1,0 +1,13 @@
+{
+  "id": "auth-admin-machine-tokens-revoke-not-found",
+  "module": "auth",
+  "request": {
+    "method": "DELETE",
+    "path": "/auth/admin/machine-tokens/99999999",
+    "tenantId": 1
+  },
+  "auth": {
+    "mode": "super-admin"
+  },
+  "notes": "Error family 404: revoking an unknown machine-token id renders the http.404 envelope (ModelNotFoundException), not a 500. Read-only (no row is deleted)."
+}

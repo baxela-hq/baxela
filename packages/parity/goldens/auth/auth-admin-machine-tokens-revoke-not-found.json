@@ -1,0 +1,29 @@
+{
+  "specId": "auth-admin-machine-tokens-revoke-not-found",
+  "module": "auth",
+  "recordedAt": "2026-12-10T22:41:31.344Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "DELETE",
+        "path": "/auth/admin/machine-tokens/99999999",
+        "tenantId": 1
+      },
+      "authMode": "super-admin",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "Resource not found",
+        "code": "http.404",
+        "errors": {},
+        "meta": []
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}
