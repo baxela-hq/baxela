@@ -55,3 +55,13 @@ Executed 2026-12-10 on `port/i-contracts` @ **57987508** (off `main` @ 91a6b412 
 - AJ/AK consume `@baxela/contracts`; J onward run loop step 15 = `gen` + `check` + update the accepted-diff list.
 
 **Handoff for J+:** loop step 15 is now operational — `pnpm --filter @baxela/contracts gen && pnpm --filter @baxela/contracts check`, then `pnpm parity:openapi-diff` and, when a module lands, delete its `missing-path` entries (their expiry phase) from `openapi-accepted-diffs.json`.
+
+## Senior review addendum (2026-12-10, code @ 961a1187)
+
+Verified: gen ×2 deterministic (hash-stable), drift alarm fails on shape mutations and passes on revert, openapi-diff blockers=0/453 accepted, parity:check unchanged (PASS 15 · DIFF 0), schema gate green, all lints/typechecks green. The two rode-along 204/409 alignments checked against Laravel source — correct (retry/forget are noContent; sync lock returns core.fx_sync_in_progress 409).
+
+Fixed in review:
+1. **57 transfer `data/*` accepted-entries expired at the wrong phase** (module phases, incl. 4 at already-done H) — amendment #13 stages every `…/admin/data/*` route at AD. `phaseForPath` special-cases them; list re-expired.
+2. **Swagger metadata now derives from validators** — @nestjs/swagger CLI plugin enabled (+ api build via `nest build`): real types in contracts (`string` not `Record<string,never>`, `format: email`, enums). Known plugin limitation: `@MaxLength` constraints still don't surface (plugin maps `@Length` only) — constraints remain owned by the parity goldens (byte-exact 422s); switching DTOs to `@Length` is a J-era option if constraints should enter contracts.
+
+Decisions ratified by review: (1) deep schema shape delegated to parity goldens — the openapi-diff owns surface presence/statuses/security, goldens own bytes; ported endpoints all have goldens, unported ones have nothing to compare. (2) superset status match — Nest documenting extra statuses is bounded by goldens asserting the real status. (3) build-needs-DB noted for AO's container (accepted: parity/build gates already assume the dev stack). contracts scope addition ✓.
