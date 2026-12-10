@@ -1,0 +1,8 @@
+{
+  "id": "error-forbidden",
+  "module": "core",
+  "request": { "method": "GET", "path": "/core/admin/failed-jobs" },
+  "auth": { "mode": "user", "role": "customer" },
+  "requiresPhase": "K",
+  "notes": "Error family 403: authenticated user without permission must render http.403. RBAC lands in K."
+}

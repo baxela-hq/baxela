@@ -1,0 +1,7 @@
+{
+  "id": "error-regions-required",
+  "module": "core",
+  "request": { "method": "GET", "path": "/core/public/regions" },
+  "auth": { "mode": "none" },
+  "notes": "Error family 422: missing country_code -> http.422 with {country_code:[...]} and meta []."
+}

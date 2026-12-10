@@ -1,0 +1,56 @@
+{
+  "specId": "reference-currencies-list",
+  "module": "core",
+  "recordedAt": "2026-12-09T20:42:04.288Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "GET",
+        "path": "/core/public/currencies"
+      },
+      "authMode": "none",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "data": [
+          {
+            "code": "USD",
+            "name": "United States Dollar",
+            "native_name": "United States dollar",
+            "symbol": "$",
+            "is_default": true,
+            "is_symbol_right": false,
+            "decimal_places": 2,
+            "exchange_rate": "1.00000000"
+          },
+          {
+            "code": "EUR",
+            "name": "Euro",
+            "native_name": "Euro",
+            "symbol": "€",
+            "is_default": false,
+            "is_symbol_right": true,
+            "decimal_places": 2,
+            "exchange_rate": "0.92000000"
+          },
+          {
+            "code": "IRR",
+            "name": "Iranian Rial",
+            "native_name": "ریال ایران",
+            "symbol": "﷼",
+            "is_default": false,
+            "is_symbol_right": true,
+            "decimal_places": 2,
+            "exchange_rate": "600000.00000000"
+          }
+        ]
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

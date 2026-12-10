@@ -1,0 +1,35 @@
+{
+  "id": "public-submit-message",
+  "module": "contact",
+  "request": {
+    "method": "POST",
+    "path": "/contact/public/messages",
+    "body": {
+      "name": "Jane Doe",
+      "email": "jane.parity@example.test",
+      "phone": null,
+      "subject": "Question about my order",
+      "content": "Where is my order?"
+    }
+  },
+  "auth": {
+    "mode": "none"
+  },
+  "notes": "generatedIds: the created resource's surrogate id is server-generated and has no stable cross-environment value, so it is masked to a placeholder (an id-shaped scalar is still required). timestamps: created_at ticks between record and replay. status is asserted exactly and never normalized.",
+  "normalize": [
+    {
+      "rule": "generatedIds",
+      "fields": [
+        "data.id"
+      ],
+      "reason": "server-generated auto-increment id; differs per database, identity verified via a follow-up read in K"
+    },
+    {
+      "rule": "timestamps",
+      "fields": [
+        "data.created_at"
+      ],
+      "reason": "created_at is a ticking value"
+    }
+  ]
+}

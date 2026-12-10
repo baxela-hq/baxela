@@ -1,0 +1,42 @@
+{
+  "specId": "public-submit-message-required",
+  "module": "contact",
+  "recordedAt": "2026-12-09T23:03:21.687Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "POST",
+        "path": "/contact/public/messages",
+        "body": {}
+      },
+      "authMode": "none",
+      "status": 422,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "Validation failed",
+        "code": "http.422",
+        "errors": {
+          "name": [
+            "The name field is required."
+          ],
+          "email": [
+            "The email field is required."
+          ],
+          "subject": [
+            "The subject field is required."
+          ],
+          "content": [
+            "The content field is required."
+          ]
+        },
+        "meta": []
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

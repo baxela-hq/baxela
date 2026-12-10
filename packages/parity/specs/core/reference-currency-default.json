@@ -1,0 +1,7 @@
+{
+  "id": "reference-currency-default",
+  "module": "core",
+  "request": { "method": "GET", "path": "/core/public/currency" },
+  "auth": { "mode": "none" },
+  "notes": "CurrencyResource (default currency): no exchange_rate, no id."
+}

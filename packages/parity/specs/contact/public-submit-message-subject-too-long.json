@@ -1,0 +1,19 @@
+{
+  "id": "public-submit-message-subject-too-long",
+  "module": "contact",
+  "request": {
+    "method": "POST",
+    "path": "/contact/public/messages",
+    "body": {
+      "name": "Jane Doe",
+      "email": "jane.parity@example.test",
+      "phone": null,
+      "subject": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "content": "c"
+    }
+  },
+  "auth": {
+    "mode": "none"
+  },
+  "notes": "Error family 422: max-length violation on subject."
+}

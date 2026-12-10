@@ -1,0 +1,28 @@
+{
+  "specId": "error-unknown-route",
+  "module": "core",
+  "recordedAt": "2026-12-09T20:42:03.824Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "GET",
+        "path": "/core/public/does-not-exist"
+      },
+      "authMode": "none",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "Resource not found",
+        "code": "http.404",
+        "errors": {},
+        "meta": []
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

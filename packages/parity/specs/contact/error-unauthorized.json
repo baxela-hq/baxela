@@ -1,0 +1,14 @@
+{
+  "id": "error-unauthorized",
+  "module": "contact",
+  "request": {
+    "method": "GET",
+    "path": "/contact/admin/messages",
+    "tenantId": 1
+  },
+  "auth": {
+    "mode": "none"
+  },
+  "requiresPhase": "K",
+  "notes": "Error family 401: admin list without a token. Needs auth (K)."
+}

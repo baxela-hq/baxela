@@ -1,0 +1,12 @@
+{
+  "id": "error-internal",
+  "module": "core",
+  "request": {
+    "method": "POST",
+    "path": "/core/admin/currencies/sync-rates",
+    "body": {}
+  },
+  "auth": { "mode": "super-admin" },
+  "requiresPhase": "L",
+  "notes": "Error family 500: an unsafe server failure hides detail behind core.errors.internal_server_error. The FX engine (Setting/L) is the first deterministic unsafe path; until then this spec is skipped-with-report. (Nest currently fail-closes the route with 503 core.gateway.unimplemented, which is the *safe* placeholder — not a 500.)"
+}

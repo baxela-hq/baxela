@@ -1,0 +1,14 @@
+{
+  "id": "admin-list-messages",
+  "module": "contact",
+  "request": {
+    "method": "GET",
+    "path": "/contact/admin/messages",
+    "tenantId": 1
+  },
+  "auth": {
+    "mode": "super-admin"
+  },
+  "requiresPhase": "K",
+  "notes": "Admin list: spatie filters/sorts + pagination. Needs auth (K)."
+}

@@ -1,0 +1,13 @@
+{
+  "id": "error-conflict-idempotency",
+  "module": "cart",
+  "request": {
+    "method": "POST",
+    "path": "/cart/user/checkout",
+    "headers": { "Idempotency-Key": "parity-conflict-key" },
+    "body": {}
+  },
+  "auth": { "mode": "user", "role": "customer" },
+  "requiresPhase": "Y",
+  "notes": "Error family 409: duplicate/in-flight idempotency key -> core.idempotency.in_progress (409). Checkout + idempotency participants land in S/Y; skipped-with-report until then."
+}

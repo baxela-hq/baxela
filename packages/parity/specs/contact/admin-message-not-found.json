@@ -1,0 +1,14 @@
+{
+  "id": "admin-message-not-found",
+  "module": "contact",
+  "request": {
+    "method": "GET",
+    "path": "/contact/admin/messages/99999999",
+    "tenantId": 1
+  },
+  "auth": {
+    "mode": "super-admin"
+  },
+  "requiresPhase": "K",
+  "notes": "Error family 404: admin show of a missing id. Needs auth (K)."
+}

@@ -1,5 +1,26 @@
 {
   "name": "baxela",
   "private": true,
-  "packageManager": "pnpm@11.21.0"
+  "packageManager": "pnpm@11.21.0",
+  "scripts": {
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "parity": "turbo run parity",
+    "parity:record": "pnpm --filter @baxela/parity exec tsx src/cli.ts record",
+    "parity:check": "pnpm --filter @baxela/parity exec tsx src/cli.ts check",
+    "parity:replay": "pnpm --filter @baxela/parity exec tsx src/cli.ts replay",
+    "parity:schema": "pnpm --filter @baxela/parity exec tsx src/cli.ts schema",
+    "parity:bruno": "pnpm --filter @baxela/parity exec tsx src/cli.ts bruno",
+    "parity:capabilities": "pnpm --filter @baxela/parity exec tsx src/cli.ts capabilities"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "prettier": "^3.6.2",
+    "turbo": "^2.5.8",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.0"
+  }
 }

@@ -1,0 +1,15 @@
+{
+  "id": "public-subscribe-newsletter-invalid-email",
+  "module": "contact",
+  "request": {
+    "method": "POST",
+    "path": "/contact/public/newsletter-subscribers",
+    "body": {
+      "email": "not-an-email"
+    }
+  },
+  "auth": {
+    "mode": "none"
+  },
+  "notes": "Error family 422: invalid email."
+}

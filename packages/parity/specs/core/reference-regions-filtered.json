@@ -1,0 +1,11 @@
+{
+  "id": "reference-regions-filtered",
+  "module": "core",
+  "request": {
+    "method": "GET",
+    "path": "/core/public/regions",
+    "query": { "country_code": "US" }
+  },
+  "auth": { "mode": "none" },
+  "notes": "country_code is a required scalar query param (not filter[...]); resource emits {code, name} ordered by name."
+}

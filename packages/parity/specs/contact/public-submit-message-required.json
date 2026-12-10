@@ -1,0 +1,13 @@
+{
+  "id": "public-submit-message-required",
+  "module": "contact",
+  "request": {
+    "method": "POST",
+    "path": "/contact/public/messages",
+    "body": {}
+  },
+  "auth": {
+    "mode": "none"
+  },
+  "notes": "Error family 422: missing required fields (Laravel required-short-circuit parity)."
+}

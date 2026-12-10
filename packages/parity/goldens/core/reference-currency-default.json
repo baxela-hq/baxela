@@ -1,0 +1,33 @@
+{
+  "specId": "reference-currency-default",
+  "module": "core",
+  "recordedAt": "2026-12-09T20:42:04.438Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "GET",
+        "path": "/core/public/currency"
+      },
+      "authMode": "none",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "data": {
+          "code": "USD",
+          "name": "United States Dollar",
+          "native_name": "United States dollar",
+          "symbol": "$",
+          "is_default": true,
+          "is_symbol_right": false,
+          "decimal_places": 2
+        }
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

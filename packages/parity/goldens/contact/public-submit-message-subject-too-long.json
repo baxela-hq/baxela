@@ -1,0 +1,39 @@
+{
+  "specId": "public-submit-message-subject-too-long",
+  "module": "contact",
+  "recordedAt": "2026-12-09T23:03:21.878Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "POST",
+        "path": "/contact/public/messages",
+        "body": {
+          "name": "Jane Doe",
+          "email": "jane.parity@example.test",
+          "phone": null,
+          "subject": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "content": "c"
+        }
+      },
+      "authMode": "none",
+      "status": 422,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "Validation failed",
+        "code": "http.422",
+        "errors": {
+          "subject": [
+            "The subject field must not be greater than 255 characters."
+          ]
+        },
+        "meta": []
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

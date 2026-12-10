@@ -1,0 +1,14 @@
+{
+  "id": "admin-data-imports",
+  "module": "contact",
+  "request": {
+    "method": "GET",
+    "path": "/contact/admin/data/imports",
+    "tenantId": 1
+  },
+  "auth": {
+    "mode": "super-admin"
+  },
+  "requiresPhase": "AD",
+  "notes": "Module import history — Core transfer file plane (Phase AD)."
+}

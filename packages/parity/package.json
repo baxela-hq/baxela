@@ -1,0 +1,30 @@
+{
+  "name": "@baxela/parity",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Golden-master parity harness: record Laravel, replay NestJS, diff with safety-bounded normalizers, plus the expanded DDL schema gate.",
+  "bin": {
+    "parity": "./src/cli.ts"
+  },
+  "scripts": {
+    "parity": "tsx src/cli.ts check",
+    "record": "tsx src/cli.ts record",
+    "replay": "tsx src/cli.ts replay",
+    "check": "tsx src/cli.ts check",
+    "schema": "tsx src/cli.ts schema",
+    "bruno": "tsx src/cli.ts bruno",
+    "capabilities": "tsx src/cli.ts capabilities",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@types/pg": "^8.11.10",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}

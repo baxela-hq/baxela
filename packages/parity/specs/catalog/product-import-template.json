@@ -1,0 +1,9 @@
+{
+  "id": "product-import-template",
+  "module": "catalog",
+  "request": { "method": "GET", "path": "/catalog/admin/products/import/template" },
+  "auth": { "mode": "super-admin" },
+  "requiresPhase": "Q",
+  "binary": { "compare": "sha256", "media": "none" },
+  "notes": "Binary spec (byte-exact export/template artifact). Catalog admin lands in Q; skipped-with-report until then."
+}
