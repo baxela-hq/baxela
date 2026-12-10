@@ -33,36 +33,6 @@
     },
     {
       "kind": "table",
-      "name": "auth_otp_codes",
-      "status": "not_ported",
-      "reason": "Auth/Audit (Phases K/AC)"
-    },
-    {
-      "kind": "table",
-      "name": "auth_sign_in_lockouts",
-      "status": "not_ported",
-      "reason": "Auth/Audit (Phases K/AC)"
-    },
-    {
-      "kind": "table",
-      "name": "auth_social_accounts",
-      "status": "not_ported",
-      "reason": "Auth/Audit (Phases K/AC)"
-    },
-    {
-      "kind": "table",
-      "name": "auth_two_factor_challenges",
-      "status": "not_ported",
-      "reason": "Auth/Audit (Phases K/AC)"
-    },
-    {
-      "kind": "table",
-      "name": "auth_user_devices",
-      "status": "not_ported",
-      "reason": "Auth/Audit (Phases K/AC)"
-    },
-    {
-      "kind": "table",
       "name": "builder_blocks",
       "status": "not_ported",
       "reason": "Builder (Phase AI)"
