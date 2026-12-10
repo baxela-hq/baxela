@@ -42,7 +42,8 @@ for m in Modules/*/; do
     prod=$(find "$m/app" -name '*.php' 2>/dev/null | xargs cat 2>/dev/null | wc -l | awk '{print $1+0}')
     test=$(find "$m/tests" -name '*.php' 2>/dev/null | xargs cat 2>/dev/null | wc -l | awk '{print $1+0}')
     ctlr=$(find "$m/app/Http/Controllers" -name '*.php' 2>/dev/null | wc -l | awk '{print $1+0}')
-    act=$(find "$m/app/Actions" -name '*.php' 2>/dev/null | wc -l | awk '{print $1+0}')
+    # v1.2 (#14): abstract base classes are not concrete actions — exclude them.
+    act=$(find "$m/app/Actions" -name '*.php' ! -name 'Abstract*.php' 2>/dev/null | wc -l | awk '{print $1+0}')
     modl=$(find "$m/app/Models" -name '*.php' 2>/dev/null | wc -l | awk '{print $1+0}')
     migr=$(find "$m/database/migrations" -name '*.php' 2>/dev/null | wc -l | awk '{print $1+0}')
     req=$(find "$m/app/Http/Requests" -name '*.php' 2>/dev/null | wc -l | awk '{print $1+0}')
