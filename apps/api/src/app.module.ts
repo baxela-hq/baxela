@@ -14,6 +14,7 @@ import { HealthModule } from './health/health.module';
 import { ConsoleModule } from './console/seed.command';
 import { ContactModule } from './modules/contact/contact.module';
 import { TenantModule } from './modules/tenant/tenant.module';
+import { AuthModule } from './modules/auth/auth.module';
 import { AppController } from './app.controller';
 
 @Module({
@@ -53,6 +54,7 @@ import { AppController } from './app.controller';
         ConsoleModule, // nest-commander host (db:seed)
         ContactModule, // Phase H pilot module
         TenantModule, // Phase J: tenancy identification + store selection
+        AuthModule, // Phase K: auth entities + RBAC runtime
     ],
     controllers: [AppController],
 })

@@ -62,6 +62,9 @@ importers:
       '@sentry/nestjs':
         specifier: ^11.23.0
         version: 11.23.0(@nestjs/common@11.2.12(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@11.2.12)(rollup@4.70.0)
+      bcryptjs:
+        specifier: ^3.0.3
+        version: 3.0.3
       bullmq:
         specifier: ^6.7.12
         version: 6.7.12(ioredis@6.1.1(supports-color@7.2.0))(pg@8.23.1)
@@ -3079,6 +3082,10 @@ packages:
 
   bcp-47@2.1.2:
     resolution: {integrity: sha512-wsv86UuNFuPnVieKLyECTT+CP1WSAHeoIg5P3xu2kA9Z+7fVPoKt7dxzSeEhtJel0AI+NW3fIW3KtTKQKUCngg==}
+
+  bcryptjs@3.0.3:
+    resolution: {integrity: sha512-GlF5wPWnSa/X5LKM1o0wz0suXIINz1iHRLvTS+sLyi7XPbe5ycmYI3DlZqVGZZtDgl4DmasFg7gOB3JYbphV5g==}
+    hasBin: true
 
   bidi-js@1.1.0:
     resolution: {integrity: sha512-fX1Onk0tdVPC7obPWB5EbJ1z7NVhLq4m2xZLq2YXBkxzMXIGRpNMU88n0EPgWseKl12J7zXs7qrDxPK4sRs2fg==}
@@ -8322,6 +8329,8 @@ snapshots:
       is-alphanumerical: 2.0.1
       is-decimal: 2.0.1
     optional: true
+
+  bcryptjs@3.0.3: {}
 
   bidi-js@1.1.0:
     dependencies:

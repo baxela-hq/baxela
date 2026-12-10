@@ -1,13 +1,12 @@
 // Tenant module — port of Modules\Tenant (J.2 completion): 5 tables, the real
 // TenantGateway + StoreSelectionGateway, the 19 admin routes + onboarding, the
 // 8 CentralOperations handlers (registered here on F's registry), and the
-// domain-verification fetcher. AccessGateway is served by the clearly-marked
-// dev stand-in until K replaces it.
+// domain-verification fetcher. AccessGateway is registered by the Auth module
+// (Phase K replaced J's dev stand-in).
 import { Module, type OnModuleInit } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { provideTenantRepository } from '../../core/db/tenant-repository.provider';
 import { CentralOperationRegistry } from '../../core/tenancy/central-operations';
-import { DevDefaultAccessGateway } from '../../core/gateways/dev-default-access.gateway';
 import { Tenant } from './entities/tenant.entity';
 import { TenantDomain } from './entities/tenant-domain.entity';
 import { TenantMembership } from './entities/tenant-membership.entity';
@@ -65,7 +64,6 @@ import './exceptions/lang/errors';
         TenantGatewayImpl,
         StoreSelectionGatewayImpl,
         { provide: DomainVerificationFetcher, useValue: new DomainVerificationFetcher() },
-        DevDefaultAccessGateway,
         ListTenantsAction,
         CreateTenantAction,
         ShowTenantAction,
