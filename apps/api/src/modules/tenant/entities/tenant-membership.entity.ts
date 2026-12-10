@@ -21,6 +21,13 @@ export class TenantMembership extends BaseEntity {
         return true;
     }
 
+    /** Writes are tenant-confined (§6.5 Category 2): the repository stamps
+     * null tenant_ids from the context tenant and refuses writes outside
+     * MODE_TENANT or rows of another store (Laravel's booted() hooks). */
+    static confineTenantWrites(): boolean {
+        return true;
+    }
+
     @Column({ name: TENANT_MEMBERSHIP_COLUMNS.TENANT_ID, type: 'bigint' })
     declare tenantId: number;
 

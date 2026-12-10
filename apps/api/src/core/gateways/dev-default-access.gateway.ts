@@ -54,17 +54,12 @@ export class DevDefaultAccessGateway implements AccessGateway, OnModuleInit {
         return true; // SQLite parity: no row lock; transaction serialization still applies.
     }
     async seedTenantRoles(tenantId: number): Promise<number> {
-        void tenantId;
-        return 0;
+        throw new Error(`${UNIMPLEMENTED}: seedTenantRoles (${tenantId}) — Phase K`);
     }
     async assignTenantRole(userId: number, tenantId: number, roleId: number): Promise<void> {
-        void userId;
-        void tenantId;
-        void roleId;
+        throw new Error(`${UNIMPLEMENTED}: assignTenantRole (${userId}, ${tenantId}, ${roleId}) — Phase K`);
     }
-    async syncTenantMemberRoles(userId: number, tenantId: number, roleIds: number[]): Promise<void> {
-        void userId;
-        void tenantId;
-        void roleIds;
+    async syncTenantMemberRoles(userId: number, tenantId: number, _roleIds: number[]): Promise<void> {
+        throw new Error(`${UNIMPLEMENTED}: syncTenantMemberRoles (${userId}, ${tenantId}) — Phase K`);
     }
 }
