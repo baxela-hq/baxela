@@ -11,10 +11,12 @@
 //    transaction (user row lock + lockout bootstrap + device + token). The
 //    lockout BOUNDARY check here is a plain read.
 import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { compareSync } from 'bcryptjs';
 import { BaseException } from '../../../../core/errors/base.exception';
 import { USER_MORPH_TYPE } from '../../../../core/auth/user-morph';
 import { TokenService } from '../../../../core/auth/token.service';
+import { NewDeviceSignInEvent, UserSignedInEvent } from '../../../../core/events/contracts/auth/auth.events';
 import { TenantContextService } from '../../../../core/tenancy/tenant-context.service';
 import { GatewayRegistry } from '../../../../core/gateways/gateway-registry';
 import { GATEWAY_TOKENS } from '../../../../core/gateways/tokens';
@@ -32,6 +34,8 @@ export interface SignInResult {
     token: string;
     memberships: TenantMembershipSummaryDto[];
     active_tenant: TenantMembershipSummaryDto | null;
+    /** Carried like Laravel's returned object; the resource ignores it. */
+    device_is_new: boolean;
 }
 
 export interface SignInRequestBits {
@@ -48,6 +52,7 @@ export class SignInAction {
         private readonly tokens: TokenService,
         private readonly registry: GatewayRegistry,
         private readonly context: TenantContextService,
+        private readonly events: EventEmitter2,
     ) {}
 
     async handle(dto: SignInDto, bits: SignInRequestBits): Promise<SignInResult> {
@@ -82,7 +87,30 @@ export class SignInAction {
             throw new BaseException('http.500', 500, { reason: 'two_factor_not_ported' }, false);
         }
 
-        return this.issueToken(authed, dto, bits);
+        const result = await this.issueToken(authed, dto, bits);
+        // CompleteAuthenticationAction::dispatchEvents — after the issuance
+        // sequence, exactly like Laravel's post-commit dispatch (exceptions
+        // propagate on this non-Google path).
+        this.dispatchEvents(authed, result.device_is_new, dto, bits);
+        return result;
+    }
+
+    /** UserSignedInEvent (+ NewDeviceSignInEvent on first sighting, S.4). */
+    private dispatchEvents(user: AuthUserRow, deviceIsNew: boolean, dto: SignInDto, bits: SignInRequestBits): void {
+        const now = new Date().toISOString();
+        this.events.emit(
+            UserSignedInEvent.eventName(),
+            new UserSignedInEvent(Number(user.id), user.email, now, bits.cartToken ?? null),
+        );
+        if (deviceIsNew) {
+            // Laravel passes Locale::fromRequest() (APP_LOCALE, default
+            // 'en'); the port has no locale config yet — null until one
+            // exists (the notification listeners that read it land at Z).
+            this.events.emit(
+                NewDeviceSignInEvent.eventName(),
+                new NewDeviceSignInEvent(Number(user.id), user.email, this.deviceName(dto, bits.userAgent), now, null),
+            );
+        }
     }
 
     private async secondFactorRequired(user: AuthUserRow): Promise<boolean> {
@@ -101,7 +129,7 @@ export class SignInAction {
         if (!user.is_active) throw new AccountNotActivatedException();
 
         const deviceName = this.deviceName(dto, bits.userAgent);
-        await this.devices.register(userId, deviceName);
+        const deviceIsNew = await this.devices.register(userId, deviceName);
 
         // One token per device: replace this device's previous token.
         await this.deleteTokensForDevice(userId, deviceName);
@@ -124,6 +152,7 @@ export class SignInAction {
             token: issued.plaintext,
             memberships,
             active_tenant: memberships.length === 1 ? memberships[0]! : null,
+            device_is_new: deviceIsNew,
         };
     }
 
