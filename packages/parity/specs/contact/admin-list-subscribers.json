@@ -1,14 +1,14 @@
 {
-  "id": "admin-list-subscribers",
-  "module": "contact",
-  "request": {
-    "method": "GET",
-    "path": "/contact/admin/newsletter-subscribers",
-    "tenantId": 1
-  },
-  "auth": {
-    "mode": "super-admin"
-  },
-  "requiresPhase": "K",
-  "notes": "Admin list. Needs auth (K)."
+ "id": "admin-list-subscribers",
+ "module": "contact",
+ "requiresPhase": "K",
+ "request": {
+  "method": "GET",
+  "path": "/contact/admin/newsletter-subscribers",
+  "tenantId": 1
+ },
+ "auth": {
+  "mode": "super-admin"
+ },
+ "notes": "Admin list. Needs auth (K)."
 }

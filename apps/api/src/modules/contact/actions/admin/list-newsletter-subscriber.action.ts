@@ -3,8 +3,12 @@ import { Injectable } from '@nestjs/common';
 import { makePage } from '../../../../core/http/mapper';
 import type { LengthAwarePage } from '../../../../core/http/paginator';
 import { QueryService, exact, partial } from '../../../../core/query/query.service';
-import { NEWSLETTER_SUBSCRIBER_COLUMNS, type NewsletterSubscriber } from '../../entities/newsletter-subscriber.entity';
+import { NEWSLETTER_SUBSCRIBER_COLUMNS } from '../../entities/newsletter-subscriber.entity';
 import { NewsletterSubscriberRepository } from '../../repositories/newsletter-subscriber.repository';
+import {
+    toNewsletterSubscriber,
+    type NewsletterSubscriberResponse,
+} from '../../mappers/newsletter-subscriber.mapper';
 
 @Injectable()
 export class ListNewsletterSubscriberAction {
@@ -13,8 +17,11 @@ export class ListNewsletterSubscriberAction {
         private readonly query: QueryService,
     ) {}
 
-    async handle(query: Record<string, unknown>): Promise<LengthAwarePage<NewsletterSubscriber>> {
+    async handle(query: Record<string, unknown>): Promise<LengthAwarePage<NewsletterSubscriberResponse>> {
         const qb = this.subscribers.scopedQb(NEWSLETTER_SUBSCRIBER_COLUMNS.TABLE);
+        // Laravel's explicit ->orderBy(id, 'desc') is the PRIMARY order —
+        // requested sorts are secondary (same as the messages list).
+        qb.orderBy(`${qb.alias}.${NEWSLETTER_SUBSCRIBER_COLUMNS.ID}`, 'DESC');
         this.query.apply(
             qb,
             {
@@ -26,12 +33,12 @@ export class ListNewsletterSubscriberAction {
                     { name: NEWSLETTER_SUBSCRIBER_COLUMNS.ID },
                     { name: NEWSLETTER_SUBSCRIBER_COLUMNS.CREATED_AT },
                 ],
-                trailingSorts: [{ field: NEWSLETTER_SUBSCRIBER_COLUMNS.ID, direction: 'DESC' }],
             },
             query,
         );
         const { skip, take } = this.query.pagination(query);
         const [items, total] = await qb.skip(skip).take(take).getManyAndCount();
-        return makePage(items, total, query);
+        // NewsletterSubscriberResource::collection — every row through the mapper.
+        return makePage(items.map(toNewsletterSubscriber), total, query);
     }
 }

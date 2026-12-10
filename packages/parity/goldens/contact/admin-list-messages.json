@@ -1,0 +1,134 @@
+{
+  "specId": "admin-list-messages",
+  "module": "contact",
+  "recordedAt": "2026-12-10T21:35:33.469Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "GET",
+        "path": "/contact/admin/messages",
+        "tenantId": 1
+      },
+      "authMode": "super-admin",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "data": [
+          {
+            "id": 6,
+            "name": "Alex Morgan",
+            "email": "alex.morgan@example.com",
+            "phone": null,
+            "subject": "Consulta sobre un comentario en una publicación",
+            "content": "Dejé un comentario en su publicación más reciente, pero no aparece. ¿Podrían comprobar si se recibió?",
+            "status": "unread",
+            "ip_address": null,
+            "created_at": "2026-12-09T20:32:54.000000Z",
+            "updated_at": "2026-12-09T20:32:54.000000Z"
+          },
+          {
+            "id": 5,
+            "name": "Alex Morgan",
+            "email": "alex.morgan@example.com",
+            "phone": null,
+            "subject": "پرسش درباره دیدگاه یک نوشته",
+            "content": "برای آخرین نوشته شما دیدگاهی گذاشتم، اما آن را نمی‌بینم. ممکن است بررسی کنید که دیدگاهم دریافت شده است؟",
+            "status": "unread",
+            "ip_address": null,
+            "created_at": "2026-12-09T20:32:54.000000Z",
+            "updated_at": "2026-12-09T20:32:54.000000Z"
+          },
+          {
+            "id": 4,
+            "name": "Alex Morgan",
+            "email": "alex.morgan@example.com",
+            "phone": null,
+            "subject": "Frage zu einem Kommentar zu einem Beitrag",
+            "content": "Ich habe Ihren neuesten Beitrag kommentiert, kann meinen Kommentar aber nicht sehen. Können Sie bitte prüfen, ob er eingegangen ist?",
+            "status": "unread",
+            "ip_address": null,
+            "created_at": "2026-12-09T20:32:54.000000Z",
+            "updated_at": "2026-12-09T20:32:54.000000Z"
+          },
+          {
+            "id": 3,
+            "name": "Alex Morgan",
+            "email": "alex.morgan@example.com",
+            "phone": null,
+            "subject": "Question au sujet d’un commentaire sur un article",
+            "content": "J’ai laissé un commentaire sur votre dernière publication, mais je ne le vois pas. Pourriez-vous vérifier s’il a bien été reçu ?",
+            "status": "unread",
+            "ip_address": null,
+            "created_at": "2026-12-09T20:32:54.000000Z",
+            "updated_at": "2026-12-09T20:32:54.000000Z"
+          },
+          {
+            "id": 2,
+            "name": "Alex Morgan",
+            "email": "alex.morgan@example.com",
+            "phone": null,
+            "subject": "Question about a post comment",
+            "content": "I left a comment on your latest post but cannot see it. Could you please check whether it was received?",
+            "status": "unread",
+            "ip_address": null,
+            "created_at": "2026-12-09T20:32:54.000000Z",
+            "updated_at": "2026-12-09T20:32:54.000000Z"
+          },
+          {
+            "id": 1,
+            "name": "Alex Morgan",
+            "email": "alex.morgan@example.com",
+            "phone": null,
+            "subject": "استفسار بشأن تعليق على منشور",
+            "content": "أضفت تعليقًا على أحدث منشوراتكم، لكنني لا أراه. هل يمكنكم التحقق من وصوله؟",
+            "status": "unread",
+            "ip_address": null,
+            "created_at": "2026-12-09T20:32:54.000000Z",
+            "updated_at": "2026-12-09T20:32:54.000000Z"
+          }
+        ],
+        "links": {
+          "first": "http://127.0.0.1:8085/api/v1/contact/admin/messages?page=1",
+          "last": "http://127.0.0.1:8085/api/v1/contact/admin/messages?page=1",
+          "prev": null,
+          "next": null
+        },
+        "meta": {
+          "current_page": 1,
+          "from": 1,
+          "last_page": 1,
+          "links": [
+            {
+              "url": null,
+              "label": "&laquo; Previous",
+              "page": null,
+              "active": false
+            },
+            {
+              "url": "http://127.0.0.1:8085/api/v1/contact/admin/messages?page=1",
+              "label": "1",
+              "page": 1,
+              "active": true
+            },
+            {
+              "url": null,
+              "label": "Next &raquo;",
+              "page": null,
+              "active": false
+            }
+          ],
+          "path": "http://127.0.0.1:8085/api/v1/contact/admin/messages",
+          "per_page": 15,
+          "to": 6,
+          "total": 6
+        }
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}
