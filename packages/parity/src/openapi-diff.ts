@@ -148,7 +148,14 @@ function isAccepted(list: AcceptedList, finding: Finding): AcceptedEntry | undef
 }
 
 function phaseForPath(path: string): { reason: string; expiryPhase: string } {
-    const seg = path.split('/').filter(Boolean)[0] ?? '';
+    const parts = path.split('/').filter(Boolean);
+    const seg = parts[0] ?? '';
+    // Transfer data endpoints (…/admin/data/*) depend on Core's transfer
+    // engine/file plane — loop amendment #13 stages them at AD regardless
+    // of the owning module.
+    if (parts.includes('data') && parts.includes('admin')) {
+        return { reason: `Transfer data endpoints land with the Core transfer engine (module ${seg})`, expiryPhase: 'AD' };
+    }
     const table: Record<string, [string, string]> = {
         audit: ['Audit not ported', 'AC'],
         auth: ['Auth not ported', 'K'],

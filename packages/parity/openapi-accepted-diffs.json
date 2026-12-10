@@ -420,8 +420,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Builder not ported (path /builder)",
-      "expiryPhase": "AI"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module builder)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -429,8 +429,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Builder not ported (path /builder)",
-      "expiryPhase": "AI"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module builder)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -438,8 +438,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Builder not ported (path /builder)",
-      "expiryPhase": "AI"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module builder)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -447,8 +447,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Builder not ported (path /builder)",
-      "expiryPhase": "AI"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module builder)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -573,7 +573,7 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "reason": "Carousel \u2014 owner phase decision pending (path /carousel)",
       "expiryPhase": "AO"
     },
     {
@@ -582,7 +582,7 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "reason": "Carousel \u2014 owner phase decision pending (path /carousel)",
       "expiryPhase": "AO"
     },
     {
@@ -591,7 +591,7 @@
         "method": "DELETE"
       },
       "category": "missing-path",
-      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "reason": "Carousel \u2014 owner phase decision pending (path /carousel)",
       "expiryPhase": "AO"
     },
     {
@@ -600,7 +600,7 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "reason": "Carousel \u2014 owner phase decision pending (path /carousel)",
       "expiryPhase": "AO"
     },
     {
@@ -609,7 +609,7 @@
         "method": "PATCH"
       },
       "category": "missing-path",
-      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "reason": "Carousel \u2014 owner phase decision pending (path /carousel)",
       "expiryPhase": "AO"
     },
     {
@@ -618,7 +618,7 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "reason": "Carousel \u2014 owner phase decision pending (path /carousel)",
       "expiryPhase": "AO"
     },
     {
@@ -627,7 +627,7 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "reason": "Carousel \u2014 owner phase decision pending (path /carousel)",
       "expiryPhase": "AO"
     },
     {
@@ -636,7 +636,7 @@
         "method": "DELETE"
       },
       "category": "missing-path",
-      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "reason": "Carousel \u2014 owner phase decision pending (path /carousel)",
       "expiryPhase": "AO"
     },
     {
@@ -645,7 +645,7 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "reason": "Carousel \u2014 owner phase decision pending (path /carousel)",
       "expiryPhase": "AO"
     },
     {
@@ -654,7 +654,7 @@
         "method": "PATCH"
       },
       "category": "missing-path",
-      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "reason": "Carousel \u2014 owner phase decision pending (path /carousel)",
       "expiryPhase": "AO"
     },
     {
@@ -663,7 +663,7 @@
         "method": "PATCH"
       },
       "category": "missing-path",
-      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "reason": "Carousel \u2014 owner phase decision pending (path /carousel)",
       "expiryPhase": "AO"
     },
     {
@@ -672,7 +672,7 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "reason": "Carousel \u2014 owner phase decision pending (path /carousel)",
       "expiryPhase": "AO"
     },
     {
@@ -681,7 +681,7 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Carousel — owner phase decision pending (path /carousel)",
+      "reason": "Carousel \u2014 owner phase decision pending (path /carousel)",
       "expiryPhase": "AO"
     },
     {
@@ -1077,8 +1077,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Catalog not ported (path /catalog)",
-      "expiryPhase": "Q"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module catalog)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -1086,8 +1086,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Catalog not ported (path /catalog)",
-      "expiryPhase": "Q"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module catalog)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -1095,8 +1095,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Catalog not ported (path /catalog)",
-      "expiryPhase": "Q"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module catalog)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -1104,8 +1104,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Catalog not ported (path /catalog)",
-      "expiryPhase": "Q"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module catalog)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -1113,8 +1113,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Catalog not ported (path /catalog)",
-      "expiryPhase": "Q"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module catalog)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -1464,8 +1464,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Contact — partially ported (path /contact)",
-      "expiryPhase": "H"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module contact)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -1473,8 +1473,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Contact — partially ported (path /contact)",
-      "expiryPhase": "H"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module contact)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -1482,8 +1482,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Contact — partially ported (path /contact)",
-      "expiryPhase": "H"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module contact)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -1491,8 +1491,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Contact — partially ported (path /contact)",
-      "expiryPhase": "H"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module contact)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -1500,8 +1500,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Content not ported (path /content)",
-      "expiryPhase": "N"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module content)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -1509,8 +1509,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Content not ported (path /content)",
-      "expiryPhase": "N"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module content)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -1518,8 +1518,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Content not ported (path /content)",
-      "expiryPhase": "N"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module content)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -1527,8 +1527,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Content not ported (path /content)",
-      "expiryPhase": "N"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module content)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -1869,7 +1869,7 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Core — partially ported (path /core)",
+      "reason": "Core \u2014 partially ported (path /core)",
       "expiryPhase": "AD"
     },
     {
@@ -1878,7 +1878,7 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Core — partially ported (path /core)",
+      "reason": "Core \u2014 partially ported (path /core)",
       "expiryPhase": "AD"
     },
     {
@@ -1887,7 +1887,7 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Core — partially ported (path /core)",
+      "reason": "Core \u2014 partially ported (path /core)",
       "expiryPhase": "AD"
     },
     {
@@ -1896,7 +1896,7 @@
         "method": "PATCH"
       },
       "category": "missing-path",
-      "reason": "Core — partially ported (path /core)",
+      "reason": "Core \u2014 partially ported (path /core)",
       "expiryPhase": "AD"
     },
     {
@@ -1905,7 +1905,7 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Core — partially ported (path /core)",
+      "reason": "Core \u2014 partially ported (path /core)",
       "expiryPhase": "AD"
     },
     {
@@ -1914,7 +1914,7 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Core — partially ported (path /core)",
+      "reason": "Core \u2014 partially ported (path /core)",
       "expiryPhase": "AD"
     },
     {
@@ -1923,7 +1923,7 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Core — partially ported (path /core)",
+      "reason": "Core \u2014 partially ported (path /core)",
       "expiryPhase": "AD"
     },
     {
@@ -1932,7 +1932,7 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Core — partially ported (path /core)",
+      "reason": "Core \u2014 partially ported (path /core)",
       "expiryPhase": "AD"
     },
     {
@@ -1941,7 +1941,7 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Core — partially ported (path /core)",
+      "reason": "Core \u2014 partially ported (path /core)",
       "expiryPhase": "AD"
     },
     {
@@ -1950,7 +1950,7 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Core — partially ported (path /core)",
+      "reason": "Core \u2014 partially ported (path /core)",
       "expiryPhase": "AD"
     },
     {
@@ -1959,7 +1959,7 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Core — partially ported (path /core)",
+      "reason": "Core \u2014 partially ported (path /core)",
       "expiryPhase": "AD"
     },
     {
@@ -1968,7 +1968,7 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Core — partially ported (path /core)",
+      "reason": "Core \u2014 partially ported (path /core)",
       "expiryPhase": "AD"
     },
     {
@@ -1977,7 +1977,7 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Core — partially ported (path /core)",
+      "reason": "Core \u2014 partially ported (path /core)",
       "expiryPhase": "AD"
     },
     {
@@ -1986,7 +1986,7 @@
         "method": "PATCH"
       },
       "category": "missing-path",
-      "reason": "Core — partially ported (path /core)",
+      "reason": "Core \u2014 partially ported (path /core)",
       "expiryPhase": "AD"
     },
     {
@@ -1995,7 +1995,7 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Core — partially ported (path /core)",
+      "reason": "Core \u2014 partially ported (path /core)",
       "expiryPhase": "AD"
     },
     {
@@ -2049,8 +2049,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Discount not ported (path /discount)",
-      "expiryPhase": "T"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module discount)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -2058,8 +2058,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Discount not ported (path /discount)",
-      "expiryPhase": "T"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module discount)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -2067,8 +2067,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Discount not ported (path /discount)",
-      "expiryPhase": "T"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module discount)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -2076,8 +2076,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Discount not ported (path /discount)",
-      "expiryPhase": "T"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module discount)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -2130,8 +2130,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Inventory not ported (path /inventory)",
-      "expiryPhase": "W"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module inventory)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -2139,8 +2139,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Inventory not ported (path /inventory)",
-      "expiryPhase": "W"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module inventory)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -2148,8 +2148,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Inventory not ported (path /inventory)",
-      "expiryPhase": "W"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module inventory)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -2157,8 +2157,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Inventory not ported (path /inventory)",
-      "expiryPhase": "W"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module inventory)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -2283,8 +2283,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Menu not ported (path /menu)",
-      "expiryPhase": "O"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module menu)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -2292,8 +2292,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Menu not ported (path /menu)",
-      "expiryPhase": "O"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module menu)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -2301,8 +2301,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Menu not ported (path /menu)",
-      "expiryPhase": "O"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module menu)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -2310,8 +2310,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Menu not ported (path /menu)",
-      "expiryPhase": "O"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module menu)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -2670,8 +2670,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Order not ported (path /order)",
-      "expiryPhase": "Y"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module order)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -2679,8 +2679,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Order not ported (path /order)",
-      "expiryPhase": "Y"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module order)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -2688,8 +2688,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Order not ported (path /order)",
-      "expiryPhase": "Y"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module order)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -2697,8 +2697,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Order not ported (path /order)",
-      "expiryPhase": "Y"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module order)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -2958,8 +2958,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Payment not ported (path /payment)",
-      "expiryPhase": "X"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module payment)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -2967,8 +2967,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Payment not ported (path /payment)",
-      "expiryPhase": "X"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module payment)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -2976,8 +2976,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Payment not ported (path /payment)",
-      "expiryPhase": "X"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module payment)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -2985,8 +2985,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Payment not ported (path /payment)",
-      "expiryPhase": "X"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module payment)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -3084,8 +3084,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Setting not ported (path /setting)",
-      "expiryPhase": "L"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module setting)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -3093,8 +3093,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Setting not ported (path /setting)",
-      "expiryPhase": "L"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module setting)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -3102,8 +3102,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Setting not ported (path /setting)",
-      "expiryPhase": "L"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module setting)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -3111,8 +3111,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Setting not ported (path /setting)",
-      "expiryPhase": "L"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module setting)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -3156,8 +3156,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Shipping not ported (path /shipping)",
-      "expiryPhase": "V"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module shipping)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -3165,8 +3165,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Shipping not ported (path /shipping)",
-      "expiryPhase": "V"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module shipping)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -3174,8 +3174,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Shipping not ported (path /shipping)",
-      "expiryPhase": "V"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module shipping)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -3183,8 +3183,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Shipping not ported (path /shipping)",
-      "expiryPhase": "V"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module shipping)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -3381,8 +3381,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Support not ported (path /support)",
-      "expiryPhase": "AB"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module support)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -3390,8 +3390,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Support not ported (path /support)",
-      "expiryPhase": "AB"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module support)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -3399,8 +3399,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Support not ported (path /support)",
-      "expiryPhase": "AB"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module support)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -3408,8 +3408,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Support not ported (path /support)",
-      "expiryPhase": "AB"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module support)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -3507,8 +3507,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Tax not ported (path /tax)",
-      "expiryPhase": "U"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module tax)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -3516,8 +3516,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Tax not ported (path /tax)",
-      "expiryPhase": "U"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module tax)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -3525,8 +3525,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "Tax not ported (path /tax)",
-      "expiryPhase": "U"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module tax)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -3534,8 +3534,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "Tax not ported (path /tax)",
-      "expiryPhase": "U"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module tax)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -3831,8 +3831,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "User not ported (path /user)",
-      "expiryPhase": "L"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module user)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -3840,8 +3840,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "User not ported (path /user)",
-      "expiryPhase": "L"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module user)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -3849,8 +3849,8 @@
         "method": "POST"
       },
       "category": "missing-path",
-      "reason": "User not ported (path /user)",
-      "expiryPhase": "L"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module user)",
+      "expiryPhase": "AD"
     },
     {
       "match": {
@@ -3858,8 +3858,8 @@
         "method": "GET"
       },
       "category": "missing-path",
-      "reason": "User not ported (path /user)",
-      "expiryPhase": "L"
+      "reason": "Transfer data endpoints land with the Core transfer engine (module user)",
+      "expiryPhase": "AD"
     },
     {
       "match": {

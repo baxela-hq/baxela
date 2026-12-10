@@ -1,7 +1,7 @@
 /**
  * AUTO-GENERATED FILE — DO NOT EDIT.
  * Source: NestJS swagger export (apps/api).
- * Swagger SHA-256: 5bad7b13b95f25bc3532e7f615e75ab0418d835fb901d65173e2175c2f6292d5
+ * Swagger SHA-256: d8cd5e3f27cf06d249f2c2618a1010aac49053e8f4db0340d16d3e5302a7a317
  * Generator: openapi-typescript@7.13.0
  * Regenerate: pnpm --filter @baxela/contracts gen
  */
@@ -325,19 +325,23 @@ export interface components {
     schemas: {
         SubmitContactMessageDto: {
             name: string;
+            /** Format: email */
             email: string;
-            phone?: Record<string, never> | null;
+            phone?: string | null;
             subject: string;
             content: string;
         };
         SubscribeNewsletterDto: {
+            /** Format: email */
             email: string;
         };
         UpdateContactMessageStatusDto: {
-            status: string;
+            /** @enum {string} */
+            status: "unread" | "read" | "replied" | "archived";
         };
         UpdateNewsletterSubscriberStatusDto: {
-            status: string;
+            /** @enum {string} */
+            status: "subscribed" | "unsubscribed";
         };
     };
     responses: never;
