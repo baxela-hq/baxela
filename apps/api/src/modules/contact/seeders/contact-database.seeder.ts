@@ -1,5 +1,7 @@
 // Port of Modules\Contact\Database\Seeders\ContactDatabaseSeeder.
-// Reference/demo seed: one contact message per active language, keyed on
+// Reference/demo seed: one contact message per active language (iterated in
+// core_languages insertion order — Laravel's unordered getActiveLanguages()
+// scan follows heap order, which post-reseed IS insertion order), keyed on
 // name+email+subject (firstOrCreate semantics → idempotent, preserves edits).
 // Runs through the DI-free CLI DataSource (tsx-safe); see the seeder carve-out
 // in eslint.config.mjs.
@@ -49,7 +51,7 @@ export class ContactDatabaseSeeder {
 
     async run(): Promise<void> {
         const languages = await this.dataSource.query<Array<{ code: string }>>(
-            `SELECT code FROM core_languages WHERE is_active = true ORDER BY position NULLS LAST, code`,
+            `SELECT code FROM core_languages WHERE is_active = true ORDER BY id`,
         );
 
         for (const { code } of languages) {

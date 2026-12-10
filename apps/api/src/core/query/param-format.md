@@ -44,9 +44,9 @@ allowed. …`) is **never rendered** — the mapper only uses the code. Strict m
 is on (`vendor/spatie/.../config/query-builder.php:47-59`:
 `disable_invalid_*_exception => false`).
 
-## Cross-engine caveat (recorded for Phase G)
+## Engine note (corrected in the H review)
 
-Laravel runs MySQL (ci collation ⇒ case-insensitive `LIKE`); the NestJS port
-runs PostgreSQL (`LIKE` is case-sensitive; parity uses `ILIKE` for partial
-filters where behavior must match — the harness diff will confirm). spatie's
-partial filter does not escape `%`/`_` in client input on either engine.
+Both sides run PostgreSQL — the Laravel dev stack's DB is `baxela_backend`
+on the same PG server as `baxela_nest` (the earlier MySQL assumption was
+wrong). spatie's partial filter uses plain case-sensitive `LIKE`; the port
+matches it exactly. spatie still does not escape `%`/`_` in client input.

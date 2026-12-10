@@ -57,7 +57,7 @@ export function exact(name: string, field?: string): AllowedFilter {
     };
 }
 
-/** AllowedFilter::partial — `col LIKE '%v%'`. ILIKE on PostgreSQL to match MySQL's ci collation (param-format.md, cross-engine caveat). */
+/** AllowedFilter::partial — `col LIKE '%v%'` — plain LIKE: the oracle itself runs PostgreSQL (spatie passes the raw value, case-sensitive). */
 export function partial(name: string, field?: string): AllowedFilter {
     return {
         name,
@@ -65,7 +65,7 @@ export function partial(name: string, field?: string): AllowedFilter {
             const column = field ?? property;
             const alias = qb.alias;
             const first = toArray(value)[0] ?? '';
-            qb.andWhere(`${alias}.${column} ILIKE :${paramName(name)}`, {
+            qb.andWhere(`${alias}.${column} LIKE :${paramName(name)}`, {
                 [paramName(name)]: `%${first}%`,
             });
         },
