@@ -167,6 +167,10 @@ Executed on `port/k-auth` @ `09c0b2fa` (base `d8e02546`; freeze `1884268c`). Shi
 - revoke → 204 then **404**; unknown id → 404.
 Also **extended `AuthTokenGuard` to the `machine` audience** (Laravel wraps machine routes in `auth:sanctum` too — `Webhooks/routes/api/machine.php:16`).
 
-**Gates:** `parity:check` **PASS 32 · DIFF 0 · SKIPPED 33 · ERROR 0** (unchanged — no new specs, no regression); `parity:schema` PASSED (2431/0); `parity:openapi-diff` **0 blockers / 427 accepted** (3 retired; 404 decorators added for create/revoke); contracts gen ×2 deterministic (`06efb108…`) + `check` green; api typecheck + lint + full `pnpm build` **4/4**.
+**Gates:** `parity:check` **PASS 33 · DIFF 0 · SKIPPED 33 · ERROR 0** (was 32 — +1 read-only spec, no regression); `parity:schema` PASSED (2431/0); `parity:openapi-diff` **0 blockers / 427 accepted** (3 retired; 404 decorators added for create/revoke); contracts gen ×2 deterministic (`06efb108…`) + `check` green; api typecheck + lint + full `pnpm build` **4/4**.
+
+**Spec authored:** `auth-admin-machine-tokens-revoke-not-found` (super-admin, DELETE an unknown id → `http.404` envelope).
+
+**Oracle defect found (not replicated):** `GET /api/v1/auth/admin/machine-tokens` returns **500** on the Postgres oracle — `ListMachineTokensController`'s `whereIn('abilities', [['orders.read'],['products.read']])` binds a PHP array as a single scalar and Postgres cannot compare `varchar` to `text[]`. The port returns the intended `{data:[]}`; the list spec was dropped rather than preserving a DB-driver bug. Flagged for the owner (a real Laravel/Postgres bug the AA phase may want to fix upstream).
 
 **Not done:** 2FA (still fails closed with a 500 — the loudest gap), OTP/activation/password-reset, Google sign-in, SSO, sessions admin, permission/role CRUD, the remaining 34 routes, RBAC CASL factories + a fail-closed route-name probe, the sweep/fixture-parity specs, and leftovers d/e/g. `google-sign-in.md` unread.
