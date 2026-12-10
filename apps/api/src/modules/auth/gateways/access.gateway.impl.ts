@@ -4,7 +4,7 @@
 // the inert-account password is Laravel's bcrypt `hashed` cast). Every method
 // mirrors its Laravel counterpart; the file:line citations are in the
 // completion note for the owner's line review.
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { TenantContextService } from '../../../core/tenancy/tenant-context.service';
 import type { AccessGateway } from '../../../core/gateways/interfaces/access.gateway';
 import { GUARDS } from '../module';
@@ -64,21 +64,21 @@ export class AccessGatewayImpl implements AccessGateway {
 
     /** AccessGateway.php:22-30 — wraps spatie `can()`; fail-closed on unsynced permissions. */
     async userCan(userId: number, permission: string): Promise<boolean> {
-        try {
-            // Gate::before (AuthServiceProvider.php:46-52) — the team-immune
-            // super-admin bypass short-circuits every ability check.
-            if (await this.isPlatformSuperAdmin(userId)) return true;
-            const names = await this.modelHasPermissions.permissionNamesForUser(
-                userId,
-                USER_MORPH_TYPE,
-                this.context.tenantId(),
-                GUARDS.WEB,
-            );
-            const index = buildWildcardIndex(names, GUARDS.WEB);
-            return impliesWildcard(permission, GUARDS.WEB, index);
-        } catch {
-            return false;
-        }
+        // Gate::before (AuthServiceProvider.php:46-52) — the team-immune
+        // super-admin bypass short-circuits every ability check.
+        if (await this.isPlatformSuperAdmin(userId)) return true;
+        const names = await this.modelHasPermissions.permissionNamesForUser(
+            userId,
+            USER_MORPH_TYPE,
+            this.context.tenantId(),
+            GUARDS.WEB,
+        );
+        const index = buildWildcardIndex(names, GUARDS.WEB);
+        // Laravel catches ONLY PermissionDoesNotExist here; on the wildcard
+        // path an absent checked name simply misses the index (false), while
+        // unexpected errors must bubble to the 500 envelope as in Laravel —
+        // so there is deliberately no catch.
+        return impliesWildcard(permission, GUARDS.WEB, index);
     }
 
     /** AccessGateway.php:32-39 — PlatformRoleAssignment::holdsSuperAdmin (NULL-team). */
@@ -146,8 +146,11 @@ export class AccessGatewayImpl implements AccessGateway {
     /** AccessGateway.php:196-212 — reject platform/foreign roles, then attach. */
     async assignTenantRole(userId: number, tenantId: number, roleId: number): Promise<void> {
         const roleTenant = await this.roles.tenantIdOf(roleId);
-        if (roleTenant === undefined) throw new Error(`Role not found: ${roleId}`);
+        // Role::findOrFail / User::findOrFail render the generic http.404
+        // envelope in Laravel — generic Errors would 500.
+        if (roleTenant === undefined) throw new NotFoundException();
         if ((roleTenant ?? 0) !== tenantId) throw new Error('The role does not belong to the tenant.');
+        if (!(await this.users.existsById(userId))) throw new NotFoundException();
         await this.modelHasRoles.assign(userId, tenantId, roleId, USER_MORPH_TYPE);
     }
 
@@ -155,10 +158,11 @@ export class AccessGatewayImpl implements AccessGateway {
     async syncTenantMemberRoles(userId: number, tenantId: number, roleIds: number[]): Promise<void> {
         const unique = [...new Set(roleIds.map(Number))];
         const found = await this.roles.tenantsByIds(unique);
-        if (found.length !== unique.length) throw new Error('Role not found.');
+        if (found.length !== unique.length) throw new NotFoundException();
         for (const role of found) {
             if ((role.tenantId ?? 0) !== tenantId) throw new Error('The role does not belong to the tenant.');
         }
+        if (!(await this.users.existsById(userId))) throw new NotFoundException();
         await this.modelHasRoles.syncRoles(userId, tenantId, unique, USER_MORPH_TYPE);
     }
 }

@@ -50,6 +50,14 @@ export class AuthUserRepository extends TenantRepository<User> {
         return Number(saved.id);
     }
 
+    /** User::findOrFail precondition — plain existence (no lock). */
+    async existsById(userId: number): Promise<boolean> {
+        const rows = (await this.query(`SELECT 1 FROM ${USER_COLUMNS.TABLE} WHERE id = $1 LIMIT 1`, [
+            userId,
+        ])) as unknown[];
+        return rows.length > 0;
+    }
+
     /** AccessGateway::lockUser — SELECT … FOR UPDATE (must run inside a transaction). */
     async lockForUpdate(userId: number): Promise<boolean> {
         const rows = (await this.query(`SELECT id FROM ${USER_COLUMNS.TABLE} WHERE id = $1 FOR UPDATE`, [
