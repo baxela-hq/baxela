@@ -86,3 +86,26 @@ Executed on `port/k-auth` @ `3e6f54a1` (base `93a80b86`; freeze `1884268c`; full
 - **Not done — the entire security surface:** the four guards (token, tenant-access §3.2, permission, machine), RBAC **CASL** factories + fail-closed route-name check, machine-token issuance/revocation, **all 41 routes**, every flow (register/verify, login+lockout, password reset, OTP, 2FA, Google, SSO, sessions, permission/role CRUD), the **R2-05 sweep** (no fixture actors), and J-leftovers a–h. No auth parity specs; `openapi-diff`/contracts unchanged (no new ops).
 - **Security docs:** `security-s1-2fa.md` and `security-s4-lockout-notifications.md` read in full, `multi-tenancy.md` §3.2 + §5 read; `google-sign-in.md` not yet read.
 - **Unblocked for pass 2:** the real gateway makes leftover **(f)** (default-tenant owner memberships/roles) and **(h)** (J-era K-owned gaps) actionable.
+
+## Senior review addendum — K-completion pass 1 (2026-12-10, code @ 1e29322a, merged to main fast-forward)
+
+Every gate claim re-run green on the delivered code: `parity:schema` PASSED (2431/0, sole accepted divergence pre-existing); `parity:check` **18/0/47/0** replayed against the worktree's own compiled app; typecheck + lint; `parity:openapi-diff` 0 blockers/433; build 4/4. Boot claim reproduced: `gateway resolution map (3 registered): TenantGateway: real, StoreSelectionGateway: real, AccessGateway: real`. Fixture cleanup confirmed (all auth tables empty in `baxela_nest`); `baxela_backend` untouched.
+
+Source verification (all against `apps/backend` @ freeze `1884268c`):
+
+- `AccessGatewayImpl` vs `AccessGateway.php` method-by-method: the **22 wildcards verbatim** (incl. `carousel.admin.*` and the narrower `tenant.admin.memberships.*`); `ensureUserByEmail` canonicalization + inert account + unique-race adoption; `lockUser` FOR UPDATE; `seedTenantRoles` firstOrCreate×22 + `owner` role + sync; assign/sync tenant gating with team-stamped pivots.
+- `support/wildcard.ts` vs vendor `spatie/laravel-permission/src/WildcardPermission.php` — faithful, including the comma-subpart fall-through and blank-part throw. The pass's self-caught by-reference defect (fail-open) is exactly the subtle PHP→JS divergence this review targets; independently confirmed fixed (the `parts.slice()` copies).
+- Pivot queries vs `PlatformRoleAssignment.php` + spatie teams: any-pivot distinct (`adminUserIds`), NULL-team **role** join (`holdsSuperAdmin`), team-scoped `IS NOT DISTINCT FROM` (`permissionNamesForUser` — resolves role-derived grants too, not just direct, matching spatie `can()`).
+- Entities: all 11 consts/decorators match the DDL; installation-level `platformTier()` classification correct (§4.4); `USER_MORPH_TYPE` matches the live oracle's pivot rows. Sole new dep: `bcryptjs@3.0.3`.
+
+**Oracle fact for pass 2:** the oracle stores platform super-admin as role `tenant_id NULL` + **pivot `tenant_id = 1`** (the default tenant; users 1 and 2 hold it) — `model_has_roles.tenant_id` is NOT NULL with a `>= 0` CHECK, so leftover (f)'s seeding must write the default-tenant id into the pivot, never NULL.
+
+Fixed in review (`1e29322a`, gates re-run green after):
+
+1. **`userCan` catch-all swallowed unexpected errors as `false`** (403); Laravel catches ONLY `PermissionDoesNotExist` — and on the wildcard path an absent checked name simply misses the index. Removed the try/catch: unexpected errors now render the 500 envelope as in Laravel.
+2. **Role-not-found 404 parity** — `Role::findOrFail` renders the generic `http.404` envelope; the port threw generic Errors (500). Both `assignTenantRole` and `syncTenantMemberRoles` now throw `NotFoundException`.
+3. **User-not-found 404 parity** — `User::findOrFail` precedes both mutations in Laravel; the port would have FK-violated (500). Added `existsById` checks (Laravel pays the same SELECT).
+
+Flagged for pass 2 (not defects): (a) `bcryptjs` writes `$2b$` where PHP writes `$2y$` — bcryptjs verifies both, but confirm `$2y` acceptance once in the login flow; AD transfer imports will bring `$2y$` hashes. (b) `lockUser` outside a caller transaction is a statement-scoped lock — the provisioning transaction (leftover c) is its real consumer.
+
+Merged: `main` fast-forward `93a80b86 → 1e29322a`. Verdict: **partial, exactly as disclosed** — guards, RBAC runtime wiring, machine tokens, 41 routes, flows, R2-05 sweep and leftovers a–h remain for pass 2.
