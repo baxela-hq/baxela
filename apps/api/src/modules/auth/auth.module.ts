@@ -32,8 +32,11 @@ import { AuthorizeTenantAccess } from './support/authorize-tenant-access';
 import { SignInLockoutService } from './services/sign-in-lockout.service';
 import { SignInAction } from './actions/public/sign-in.action';
 import { MeAction, SignOutAction } from './actions/user/account.actions';
+import { CreateMachineTokenAction, ListMachineTokensAction, RevokeMachineTokenAction } from './actions/admin/machine-token.actions';
 import { SignInController } from './controllers/public/sign-in.controller';
 import { UserAccountController } from './controllers/user/account.controller';
+import { AdminMachineTokenController } from './controllers/admin/machine-token.controller';
+import { MachineProbeController } from './controllers/machine/machine-probe.controller';
 import { AuthTokenGuard } from './guards/auth-token.guard';
 import { PermissionGuard } from './guards/permission.guard';
 import { MachineTokenGuard } from './guards/machine-token.guard';
@@ -56,7 +59,13 @@ export const AUTH_ENTITIES = [
 
 @Module({
     imports: [TypeOrmModule.forFeature([...AUTH_ENTITIES])],
-    controllers: [SignInController, UserAccountController],
+    controllers: [
+        SignInController,
+        UserAccountController,
+        AdminMachineTokenController,
+        // Dev-only machine-guard probe (never registered in production).
+        ...(process.env['NODE_ENV'] === 'production' ? [] : [MachineProbeController]),
+    ],
     providers: [
         provideTenantRepository(AuthUserRepository, User),
         provideTenantRepository(AuthRoleRepository, AuthRole),
@@ -72,6 +81,9 @@ export const AUTH_ENTITIES = [
         SignInAction,
         MeAction,
         SignOutAction,
+        CreateMachineTokenAction,
+        ListMachineTokensAction,
+        RevokeMachineTokenAction,
         // Guard order after ResolveTenantGuard: token (401) → permission/§3.2
         // (403) → machine (raw 401). Registered in this order.
         { provide: APP_GUARD, useClass: AuthTokenGuard },

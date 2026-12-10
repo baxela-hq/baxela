@@ -19,7 +19,11 @@ export class AuthTokenGuard implements CanActivate {
 
     async canActivate(ctx: ExecutionContext): Promise<boolean> {
         const audience = audienceFor(ctx, this.reflector);
-        if (audience !== 'admin' && audience !== 'user' && audience !== 'onboarding') return true;
+        // Laravel wraps machine routes in `auth:sanctum` too (a machine token
+        // IS a Sanctum token) — see Webhooks/routes/api/machine.php:16.
+        if (audience !== 'admin' && audience !== 'user' && audience !== 'onboarding' && audience !== 'machine') {
+            return true;
+        }
 
         const req = ctx.switchToHttp().getRequest<Request>();
         const userId = await this.principals.resolveUserId(bearerOf(req));

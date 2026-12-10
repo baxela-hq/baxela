@@ -1,7 +1,7 @@
 /**
  * AUTO-GENERATED FILE — DO NOT EDIT.
  * Source: NestJS swagger export (apps/api).
- * Swagger SHA-256: 9ac1240ca6f16266fe0ab8204fa8cbe900458be60599bb12045a8fc3b04cf4bd
+ * Swagger SHA-256: 06efb108e0876859a7f52121d6b3b7c3669984bfa1476d489973874ce731702b
  * Generator: openapi-typescript@7.13.0
  * Regenerate: pnpm --filter @baxela/contracts gen
  */
@@ -14,6 +14,58 @@ export interface paths {
             cookie?: never;
         };
         get: operations["AppController_scaffold_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/admin/machine-tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List machine tokens (metadata only) */
+        get: operations["AdminMachineTokenController_listTokens_v1"];
+        put?: never;
+        /** Mint a machine token (explicit abilities, shown once) */
+        post: operations["AdminMachineTokenController_createToken_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/admin/machine-tokens/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke a machine token */
+        delete: operations["AdminMachineTokenController_revokeToken_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/machine/probe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dev-only machine-guard probe (requires orders.read) */
+        get: operations["MachineProbeController_probe_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -638,6 +690,12 @@ export interface components {
             /** Format: email */
             email: string;
         };
+        MachineTokenDto: {
+            name: string;
+            user_id: number;
+            abilities: ("orders.read" | "products.read")[];
+            expires_days: number;
+        };
         MemberRolesDto: {
             role_ids: number[];
         };
@@ -692,6 +750,138 @@ export interface components {
 export type $defs = Record<string, never>;
 export interface operations {
     AppController_scaffold_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminMachineTokenController_listTokens_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminMachineTokenController_createToken_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MachineTokenDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminMachineTokenController_revokeToken_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MachineProbeController_probe_v1: {
         parameters: {
             query?: never;
             header?: never;

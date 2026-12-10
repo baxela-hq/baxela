@@ -23,6 +23,11 @@ export class PrincipalResolver {
         return token;
     }
 
+    /** Sanctum `tokenCan($ability)`: '*' or the exact ability. */
+    can(token: PersonalAccessToken, ability: string): boolean {
+        return token.abilities.includes('*') || token.abilities.includes(ability);
+    }
+
     /**
      * The local user id behind a USER bearer token, or null. Mirrors Laravel's
      * `auth:sanctum`: an ordinary (non-machine) token whose tokenable is a

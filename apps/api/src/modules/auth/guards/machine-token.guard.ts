@@ -1,13 +1,17 @@
-// EnsureMachineToken equivalent (K, R1-10). Bearer-only (never a session):
-// reject a missing/unknown/expired token, a wildcard ('*') token, or an
-// inactive owner — with the RAW 401 body, not the envelope. The per-route
-// ability check happens at the endpoint (auth:sanctum:ability equivalent).
-import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+// EnsureMachineToken equivalent (K, R1-10) + Sanctum CheckAbilities.
+// Bearer-only (never a session): reject a missing/unknown/expired token, a
+// wildcard ('*') token, or an inactive owner — with the RAW 401 body
+// (EnsureMachineToken.php:53-58). A declared per-route ability is then
+// enforced (CheckAbilities.php — MissingAbilityException → the http.403
+// envelope). F's ResolvesMachineTenantService already resolved the tenant
+// from the token row before this guard runs.
+import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import { PrincipalResolver } from '../../../core/auth/principal-resolver.service';
 import { AuthUserRepository } from '../repositories/user.repository';
 import { MachineTokenRejectedException } from '../exceptions/machine-token-rejected.exception';
+import { REQUIRED_ABILITY_METADATA } from '../decorators/require-ability.decorator';
 import { audienceFor, bearerOf } from './guard-support';
 
 @Injectable()
@@ -36,6 +40,13 @@ export class MachineTokenGuard implements CanActivate {
 
         const owner = await this.users.isActiveById(Number(token.tokenableId));
         if (!owner) throw new MachineTokenRejectedException();
+
+        const required = this.reflector.get<string>(REQUIRED_ABILITY_METADATA, ctx.getHandler());
+        if (required !== undefined && !this.principals.can(token, required)) {
+            // Sanctum MissingAbilityException extends AuthorizationException
+            // → the http.403 envelope.
+            throw new ForbiddenException();
+        }
 
         return true;
     }

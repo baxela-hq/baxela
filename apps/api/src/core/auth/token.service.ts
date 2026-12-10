@@ -50,7 +50,37 @@ export class TokenService {
         await this.tokens.delete({ id: String(id) } as never);
     }
 
+    /** Sanctum PersonalAccessToken::findOrFail($id) precondition — null when absent. */
+    async findById(id: number | string): Promise<PersonalAccessToken | null> {
+        return this.tokens.findOne({ where: { id: String(id) } as never });
+    }
+
+    /**
+     * Port of ListMachineTokensController's query (it is deliberately NOT
+     * tenant-scoped in Laravel — replicated verbatim). Returns the machine-
+     * token metadata rows, newest first.
+     */
+    async listMachineTokens(): Promise<MachineTokenRow[]> {
+        return (await this.tokens.query(
+            `SELECT id, name, abilities, created_at, expires_at, last_used_at
+             FROM personal_access_tokens
+             WHERE abilities IN ('["orders.read"]', '["products.read"]')
+                OR abilities::jsonb @> '"orders.read"'::jsonb
+                OR abilities::jsonb @> '"products.read"'::jsonb
+             ORDER BY created_at DESC`,
+        )) as MachineTokenRow[];
+    }
+
     can(token: PersonalAccessToken, ability: string): boolean {
         return token.abilities.includes('*') || token.abilities.includes(ability);
     }
+}
+
+export interface MachineTokenRow {
+    id: string;
+    name: string;
+    abilities: string;
+    created_at: Date | null;
+    expires_at: Date | null;
+    last_used_at: Date | null;
 }
