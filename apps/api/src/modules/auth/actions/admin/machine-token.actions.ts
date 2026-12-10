@@ -1,6 +1,6 @@
 // Port of Modules\Auth\Http\Controllers\Admin\Token\{Create,List,Revoke}
 // MachineTokenController. Audit rows (Modules\Audit) are NOT written — the
-// Audit module ports in phase L; the actions are the seam for the contract
+// Audit module ports in phase AC; the actions are the seam for the contract
 // events then (documented deviation).
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { BaseException } from '../../../../core/errors/base.exception';
