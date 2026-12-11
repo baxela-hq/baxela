@@ -48,18 +48,28 @@ const toolbarButton: React.CSSProperties = {
   whiteSpace: "nowrap",
 };
 
+interface EditSession {
+  blockId: string;
+  prop: string;
+  element: HTMLElement;
+  original: string;
+  rich: boolean;
+}
+
 export function LiveOverlay({
   containerRef,
   bridgeRef,
   selectedId,
   onSelect,
   blocks,
+  fieldKindFor,
 }: {
   containerRef: RefObject<HTMLDivElement | null>;
   bridgeRef: PuckBridgeRef;
   selectedId: string | null;
   onSelect: (blockId: string | null) => void;
   blocks: LiveBlockInfo[];
+  fieldKindFor: (blockType: string, prop: string) => string | undefined;
 }) {
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [boxes, setBoxes] = useState<{ hover: Box | null; selected: Box | null }>({
@@ -68,6 +78,8 @@ export function LiveOverlay({
   });
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const rafRef = useRef<number | null>(null);
+  const sessionRef = useRef<EditSession | null>(null);
+  const [editBox, setEditBox] = useState<Box | null>(null);
   // Set by the inline editor (2C) while a text edit session is active:
   // hover/selection handlers early-return inside the editing element.
   const editingRef = useRef(false);
@@ -99,18 +111,14 @@ export function LiveOverlay({
     };
   }, [containerRef]);
 
-  const measureBox = useCallback(
-    (blockId: string): Box | null => {
+  const measureElement = useCallback(
+    (el: Element, id: string): Box | null => {
       const ctx = frame();
       if (!ctx) return null;
-      const el =
-        ctx.doc.querySelector(`[data-puck-component="${blockId}"]`) ??
-        ctx.doc.querySelector(`[data-block-id="${blockId}"]`);
-      if (!el) return null;
       const rect = el.getBoundingClientRect();
       if (rect.width === 0 && rect.height === 0) return null;
       return {
-        id: blockId,
+        id,
         x: ctx.offsetX + rect.left * ctx.scale,
         y: ctx.offsetY + rect.top * ctx.scale,
         w: rect.width * ctx.scale,
@@ -120,21 +128,32 @@ export function LiveOverlay({
     [frame],
   );
 
+  const measureBox = useCallback(
+    (blockId: string): Box | null => {
+      const ctx = frame();
+      if (!ctx) return null;
+      const el =
+        ctx.doc.querySelector(`[data-puck-component="${blockId}"]`) ??
+        ctx.doc.querySelector(`[data-block-id="${blockId}"]`);
+      return el ? measureElement(el, blockId) : null;
+    },
+    [frame, measureElement],
+  );
+
   const updateOverlay = useCallback(() => {
     if (rafRef.current !== null) return;
     rafRef.current = requestAnimationFrame(() => {
       rafRef.current = null;
+      const session = sessionRef.current;
       setBoxes({
         hover: hoverId && hoverId !== selectedId ? measureBox(hoverId) : null,
         selected: selectedId ? measureBox(selectedId) : null,
       });
+      setEditBox(
+        session ? measureElement(session.element, session.blockId) : null,
+      );
     });
-  }, [hoverId, measureBox, selectedId]);
-
-  // Selection/document changes move the boxes.
-  useEffect(() => {
-    updateOverlay();
-  }, [blocks, selectedId, updateOverlay]);
+  }, [hoverId, measureBox, measureElement, selectedId]);
 
   const selectBlock = useCallback(
     (blockId: string | null) => {
@@ -152,6 +171,99 @@ export function LiveOverlay({
     },
     [bridgeRef, onSelect],
   );
+
+  // --- Inline text editing (2C) -------------------------------------
+  // Plain text only this phase: richtext props commit their (sanitized
+  // downstream) innerHTML, plain props commit normalized text. No
+  // execCommand formatting toolbar — the floating chip only offers
+  // Done (commit); blur and Escape commit too, per the handoff rules.
+
+  const normalizePlain = (value: string): string =>
+    value.replace(/ /g, " ").replace(/\s*\n\s*/g, " ").trim();
+
+  const endSession = useCallback(() => {
+    const session = sessionRef.current;
+    if (!session) return;
+    sessionRef.current = null;
+    editingRef.current = false;
+    session.element.removeAttribute("contenteditable");
+    setEditBox(null);
+  }, []);
+
+  const commitSession = useCallback(() => {
+    const session = sessionRef.current;
+    if (!session) return;
+    const api = bridgeRef.current;
+    const raw = session.rich
+      ? session.element.innerHTML
+      : normalizePlain(session.element.innerText || session.element.textContent || "");
+    const original = session.rich ? session.original : normalizePlain(session.original);
+    endSession();
+    if (!api || raw === original) return;
+    const block = api.getBlock(session.blockId);
+    const selector = api.getSelectorForId(session.blockId);
+    if (!block || !selector) return;
+    api.dispatch({
+      type: "replace",
+      destinationIndex: selector.index,
+      destinationZone: ROOT_ZONE,
+      data: {
+        type: block.type,
+        props: {
+          ...block.props,
+          id: String(block.props["id"] ?? session.blockId),
+          [session.prop]: raw,
+        },
+      },
+      recordHistory: true,
+    });
+  }, [bridgeRef, endSession]);
+
+  const startSession = useCallback(
+    (blockId: string, element: HTMLElement) => {
+      const prop = element.getAttribute("data-block-prop");
+      const type = blocksById.current.get(blockId)?.type;
+      if (!prop || !type) return;
+      const rich = fieldKindFor(type, prop) === "richtext";
+      selectBlock(blockId);
+      setHoverId(null);
+      const doc = element.ownerDocument;
+      // Puck inert-descendant CSS would swallow caret clicks; re-enable
+      // hit-testing + text selection on the editing element only.
+      if (!doc.getElementById("live-inline-edit")) {
+        const style = doc.createElement("style");
+        style.id = "live-inline-edit";
+        style.textContent =
+          '[data-block-prop][contenteditable="true"]{pointer-events:auto!important;user-select:text!important;outline:2px solid #4f46e5;outline-offset:2px}';
+        doc.head.appendChild(style);
+      }
+      element.setAttribute("contenteditable", "true");
+      sessionRef.current = {
+        blockId,
+        prop,
+        element,
+        original: rich ? element.innerHTML : element.innerText || element.textContent || "",
+        rich,
+      };
+      editingRef.current = true;
+      element.focus({ preventScroll: true });
+      doc.defaultView?.getSelection()?.selectAllChildren(element);
+      updateOverlay();
+    },
+    [fieldKindFor, selectBlock, updateOverlay],
+  );
+
+  // Selection/document changes move the boxes.
+  useEffect(() => {
+    updateOverlay();
+  }, [blocks, selectedId, updateOverlay]);
+
+  // Latest callbacks for iframe listeners: the attach effect runs once
+  // per container, so handlers are read through a ref instead of
+  // becoming effect dependencies (they change identity with hover and
+  // selection state).
+  const handlersRef = useRef({ selectBlock, startSession, commitSession, updateOverlay });
+  handlersRef.current = { selectBlock, startSession, commitSession, updateOverlay };
 
   // Attach to the canvas iframe document (same-origin srcDoc). Puck
   // mounts the iframe asynchronously and may reload srcDoc on viewport
@@ -178,12 +290,18 @@ export function LiveOverlay({
       return null;
     };
 
+    const cleanupRef: { current: (() => void) | null } = { current: null };
+
     const attach = () => {
       const el = container.querySelector("iframe");
       if (!(el instanceof HTMLIFrameElement)) return;
       iframeRef.current = el;
       const doc = el.contentDocument;
-      if (!doc || doc === attachedDoc || !doc.body) return;
+      // Attach only to Puck's srcDoc (it carries #frame-root), never to
+      // the initial about:blank document; re-attach when the document
+      // is replaced (viewport switches reload srcDoc).
+      if (!doc || doc === attachedDoc || !doc.querySelector("#frame-root")) return;
+      cleanupRef.current?.();
       attachedDoc = doc;
 
       const onMouseMove = (event: MouseEvent) => {
@@ -194,13 +312,82 @@ export function LiveOverlay({
       const onClick = (event: MouseEvent) => {
         if (editingRef.current) return;
         const id = resolveBlockId(doc, event.clientX, event.clientY);
-        selectBlock(id);
+        const { selectBlock: select } = handlersRef.current;
+        select(id);
       };
       const onLeave = () => setHoverId(null);
-      const onScrollOrResize = () => updateOverlay();
+      const onScrollOrResize = () => handlersRef.current.updateOverlay();
+
+      const onDoubleClick = (event: MouseEvent) => {
+        if (editingRef.current) return;
+        const id = resolveBlockId(doc, event.clientX, event.clientY);
+        if (!id) return;
+        const wrapper =
+          doc.querySelector(`[data-puck-component="${id}"]`) ??
+          doc.querySelector(`[data-block-id="${id}"]`);
+        if (!wrapper) return;
+        // Smallest stamped prop element containing the point.
+        let best: HTMLElement | null = null;
+        let bestArea = Infinity;
+        for (const candidate of wrapper.querySelectorAll<HTMLElement>("[data-block-prop]")) {
+          const rect = candidate.getBoundingClientRect();
+          if (
+            event.clientX >= rect.left &&
+            event.clientX <= rect.right &&
+            event.clientY >= rect.top &&
+            event.clientY <= rect.bottom
+          ) {
+            const area = rect.width * rect.height;
+            if (area < bestArea) {
+              best = candidate;
+              bestArea = area;
+            }
+          }
+        }
+        if (best) handlersRef.current.startSession(id, best);
+      };
+
+      // While inline editing: keep Puck's wrapper handlers and link
+      // navigation out of the editing element (capture phase).
+      const inEditingElement = (event: Event): boolean => {
+        const session = sessionRef.current;
+        if (!session) return false;
+        const target = event.target as Node | null;
+        return target === session.element || session.element.contains(target);
+      };
+      const onCaptureDown = (event: MouseEvent) => {
+        if (inEditingElement(event)) event.stopPropagation();
+      };
+      const onCaptureClick = (event: MouseEvent) => {
+        if (inEditingElement(event)) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      };
+      const onKeyDown = (event: KeyboardEvent) => {
+        // Enter inserts a line break (default); only Escape commits.
+        if (event.key === "Escape" && sessionRef.current) {
+          event.preventDefault();
+          event.stopPropagation();
+          handlersRef.current.commitSession();
+        }
+      };
+      const onFocusOut = (event: FocusEvent) => {
+        const session = sessionRef.current;
+        if (!session) return;
+        const next = event.relatedTarget as Node | null;
+        if (!next || !session.element.contains(next)) handlersRef.current.commitSession();
+      };
 
       doc.addEventListener("mousemove", onMouseMove, { passive: true });
       doc.addEventListener("click", onClick);
+      // Capture: Puck's wrapper handlers may stop dblclick propagation
+      // before it bubbles to the document.
+      doc.addEventListener("dblclick", onDoubleClick, true);
+      doc.addEventListener("mousedown", onCaptureDown, true);
+      doc.addEventListener("click", onCaptureClick, true);
+      doc.addEventListener("keydown", onKeyDown, true);
+      doc.addEventListener("focusout", onFocusOut, true);
       doc.addEventListener("mouseleave", onLeave);
       el.contentWindow?.addEventListener("scroll", onScrollOrResize, { passive: true });
       el.contentWindow?.addEventListener("resize", onScrollOrResize);
@@ -213,21 +400,22 @@ export function LiveOverlay({
       cleanupRef.current = () => {
         doc.removeEventListener("mousemove", onMouseMove);
         doc.removeEventListener("click", onClick);
+        doc.removeEventListener("dblclick", onDoubleClick, true);
+        doc.removeEventListener("mousedown", onCaptureDown, true);
+        doc.removeEventListener("click", onCaptureClick, true);
+        doc.removeEventListener("keydown", onKeyDown, true);
+        doc.removeEventListener("focusout", onFocusOut, true);
         doc.removeEventListener("mouseleave", onLeave);
         el.contentWindow?.removeEventListener("scroll", onScrollOrResize);
         el.contentWindow?.removeEventListener("resize", onScrollOrResize);
       };
-      updateOverlay();
+      handlersRef.current.updateOverlay();
     };
 
-    const cleanupRef: { current: (() => void) | null } = { current: null };
-    const timer = setInterval(() => {
-      attach();
-      if (attachedDoc) clearInterval(timer);
-    }, 300);
+    const timer = setInterval(attach, 300);
     attach();
 
-    const onWindowResize = () => updateOverlay();
+    const onWindowResize = () => handlersRef.current.updateOverlay();
     window.addEventListener("resize", onWindowResize);
     const observer = new ResizeObserver(onWindowResize);
     observer.observe(container);
@@ -239,7 +427,7 @@ export function LiveOverlay({
       window.removeEventListener("resize", onWindowResize);
       observer.disconnect();
     };
-  }, [containerRef, selectBlock, updateOverlay]);
+  }, [containerRef]);
 
   // Escape clears the selection (inline-edit cancel lives in 2C and
   // takes precedence there). Typing in fields is left alone.
@@ -432,6 +620,30 @@ export function LiveOverlay({
             </button>
           </div>
         </>
+      ) : null}
+
+      {editBox && sessionRef.current ? (
+        <div
+          style={{
+            position: "absolute",
+            left: editBox.x,
+            top: editBox.y + editBox.h + 6,
+            background: "#312e81",
+            borderRadius: 6,
+            padding: 2,
+            pointerEvents: "none",
+          }}
+        >
+          <button
+            type="button"
+            aria-label="Done editing text"
+            title="Done (or press Escape)"
+            style={toolbarButton}
+            onClick={() => commitSession()}
+          >
+            Done
+          </button>
+        </div>
       ) : null}
     </div>
   );

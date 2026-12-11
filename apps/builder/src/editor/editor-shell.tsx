@@ -457,6 +457,10 @@ export default function EditorShell({
           selectedId={selectedBlockId}
           onSelect={setSelectedBlockId}
           blocks={liveBlocks}
+          fieldKindFor={(type, prop) => {
+            const schemas = blockRegistry[type]?.manifest.schemas;
+            return schemas?.[schemas.length - 1]?.fields[prop]?.kind;
+          }}
         />
       </div>
 
