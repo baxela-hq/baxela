@@ -11,6 +11,7 @@ import type { Config, Field } from "@puckeditor/core";
 import {
   sanitizeRichText,
   bindingManifests,
+  InstrumentedBlock,
   type BlockComponent,
   type BlockContext,
   type BlockManifest,
@@ -733,7 +734,18 @@ export function createCanvasComponent(
         }
       }
     }
-    return createElement(Block as never, { props, data, ctx } as never);
+    const element = createElement(Block as never, { props, data, ctx } as never);
+    // Live-editing instrumentation (2A): the canvas renders blocks
+    // directly (not via BlockRenderer), so stamp the same
+    // data-block-id / data-block-prop attributes here. The overlay
+    // (src/editor/live/) reads them; Puck's own data-puck-component
+    // wrapper stays the drag/selection surface.
+    if (!ctx.isEditing) return element;
+    return createElement(
+      InstrumentedBlock,
+      { manifest, blockId: typeof id === "string" ? id : "" },
+      element,
+    );
   }
 
   return CanvasBlock;
