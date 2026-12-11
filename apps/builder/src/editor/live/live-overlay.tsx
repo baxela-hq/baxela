@@ -1,0 +1,438 @@
+"use client";
+
+// Live overlay (2B): hover/selection chrome for the Puck canvas iframe,
+// rendered in the editor host document — never inside the canvas React
+// tree. A single updateOverlay() pass recomputes box geometry from
+// getBoundingClientRect() of the canvas nodes (mapped through the
+// iframe's scale factor); it is driven by pointer, scroll, resize and
+// selection/document changes. The overlay root is pointer-events:none;
+// only its toolbar buttons opt back in.
+//
+// Puck's descendants are hit-test inert (`[data-puck-component] *`),
+// so pointer targets resolve to Puck's per-block wrapper
+// ([data-puck-component="<id>"]); prop elements (data-block-prop, 2A)
+// are located by rect containment for inline editing (2C).
+
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
+import { ROOT_ZONE, type PuckBridgeRef } from "./puck-bridge";
+
+export interface LiveBlockInfo {
+  id: string;
+  type: string;
+  label: string;
+}
+
+interface Box {
+  id: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+const toolbarButton: React.CSSProperties = {
+  pointerEvents: "auto",
+  border: "none",
+  background: "transparent",
+  color: "#fff",
+  fontSize: 12,
+  lineHeight: 1,
+  padding: "5px 8px",
+  cursor: "pointer",
+  whiteSpace: "nowrap",
+};
+
+export function LiveOverlay({
+  containerRef,
+  bridgeRef,
+  selectedId,
+  onSelect,
+  blocks,
+}: {
+  containerRef: RefObject<HTMLDivElement | null>;
+  bridgeRef: PuckBridgeRef;
+  selectedId: string | null;
+  onSelect: (blockId: string | null) => void;
+  blocks: LiveBlockInfo[];
+}) {
+  const [hoverId, setHoverId] = useState<string | null>(null);
+  const [boxes, setBoxes] = useState<{ hover: Box | null; selected: Box | null }>({
+    hover: null,
+    selected: null,
+  });
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const rafRef = useRef<number | null>(null);
+  // Set by the inline editor (2C) while a text edit session is active:
+  // hover/selection handlers early-return inside the editing element.
+  const editingRef = useRef(false);
+
+  const blocksById = useRef(new Map<string, LiveBlockInfo>());
+  blocksById.current = new Map(blocks.map((block) => [block.id, block]));
+
+  const frame = useCallback((): {
+    el: HTMLIFrameElement;
+    doc: Document;
+    scale: number;
+    offsetX: number;
+    offsetY: number;
+  } | null => {
+    const container = containerRef.current;
+    const el = iframeRef.current;
+    const doc = el?.contentDocument;
+    if (!container || !el || !doc) return null;
+    const containerRect = container.getBoundingClientRect();
+    const iframeRect = el.getBoundingClientRect();
+    const innerWidth = el.contentWindow?.innerWidth ?? iframeRect.width;
+    if (innerWidth <= 0) return null;
+    return {
+      el,
+      doc,
+      scale: iframeRect.width / innerWidth,
+      offsetX: iframeRect.left - containerRect.left,
+      offsetY: iframeRect.top - containerRect.top,
+    };
+  }, [containerRef]);
+
+  const measureBox = useCallback(
+    (blockId: string): Box | null => {
+      const ctx = frame();
+      if (!ctx) return null;
+      const el =
+        ctx.doc.querySelector(`[data-puck-component="${blockId}"]`) ??
+        ctx.doc.querySelector(`[data-block-id="${blockId}"]`);
+      if (!el) return null;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) return null;
+      return {
+        id: blockId,
+        x: ctx.offsetX + rect.left * ctx.scale,
+        y: ctx.offsetY + rect.top * ctx.scale,
+        w: rect.width * ctx.scale,
+        h: rect.height * ctx.scale,
+      };
+    },
+    [frame],
+  );
+
+  const updateOverlay = useCallback(() => {
+    if (rafRef.current !== null) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      setBoxes({
+        hover: hoverId && hoverId !== selectedId ? measureBox(hoverId) : null,
+        selected: selectedId ? measureBox(selectedId) : null,
+      });
+    });
+  }, [hoverId, measureBox, selectedId]);
+
+  // Selection/document changes move the boxes.
+  useEffect(() => {
+    updateOverlay();
+  }, [blocks, selectedId, updateOverlay]);
+
+  const selectBlock = useCallback(
+    (blockId: string | null) => {
+      const api = bridgeRef.current;
+      if (!api) return;
+      if (blockId === null) {
+        api.dispatch({ type: "setUi", ui: { itemSelector: null } });
+        return;
+      }
+      const selector = api.getSelectorForId(blockId);
+      if (selector) {
+        api.dispatch({ type: "setUi", ui: { itemSelector: selector } });
+      }
+      onSelect(blockId);
+    },
+    [bridgeRef, onSelect],
+  );
+
+  // Attach to the canvas iframe document (same-origin srcDoc). Puck
+  // mounts the iframe asynchronously and may reload srcDoc on viewport
+  // switches, so poll for the element and re-attach per document.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    let attachedDoc: Document | null = null;
+    let disposed = false;
+
+    const resolveBlockId = (doc: Document, clientX: number, clientY: number): string | null => {
+      const wrappers = doc.querySelectorAll("[data-puck-component]");
+      for (const el of wrappers) {
+        const rect = el.getBoundingClientRect();
+        if (
+          clientX >= rect.left &&
+          clientX <= rect.right &&
+          clientY >= rect.top &&
+          clientY <= rect.bottom
+        ) {
+          return el.getAttribute("data-puck-component");
+        }
+      }
+      return null;
+    };
+
+    const attach = () => {
+      const el = container.querySelector("iframe");
+      if (!(el instanceof HTMLIFrameElement)) return;
+      iframeRef.current = el;
+      const doc = el.contentDocument;
+      if (!doc || doc === attachedDoc || !doc.body) return;
+      attachedDoc = doc;
+
+      const onMouseMove = (event: MouseEvent) => {
+        if (editingRef.current) return;
+        const id = resolveBlockId(doc, event.clientX, event.clientY);
+        setHoverId((prev) => (prev === id ? prev : id));
+      };
+      const onClick = (event: MouseEvent) => {
+        if (editingRef.current) return;
+        const id = resolveBlockId(doc, event.clientX, event.clientY);
+        selectBlock(id);
+      };
+      const onLeave = () => setHoverId(null);
+      const onScrollOrResize = () => updateOverlay();
+
+      doc.addEventListener("mousemove", onMouseMove, { passive: true });
+      doc.addEventListener("click", onClick);
+      doc.addEventListener("mouseleave", onLeave);
+      el.contentWindow?.addEventListener("scroll", onScrollOrResize, { passive: true });
+      el.contentWindow?.addEventListener("resize", onScrollOrResize);
+
+      // Stop polling once attached; a future srcDoc reload surfaces as a
+      // new contentDocument, handled by the load listener below.
+      el.addEventListener("load", () => {
+        if (!disposed) attach();
+      });
+      cleanupRef.current = () => {
+        doc.removeEventListener("mousemove", onMouseMove);
+        doc.removeEventListener("click", onClick);
+        doc.removeEventListener("mouseleave", onLeave);
+        el.contentWindow?.removeEventListener("scroll", onScrollOrResize);
+        el.contentWindow?.removeEventListener("resize", onScrollOrResize);
+      };
+      updateOverlay();
+    };
+
+    const cleanupRef: { current: (() => void) | null } = { current: null };
+    const timer = setInterval(() => {
+      attach();
+      if (attachedDoc) clearInterval(timer);
+    }, 300);
+    attach();
+
+    const onWindowResize = () => updateOverlay();
+    window.addEventListener("resize", onWindowResize);
+    const observer = new ResizeObserver(onWindowResize);
+    observer.observe(container);
+
+    return () => {
+      disposed = true;
+      clearInterval(timer);
+      cleanupRef.current?.();
+      window.removeEventListener("resize", onWindowResize);
+      observer.disconnect();
+    };
+  }, [containerRef, selectBlock, updateOverlay]);
+
+  // Escape clears the selection (inline-edit cancel lives in 2C and
+  // takes precedence there). Typing in fields is left alone.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || editingRef.current) return;
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target?.isContentEditable) {
+        return;
+      }
+      if (selectedId) selectBlock(null);
+    };
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => document.removeEventListener("keydown", onKeyDown, true);
+  }, [selectBlock, selectedId]);
+
+  const actOnSelected = useCallback(
+    (action: "up" | "down" | "duplicate" | "delete" | "parent") => {
+      const api = bridgeRef.current;
+      if (!api || !selectedId) return;
+      if (action === "parent") {
+        // Flat documents: the parent of a root block is the document
+        // root — selecting it shows the root fields panel.
+        api.dispatch({ type: "setUi", ui: { itemSelector: null } });
+        return;
+      }
+      const selector = api.getSelectorForId(selectedId);
+      if (!selector) return;
+      const index = selector.index;
+      if (action === "up" && index > 0) {
+        api.dispatch({
+          type: "reorder",
+          sourceIndex: index,
+          destinationIndex: index - 1,
+          destinationZone: ROOT_ZONE,
+          recordHistory: true,
+        });
+      } else if (action === "down" && index < api.getContentLength() - 1) {
+        api.dispatch({
+          type: "reorder",
+          sourceIndex: index,
+          destinationIndex: index + 1,
+          destinationZone: ROOT_ZONE,
+          recordHistory: true,
+        });
+      } else if (action === "duplicate") {
+        api.dispatch({
+          type: "duplicate",
+          sourceIndex: index,
+          sourceZone: ROOT_ZONE,
+          recordHistory: true,
+        });
+      } else if (action === "delete") {
+        api.dispatch({ type: "remove", index, zone: ROOT_ZONE, recordHistory: true });
+      }
+    },
+    [bridgeRef, selectedId],
+  );
+
+  const selectedInfo = selectedId ? blocksById.current.get(selectedId) : undefined;
+  const hoverInfo = hoverId ? blocksById.current.get(hoverId) : undefined;
+  const toolbarAbove = boxes.selected ? boxes.selected.y >= 40 : true;
+
+  return (
+    <div
+      aria-hidden={false}
+      style={{
+        position: "absolute",
+        inset: 0,
+        pointerEvents: "none",
+        overflow: "hidden",
+        zIndex: 30,
+      }}
+    >
+      {boxes.hover && hoverInfo ? (
+        <div
+          style={{
+            position: "absolute",
+            left: boxes.hover.x,
+            top: boxes.hover.y,
+            width: boxes.hover.w,
+            height: boxes.hover.h,
+            outline: "1px dashed #6366f1",
+            outlineOffset: -1,
+          }}
+        >
+          <span
+            style={{
+              position: "absolute",
+              top: -18,
+              left: 0,
+              background: "#6366f1",
+              color: "#fff",
+              fontSize: 11,
+              lineHeight: 1,
+              padding: "3px 6px",
+              borderRadius: 4,
+              whiteSpace: "nowrap",
+            }}
+          >
+            {hoverInfo.label}
+          </span>
+        </div>
+      ) : null}
+
+      {boxes.selected ? (
+        <>
+          <div
+            style={{
+              position: "absolute",
+              left: boxes.selected.x,
+              top: boxes.selected.y,
+              width: boxes.selected.w,
+              height: boxes.selected.h,
+              outline: "2px solid #4f46e5",
+              outlineOffset: -2,
+            }}
+          />
+          <div
+            role="toolbar"
+            aria-label={`Block actions${selectedInfo ? ` for ${selectedInfo.label}` : ""}`}
+            style={{
+              position: "absolute",
+              left: boxes.selected.x,
+              top: toolbarAbove ? boxes.selected.y - 36 : boxes.selected.y + boxes.selected.h + 6,
+              display: "flex",
+              alignItems: "center",
+              gap: 2,
+              background: "#312e81",
+              borderRadius: 6,
+              padding: 2,
+              pointerEvents: "none",
+              maxWidth: "100%",
+            }}
+          >
+            <button
+              type="button"
+              aria-label="Drag block to reorder (drag the block on the canvas)"
+              title="Drag the block on the canvas to reorder"
+              disabled
+              style={{ ...toolbarButton, opacity: 0.55, cursor: "grab" }}
+            >
+              ⠿
+            </button>
+            <button
+              type="button"
+              aria-label="Select parent (document root)"
+              title="Select parent"
+              style={toolbarButton}
+              onClick={() => actOnSelected("parent")}
+            >
+              Parent
+            </button>
+            <button
+              type="button"
+              aria-label="Move block up"
+              title="Move block up"
+              style={toolbarButton}
+              onClick={() => actOnSelected("up")}
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              aria-label="Move block down"
+              title="Move block down"
+              style={toolbarButton}
+              onClick={() => actOnSelected("down")}
+            >
+              ↓
+            </button>
+            <button
+              type="button"
+              aria-label="Duplicate block"
+              title="Duplicate block"
+              style={toolbarButton}
+              onClick={() => actOnSelected("duplicate")}
+            >
+              Duplicate
+            </button>
+            <button
+              type="button"
+              aria-label="Delete block"
+              title="Delete block"
+              style={{ ...toolbarButton, color: "#fca5a5" }}
+              onClick={() => actOnSelected("delete")}
+            >
+              Delete
+            </button>
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+}

@@ -50,6 +50,8 @@ import {
   type MediaPickResult,
   type PuckDataLike,
 } from "./puck-adapter";
+import { LiveOverlay } from "./live/live-overlay";
+import { PuckBridge, type PuckBridgeApi } from "./live/puck-bridge";
 import { resolveDocumentBindings } from "./resolve-map";
 import { MediaOriginBanners, useMediaOriginBanner } from "./media-origin-banner";
 
@@ -90,6 +92,14 @@ export default function EditorShell({
   const [pickerPick, setPickerPick] = useState<((item: MediaPickResult) => void) | null>(null);
   const resolveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resolveSeq = useRef(0);
+
+  // Live editing (2B): the bridge publishes Puck's dispatch/selectors
+  // from inside the Puck tree; the overlay (host DOM) drives canvas
+  // selection/actions through it. selectedBlockId mirrors Puck's
+  // itemSelector — the single source of truth both ways.
+  const bridgeRef = useRef<PuckBridgeApi | null>(null);
+  const liveContainerRef = useRef<HTMLDivElement>(null);
+  const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
 
   // Template identity fields (§8.2 template writes).
   const [templateName, setTemplateName] = useState("");
@@ -133,6 +143,16 @@ export default function EditorShell({
   // props are React elements, not values — see puck-adapter).
   const richTextHtml = useMemo(
     () => richTextHtmlByBlockPath(puckData.content, blockRegistry),
+    [puckData],
+  );
+
+  const liveBlocks = useMemo(
+    () =>
+      puckData.content.map((item) => ({
+        id: String(item.props["id"] ?? ""),
+        type: item.type,
+        label: blockRegistry[item.type]?.manifest.label ?? item.type,
+      })),
     [puckData],
   );
 
@@ -403,7 +423,7 @@ export default function EditorShell({
         </div>
       ) : null}
 
-      <div style={{ flex: 1, minHeight: 0 }}>
+      <div ref={liveContainerRef} style={{ flex: 1, minHeight: 0, position: "relative" }}>
         <CanvasDataProvider data={canvasData}>
           <CanvasMediaProvider media={mediaMap}>
             <CanvasRichTextProvider htmlByPath={richTextHtml}>
@@ -412,6 +432,15 @@ export default function EditorShell({
                 config={config}
                 data={puckData}
                 iframe={{ enabled: true, syncHostStyles: true, waitForStyles: true }}
+                overrides={{
+                  // Live overlay replaces Puck's in-iframe chrome (2B).
+                  componentOverlay: ({ children }) => <>{children}</>,
+                  headerActions: ({ children }) => (
+                    <PuckBridge bridgeRef={bridgeRef} onSelectionChange={setSelectedBlockId}>
+                      {children}
+                    </PuckBridge>
+                  ),
+                }}
                 onChange={(data) => {
                   setPuckData(data as PuckDataLike);
                   scheduleResolve(data as PuckDataLike);
@@ -422,6 +451,13 @@ export default function EditorShell({
             </CanvasRichTextProvider>
           </CanvasMediaProvider>
         </CanvasDataProvider>
+        <LiveOverlay
+          containerRef={liveContainerRef}
+          bridgeRef={bridgeRef}
+          selectedId={selectedBlockId}
+          onSelect={setSelectedBlockId}
+          blocks={liveBlocks}
+        />
       </div>
 
       <MediaPickerModal
