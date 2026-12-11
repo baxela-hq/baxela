@@ -71,6 +71,15 @@ export class TokenService {
         return this.tokens.findOne({ where: { id: String(id) } as never });
     }
 
+    /** `$user->tokens()->delete()` — revoke every token of the tokenable. */
+    async deleteAllForUser(tokenableType: string, tokenableId: number | string, manager?: object): Promise<void> {
+        const runner = manager ? (manager as EntityManager).getRepository(PersonalAccessToken) : this.tokens;
+        await runner.query(`DELETE FROM personal_access_tokens WHERE tokenable_type = $1 AND tokenable_id = $2`, [
+            tokenableType,
+            String(tokenableId),
+        ]);
+    }
+
     /**
      * Port of ListMachineTokensController's query (it is deliberately NOT
      * tenant-scoped in Laravel — replicated verbatim). Returns the machine-

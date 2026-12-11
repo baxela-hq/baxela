@@ -22,6 +22,9 @@ export class OtpCode extends BaseEntity {
         return true;
     }
 
+    /** Type-only: satisfies TenantRepository's TenantScopedEntity. */
+    declare tenantId?: number | null;
+
     @Column({ type: 'varchar', length: 11, nullable: true })
     declare mobile: string | null;
 

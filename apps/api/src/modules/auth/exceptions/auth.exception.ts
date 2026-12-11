@@ -45,6 +45,20 @@ export class AccountNotActivatedException extends BaseException {
     }
 }
 
+/** ErrorCodeEnum::OTP_INVALID — 400. */
+export class InvalidOtpException extends BaseException {
+    constructor() {
+        super(AUTH_CODES.OTP_INVALID, 400);
+    }
+}
+
+/** ErrorCodeEnum::OTP_TOO_MANY_REQUESTS — 400. */
+export class OtpTooManyRequestsException extends BaseException {
+    constructor() {
+        super(AUTH_CODES.OTP_TOO_MANY_REQUESTS, 400);
+    }
+}
+
 /** AuthException::signInAccountLocked — 429 with retry meta (S.4). */
 export class SignInLockedException extends BaseException {
     constructor(seconds: number, minutes: number) {

@@ -1,7 +1,7 @@
 /**
  * AUTO-GENERATED FILE — DO NOT EDIT.
  * Source: NestJS swagger export (apps/api).
- * Swagger SHA-256: 140a134c74e09a7975a0a45fb46e9ff74bfe90269f910e9bb71f12f4718b1bb9
+ * Swagger SHA-256: 56b49b20979136a87f0ebe82868d71e3aba505d3ced9b4998d30115059130f00
  * Generator: openapi-typescript@7.13.0
  * Regenerate: pnpm --filter @baxela/contracts gen
  */
@@ -125,6 +125,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/public/auth/account-activation/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request an activation OTP (throttle:auth-otp-request) */
+        post: operations["OtpController_requestActivationOtp_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/public/auth/account-activation/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify an activation OTP (throttle:auth-otp-verify) */
+        post: operations["OtpController_verifyActivationOtp_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/public/auth/reset-password/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request a password-reset OTP (throttle:auth-otp-request) */
+        post: operations["OtpController_requestResetOtp_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/public/auth/reset-password/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify a reset OTP and set the password (throttle:auth-otp-verify) */
+        post: operations["OtpController_verifyResetOtp_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/public/auth/signin": {
         parameters: {
             query?: never;
@@ -136,6 +204,23 @@ export interface paths {
         put?: never;
         /** Password sign-in (throttle:auth-sign-in) */
         post: operations["SignInController_signIn_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/public/auth/signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign up (throttle:auth-sign-up) */
+        post: operations["OtpController_signup_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -842,12 +927,26 @@ export interface components {
             name: string;
             slug: string;
         };
+        RequestActivationDto: {
+            /** Format: email */
+            email: string;
+        };
+        RequestResetDto: {
+            /** Format: email */
+            email: string;
+        };
         SignInDto: {
             /** Format: email */
             email: string;
             password: string;
             device_name?: string | null;
             remember?: boolean | null;
+        };
+        SignUpDto: {
+            password: string;
+            password_confirmation?: string | null;
+            /** Format: email */
+            email: string;
         };
         SubmitContactMessageDto: {
             name: string;
@@ -881,6 +980,18 @@ export interface components {
         UpdateNewsletterSubscriberStatusDto: {
             /** @enum {string} */
             status: "subscribed" | "unsubscribed";
+        };
+        VerifyActivationDto: {
+            code: string;
+            /** Format: email */
+            email: string;
+        };
+        VerifyResetDto: {
+            code: string;
+            /** Format: email */
+            email: string;
+            password: string;
+            password_confirmation?: string | null;
         };
         VerifyTwoFactorDto: {
             challenge_token: string;
@@ -1131,6 +1242,122 @@ export interface operations {
             };
         };
     };
+    OtpController_requestActivationOtp_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestActivationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OtpController_verifyActivationOtp_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyActivationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OtpController_requestResetOtp_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestResetDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OtpController_verifyResetOtp_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyResetDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     SignInController_signIn_v1: {
         parameters: {
             query?: never;
@@ -1157,6 +1384,35 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OtpController_signup_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignUpDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
             };
             422: {
                 headers: {

@@ -27,6 +27,7 @@ import { ModelHasPermissionRepository } from './repositories/model-has-permissio
 import { RoleHasPermissionRepository } from './repositories/role-has-permission.repository';
 import { SignInLockoutRepository } from './repositories/sign-in-lockout.repository';
 import { UserDeviceRepository } from './repositories/user-device.repository';
+import { OtpCodeRepository } from './repositories/otp-code.repository';
 import { AccessGatewayImpl } from './gateways/access.gateway.impl';
 import { AuthorizeTenantAccess } from './support/authorize-tenant-access';
 import { SignInLockoutService } from './services/sign-in-lockout.service';
@@ -34,14 +35,17 @@ import { SignInAction } from './actions/public/sign-in.action';
 import { CompleteAuthenticationAction } from './actions/public/complete-authentication.action';
 import { VerifyTwoFactorAction } from './actions/public/verify-two-factor.action';
 import { CompleteTwoFactorEnrollmentAction } from './actions/public/enrollment.action';
+import { RequestAccountActivationAction, RequestPasswordResetAction, SignUpAction, VerifyAccountActivationAction, VerifyPasswordResetAction } from './actions/public/otp.actions';
 import { ManageTwoFactorAction } from './actions/user/two-factor.actions';
 import { TwoFactorService } from './support/two-factor.service';
 import { TwoFactorChallengeService } from './support/two-factor-challenge.service';
 import { TwoFactorStateService } from './support/two-factor-state.service';
+import { OtpService } from './support/otp.service';
 import { MeAction, SignOutAction } from './actions/user/account.actions';
 import { CreateMachineTokenAction, ListMachineTokensAction, RevokeMachineTokenAction } from './actions/admin/machine-token.actions';
 import { SignInController } from './controllers/public/sign-in.controller';
 import { PublicTwoFactorController } from './controllers/public/two-factor.controller';
+import { OtpController } from './controllers/public/otp.controller';
 import { UserAccountController } from './controllers/user/account.controller';
 import { UserTwoFactorController } from './controllers/user/two-factor.controller';
 import { AdminMachineTokenController } from './controllers/admin/machine-token.controller';
@@ -71,6 +75,7 @@ export const AUTH_ENTITIES = [
     controllers: [
         SignInController,
         PublicTwoFactorController,
+        OtpController,
         UserAccountController,
         UserTwoFactorController,
         AdminMachineTokenController,
@@ -86,6 +91,7 @@ export const AUTH_ENTITIES = [
         provideTenantRepository(RoleHasPermissionRepository, RoleHasPermission),
         provideTenantRepository(SignInLockoutRepository, SignInLockout),
         provideTenantRepository(UserDeviceRepository, UserDevice),
+        provideTenantRepository(OtpCodeRepository, OtpCode),
         AccessGatewayImpl,
         AuthorizeTenantAccess,
         SignInLockoutService,
@@ -97,6 +103,12 @@ export const AUTH_ENTITIES = [
         TwoFactorService,
         TwoFactorChallengeService,
         TwoFactorStateService,
+        OtpService,
+        SignUpAction,
+        RequestAccountActivationAction,
+        VerifyAccountActivationAction,
+        RequestPasswordResetAction,
+        VerifyPasswordResetAction,
         MeAction,
         SignOutAction,
         CreateMachineTokenAction,
