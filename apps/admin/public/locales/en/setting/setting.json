@@ -20,7 +20,8 @@
           "description": "Open the builder to edit this theme's header, footer or home composition. Regions you clear fall back to the storefront's standard layout.",
           "header": "Header",
           "footer": "Footer",
-          "home": "Home page"
+          "home": "Home page",
+          "edit-theme": "Edit theme"
         }
       },
       "currency": "Currency",

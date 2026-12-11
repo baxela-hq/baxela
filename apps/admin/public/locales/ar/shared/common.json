@@ -92,7 +92,9 @@
       "upload": "تحميل",
       "set_as_homepage": "تعيين كصفحة رئيسية",
       "unset_homepage": "إزالة كصفحة رئيسية",
-      "edit_layout": "تعديل التخطيط"
+      "edit_layout": "تعديل التخطيط",
+      "design": "تصميم",
+      "open_in_page_editor": "فتح في محرر الصفحة"
     },
     "placeholders": {
       "input": "أدخل قيمة هنا",

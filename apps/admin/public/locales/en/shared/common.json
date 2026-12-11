@@ -95,7 +95,9 @@
       "open_in_builder": "Open in Builder",
       "set_as_homepage": "Set as homepage",
       "unset_homepage": "Remove as homepage",
-      "edit_layout": "Edit layout"
+      "edit_layout": "Edit layout",
+      "design": "Design",
+      "open_in_page_editor": "Open in Page Editor"
     },
     "placeholders": {
       "input": "Enter a value here",

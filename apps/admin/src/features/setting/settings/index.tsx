@@ -398,7 +398,25 @@ export function SettingsStore() {
                         {tLabel('themes.customize.description')}
                       </p>
                       {themeRegionEditor.available ? (
-                        <div className='flex flex-wrap gap-2'>
+                        <>
+                          <div>
+                            <Button
+                              type='button'
+                              size='sm'
+                              disabled={themeRegionEditor.opening}
+                              onClick={() =>
+                                void themeRegionEditor.openBuilderPath(
+                                  `/site?p=home&theme=${selectedTheme.value}&lang=${defaultLanguageCode}`
+                                )
+                              }
+                            >
+                              {themeRegionEditor.opening ? (
+                                <LoaderIcon className='animate-spin' />
+                              ) : null}
+                              {tLabel('themes.customize.edit-theme')}
+                            </Button>
+                          </div>
+                          <div className='flex flex-wrap gap-2'>
                           {(['header', 'footer', 'home'] as ThemeRegion[]).map(
                             (region) => (
                               <Button
@@ -422,7 +440,8 @@ export function SettingsStore() {
                               </Button>
                             )
                           )}
-                        </div>
+                          </div>
+                        </>
                       ) : (
                         <p role='alert' className='text-sm text-red-500'>
                           VITE_BUILDER_URL is not configured — the theme

@@ -20,7 +20,8 @@
           "description": "Öffne den Builder, um Kopf-, Fuß- oder Startseitenkomposition dieses Themes zu bearbeiten. Geleerte Bereiche fallen auf das Standardlayout zurück.",
           "header": "Kopfbereich",
           "footer": "Fußbereich",
-          "home": "Startseite"
+          "home": "Startseite",
+          "edit-theme": "Theme bearbeiten"
         }
       },
       "currency": "Währung",

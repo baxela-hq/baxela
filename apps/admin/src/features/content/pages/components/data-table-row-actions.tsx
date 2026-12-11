@@ -18,7 +18,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { FeatureRoutes, Locales } from '../data/routes.ts'
 import { useAppTranslation } from '@/hooks/useAppTranslation';
 import { StorefrontLinkItem } from '@/components/shared/storefront-link-item'
-import { builderUrlForPage } from '@/shared/lib/builder-url'
+import { useBuilderDeepLink } from '@/shared/hooks/use-builder-deep-link'
 
 type DataTableRowActionsProps = {
   row: Row<Page>
@@ -30,15 +30,16 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const { tAction } = useAppTranslation(Locales.SHARED_COMMON)
   const setHomePage = useSetHomePage()
 
-  // "Open in Builder" (plan §10.3): only rendered when VITE_BUILDER_URL
-  // is configured; targets the panel-language layout, else the first.
+  // "Design": opens the page in the builder's full-site editor
+  // (/site) in a new tab via the SSO deep link — only rendered when
+  // VITE_BUILDER_URL is configured; targets the panel-language
+  // layout, else the first translation.
   const uiLanguage = i18n.resolvedLanguage?.split('-')[0]
   const builderTranslation =
     row.original.translations.find((item) => item.language === uiLanguage) ??
     row.original.translations[0]
-  const builderUrl = builderTranslation
-    ? builderUrlForPage(row.original.id, builderTranslation.language)
-    : undefined
+  const { openBuilderPath, opening, available: builderAvailable } =
+    useBuilderDeepLink()
 
   return (
     <>
@@ -64,36 +65,26 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
               <UserPen size={16} />
             </DropdownMenuShortcut>
           </DropdownMenuItem>
-          {/* E2: the embedded editor (SSO ticket → builder iframe). */}
-          <DropdownMenuItem
-            onClick={() => {
-              const language = builderTranslation?.language ?? 'en'
-              navigate({
-                to: `/content/pages/${row.original.id}/edit-layout`,
-                search: { lang: language },
-              })
-            }}
-          >
-            {tAction('edit_layout')}
-            <DropdownMenuShortcut>
-              <LayoutTemplate size={16} />
-            </DropdownMenuShortcut>
-          </DropdownMenuItem>
+          {builderAvailable ? (
+            <DropdownMenuItem
+              disabled={opening}
+              onClick={() =>
+                void openBuilderPath(
+                  `/site?p=page&id=${row.original.id}&lang=${builderTranslation?.language ?? 'en'}`
+                )
+              }
+            >
+              {tAction('design')}
+              <DropdownMenuShortcut>
+                <LayoutTemplate size={16} />
+              </DropdownMenuShortcut>
+            </DropdownMenuItem>
+          ) : null}
           <StorefrontLinkItem
             translations={row.original.translations}
             path={(slug) => `/pages/${encodeURIComponent(slug)}`}
             enabled={row.original.status === 'published'}
           />
-          {builderUrl ? (
-            <DropdownMenuItem asChild>
-              <a href={builderUrl} target='_blank' rel='noopener noreferrer'>
-                {tAction('open_in_builder')}
-                <DropdownMenuShortcut>
-                  <LayoutTemplate size={16} />
-                </DropdownMenuShortcut>
-              </a>
-            </DropdownMenuItem>
-          ) : null}
           {/* E1: flips the designation through the dedicated endpoint; the
               label flips with the row's current flag. */}
           <DropdownMenuItem

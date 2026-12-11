@@ -20,7 +20,8 @@
           "description": "Abre el constructor para editar la composición de cabecera, pie o inicio de este tema. Las regiones vaciadas vuelven al diseño estándar.",
           "header": "Cabecera",
           "footer": "Pie de página",
-          "home": "Página de inicio"
+          "home": "Página de inicio",
+          "edit-theme": "Editar tema"
         }
       },
       "currency": "Moneda",

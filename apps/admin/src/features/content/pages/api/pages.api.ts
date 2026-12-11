@@ -35,17 +35,4 @@ export function setHomePage(id: string, isHome: boolean): Promise<Page> {
   });
 }
 
-/**
- * E2: mints the one-time SSO ticket the embedded builder redeems. One
- * per embed open — tickets are single-use and short-lived.
- */
-export async function fetchBuilderSsoTicket(): Promise<{
-  ticket: string;
-  expires_in: number;
-}> {
-  const { data } = await postRequest<
-    SingleResponse<{ ticket: string; expires_in: number }>,
-    Record<string, never>
-  >('auth/admin/sso/builder-ticket', {});
-  return data;
-}
+

@@ -92,7 +92,9 @@
       "upload": "Hochladen",
       "set_as_homepage": "Als Startseite festlegen",
       "unset_homepage": "Als Startseite entfernen",
-      "edit_layout": "Layout bearbeiten"
+      "edit_layout": "Layout bearbeiten",
+      "design": "Design",
+      "open_in_page_editor": "Im Seiteneditor öffnen"
     },
     "placeholders": {
       "input": "Geben Sie hier einen Wert ein",

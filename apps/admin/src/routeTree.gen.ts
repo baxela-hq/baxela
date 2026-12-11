@@ -82,7 +82,6 @@ import { Route as AuthenticatedSupportTicketsIdShowRouteImport } from './routes/
 import { Route as AuthenticatedOrderOrdersIdShowRouteImport } from './routes/_authenticated/order/orders/$id/show'
 import { Route as AuthenticatedDiscountPromotionsIdEditRouteImport } from './routes/_authenticated/discount/promotions/$id/edit'
 import { Route as AuthenticatedContentPostsIdEditRouteImport } from './routes/_authenticated/content/posts/$id/edit'
-import { Route as AuthenticatedContentPagesIdEditLayoutRouteImport } from './routes/_authenticated/content/pages/$id/edit-layout'
 import { Route as AuthenticatedContentPagesIdEditRouteImport } from './routes/_authenticated/content/pages/$id/edit'
 import { Route as AuthenticatedCatalogProductsIdEditRouteImport } from './routes/_authenticated/catalog/products/$id/edit'
 import { Route as AuthenticatedCatalogAttributesValuesIdIndexRouteImport } from './routes/_authenticated/catalog/attributes/values/$id/index'
@@ -515,12 +514,6 @@ const AuthenticatedContentPostsIdEditRoute =
     path: '/content/posts/$id/edit',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedContentPagesIdEditLayoutRoute =
-  AuthenticatedContentPagesIdEditLayoutRouteImport.update({
-    id: '/content/pages/$id/edit-layout',
-    path: '/content/pages/$id/edit-layout',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedContentPagesIdEditRoute =
   AuthenticatedContentPagesIdEditRouteImport.update({
     id: '/content/pages/$id/edit',
@@ -608,7 +601,6 @@ export interface FileRoutesByFullPath {
   '/user/users': typeof AuthenticatedUserUsersIndexRoute
   '/catalog/products/$id/edit': typeof AuthenticatedCatalogProductsIdEditRoute
   '/content/pages/$id/edit': typeof AuthenticatedContentPagesIdEditRoute
-  '/content/pages/$id/edit-layout': typeof AuthenticatedContentPagesIdEditLayoutRoute
   '/content/posts/$id/edit': typeof AuthenticatedContentPostsIdEditRoute
   '/discount/promotions/$id/edit': typeof AuthenticatedDiscountPromotionsIdEditRoute
   '/order/orders/$id/show': typeof AuthenticatedOrderOrdersIdShowRoute
@@ -684,7 +676,6 @@ export interface FileRoutesByTo {
   '/user/users': typeof AuthenticatedUserUsersIndexRoute
   '/catalog/products/$id/edit': typeof AuthenticatedCatalogProductsIdEditRoute
   '/content/pages/$id/edit': typeof AuthenticatedContentPagesIdEditRoute
-  '/content/pages/$id/edit-layout': typeof AuthenticatedContentPagesIdEditLayoutRoute
   '/content/posts/$id/edit': typeof AuthenticatedContentPostsIdEditRoute
   '/discount/promotions/$id/edit': typeof AuthenticatedDiscountPromotionsIdEditRoute
   '/order/orders/$id/show': typeof AuthenticatedOrderOrdersIdShowRoute
@@ -764,7 +755,6 @@ export interface FileRoutesById {
   '/_authenticated/user/users/': typeof AuthenticatedUserUsersIndexRoute
   '/_authenticated/catalog/products/$id/edit': typeof AuthenticatedCatalogProductsIdEditRoute
   '/_authenticated/content/pages/$id/edit': typeof AuthenticatedContentPagesIdEditRoute
-  '/_authenticated/content/pages/$id/edit-layout': typeof AuthenticatedContentPagesIdEditLayoutRoute
   '/_authenticated/content/posts/$id/edit': typeof AuthenticatedContentPostsIdEditRoute
   '/_authenticated/discount/promotions/$id/edit': typeof AuthenticatedDiscountPromotionsIdEditRoute
   '/_authenticated/order/orders/$id/show': typeof AuthenticatedOrderOrdersIdShowRoute
@@ -844,7 +834,6 @@ export interface FileRouteTypes {
     | '/user/users'
     | '/catalog/products/$id/edit'
     | '/content/pages/$id/edit'
-    | '/content/pages/$id/edit-layout'
     | '/content/posts/$id/edit'
     | '/discount/promotions/$id/edit'
     | '/order/orders/$id/show'
@@ -920,7 +909,6 @@ export interface FileRouteTypes {
     | '/user/users'
     | '/catalog/products/$id/edit'
     | '/content/pages/$id/edit'
-    | '/content/pages/$id/edit-layout'
     | '/content/posts/$id/edit'
     | '/discount/promotions/$id/edit'
     | '/order/orders/$id/show'
@@ -999,7 +987,6 @@ export interface FileRouteTypes {
     | '/_authenticated/user/users/'
     | '/_authenticated/catalog/products/$id/edit'
     | '/_authenticated/content/pages/$id/edit'
-    | '/_authenticated/content/pages/$id/edit-layout'
     | '/_authenticated/content/posts/$id/edit'
     | '/_authenticated/discount/promotions/$id/edit'
     | '/_authenticated/order/orders/$id/show'
@@ -1533,13 +1520,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedContentPostsIdEditRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/content/pages/$id/edit-layout': {
-      id: '/_authenticated/content/pages/$id/edit-layout'
-      path: '/content/pages/$id/edit-layout'
-      fullPath: '/content/pages/$id/edit-layout'
-      preLoaderRoute: typeof AuthenticatedContentPagesIdEditLayoutRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/content/pages/$id/edit': {
       id: '/_authenticated/content/pages/$id/edit'
       path: '/content/pages/$id/edit'
@@ -1662,7 +1642,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedUserUsersIndexRoute: typeof AuthenticatedUserUsersIndexRoute
   AuthenticatedCatalogProductsIdEditRoute: typeof AuthenticatedCatalogProductsIdEditRoute
   AuthenticatedContentPagesIdEditRoute: typeof AuthenticatedContentPagesIdEditRoute
-  AuthenticatedContentPagesIdEditLayoutRoute: typeof AuthenticatedContentPagesIdEditLayoutRoute
   AuthenticatedContentPostsIdEditRoute: typeof AuthenticatedContentPostsIdEditRoute
   AuthenticatedDiscountPromotionsIdEditRoute: typeof AuthenticatedDiscountPromotionsIdEditRoute
   AuthenticatedOrderOrdersIdShowRoute: typeof AuthenticatedOrderOrdersIdShowRoute
@@ -1749,8 +1728,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCatalogProductsIdEditRoute:
     AuthenticatedCatalogProductsIdEditRoute,
   AuthenticatedContentPagesIdEditRoute: AuthenticatedContentPagesIdEditRoute,
-  AuthenticatedContentPagesIdEditLayoutRoute:
-    AuthenticatedContentPagesIdEditLayoutRoute,
   AuthenticatedContentPostsIdEditRoute: AuthenticatedContentPostsIdEditRoute,
   AuthenticatedDiscountPromotionsIdEditRoute:
     AuthenticatedDiscountPromotionsIdEditRoute,

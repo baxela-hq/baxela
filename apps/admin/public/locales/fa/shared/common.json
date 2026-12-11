@@ -95,7 +95,9 @@
       "open_in_builder": "باز کردن در بیلدر",
       "set_as_homepage": "تنظیم به‌عنوان صفحهٔ اصلی",
       "unset_homepage": "لغو وضعیت صفحهٔ اصلی",
-      "edit_layout": "ویرایش چیدمان"
+      "edit_layout": "ویرایش چیدمان",
+      "design": "طراحی",
+      "open_in_page_editor": "باز کردن در ویرایشگر صفحه"
     },
     "placeholders": {
       "input": "مقداری وارد کنید",

@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from '@tanstack/react-router';
 import { useLanguages } from '@/features/core/languages/hooks/use-languages'
-import { ListCheckIcon, LoaderIcon, SaveIcon, ArrowLeftIcon, ImagePlusIcon, XIcon } from 'lucide-react';
+import { ListCheckIcon, LoaderIcon, SaveIcon, ArrowLeftIcon, ImagePlusIcon, XIcon, LayoutTemplate } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAppTranslation } from '@/hooks/useAppTranslation';
 import { Button } from '@/components/ui/button';
@@ -32,6 +32,7 @@ import { HeaderActions } from '@/components/layout/header-actions'
 import { MediaPickerDialog } from '@/features/media/components/media-picker-dialog';
 import { type MediaItem, getMediaReference } from '@/features/media/data/schema';
 import { resolveMediaUrl } from '@/shared/lib/media-url';
+import { useBuilderDeepLink } from '@/shared/hooks/use-builder-deep-link';
 
 
 export function PostForm() {
@@ -51,6 +52,8 @@ export function PostForm() {
   const { data: languages, isLoading: languagesIsLoading } = useLanguages();
 
   const languagesSafe = languages ?? []
+
+  const { openBuilderPath, opening: openingEditor, available: builderAvailable } = useBuilderDeepLink()
 
   const savePost = useSavePost()
 
@@ -160,6 +163,22 @@ export function PostForm() {
             </p>
           </div>
           <div className='flex gap-2'>
+            {builderAvailable ? (
+              <Button
+                type='button'
+                variant='outline'
+                className='space-x-1'
+                disabled={openingEditor}
+                onClick={() =>
+                  void openBuilderPath(
+                    `/site?p=blog.post&lang=${currentRow?.translations[0]?.language ?? languagesSafe.find((language) => language.is_default)?.code ?? languagesSafe[0]?.code ?? 'en'}`
+                  )
+                }
+              >
+                <LayoutTemplate size={16} />
+                <span>{tAction('open_in_page_editor')}</span>
+              </Button>
+            ) : null}
             <Button
               variant='outline'
               className='space-x-1'

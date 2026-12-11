@@ -20,7 +20,8 @@
           "description": "Ouvrez le constructeur pour modifier la composition de l'en-tête, du pied de page ou de l'accueil de ce thème. Les zones vidées reviennent à la mise en page standard.",
           "header": "En-tête",
           "footer": "Pied de page",
-          "home": "Page d'accueil"
+          "home": "Page d'accueil",
+          "edit-theme": "Modifier le thème"
         }
       },
       "currency": "Devise",
