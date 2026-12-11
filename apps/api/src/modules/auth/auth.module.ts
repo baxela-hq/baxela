@@ -38,6 +38,13 @@ import { VerifyTwoFactorAction } from './actions/public/verify-two-factor.action
 import { CompleteTwoFactorEnrollmentAction } from './actions/public/enrollment.action';
 import { RequestAccountActivationAction, RequestPasswordResetAction, SignUpAction, VerifyAccountActivationAction, VerifyPasswordResetAction } from './actions/public/otp.actions';
 import { GoogleSignInAction } from './actions/public/google.action';
+import { AdminAccountActions, ListPermissionsAction } from './actions/admin/account.actions';
+import { AdminRoleActions } from './actions/admin/role.actions';
+import { AdminUserActions } from './actions/admin/user.actions';
+import { SessionActions } from './actions/user/sessions.actions';
+import { IssueBuilderTicketAction, RedeemBuilderTicketAction } from './actions/public/sso.actions';
+import { BuilderTicketService } from './support/sso/builder-ticket.service';
+import { CaslAbilityFactory } from './support/casl-ability.factory';
 import { ManageTwoFactorAction } from './actions/user/two-factor.actions';
 import { TwoFactorService } from './support/two-factor.service';
 import { TwoFactorChallengeService } from './support/two-factor-challenge.service';
@@ -54,6 +61,11 @@ import { GoogleController } from './controllers/public/google.controller';
 import { UserAccountController } from './controllers/user/account.controller';
 import { UserTwoFactorController } from './controllers/user/two-factor.controller';
 import { AdminMachineTokenController } from './controllers/admin/machine-token.controller';
+import { UserSessionsController } from './controllers/user/sessions.controller';
+import { AdminSsoController, PublicSsoController } from './controllers/user/sessions.controller';
+import { AdminAccountController, AdminRoleController } from './controllers/admin/account.controller';
+import { AdminUserController } from './controllers/admin/user.controller';
+import { RouteNameProbeController } from './controllers/admin/route-probe.controller';
 import { MachineProbeController } from './controllers/machine/machine-probe.controller';
 import { AuthTokenGuard } from './guards/auth-token.guard';
 import { PermissionGuard } from './guards/permission.guard';
@@ -84,9 +96,15 @@ export const AUTH_ENTITIES = [
         GoogleController,
         UserAccountController,
         UserTwoFactorController,
+        UserSessionsController,
         AdminMachineTokenController,
-        // Dev-only machine-guard probe (never registered in production).
-        ...(process.env['NODE_ENV'] === 'production' ? [] : [MachineProbeController]),
+        AdminAccountController,
+        AdminRoleController,
+        AdminUserController,
+        AdminSsoController,
+        PublicSsoController,
+        // Dev-only probes (never registered in production).
+        ...(process.env['NODE_ENV'] === 'production' ? [] : [MachineProbeController, RouteNameProbeController]),
     ],
     providers: [
         provideTenantRepository(AuthUserRepository, User),
@@ -112,6 +130,15 @@ export const AUTH_ENTITIES = [
         TwoFactorStateService,
         OtpService,
         GoogleSignInAction,
+        AdminAccountActions,
+        ListPermissionsAction,
+        AdminRoleActions,
+        AdminUserActions,
+        SessionActions,
+        IssueBuilderTicketAction,
+        RedeemBuilderTicketAction,
+        BuilderTicketService,
+        CaslAbilityFactory,
         SignInNonceService,
         GoogleIdTokenVerifier,
         SignUpAction,

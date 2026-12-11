@@ -82,6 +82,14 @@ export class GoogleUnavailableException extends BaseException {
     constructor() { super(AUTH_CODES.GOOGLE_UNAVAILABLE, 503); }
 }
 
+// SSO builder tickets (E2) — AuthException factories.
+export class SsoTicketInvalidException extends BaseException {
+    constructor() { super(AUTH_CODES.AUTH_SSO_TICKET_INVALID, 401); }
+}
+export class SsoUnavailableException extends BaseException {
+    constructor() { super(AUTH_CODES.AUTH_SSO_UNAVAILABLE, 503); }
+}
+
 /** AuthException::signInAccountLocked — 429 with retry meta (S.4). */
 export class SignInLockedException extends BaseException {
     constructor(seconds: number, minutes: number) {

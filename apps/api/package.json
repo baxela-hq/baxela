@@ -13,6 +13,7 @@
     "migration:show": "tsx ./node_modules/typeorm/cli.js migration:show -d src/data-source.ts"
   },
   "dependencies": {
+    "@casl/ability": "^7.1.4",
     "@nestjs/bullmq": "^12.0.2",
     "@nestjs/common": "^11.1.6",
     "@nestjs/config": "^12.1.1",

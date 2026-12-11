@@ -73,4 +73,28 @@ export class ModelHasRoleRepository extends TenantRepository<ModelHasRole> {
             [roleIds.map((id) => String(id)), modelType, userId, tenantId],
         );
     }
+
+    /** $user->roles under the active team (UserResource/AccountRoleResource pairs). */
+    async rolesForUser(userId: number, tenantId: number, modelType: string): Promise<Array<{ id: number; name: string }>> {
+        const rows = (await this.query(
+            `SELECT r.id, r.name FROM ${ROLES} r
+             JOIN ${PIVOT} pivot ON pivot.role_id = r.id
+             WHERE pivot.model_id = $1 AND pivot.model_type = $2 AND pivot.tenant_id = $3
+             ORDER BY r.id`,
+            [userId, modelType, tenantId],
+        )) as Array<{ id: string; name: string }>;
+        return rows.map((r) => ({ id: Number(r.id), name: r.name }));
+    }
+
+    /** $user->hasRole($name) under the active team (AccountResource's super-admin check). */
+    async hasRoleInTeam(userId: number, tenantId: number, modelType: string, roleName: string): Promise<boolean> {
+        const rows = (await this.query(
+            `SELECT 1 FROM ${PIVOT} pivot
+             JOIN ${ROLES} r ON r.id = pivot.role_id
+             WHERE pivot.model_id = $1 AND pivot.model_type = $2 AND pivot.tenant_id = $3 AND r.name = $4
+             LIMIT 1`,
+            [userId, modelType, tenantId, roleName],
+        )) as unknown[];
+        return rows.length > 0;
+    }
 }

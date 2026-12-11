@@ -28,8 +28,9 @@ export const AUTH_ERRORS = {
         invalid_code: 'The verification code is invalid or has expired',
         challenge_invalid: 'The challenge is invalid or expired',
         too_many_attempts: 'Too many verification attempts. Try again later.',
-        not_enrolled: 'Two-factor authentication is not enabled for this account.',
-        already_enrolled: 'Two-factor authentication is already enabled for this account.',
+        // NOTE: not_enrolled / already_enrolled intentionally ABSENT — Laravel's
+        // errors.php has no strings for them, so the envelope renders the code
+        // itself (fallback rule). Same for sso.* below (pass-7 correction).
     },
     google: {
         invalid_token: 'Sign-in with Google failed. Please try again.',
@@ -40,10 +41,8 @@ export const AUTH_ERRORS = {
         admin_forbidden: 'Sign-in with Google is unavailable for this account.',
         unavailable: 'Sign-in with Google is temporarily unavailable. Please try again.',
     },
-    sso: {
-        ticket_invalid: 'This builder session link is invalid or has expired.',
-        unavailable: 'Builder sign-in is temporarily unavailable. Please try again.',
-    },
+    // NOTE: sso.ticket_invalid / sso.unavailable intentionally ABSENT — no
+    // Laravel lang strings at freeze; the envelope renders the code itself.
 };
 
 registerErrorCatalog('auth', AUTH_ERRORS);

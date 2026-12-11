@@ -1,14 +1,30 @@
 {
- "id": "admin-list-subscribers",
- "module": "contact",
- "requiresPhase": "K",
- "request": {
-  "method": "GET",
-  "path": "/contact/admin/newsletter-subscribers",
-  "tenantId": 1
- },
- "auth": {
-  "mode": "super-admin"
- },
- "notes": "Admin list. Needs auth (K)."
+  "id": "admin-list-subscribers",
+  "module": "contact",
+  "request": {
+    "method": "GET",
+    "path": "/contact/admin/newsletter-subscribers",
+    "tenantId": 1
+  },
+  "auth": {
+    "mode": "super-admin"
+  },
+  "notes": "Admin list (auth:sanctum + PermissionMiddleware). Fixture parity: the oracle's rows were copied byte-identical into baxela_nest (ids assigned in the same order, so the primary id-DESC ordering matches); the 'ids' normalization canonicalizes TypeORM bigint ids (strings) against Laravel's numeric ids, and the 'timestamps' normalization erases engine-generated times. WARNING: a Nest db:seed re-inserts the contact demo rows and breaks this parity \u2014 re-copy the oracle rows after any reseed.",
+  "normalize": [
+    {
+      "rule": "ids",
+      "fields": [
+        "data[].id"
+      ],
+      "reason": "TypeORM bigint surfaces ids as strings; Laravel emits numbers \u2014 canonicalize numeric ids so identity is preserved."
+    },
+    {
+      "rule": "timestamps",
+      "fields": [
+        "data[].created_at",
+        "data[].updated_at"
+      ],
+      "reason": "created/updated timestamps are engine-generated and tick between record and replay; canonicalize after asserting they parse."
+    }
+  ]
 }

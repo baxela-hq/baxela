@@ -8,10 +8,8 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { getRequestContext } from '../../../core/context/request-context';
-import { GatewayRegistry } from '../../../core/gateways/gateway-registry';
-import { GATEWAY_TOKENS } from '../../../core/gateways/tokens';
-import type { AccessGateway } from '../../../core/gateways/interfaces/access.gateway';
 import { AuthorizeTenantAccess } from '../support/authorize-tenant-access';
+import { CaslAbilityFactory } from '../support/casl-ability.factory';
 import { audienceFor, routeNameOf } from './guard-support';
 
 const ADMIN_ROUTE_NAME = /^api\.[^.]+\.admin\.[^.]+(\.[^.]+)*$/;
@@ -21,7 +19,7 @@ export class PermissionGuard implements CanActivate {
     constructor(
         private readonly reflector: Reflector,
         private readonly authorize: AuthorizeTenantAccess,
-        private readonly registry: GatewayRegistry,
+        private readonly abilities: CaslAbilityFactory,
     ) {}
 
     async canActivate(ctx: ExecutionContext): Promise<boolean> {
@@ -40,8 +38,10 @@ export class PermissionGuard implements CanActivate {
 
         await this.authorize.assertAdminAccess(actorId);
 
-        const access = this.registry.resolve<AccessGateway>(GATEWAY_TOKENS.AUTH_ACCESS, 'AccessGateway');
-        if (!(await access.userCan(actorId, permission))) throw new ForbiddenException();
+        // RBAC via the CASL factory (§5 team context); the super-admin
+        // bypass is encoded in the ability (Gate::before equivalent).
+        const ability = await this.abilities.forUser(actorId);
+        if (!ability.can(permission, 'all')) throw new ForbiddenException();
 
         return true;
     }

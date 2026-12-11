@@ -16,4 +16,21 @@ export class AuthPermissionRepository extends TenantRepository<AuthPermission> {
         )) as Array<{ id: string }>;
         return Number(rows[0]!.id);
     }
+
+    /** ListPermissionsAction: every permission, name order. */
+    async listOrdered(): Promise<Array<{ id: number; name: string }>> {
+        const rows = (await this.query(
+            `SELECT id, name FROM ${AUTH_PERMISSION_COLUMNS.TABLE} ORDER BY name`,
+        )) as Array<{ id: string; name: string }>;
+        return rows.map((r) => ({ id: Number(r.id), name: r.name }));
+    }
+
+    /** Rule::exists(Permission::class, 'id') parity. */
+    async existsById(permissionId: number): Promise<boolean> {
+        const rows = (await this.query(
+            `SELECT 1 FROM ${AUTH_PERMISSION_COLUMNS.TABLE} WHERE id = $1 LIMIT 1`,
+            [permissionId],
+        )) as unknown[];
+        return rows.length > 0;
+    }
 }

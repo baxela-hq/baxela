@@ -1,7 +1,7 @@
 {
   "specId": "admin-list-messages",
   "module": "contact",
-  "recordedAt": "2026-12-10T21:35:33.469Z",
+  "recordedAt": "2026-12-11T13:34:12.276Z",
   "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
   "responses": [
     {
@@ -9,7 +9,12 @@
       "request": {
         "method": "GET",
         "path": "/contact/admin/messages",
-        "tenantId": 1
+        "tenantId": 1,
+        "query": {
+          "filter": {
+            "email": "alex.morgan@example.com"
+          }
+        }
       },
       "authMode": "super-admin",
       "status": 200,

@@ -15,6 +15,12 @@ import { validationExceptionFactory } from './core/errors/validation.factory';
 async function bootstrap(): Promise<void> {
     const app = await NestFactory.create(AppModule, { bufferLogs: true });
 
+    // Laravel (PHP) nests bracket query params (`filter[email]=x`, `sort=` is
+    // flat); Express's default simple parser keeps them as literal keys, which
+    // silently disabled every spatie filter in the port. qs-extended parsing
+    // restores PHP parity (K pass 7 defect fix).
+    app.getHttpAdapter().getInstance().set('query parser', 'extended');
+
     const appCfg = appConfig(); // pure factory over the zod-validated env
     const isDev = appCfg.nodeEnv !== 'production';
 

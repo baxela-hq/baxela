@@ -12,4 +12,15 @@ export class RoleHasPermissionRepository extends TenantRepository<RoleHasPermiss
             [permissionIds.map((id) => String(id)), roleId],
         );
     }
+
+    /** $role->permissions (RoleResource pairs id+name). */
+    async permissionsOfRole(roleId: number): Promise<Array<{ id: number; name: string }>> {
+        const rows = (await this.query(
+            `SELECT p.id, p.name FROM auth_permissions p
+             JOIN ${ROLE_HAS_PERMISSION_COLUMNS.TABLE} rhp ON rhp.permission_id = p.id
+             WHERE rhp.role_id = $1 ORDER BY p.id`,
+            [roleId],
+        )) as Array<{ id: string; name: string }>;
+        return rows.map((r) => ({ id: Number(r.id), name: r.name }));
+    }
 }

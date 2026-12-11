@@ -71,13 +71,32 @@ export class TokenService {
         return this.tokens.findOne({ where: { id: String(id) } as never });
     }
 
-    /** `$user->tokens()->delete()` — revoke every token of the tokenable. */
-    async deleteAllForUser(tokenableType: string, tokenableId: number | string, manager?: object): Promise<void> {
+    /** $user->tokens()->orderByDesc(id) (session lists). */
+    async listForUser(tokenableId: number | string): Promise<PersonalAccessToken[]> {
+        return this.tokens.find({
+            where: { tokenableId: String(tokenableId) } as never,
+            order: { id: 'DESC' } as never,
+        });
+    }
+
+    /** Scoped single-session revoke — false when the token is not the user's. */
+    async deleteForUserById(tokenableId: number | string, tokenId: number | string): Promise<boolean> {
+        const result = await this.tokens.query(
+            `DELETE FROM personal_access_tokens WHERE id = $1 AND tokenable_id = $2`,
+            [String(tokenId), String(tokenableId)],
+        );
+        const affected = Array.isArray(result) ? Number((result[1] as number) ?? 0) : 0;
+        return affected > 0;
+    }
+
+    /** `$user->tokens()->delete()` — revoke every token of the tokenable (returns the count). */
+    async deleteAllForUser(tokenableType: string, tokenableId: number | string, manager?: object): Promise<number> {
         const runner = manager ? (manager as EntityManager).getRepository(PersonalAccessToken) : this.tokens;
-        await runner.query(`DELETE FROM personal_access_tokens WHERE tokenable_type = $1 AND tokenable_id = $2`, [
+        const result = await runner.query(`DELETE FROM personal_access_tokens WHERE tokenable_type = $1 AND tokenable_id = $2`, [
             tokenableType,
             String(tokenableId),
         ]);
+        return Array.isArray(result) ? Number((result[1] as number) ?? 0) : 0;
     }
 
     /**

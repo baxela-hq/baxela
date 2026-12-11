@@ -1,8 +1,13 @@
 {
   "id": "error-forbidden",
   "module": "core",
-  "request": { "method": "GET", "path": "/core/admin/failed-jobs" },
-  "auth": { "mode": "user", "role": "customer" },
-  "requiresPhase": "K",
-  "notes": "Error family 403: authenticated user without permission must render http.403. RBAC lands in K."
+  "request": {
+    "method": "GET",
+    "path": "/core/admin/failed-jobs"
+  },
+  "auth": {
+    "mode": "user",
+    "role": "customer"
+  },
+  "notes": "Error family: an authenticated customer (valid token, no membership) hits an admin route \u2014 \u00a73.2 denies with 403 core.tenant.membership_required BEFORE any permission check. Proves membership-after-auth ordering on both stacks."
 }
