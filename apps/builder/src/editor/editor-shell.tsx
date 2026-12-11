@@ -327,7 +327,7 @@ export default function EditorShell({
           {target.kind === "page"
             ? `Page ${target.pageId} · ${target.language} · revision ${revision}`
             : target.kind === "pageType"
-              ? `${target.pageType === "product" ? "Product page" : "Category page"} · ${target.language} · revision ${revision}`
+              ? `${target.pageType === "product" ? "Product page" : target.pageType === "category" ? "Category page" : target.pageType} · ${target.language} · revision ${revision}`
               : target.kind === "themeLayout"
                 ? `Theme ${target.theme} · ${target.region} · ${target.language} · revision ${revision}`
                 : `Template ${target.templateId} · revision ${revision}`}
@@ -350,6 +350,9 @@ export default function EditorShell({
             </button>
             <button type="button" onClick={() => router.push("/themes")}>
               Themes
+            </button>
+            <button type="button" onClick={() => router.push("/site")}>
+              Site
             </button>
           </>
         )}

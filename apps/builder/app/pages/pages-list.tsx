@@ -23,6 +23,7 @@ export function PagesList() {
         <h1 style={{ fontSize: 24, fontWeight: 700 }}>Pages</h1>
         <Link href="/templates">Templates</Link>
         <Link href="/themes">Themes</Link>
+        <Link href="/site">Site</Link>
       </div>
       {error ? <p role="alert" style={{ color: "#b91c1c", marginTop: 16 }}>{error}</p> : null}
       {pages === null && !error ? <p style={{ marginTop: 16 }}>Loading pages…</p> : null}

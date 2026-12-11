@@ -134,6 +134,42 @@ export function fetchThemesOverview(): Promise<{
     .then((body) => dataOf<{ themes: BuilderThemeInfo[]; languages: BuilderLanguage[] }>(body));
 }
 
+export interface BuilderSitePageInfo {
+  key: string;
+  label: string;
+  group: string;
+  route: string;
+  capability: "editable" | "semi" | "fixed";
+  zones?: string[];
+  labels?: { name: string; label: string }[];
+}
+
+export interface BuilderCmsPageInfo {
+  id: number;
+  translations: { language_id: number; language: string | null; title: string; slug: string }[];
+}
+
+/** GET builder/admin/site-pages — the Site editor payload: the
+ *  site-page catalog, the store's CMS pages, active languages and the
+ *  theme registry, so the /site sidebar renders from one response. */
+export function fetchSiteOverview(): Promise<{
+  sitePages: BuilderSitePageInfo[];
+  pages: BuilderCmsPageInfo[];
+  languages: BuilderLanguage[];
+  themes: BuilderThemeInfo[];
+}> {
+  return apiClient()
+    .get<unknown>("/builder/admin/site-pages")
+    .then((body) =>
+      dataOf<{
+        sitePages: BuilderSitePageInfo[];
+        pages: BuilderCmsPageInfo[];
+        languages: BuilderLanguage[];
+        themes: BuilderThemeInfo[];
+      }>(body),
+    );
+}
+
 /** Theme composition: a block theme's region layout — the page-type
  *  payload contract keyed by theme + region. */
 export function fetchThemeLayout(

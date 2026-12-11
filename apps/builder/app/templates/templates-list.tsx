@@ -114,6 +114,7 @@ export function TemplatesList() {
         <h1 style={{ fontSize: 24, fontWeight: 700 }}>Templates</h1>
         <Link href="/pages">Pages</Link>
         <Link href="/themes">Themes</Link>
+        <Link href="/site">Site</Link>
       </div>
       {error ? <p role="alert" style={{ color: "#b91c1c", marginTop: 16 }}>{error}</p> : null}
       {message ? <p role="status" style={{ marginTop: 16 }}>{message}</p> : null}

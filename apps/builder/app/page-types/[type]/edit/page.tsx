@@ -8,12 +8,20 @@ import { Suspense } from "react";
 import dynamic from "next/dynamic";
 import { useParams, useSearchParams } from "next/navigation";
 import { RequireAuth } from "../../../../src/components/require-auth";
+import { sitePageRegistry } from "@baxela/block-kit";
 
 const EditorShell = dynamic(() => import("../../../../src/editor/editor-shell"), {
   ssr: false,
 });
 
-const KNOWN_TYPES = new Set(["product", "category"]);
+// The full-replacement types plus every semi page's zone/labels
+// documents, generated from the site-page catalog.
+const KNOWN_TYPES = new Set<string>(["product", "category"]);
+for (const entry of sitePageRegistry) {
+  if (entry.capability !== "semi") continue;
+  for (const zone of entry.zones ?? []) KNOWN_TYPES.add(`${entry.key}:${zone}`);
+  KNOWN_TYPES.add(`${entry.key}:labels`);
+}
 
 function PageTypeEditor() {
   const params = useParams();

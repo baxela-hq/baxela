@@ -54,6 +54,7 @@ export function ThemesList() {
         <h1 style={{ fontSize: 24, fontWeight: 700 }}>Themes</h1>
         <Link href="/pages">Pages</Link>
         <Link href="/templates">Templates</Link>
+        <Link href="/site">Site</Link>
       </div>
       {error ? <p role="alert" style={{ color: "#b91c1c", marginTop: 16 }}>{error}</p> : null}
       {themes === null && !error ? <p style={{ marginTop: 16 }}>Loading themes…</p> : null}
