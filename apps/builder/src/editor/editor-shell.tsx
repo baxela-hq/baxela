@@ -152,6 +152,7 @@ export default function EditorShell({
         id: String(item.props["id"] ?? ""),
         type: item.type,
         label: blockRegistry[item.type]?.manifest.label ?? item.type,
+        category: blockRegistry[item.type]?.manifest.category ?? "",
       })),
     [puckData],
   );
@@ -431,14 +432,40 @@ export default function EditorShell({
               <Puck
                 config={config}
                 data={puckData}
+                permissions={{ drag: false }}
                 iframe={{ enabled: true, syncHostStyles: true, waitForStyles: true }}
                 overrides={{
                   // Live overlay replaces Puck's in-iframe chrome (2B).
                   componentOverlay: ({ children }) => <>{children}</>,
+                  actionBar: () => <></>,
                   headerActions: ({ children }) => (
                     <PuckBridge bridgeRef={bridgeRef} onSelectionChange={setSelectedBlockId}>
                       {children}
                     </PuckBridge>
+                  ),
+                  // Palette drag handles for live insertion (2D): the
+                  // stock palette stays, each item gains a grip the
+                  // overlay's container delegation picks up.
+                  drawerItem: ({ children, name }) => (
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                      <button
+                        type="button"
+                        aria-label={`Drag ${name} block onto the canvas`}
+                        title={`Drag ${name} block onto the canvas`}
+                        data-live-drag-type={name}
+                        style={{
+                          border: "none",
+                          background: "transparent",
+                          cursor: "grab",
+                          padding: "2px 4px",
+                          color: "#64748b",
+                          touchAction: "none",
+                        }}
+                      >
+                        ⠿
+                      </button>
+                      {children}
+                    </span>
                   ),
                 }}
                 onChange={(data) => {
@@ -461,6 +488,12 @@ export default function EditorShell({
             const schemas = blockRegistry[type]?.manifest.schemas;
             return schemas?.[schemas.length - 1]?.fields[prop]?.kind;
           }}
+          typeInfoFor={(type) => ({
+            label: blockRegistry[type]?.manifest.label ?? type,
+            category: blockRegistry[type]?.manifest.category ?? "",
+          })}
+          rejectDrops={target.kind === "pageType" && target.pageType.endsWith(":labels")}
+          onReject={(message) => setMessage(message)}
         />
       </div>
 

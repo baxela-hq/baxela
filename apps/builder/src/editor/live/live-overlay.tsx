@@ -20,12 +20,24 @@ import {
   useState,
   type RefObject,
 } from "react";
+import { newBlockId } from "../puck-adapter";
 import { ROOT_ZONE, type PuckBridgeRef } from "./puck-bridge";
 
 export interface LiveBlockInfo {
   id: string;
   type: string;
   label: string;
+  category: string;
+}
+
+type DragSession =
+  | { kind: "move"; blockId: string }
+  | { kind: "insert"; componentType: string };
+
+interface DragUi {
+  ghost: { x: number; y: number; label: string };
+  indicator: { x: number; y: number; w: number } | null;
+  valid: boolean;
 }
 
 interface Box {
@@ -63,6 +75,9 @@ export function LiveOverlay({
   onSelect,
   blocks,
   fieldKindFor,
+  typeInfoFor,
+  rejectDrops,
+  onReject,
 }: {
   containerRef: RefObject<HTMLDivElement | null>;
   bridgeRef: PuckBridgeRef;
@@ -70,6 +85,9 @@ export function LiveOverlay({
   onSelect: (blockId: string | null) => void;
   blocks: LiveBlockInfo[];
   fieldKindFor: (blockType: string, prop: string) => string | undefined;
+  typeInfoFor: (blockType: string) => { label: string; category: string };
+  rejectDrops: boolean;
+  onReject: (message: string) => void;
 }) {
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [boxes, setBoxes] = useState<{ hover: Box | null; selected: Box | null }>({
@@ -93,6 +111,8 @@ export function LiveOverlay({
     scale: number;
     offsetX: number;
     offsetY: number;
+    innerWidth: number;
+    innerHeight: number;
   } | null => {
     const container = containerRef.current;
     const el = iframeRef.current;
@@ -108,6 +128,8 @@ export function LiveOverlay({
       scale: iframeRect.width / innerWidth,
       offsetX: iframeRect.left - containerRect.left,
       offsetY: iframeRect.top - containerRect.top,
+      innerWidth,
+      innerHeight: el.contentWindow?.innerHeight ?? 0,
     };
   }, [containerRef]);
 
@@ -475,6 +497,10 @@ export function LiveOverlay({
           recordHistory: true,
         });
       } else if (action === "duplicate") {
+        if (rejectDrops) {
+          onReject("Labels documents always contain exactly one Page labels block — drop rejected.");
+          return;
+        }
         api.dispatch({
           type: "duplicate",
           sourceIndex: index,
@@ -482,11 +508,232 @@ export function LiveOverlay({
           recordHistory: true,
         });
       } else if (action === "delete") {
+        if (rejectDrops) {
+          onReject("Labels documents always contain exactly one Page labels block — drop rejected.");
+          return;
+        }
         api.dispatch({ type: "remove", index, zone: ROOT_ZONE, recordHistory: true });
       }
     },
-    [bridgeRef, selectedId],
+    [bridgeRef, onReject, rejectDrops, selectedId],
   );
+
+  // --- Drag reorder + palette insertion (2D) -------------------------
+  // One pointer session drives both: a ghost chip follows the cursor
+  // and a midpoint indicator (horizontal center line of the vertical
+  // root stack) marks the insertion index. Exactly one dispatch lands
+  // on drop; aborts dispatch nothing.
+
+  const dragRef = useRef<DragSession | null>(null);
+  const [dragUi, setDragUi] = useState<DragUi | null>(null);
+
+  const isChrome = useCallback(
+    (type: string) => typeInfoFor(type).category === "chrome",
+    [typeInfoFor],
+  );
+
+  const chromeResultValid = useCallback(
+    (types: string[]): boolean => {
+      for (let i = 0; i < types.length; i++) {
+        if (!isChrome(types[i])) continue;
+        const hasContentBefore = types.slice(0, i).some((t) => !isChrome(t));
+        const hasContentAfter = types.slice(i + 1).some((t) => !isChrome(t));
+        if (hasContentBefore && hasContentAfter) return false;
+      }
+      return true;
+    },
+    [isChrome],
+  );
+
+  const insertionAt = useCallback(
+    (clientX: number, clientY: number): { index: number; inside: boolean } | null => {
+      const ctx = frame();
+      const container = containerRef.current;
+      if (!ctx || !container) return null;
+      const containerRect = container.getBoundingClientRect();
+      const localX = (clientX - containerRect.left - ctx.offsetX) / ctx.scale;
+      const localY = (clientY - containerRect.top - ctx.offsetY) / ctx.scale;
+      const inside =
+        localX >= 0 &&
+        localY >= 0 &&
+        localX <= ctx.innerWidth &&
+        localY <= ctx.innerHeight;
+      const wrappers = ctx.doc.querySelectorAll("[data-puck-component]");
+      for (let i = 0; i < wrappers.length; i++) {
+        const rect = wrappers[i].getBoundingClientRect();
+        if (localY < rect.top + rect.height / 2) return { index: i, inside };
+      }
+      return { index: wrappers.length, inside };
+    },
+    [containerRef, frame],
+  );
+
+  const dragValidity = useCallback(
+    (session: DragSession, insertionIndex: number): boolean => {
+      const types = blocks.map((b) => b.type);
+      if (session.kind === "move") {
+        const from = types.findIndex((_, i) => blocks[i].id === session.blockId);
+        if (from < 0) return false;
+        types.splice(from, 1);
+        const finalIndex = insertionIndex > from ? insertionIndex - 1 : insertionIndex;
+        types.splice(finalIndex, 0, blocks[from].type);
+      } else {
+        types.splice(insertionIndex, 0, session.componentType);
+      }
+      return chromeResultValid(types);
+    },
+    [blocks, chromeResultValid],
+  );
+
+  const cancelDrag = useCallback(() => {
+    dragRef.current = null;
+    setDragUi(null);
+  }, []);
+
+  const updateDragUi = useCallback(
+    (session: DragSession, clientX: number, clientY: number) => {
+      const at = insertionAt(clientX, clientY);
+      const label =
+        session.kind === "move"
+          ? (blocksById.current.get(session.blockId)?.label ?? session.blockId)
+          : typeInfoFor(session.componentType).label;
+      let indicator: DragUi["indicator"] = null;
+      if (at) {
+        const ctx = frame();
+        const wrappers = ctx
+          ? ctx.doc.querySelectorAll("[data-puck-component]")
+          : [];
+        const anchor =
+          wrappers[Math.min(at.index, wrappers.length - 1)] ?? null;
+        if (ctx && anchor) {
+          const rect = anchor.getBoundingClientRect();
+          const y =
+            at.index >= wrappers.length
+              ? rect.bottom
+              : rect.top;
+          indicator = {
+            x: ctx.offsetX + rect.left * ctx.scale,
+            y: ctx.offsetY + y * ctx.scale,
+            w: rect.width * ctx.scale,
+          };
+        }
+      }
+      setDragUi({
+        ghost: { x: clientX + 12, y: clientY + 12, label },
+        indicator,
+        valid: at ? dragValidity(session, at.index) : false,
+      });
+    },
+    [dragValidity, frame, insertionAt, typeInfoFor],
+  );
+
+  const finishDrag = useCallback(
+    (clientX: number, clientY: number) => {
+      const session = dragRef.current;
+      cancelDrag();
+      if (!session) return;
+      const at = insertionAt(clientX, clientY);
+      if (!at || !at.inside) return; // dropped outside the canvas: abort
+      if (rejectDrops) {
+        onReject("Labels documents always contain exactly one Page labels block — drop rejected.");
+        return;
+      }
+      if (!dragValidity(session, at.index)) {
+        onReject("Chrome blocks (announcement bar, header, footer) must stay at the document edges.");
+        return;
+      }
+      const api = bridgeRef.current;
+      if (!api) return;
+      if (session.kind === "move") {
+        const selector = api.getSelectorForId(session.blockId);
+        if (!selector) return;
+        const finalIndex =
+          at.index > selector.index ? at.index - 1 : at.index;
+        if (finalIndex === selector.index) return;
+        api.dispatch({
+          type: "reorder",
+          sourceIndex: selector.index,
+          destinationIndex: finalIndex,
+          destinationZone: ROOT_ZONE,
+          recordHistory: true,
+        });
+      } else {
+        const id = newBlockId();
+        api.dispatch({
+          type: "insert",
+          componentType: session.componentType,
+          destinationIndex: at.index,
+          destinationZone: ROOT_ZONE,
+          id,
+          recordHistory: true,
+        });
+        api.dispatch({
+          type: "setUi",
+          ui: { itemSelector: { index: at.index, zone: ROOT_ZONE } },
+        });
+      }
+    },
+    [bridgeRef, cancelDrag, dragValidity, insertionAt, onReject, rejectDrops],
+  );
+
+  const beginDrag = useCallback(
+    (session: DragSession, clientX: number, clientY: number) => {
+      if (rejectDrops) {
+        onReject("Labels documents always contain exactly one Page labels block — drop rejected.");
+        return;
+      }
+      dragRef.current = session;
+      setHoverId(null);
+      const onMove = (event: PointerEvent) => {
+        if (dragRef.current) updateDragUi(dragRef.current, event.clientX, event.clientY);
+      };
+      const onUp = (event: PointerEvent) => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onCancel);
+        window.removeEventListener("keydown", onEscape, true);
+        finishDrag(event.clientX, event.clientY);
+      };
+      const onCancel = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onCancel);
+        window.removeEventListener("keydown", onEscape, true);
+        cancelDrag();
+      };
+      const onEscape = (event: KeyboardEvent) => {
+        if (event.key === "Escape") onCancel();
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onCancel);
+      window.addEventListener("keydown", onEscape, true);
+      updateDragUi(session, clientX, clientY);
+    },
+    [cancelDrag, finishDrag, onReject, rejectDrops, updateDragUi],
+  );
+
+  // Palette drag handles (drawerItem override) and the selection
+  // toolbar handle both start sessions; delegation on the container
+  // keeps the palette itself stock.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const handle = (event.target as HTMLElement).closest<HTMLElement>(
+        "[data-live-drag-type]",
+      );
+      if (!handle) return;
+      event.preventDefault();
+      beginDrag(
+        { kind: "insert", componentType: handle.dataset.liveDragType ?? "" },
+        event.clientX,
+        event.clientY,
+      );
+    };
+    container.addEventListener("pointerdown", onPointerDown);
+    return () => container.removeEventListener("pointerdown", onPointerDown);
+  }, [beginDrag, containerRef]);
 
   const selectedInfo = selectedId ? blocksById.current.get(selectedId) : undefined;
   const hoverInfo = hoverId ? blocksById.current.get(hoverId) : undefined;
@@ -566,10 +813,19 @@ export function LiveOverlay({
           >
             <button
               type="button"
-              aria-label="Drag block to reorder (drag the block on the canvas)"
-              title="Drag the block on the canvas to reorder"
-              disabled
-              style={{ ...toolbarButton, opacity: 0.55, cursor: "grab" }}
+              aria-label="Drag block to reorder"
+              title="Drag block to reorder"
+              style={{ ...toolbarButton, cursor: "grab" }}
+              onPointerDown={(event) => {
+                event.preventDefault();
+                if (selectedId) {
+                  beginDrag(
+                    { kind: "move", blockId: selectedId },
+                    event.clientX,
+                    event.clientY,
+                  );
+                }
+              }}
             >
               ⠿
             </button>
@@ -620,6 +876,39 @@ export function LiveOverlay({
             </button>
           </div>
         </>
+      ) : null}
+
+      {dragUi?.indicator ? (
+        <div
+          style={{
+            position: "absolute",
+            left: dragUi.indicator.x,
+            top: dragUi.indicator.y - 1,
+            width: dragUi.indicator.w,
+            height: 2,
+            background: dragUi.valid ? "#4f46e5" : "#dc2626",
+          }}
+        />
+      ) : null}
+
+      {dragUi ? (
+        <div
+          style={{
+            position: "fixed",
+            left: dragUi.ghost.x,
+            top: dragUi.ghost.y,
+            background: "#312e81",
+            color: "#fff",
+            fontSize: 12,
+            padding: "4px 8px",
+            borderRadius: 6,
+            pointerEvents: "none",
+            zIndex: 50,
+            whiteSpace: "nowrap",
+          }}
+        >
+          {dragUi.ghost.label}
+        </div>
       ) : null}
 
       {editBox && sessionRef.current ? (
