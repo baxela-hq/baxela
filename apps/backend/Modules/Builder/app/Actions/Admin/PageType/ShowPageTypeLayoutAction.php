@@ -31,7 +31,7 @@ class ShowPageTypeLayoutAction extends AbstractPageTypeLayoutAction
         parent::__construct($core);
     }
 
-    /** @return array{revision: int, layout: LayoutDocument|null, media: array<int, mixed>} */
+    /** @return array{revision: int, state: string, layout: LayoutDocument|null, media: array<int, mixed>} */
     public function handle(string $type, string $language): array
     {
         if (! BuilderPageType::isKnownType($type)) {
@@ -52,11 +52,28 @@ class ShowPageTypeLayoutAction extends AbstractPageTypeLayoutAction
 
         return [
             'revision' => $document === null ? 0 : $document->revision,
+            'state' => $this->stateOf($document),
             'layout' => $document,
             'media' => LayoutMediaMap::build(
                 $this->media,
                 $this->mediaReferences->extract($document)
             ),
         ];
+    }
+
+    /**
+     * The same document state the theme layouts expose: "document"
+     * (blocks present), "empty" (a saved zero-block document — the
+     * merchant's deliberate disable, never inherited across languages)
+     * and "missing" (never saved in this language). The admin editor
+     * ignores it; the storefront fallback chain consumes it.
+     */
+    private function stateOf(?LayoutDocument $document): string
+    {
+        if ($document === null) {
+            return 'missing';
+        }
+
+        return $document->blocks() === [] ? 'empty' : 'document';
     }
 }

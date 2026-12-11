@@ -13,6 +13,7 @@ use Modules\Core\Contracts\Gateways\Content\ContentGatewayInterface;
 use Modules\Core\Contracts\Gateways\Content\DTOs\LockedPageLayout;
 use Modules\Core\Contracts\Gateways\Layout\LayoutGatewayInterface;
 use Modules\Core\Contracts\Gateways\Layout\LayoutTarget;
+use Modules\Core\Models\Language;
 use Modules\Core\Support\Layout\Exceptions\LayoutTransactionRequiredException;
 
 class ContentGateway implements ContentGatewayInterface
@@ -42,6 +43,36 @@ class ContentGateway implements ContentGatewayInterface
             revision: $document?->revision ?? 0,
             document: $document,
         );
+    }
+
+    public function listPagesWithTranslations(): array
+    {
+        $codesByLanguageId = Language::query()
+            ->get()
+            ->mapWithKeys(fn (Language $language): array => [(int) $language->getKey() => (string) $language->code])
+            ->all();
+
+        return Page::query()
+            ->with('translations')
+            ->orderBy('id')
+            ->get()
+            ->map(function (Page $page) use ($codesByLanguageId): array {
+                return [
+                    'id' => (int) $page->getKey(),
+                    'translations' => $page->translations
+                        ->sortBy(PageTranslationSchema::LANGUAGE_ID)
+                        ->map(fn (PageTranslation $translation): array => [
+                            'language_id' => (int) $translation->{PageTranslationSchema::LANGUAGE_ID},
+                            'language' => $codesByLanguageId[(int) $translation->{PageTranslationSchema::LANGUAGE_ID}] ?? null,
+                            'title' => (string) $translation->{PageTranslationSchema::TITLE},
+                            'slug' => (string) $translation->{PageTranslationSchema::SLUG},
+                        ])
+                        ->values()
+                        ->all(),
+                ];
+            })
+            ->values()
+            ->all();
     }
 
     public function postCategorySlugExists(string $slug): bool

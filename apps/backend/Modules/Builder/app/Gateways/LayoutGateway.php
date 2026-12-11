@@ -8,8 +8,10 @@ use JsonException;
 use Modules\Builder\Layout\DocumentValidator;
 use Modules\Builder\Models\BuilderBlock;
 use Modules\Builder\Models\BuilderDocument;
+use Modules\Builder\Models\BuilderPageType;
 use Modules\Builder\Schemas\BuilderBlock\BuilderBlockSchema;
 use Modules\Builder\Schemas\BuilderDocument\BuilderDocumentSchema;
+use Modules\Builder\Schemas\BuilderPageType\BuilderPageTypeSchema;
 use Modules\Core\Contracts\Gateways\Catalog\CatalogGatewayInterface;
 use Modules\Core\Contracts\Gateways\Content\ContentGatewayInterface;
 use Modules\Core\Contracts\Gateways\Layout\LayoutBlock;
@@ -49,7 +51,7 @@ class LayoutGateway implements LayoutGatewayInterface
 
         $document = $this->buildDocument($record);
 
-        $codes = $this->validator->errors($document);
+        $codes = $this->validator->errors($document, $this->pageTypeName($target));
         if ($codes !== []) {
             throw new LayoutCorruptedException(InvalidLayoutException::withCodes($codes));
         }
@@ -76,7 +78,7 @@ class LayoutGateway implements LayoutGatewayInterface
             throw new LayoutConflictException($currentRevision);
         }
 
-        $this->validator->validate($document);
+        $this->validator->validate($document, $this->pageTypeName($target));
 
         $current = $record !== null ? $this->buildDocument($record) : null;
         $this->assertBindingExistence($document, $current);
@@ -168,6 +170,23 @@ class LayoutGateway implements LayoutGatewayInterface
         sort($ids);
 
         return $ids;
+    }
+
+    /**
+     * The page-type string behind a page_type target (e.g.
+     * "products.list:top"), so save-time validation can key the
+     * site-page label rules on the type suffix. Null for every other
+     * owner kind.
+     */
+    private function pageTypeName(LayoutTarget $target): ?string
+    {
+        if ($target->kind() !== LayoutOwnerKind::PageType) {
+            return null;
+        }
+
+        $typeRow = BuilderPageType::query()->find($target->ownerId());
+
+        return $typeRow === null ? null : (string) $typeRow->{BuilderPageTypeSchema::TYPE};
     }
 
     private function requireTransaction(): void

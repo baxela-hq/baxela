@@ -3,11 +3,10 @@
 namespace Modules\Builder\Models;
 
 use Carbon\CarbonInterface;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Modules\Builder\Database\Factories\BuilderPageTypeFactory;
 use Modules\Builder\Schemas\BuilderPageType\BuilderPageTypeSchema;
 use Modules\Core\Models\Traits\TenantScopedTrait;
+use Modules\Core\Support\SitePages\SitePageRegistry;
 
 /**
  * One row per (store, page type) — the layout owner row for E3's
@@ -40,9 +39,32 @@ class BuilderPageType extends Model
     /** The known page types (E3); anything else is a 404. */
     public static function isKnownType(string $type): bool
     {
-        return in_array($type, [
-            BuilderPageTypeSchema::TYPE_PRODUCT,
-            BuilderPageTypeSchema::TYPE_CATEGORY,
-        ], true);
+        return in_array($type, self::knownTypes(), true);
+    }
+
+    /**
+     * The accepted page-type set, generated from the site-page catalog:
+     * the full-replacement types (product, category) plus, for each
+     * semi-editable page, one document per zone (`{key}:{zone}`) and
+     * the labels document (`{key}:labels`).
+     *
+     * @return list<string>
+     */
+    public static function knownTypes(): array
+    {
+        $types = [];
+
+        foreach (SitePageRegistry::all() as $key => $page) {
+            if ($page['capability'] === 'semi') {
+                foreach ($page['zones'] ?? [] as $zone) {
+                    $types[] = $key.':'.$zone;
+                }
+                $types[] = $key.':labels';
+            } elseif ($key === BuilderPageTypeSchema::TYPE_PRODUCT || $key === BuilderPageTypeSchema::TYPE_CATEGORY) {
+                $types[] = $key;
+            }
+        }
+
+        return $types;
     }
 }

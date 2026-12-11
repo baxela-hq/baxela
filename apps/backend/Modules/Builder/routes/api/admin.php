@@ -10,15 +10,16 @@ use Modules\Builder\Http\Controllers\Admin\Data\ListBuilderDataImportsController
 use Modules\Builder\Http\Controllers\Admin\Data\PreviewBuilderDataImportController;
 use Modules\Builder\Http\Controllers\Admin\PageType\SavePageTypeLayoutController;
 use Modules\Builder\Http\Controllers\Admin\PageType\ShowPageTypeLayoutController;
-use Modules\Builder\Http\Controllers\Admin\Theme\ListThemesController;
-use Modules\Builder\Http\Controllers\Admin\ThemeLayout\SaveThemeLayoutController;
-use Modules\Builder\Http\Controllers\Admin\ThemeLayout\ShowThemeLayoutController;
+use Modules\Builder\Http\Controllers\Admin\SitePage\ListSitePagesController;
 use Modules\Builder\Http\Controllers\Admin\Template\CreateTemplateController;
 use Modules\Builder\Http\Controllers\Admin\Template\CreateTemplateFromPageController;
 use Modules\Builder\Http\Controllers\Admin\Template\DeleteTemplateController;
 use Modules\Builder\Http\Controllers\Admin\Template\ListTemplatesController;
 use Modules\Builder\Http\Controllers\Admin\Template\ShowTemplateController;
 use Modules\Builder\Http\Controllers\Admin\Template\UpdateTemplateController;
+use Modules\Builder\Http\Controllers\Admin\Theme\ListThemesController;
+use Modules\Builder\Http\Controllers\Admin\ThemeLayout\SaveThemeLayoutController;
+use Modules\Builder\Http\Controllers\Admin\ThemeLayout\ShowThemeLayoutController;
 use Modules\Core\Http\Middleware\PermissionMiddleware;
 
 Route::middleware(['auth:sanctum', PermissionMiddleware::class])->prefix('admin')->name('admin.')->group(function (): void {
@@ -38,6 +39,10 @@ Route::middleware(['auth:sanctum', PermissionMiddleware::class])->prefix('admin'
     // theme + region + language. Permission names derive from the route
     // names (builder.admin.themes.*), covered by the owner wildcard like
     // the rest of the builder family.
+    // Site pages: the catalog + CMS pages + languages + themes in one
+    // payload for the builder's /site sidebar.
+    Route::get('/site-pages', ListSitePagesController::class)->name('site-pages.index');
+
     Route::get('/themes', ListThemesController::class)->name('themes.index');
     Route::get('/themes/{theme}/layouts/{region}/{language}', ShowThemeLayoutController::class)->name('themes.layout.show');
     Route::put('/themes/{theme}/layouts/{region}/{language}', SaveThemeLayoutController::class)->name('themes.layout.update');

@@ -4,6 +4,7 @@ namespace Modules\Builder\Layout;
 
 use Modules\Core\Contracts\Gateways\Layout\LayoutDocument;
 use Modules\Core\Support\Layout\Exceptions\InvalidLayoutException;
+use Modules\Core\Support\SitePages\SitePageRegistry;
 use stdClass;
 
 /**
@@ -68,16 +69,16 @@ class DocumentValidator
         return $this->blockManifests;
     }
 
-    public function validate(LayoutDocument $document): void
+    public function validate(LayoutDocument $document, ?string $pageType = null): void
     {
-        $codes = $this->errors($document);
+        $codes = $this->errors($document, $pageType);
         if ($codes !== []) {
             throw InvalidLayoutException::withCodes($codes);
         }
     }
 
     /** @return list<string> */
-    public function errors(LayoutDocument $document): array
+    public function errors(LayoutDocument $document, ?string $pageType = null): array
     {
         $root = $document->root;
 
@@ -190,7 +191,56 @@ class DocumentValidator
             $codes[] = 'layout.too_many_media';
         }
 
+        $this->validatePageLabelsDocument($blocks, $pageType, $codes);
+
         return $codes;
+    }
+
+    /**
+     * Site-page label documents (`{key}:labels` page types) hold exactly
+     * one form-only `page-labels` block whose props are limited to the
+     * label fields the catalog declares for that page; the block is
+     * rejected everywhere else (it renders nothing on the storefront).
+     *
+     * @param  array<int, mixed>  $blocks
+     * @param  array<int, string>  $codes
+     */
+    private function validatePageLabelsDocument(array $blocks, ?string $pageType, array &$codes): void
+    {
+        $labelsBlocks = [];
+        foreach ($blocks as $block) {
+            if ($block instanceof stdClass && ($block->type ?? null) === 'page-labels') {
+                $labelsBlocks[] = $block;
+            }
+        }
+
+        $isLabelsDocument = $pageType !== null && str_ends_with($pageType, ':labels');
+
+        if (! $isLabelsDocument) {
+            if ($labelsBlocks !== []) {
+                $codes[] = 'layout.page_labels';
+            }
+
+            return;
+        }
+
+        if (count($blocks) !== 1 || count($labelsBlocks) !== 1) {
+            $codes[] = 'layout.page_labels';
+
+            return;
+        }
+
+        $key = substr($pageType, 0, -strlen(':labels'));
+        $declared = array_column(SitePageRegistry::find($key)['labels'] ?? [], 'name');
+
+        $props = $labelsBlocks[0]->props ?? null;
+        if ($props instanceof stdClass) {
+            foreach (array_keys(get_object_vars($props)) as $name) {
+                if (! in_array($name, $declared, true)) {
+                    $codes[] = 'props.unknown_field:'.$name;
+                }
+            }
+        }
     }
 
     /**

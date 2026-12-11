@@ -447,6 +447,54 @@ return array (
     array (
     ),
   ),
+  'page-labels' => 
+  array (
+    'type' => 'page-labels',
+    'label' => 'Page labels',
+    'category' => 'meta',
+    'contractVersion' => 1,
+    'schemas' => 
+    array (
+      0 => 
+      array (
+        'version' => 1,
+        'fields' => 
+        array (
+          'heading' => 
+          array (
+            'kind' => 'text',
+            'role' => 'content',
+            'required' => false,
+            'maxLength' => 200,
+          ),
+          'subtitle' => 
+          array (
+            'kind' => 'text',
+            'role' => 'content',
+            'required' => false,
+            'maxLength' => 200,
+          ),
+          'related_products_title' => 
+          array (
+            'kind' => 'text',
+            'role' => 'content',
+            'required' => false,
+            'maxLength' => 200,
+          ),
+          'comments_title' => 
+          array (
+            'kind' => 'text',
+            'role' => 'content',
+            'required' => false,
+            'maxLength' => 200,
+          ),
+        ),
+      ),
+    ),
+    'bindings' => 
+    array (
+    ),
+  ),
   'product-detail' => 
   array (
     'type' => 'product-detail',

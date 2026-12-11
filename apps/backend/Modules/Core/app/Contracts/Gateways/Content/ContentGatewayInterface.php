@@ -24,4 +24,15 @@ interface ContentGatewayInterface
      * raises ModelNotFoundException.
      */
     public function lockPageLayout(int $pageId, int $languageId): LockedPageLayout;
+
+    /**
+     * Every CMS page in the current store with its translations
+     * (id/title/slug per language) — the builder site-pages overview's
+     * Pages group. Pages and translations are id-ordered; `language`
+     * is the translation's language code, or null when the language id
+     * no longer resolves.
+     *
+     * @return list<array{id: int, translations: list<array{language_id: int, language: string|null, title: string, slug: string}>}>
+     */
+    public function listPagesWithTranslations(): array;
 }

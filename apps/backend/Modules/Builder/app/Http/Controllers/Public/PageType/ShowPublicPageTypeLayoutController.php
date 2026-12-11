@@ -23,6 +23,7 @@ class ShowPublicPageTypeLayoutController extends Controller
         return response()->json([
             'data' => [
                 'revision' => $payload['revision'],
+                'state' => $payload['state'],
                 'layout' => $payload['layout']?->root,
                 'media' => (object) $payload['media'],
             ],

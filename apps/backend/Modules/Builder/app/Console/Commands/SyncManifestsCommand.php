@@ -49,7 +49,15 @@ class SyncManifestsCommand extends Command
         // contract's first entry is the default storefront theme.
         self::write(module_path('Core').'/theme-registry.php', $themes);
 
-        $this->info('Synced '.count($blocks).' block manifests, '.count($bindings).' binding manifests, rich-text.json and '.count($themes).' themes.');
+        $sitePages = [];
+        foreach (self::decode($contracts.'/site-pages.json')['pages'] ?? [] as $page) {
+            $sitePages[(string) ($page['key'] ?? '')] = $page;
+        }
+        // Declaration order is preserved (like the themes above): the
+        // catalog order is the editor sidebar order.
+        self::write(module_path('Core').'/site-pages.php', $sitePages);
+
+        $this->info('Synced '.count($blocks).' block manifests, '.count($bindings).' binding manifests, rich-text.json, '.count($themes).' themes and '.count($sitePages).' site pages.');
 
         return self::SUCCESS;
     }
