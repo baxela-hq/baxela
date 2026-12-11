@@ -15,6 +15,9 @@
 //   query-builder writes (skip model events)     → DB triggers + enforcement lint
 import {
     Repository,
+    type EntityManager,
+    type EntityTarget,
+    type QueryRunner,
     type FindManyOptions,
     type FindOneOptions,
     type SelectQueryBuilder,
@@ -46,6 +49,21 @@ export interface PlatformTierEntityClass {
 }
 
 export abstract class TenantRepository<Entity extends TenantScopedEntity> extends Repository<Entity> {
+    /**
+     * A copy of this repository bound to another manager (a transaction's).
+     * The module-safe transaction seam (K leftover e): actions wrap their
+     * writes in `manager.transaction(...)` and fork every repository they use
+     * so tenant predicates/stamps run on the transaction's connection.
+     */
+    fork(manager: EntityManager): this {
+        const ctor = this.constructor as new (
+            target: EntityTarget<Entity>,
+            manager: EntityManager,
+            queryRunner?: QueryRunner,
+        ) => this;
+        return new ctor(this.target, manager);
+    }
+
     /** Override to declare a platform-tier entity (NULL tenant = platform row). */
     protected get isPlatformTier(): boolean {
         const ctor = this.target as unknown as PlatformTierEntityClass;

@@ -97,21 +97,35 @@ export class SetMemberStatusAction {
     async handle(id: string, status: string): Promise<MembershipResponse> {
         const tenantId = contextTenantId(this.context);
         try {
-            const membership = await this.memberships.findOne({ where: { tenantId, id: String(id) } });
-            if (membership === null) throw new NotFoundException();
-            if (status === 'suspended' && membership.isOwner && membership.status === 'active') {
-                await this.assertOtherActiveOwner(tenantId, Number(id));
-            }
-            membership.status = status;
-            return row(await this.memberships.save(membership), null);
+            // SerializesOwnerSet (K leftover d): the store row is locked
+            // BEFORE the owner-set check so competing transactions block and
+            // re-check instead of both passing a read-committed check.
+            return await this.memberships.manager.transaction(async (m) => {
+                const locked = (await m.query(`SELECT id FROM tenant_tenants WHERE id = $1 FOR UPDATE`, [
+                    tenantId,
+                ])) as unknown[];
+                if (locked.length === 0) throw new NotFoundException();
+                const repo = this.memberships.fork(m);
+                const membership = await repo.findOne({ where: { tenantId, id: String(id) } });
+                if (membership === null) throw new NotFoundException();
+                if (status === 'suspended' && membership.isOwner && membership.status === 'active') {
+                    await this.assertOtherActiveOwner(repo, tenantId, Number(id));
+                }
+                membership.status = status;
+                return row(await repo.save(membership), null);
+            });
         } catch (error) {
             if (error instanceof NotFoundException || error instanceof LastOwnerException) throw error;
             throw new MembershipChangeFailedException();
         }
     }
 
-    private async assertOtherActiveOwner(tenantId: number, excludeId: number): Promise<void> {
-        const owners = await this.memberships.find({ where: { tenantId, isOwner: true, status: 'active' } });
+    private async assertOtherActiveOwner(
+        repo: TenantMembershipRepository,
+        tenantId: number,
+        excludeId: number,
+    ): Promise<void> {
+        const owners = await repo.find({ where: { tenantId, isOwner: true, status: 'active' } });
         if (owners.filter((m) => Number(m.id) !== excludeId).length === 0) throw new LastOwnerException();
     }
 }
@@ -126,13 +140,21 @@ export class RemoveMemberAction {
     async handle(id: string): Promise<void> {
         const tenantId = contextTenantId(this.context);
         try {
-            const membership = await this.memberships.findOne({ where: { tenantId, id: String(id) } });
-            if (membership === null) throw new NotFoundException();
-            if (membership.isOwner && membership.status === 'active') {
-                const owners = await this.memberships.find({ where: { tenantId, isOwner: true, status: 'active' } });
-                if (owners.filter((m) => Number(m.id) !== Number(id)).length === 0) throw new LastOwnerException();
-            }
-            await this.memberships.delete({ id: String(id) });
+            // SerializesOwnerSet lock (see SetMemberStatusAction).
+            await this.memberships.manager.transaction(async (m) => {
+                const locked = (await m.query(`SELECT id FROM tenant_tenants WHERE id = $1 FOR UPDATE`, [
+                    tenantId,
+                ])) as unknown[];
+                if (locked.length === 0) throw new NotFoundException();
+                const repo = this.memberships.fork(m);
+                const membership = await repo.findOne({ where: { tenantId, id: String(id) } });
+                if (membership === null) throw new NotFoundException();
+                if (membership.isOwner && membership.status === 'active') {
+                    const owners = await repo.find({ where: { tenantId, isOwner: true, status: 'active' } });
+                    if (owners.filter((o) => Number(o.id) !== Number(id)).length === 0) throw new LastOwnerException();
+                }
+                await repo.delete({ id: String(id) });
+            });
         } catch (error) {
             if (error instanceof NotFoundException || error instanceof LastOwnerException) throw error;
             throw new MembershipChangeFailedException();
@@ -174,22 +196,33 @@ export class TransferOwnershipAction {
         const tenantId = contextTenantId(this.context);
         const actorId = getRequestContext()?.actorId ?? null;
         try {
-            const access = this.registry.resolve<AccessGateway>(GATEWAY_TOKENS.AUTH_ACCESS, 'AccessGateway');
-            const actorIsSuperAdmin = actorId !== null ? await access.isPlatformSuperAdmin(actorId) : false;
-            if (!actorIsSuperAdmin) {
-                if (actorId === null) throw new OwnershipRequiredException();
-                const actor = await this.memberships.findOne({ where: { tenantId, userId: actorId } });
-                if (actor === null || !actor.isOwner) throw new OwnershipRequiredException();
-            }
+            // SerializesOwnerSet lock + grant/revoke in ONE transaction
+            // (Laravel TransferOwnershipAction): the store never has zero
+            // owners at any committed instant.
+            return await this.memberships.manager.transaction(async (m) => {
+                const locked = (await m.query(`SELECT id FROM tenant_tenants WHERE id = $1 FOR UPDATE`, [
+                    tenantId,
+                ])) as unknown[];
+                if (locked.length === 0) throw new NotFoundException();
+                const repo = this.memberships.fork(m);
 
-            const target = await this.memberships.findOne({ where: { tenantId, id: String(id) } });
-            if (target === null) throw new NotFoundException();
-            if (target.status !== 'active') throw new OwnershipRequiredException({ reason: 'target_not_active' });
+                const access = this.registry.resolve<AccessGateway>(GATEWAY_TOKENS.AUTH_ACCESS, 'AccessGateway');
+                const actorIsSuperAdmin = actorId !== null ? await access.isPlatformSuperAdmin(actorId) : false;
+                if (!actorIsSuperAdmin) {
+                    if (actorId === null) throw new OwnershipRequiredException();
+                    const actor = await repo.findOne({ where: { tenantId, userId: actorId } });
+                    if (actor === null || !actor.isOwner) throw new OwnershipRequiredException();
+                }
 
-            await this.memberships.update({ tenantId }, { isOwner: false });
-            await this.memberships.update({ id: String(target.id) }, { isOwner: true });
-            target.isOwner = true;
-            return row(target, null);
+                const target = await repo.findOne({ where: { tenantId, id: String(id) } });
+                if (target === null) throw new NotFoundException();
+                if (target.status !== 'active') throw new OwnershipRequiredException({ reason: 'target_not_active' });
+
+                await repo.update({ tenantId }, { isOwner: false });
+                await repo.update({ id: String(target.id) }, { isOwner: true });
+                target.isOwner = true;
+                return row(target, null);
+            });
         } catch (error) {
             if (error instanceof OwnershipRequiredException || error instanceof NotFoundException) throw error;
             throw new MembershipChangeFailedException();
