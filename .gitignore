@@ -33,3 +33,6 @@ api/bruno/environments/*
 
 # --- OS ---
 Thumbs.db
+
+# --- Build tooling cache ---
+.turbo/
