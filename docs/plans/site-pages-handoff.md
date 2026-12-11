@@ -1,4 +1,8 @@
-# Handoff: Site Pages System — THIS ENGAGEMENT: PHASE 1 ONLY
+# Handoff 1: Site Pages System — ✅ COMPLETED
+
+**Status: Phase 1 implemented, reviewed, and committed on `feat/site-pages`
+(commits `62db7de3..cb987f03`).** This note is retained as the historical spec.
+The next engagement's handoff is `docs/plans/live-editing-handoff.md` (Phase 2).
 
 You are the **implementing agent**. Another senior agent (the reviewer) will review your code
 after each sub-phase and may correct/update it. Build exactly what this note specifies — the plan
