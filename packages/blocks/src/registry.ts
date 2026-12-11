@@ -13,6 +13,7 @@ import { AnnouncementBar } from "./announcement-bar";
 import { Header } from "./header";
 import { Footer } from "./footer";
 import { HeroCarousel } from "./hero-carousel";
+import { PageLabels } from "./page-labels";
 
 function entry(type: string, component: BlockComponent): BlockRegistry[string] {
   const manifest = (blockManifests as unknown as Record<string, BlockManifest>)[type];
@@ -36,6 +37,7 @@ export const blockRegistry: BlockRegistry = {
   header: entry("header", Header),
   footer: entry("footer", Footer),
   "hero-carousel": entry("hero-carousel", HeroCarousel),
+  "page-labels": entry("page-labels", PageLabels),
 };
 
 export { Hero } from "./hero";
@@ -53,6 +55,7 @@ export { AnnouncementBar } from "./announcement-bar";
 export { Header } from "./header";
 export { Footer } from "./footer";
 export { HeroCarousel } from "./hero-carousel";
+export { PageLabels } from "./page-labels";
 export { HeroCarouselView } from "./hero-carousel-view";
 export { HeaderNav } from "./header-nav";
 export { HeaderUtilityBar } from "./header-utility-bar";

@@ -89,3 +89,10 @@ export type * from "./generated/block-types";
 export type * from "./generated/binding-types";
 export { DEFAULT_THEME_VALUE, themeRegistry } from "./generated/themes";
 export type { ThemeDefinition, ThemeType, ThemeValue } from "./generated/themes";
+export { sitePageRegistry } from "./generated/site-pages";
+export type {
+  SitePageCapability,
+  SitePageDefinition,
+  SitePageKey,
+  SitePageLabelDefinition,
+} from "./generated/site-pages";

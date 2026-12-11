@@ -352,6 +352,44 @@ export const blockManifests = {
     ],
     "bindings": {}
   },
+  "page-labels": {
+    "type": "page-labels",
+    "label": "Page labels",
+    "category": "meta",
+    "contractVersion": 1,
+    "schemas": [
+      {
+        "version": 1,
+        "fields": {
+          "heading": {
+            "kind": "text",
+            "role": "content",
+            "required": false,
+            "maxLength": 200
+          },
+          "subtitle": {
+            "kind": "text",
+            "role": "content",
+            "required": false,
+            "maxLength": 200
+          },
+          "related_products_title": {
+            "kind": "text",
+            "role": "content",
+            "required": false,
+            "maxLength": 200
+          },
+          "comments_title": {
+            "kind": "text",
+            "role": "content",
+            "required": false,
+            "maxLength": 200
+          }
+        }
+      }
+    ],
+    "bindings": {}
+  },
   "product-detail": {
     "type": "product-detail",
     "label": "Product detail",

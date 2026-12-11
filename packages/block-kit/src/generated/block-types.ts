@@ -96,6 +96,15 @@ export interface NewsletterPropsV1 {
 
 export type NewsletterProps = NewsletterPropsV1;
 
+export interface PageLabelsPropsV1 {
+  heading?: string | null;
+  subtitle?: string | null;
+  related_products_title?: string | null;
+  comments_title?: string | null;
+}
+
+export type PageLabelsProps = PageLabelsPropsV1;
+
 export interface ProductDetailPropsV1 {
   heading?: string | null;
   product?: { provider: "context.product"; query: ContextProductQuery } | null;

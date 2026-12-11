@@ -24,7 +24,7 @@ function render(type: string, props: Record<string, unknown>, data: Record<strin
 }
 
 describe("first-party blocks", () => {
-  it("registry carries exactly the fourteen first-party blocks", () => {
+  it("registry carries exactly the fifteen first-party blocks", () => {
     expect(Object.keys(blockRegistry).sort()).toEqual([
       "announcement-bar",
       "brand-row",
@@ -36,11 +36,16 @@ describe("first-party blocks", () => {
       "hero",
       "hero-carousel",
       "newsletter",
+      "page-labels",
       "product-detail",
       "product-grid",
       "promo-banner",
       "rich-text",
     ]);
+  });
+
+  it("page-labels renders nothing outside the editor", () => {
+    expect(render("page-labels", { heading: "Shop" })).toBe("");
   });
 
   it("product-detail renders the context product's title, image and money", () => {
