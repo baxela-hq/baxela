@@ -145,6 +145,18 @@ it('keeps the PHP projections equal to the canonical JSON (plan §12)', function
         expect($manifest)->toBe($json);
     }
 
+    // Live-edit bindings ride the same parity: every selector is a
+    // string naming a declared prop, and a hero entry survives intact.
+    foreach ($blocks as $type => $manifest) {
+        foreach ($manifest['liveEdit'] ?? [] as $prop => $selector) {
+            expect($selector)->toBeString()
+                ->and($manifest['schemas'][0]['fields'])->toHaveKey($prop);
+        }
+    }
+    expect($blocks['hero']['liveEdit'])->toBe(['heading' => 'h1', 'subheading' => 'p', 'ctaLabel' => 'a'])
+        ->and($blocks['footer']['liveEdit'])->toBe(['tagline' => 'p.max-w-xs'])
+        ->and($blocks['hero-carousel'])->not->toHaveKey('liveEdit');
+
     $bindings = require module_path('Builder', 'binding-manifests.php');
     foreach ($bindings as $provider => $manifest) {
         $json = json_decode((string) file_get_contents($this->contractPath('bindings/'.$provider.'.json')), true, 512, JSON_THROW_ON_ERROR);

@@ -8,6 +8,10 @@ return array (
     'type' => 'announcement-bar',
     'label' => 'Announcement bar',
     'category' => 'chrome',
+    'liveEdit' => 
+    array (
+      'text' => 'div',
+    ),
     'contractVersion' => 1,
     'schemas' => 
     array (
@@ -42,6 +46,10 @@ return array (
     'type' => 'brand-row',
     'label' => 'Brand row',
     'category' => 'commerce',
+    'liveEdit' => 
+    array (
+      'heading' => 'h2',
+    ),
     'contractVersion' => 1,
     'schemas' => 
     array (
@@ -86,6 +94,10 @@ return array (
     'type' => 'category-showcase',
     'label' => 'Category showcase',
     'category' => 'commerce',
+    'liveEdit' => 
+    array (
+      'heading' => 'h2',
+    ),
     'contractVersion' => 1,
     'schemas' => 
     array (
@@ -184,6 +196,10 @@ return array (
     'type' => 'featured-posts',
     'label' => 'Featured posts',
     'category' => 'content',
+    'liveEdit' => 
+    array (
+      'heading' => 'h2',
+    ),
     'contractVersion' => 1,
     'schemas' => 
     array (
@@ -225,6 +241,10 @@ return array (
     'type' => 'footer',
     'label' => 'Footer',
     'category' => 'chrome',
+    'liveEdit' => 
+    array (
+      'tagline' => 'p.max-w-xs',
+    ),
     'contractVersion' => 1,
     'schemas' => 
     array (
@@ -327,6 +347,12 @@ return array (
     'type' => 'hero',
     'label' => 'Hero',
     'category' => 'content',
+    'liveEdit' => 
+    array (
+      'heading' => 'h1',
+      'subheading' => 'p',
+      'ctaLabel' => 'a',
+    ),
     'contractVersion' => 1,
     'schemas' => 
     array (
@@ -418,6 +444,10 @@ return array (
     'type' => 'newsletter',
     'label' => 'Newsletter',
     'category' => 'content',
+    'liveEdit' => 
+    array (
+      'heading' => 'h2',
+    ),
     'contractVersion' => 1,
     'schemas' => 
     array (
@@ -531,6 +561,10 @@ return array (
     'type' => 'product-grid',
     'label' => 'Product grid',
     'category' => 'commerce',
+    'liveEdit' => 
+    array (
+      'heading' => 'h2',
+    ),
     'contractVersion' => 1,
     'schemas' => 
     array (
@@ -573,6 +607,12 @@ return array (
     'type' => 'promo-banner',
     'label' => 'Promo banner',
     'category' => 'content',
+    'liveEdit' => 
+    array (
+      'heading' => 'h2',
+      'subheading' => 'p',
+      'ctaLabel' => 'a',
+    ),
     'contractVersion' => 1,
     'schemas' => 
     array (
@@ -634,6 +674,10 @@ return array (
     'type' => 'rich-text',
     'label' => 'Rich text',
     'category' => 'content',
+    'liveEdit' => 
+    array (
+      'body' => 'section',
+    ),
     'contractVersion' => 1,
     'schemas' => 
     array (
