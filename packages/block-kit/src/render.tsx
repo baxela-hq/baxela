@@ -142,7 +142,7 @@ export function InstrumentedBlock({
 }: {
   manifest: BlockManifest;
   blockId: string;
-  children: ReactNode;
+  children?: ReactNode;
 }): ReactNode {
   const ref = useRef<HTMLDivElement>(null);
   const liveEdit = manifest.liveEdit;
