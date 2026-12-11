@@ -1,7 +1,7 @@
 {
   "specId": "admin-tenants-update",
   "module": "tenant",
-  "recordedAt": "2026-12-11T14:07:33.617Z",
+  "recordedAt": "2026-12-11T14:12:42.670Z",
   "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
   "responses": [
     {
@@ -28,7 +28,7 @@
           "email": "acme@example.test",
           "status": "suspended",
           "created_at": "2026-12-09T20:32:30.000000Z",
-          "updated_at": "2026-12-11T14:07:33.000000Z"
+          "updated_at": "2026-12-11T14:12:42.000000Z"
         }
       },
       "binary": null,

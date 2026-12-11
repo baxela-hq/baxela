@@ -1,0 +1,36 @@
+{
+  "specId": "admin-memberships-invite",
+  "module": "tenant",
+  "recordedAt": "2026-12-11T14:12:40.936Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "POST",
+        "path": "/tenant/admin/memberships",
+        "tenantId": 1,
+        "body": {
+          "email": "member@example.test"
+        }
+      },
+      "authMode": "admin",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "data": {
+          "id": 3,
+          "user_id": 4,
+          "email": "member@example.test",
+          "status": "invited",
+          "is_owner": false,
+          "joined_at": null
+        }
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "specId": "admin-memberships-list",
   "module": "tenant",
-  "recordedAt": "2026-12-11T14:07:32.371Z",
+  "recordedAt": "2026-12-11T14:12:41.074Z",
   "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
   "responses": [
     {
@@ -33,6 +33,14 @@
             "status": "active",
             "is_owner": true,
             "joined_at": "2026-12-09T20:32:30+00:00"
+          },
+          {
+            "id": 3,
+            "user_id": 4,
+            "email": "member@example.test",
+            "status": "invited",
+            "is_owner": false,
+            "joined_at": null
           }
         ]
       },

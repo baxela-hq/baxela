@@ -9,7 +9,7 @@
   "auth": {
     "mode": "super-admin"
   },
-  "notes": "Authenticated admin domains list. The 'ids' normalization canonicalizes TypeORM bigint ids (strings); the 'timestamps' normalization erases engine-generated times.",
+  "notes": "Authenticated admin domains list. The 'ids' normalization canonicalizes TypeORM bigint ids (strings); the 'timestamps' normalization erases engine-generated times. The 'generatedIds' normalization is applied (see its reason).",
   "normalize": [
     {
       "rule": "ids",
@@ -30,6 +30,13 @@
         "data[].cooling_off_until"
       ],
       "reason": "created/updated/verified timestamps are engine-generated and tick between record and replay; canonicalize after asserting they parse."
+    },
+    {
+      "rule": "generatedIds",
+      "fields": [
+        "data[].id"
+      ],
+      "reason": "Server-generated surrogate keys have no stable cross-environment value \u2014 mask id-shaped scalars so a missing/non-numeric value still diffs loudly."
     }
   ]
 }

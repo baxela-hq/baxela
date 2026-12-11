@@ -10,7 +10,7 @@
     "mode": "admin",
     "permission": "x"
   },
-  "notes": "Authenticated admin memberships list. The 'ids' normalization canonicalizes TypeORM bigint ids (strings) for membership and user ids; the 'timestamps' normalization erases joined_at.",
+  "notes": "Authenticated admin memberships list. The 'ids' normalization canonicalizes TypeORM bigint ids (strings) for membership and user ids; the 'timestamps' normalization erases joined_at. The 'generatedIds' normalization masks the invited member's server-generated user id.",
   "normalize": [
     {
       "rule": "ids",
@@ -28,6 +28,14 @@
         "data[].updated_at"
       ],
       "reason": "created/updated/verified timestamps are engine-generated and tick between record and replay; canonicalize after asserting they parse."
+    },
+    {
+      "rule": "generatedIds",
+      "fields": [
+        "data[].user_id",
+        "data[].id"
+      ],
+      "reason": "Server-generated surrogate keys have no stable cross-environment value \u2014 mask id-shaped scalars so a missing/non-numeric value still diffs loudly."
     }
   ]
 }

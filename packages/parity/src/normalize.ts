@@ -107,6 +107,15 @@ function applyOne(body: unknown, n: NormalizerSpec, warnings: string[]): unknown
                     return [...v].sort((a, b) => {
                         const av = (a as Record<string, unknown>)?.[key];
                         const bv = (b as Record<string, unknown>)?.[key];
+                        // Numeric-aware: ids canonicalize to numbers on one side
+                        // and stay strings on the other; "13" < "2"
+                        // lexicographically would misorder multi-digit ids
+                        // (K pass 7 defect).
+                        const an = Number(av);
+                        const bn = Number(bv);
+                        if (Number.isFinite(an) && Number.isFinite(bn) && String(av).trim() !== '' && String(bv).trim() !== '') {
+                            return an < bn ? -1 : an > bn ? 1 : 0;
+                        }
                         return String(av) < String(bv) ? -1 : String(av) > String(bv) ? 1 : 0;
                     });
                 });

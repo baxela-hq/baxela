@@ -1,0 +1,29 @@
+{
+  "specId": "admin-domains-challenge",
+  "module": "tenant",
+  "recordedAt": "2026-12-11T14:12:39.912Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "POST",
+        "path": "/tenant/admin/tenants/1/domains/1/challenge",
+        "tenantId": 1
+      },
+      "authMode": "super-admin",
+      "status": 409,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "The domain could not be verified. Publish the challenge and try again",
+        "code": "tenant.domain.verification_failed",
+        "errors": {},
+        "meta": []
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "specId": "admin-memberships-suspend",
   "module": "tenant",
-  "recordedAt": "2026-12-11T14:07:32.652Z",
+  "recordedAt": "2026-12-11T14:12:41.485Z",
   "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
   "responses": [
     {

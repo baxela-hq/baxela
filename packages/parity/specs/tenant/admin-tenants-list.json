@@ -9,8 +9,16 @@
   "auth": {
     "mode": "super-admin"
   },
-  "notes": "Authenticated admin route (auth:sanctum + PermissionMiddleware). The 'ids' normalization canonicalizes TypeORM bigint ids (strings) against Laravel's numeric ids; the 'timestamps' normalization erases engine-generated created/updated/verified times.",
+  "notes": "Authenticated admin route (auth:sanctum + PermissionMiddleware). The 'ids' normalization canonicalizes TypeORM bigint ids (strings) against Laravel's numeric ids; the 'timestamps' normalization erases engine-generated created/updated/verified times. The 'sortArraysByKey' normalization is applied (see its reason). The 'generatedIds' normalization masks server-generated tenant/domain ids (sequence state differs across runs).",
   "normalize": [
+    {
+      "rule": "sortArraysByKey",
+      "fields": [
+        "data[].domains"
+      ],
+      "reason": "The domains relation has no contractual order in Laravel (no orderBy; physical row order after updates) \u2014 semantically unordered, sort by id for a deterministic comparison.",
+      "sortBy": "id"
+    },
     {
       "rule": "ids",
       "fields": [
@@ -33,6 +41,15 @@
         "data[].domains[].cooling_off_until"
       ],
       "reason": "created/updated/verified timestamps are engine-generated and tick between record and replay; canonicalize after asserting they parse."
+    },
+    {
+      "rule": "generatedIds",
+      "fields": [
+        "data[].id",
+        "data[].domains[].id",
+        "data[].domains[].tenant_id"
+      ],
+      "reason": "Server-generated surrogate keys have no stable cross-environment value \u2014 mask id-shaped scalars so a missing/non-numeric value still diffs loudly."
     }
   ]
 }

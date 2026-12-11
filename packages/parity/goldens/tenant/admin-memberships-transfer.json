@@ -1,0 +1,31 @@
+{
+  "specId": "admin-memberships-transfer",
+  "module": "tenant",
+  "recordedAt": "2026-12-11T14:12:41.626Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "POST",
+        "path": "/tenant/admin/memberships/1/transfer-ownership",
+        "tenantId": 1
+      },
+      "authMode": "admin",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "tenant.membership.ownership_required",
+        "code": "tenant.membership.ownership_required",
+        "errors": {},
+        "meta": {
+          "reason": "target_not_active"
+        }
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

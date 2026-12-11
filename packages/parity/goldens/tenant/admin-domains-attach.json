@@ -1,0 +1,40 @@
+{
+  "specId": "admin-domains-attach",
+  "module": "tenant",
+  "recordedAt": "2026-12-11T14:12:39.737Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "POST",
+        "path": "/tenant/admin/tenants/1/domains",
+        "tenantId": 1,
+        "body": {
+          "domain": "shop.example.test"
+        }
+      },
+      "authMode": "super-admin",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "data": {
+          "id": 3,
+          "tenant_id": 1,
+          "domain": "shop.example.test",
+          "status": "pending",
+          "is_primary": false,
+          "verified_at": null,
+          "verification_method": null,
+          "verification_expires_at": null,
+          "released_at": null,
+          "cooling_off_until": null
+        }
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

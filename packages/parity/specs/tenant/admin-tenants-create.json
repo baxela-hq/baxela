@@ -14,6 +14,33 @@
   "auth": {
     "mode": "super-admin"
   },
-  "requiresPhase": "K",
-  "notes": "Authenticated admin route (auth:sanctum + PermissionMiddleware); staged for K."
+  "notes": "Authenticated admin route (auth:sanctum + PermissionMiddleware); staged for K. The 'generatedIds' normalization masks server-generated surrogate keys; the 'timestamps' normalization erases engine-generated times.",
+  "normalize": [
+    {
+      "rule": "generatedIds",
+      "fields": [
+        "data.id"
+      ],
+      "reason": "Server-generated surrogate keys have no stable cross-environment value \u2014 mask id-shaped scalars so a missing/non-numeric value still diffs loudly."
+    },
+    {
+      "rule": "timestamps",
+      "fields": [
+        "data.created_at",
+        "data.updated_at",
+        "data.joined_at",
+        "data.verified_at",
+        "data.verification_expires_at",
+        "data.released_at",
+        "data.cooling_off_until",
+        "data.domains[].created_at",
+        "data.domains[].updated_at",
+        "data.domains[].verified_at",
+        "data.domains[].verification_expires_at",
+        "data.domains[].released_at",
+        "data.domains[].cooling_off_until"
+      ],
+      "reason": "created/updated/verified timestamps render in different zones (host TZ vs container UTC) and tick between record and replay; canonicalize after asserting they parse."
+    }
+  ]
 }

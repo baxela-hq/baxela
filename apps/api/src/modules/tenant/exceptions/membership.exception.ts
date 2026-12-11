@@ -14,7 +14,8 @@ export class LastOwnerException extends BaseException {
 }
 export class OwnershipRequiredException extends BaseException {
     constructor(meta: Record<string, unknown> = {}) {
-        super(TENANT_ERROR_CODES.MEMBERSHIP_OWNERSHIP_REQUIRED, 400, meta);
+        // Laravel: OwnershipRequiredException httpStatus 403 (golden-proven).
+        super(TENANT_ERROR_CODES.MEMBERSHIP_OWNERSHIP_REQUIRED, 403, meta);
     }
 }
 export class InviteFailedException extends BaseException {
