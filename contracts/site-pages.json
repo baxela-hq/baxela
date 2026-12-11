@@ -1,0 +1,31 @@
+{
+  "contractVersion": 1,
+  "pages": [
+    { "key": "home", "label": "Home", "group": "theme", "route": "/", "capability": "editable" },
+    { "key": "products.list", "label": "Products", "group": "commerce", "route": "/products", "capability": "semi",
+      "zones": ["top", "bottom"],
+      "labels": [{"name": "heading", "label": "Page heading"}] },
+    { "key": "blog.list", "label": "Blog", "group": "commerce", "route": "/blog", "capability": "semi",
+      "zones": ["top", "bottom"],
+      "labels": [{"name": "heading", "label": "Page heading"}, {"name": "subtitle", "label": "Page subtitle"}] },
+    { "key": "blog.post", "label": "Blog post", "group": "commerce", "route": "/blog/[slug]", "capability": "semi",
+      "zones": ["top", "bottom"],
+      "labels": [{"name": "related_products_title", "label": "Related products heading"}, {"name": "comments_title", "label": "Comments heading"}] },
+    { "key": "brands.list", "label": "Brands", "group": "commerce", "route": "/brands", "capability": "semi",
+      "zones": ["top", "bottom"],
+      "labels": [{"name": "heading", "label": "Page heading"}, {"name": "subtitle", "label": "Page subtitle"}] },
+    { "key": "brands.detail", "label": "Brand detail", "group": "commerce", "route": "/brands/[slug]", "capability": "semi",
+      "zones": ["top", "bottom"],
+      "labels": [{"name": "heading", "label": "Page heading ({brand} allowed)"}] },
+    { "key": "product", "label": "Product detail", "group": "commerce", "route": "/products/[id]", "capability": "editable" },
+    { "key": "category", "label": "Category", "group": "commerce", "route": "/products", "capability": "editable" },
+    { "key": "cart", "label": "Cart", "group": "system", "route": "/cart", "capability": "fixed" },
+    { "key": "checkout", "label": "Checkout", "group": "system", "route": "/checkout", "capability": "fixed" },
+    { "key": "auth.login", "label": "Log in", "group": "system", "route": "/login", "capability": "fixed" },
+    { "key": "auth.signup", "label": "Sign up", "group": "system", "route": "/signup", "capability": "fixed" },
+    { "key": "auth.forgot", "label": "Forgot password", "group": "system", "route": "/forgot-password", "capability": "fixed" },
+    { "key": "profile", "label": "Profile", "group": "system", "route": "/profile", "capability": "fixed" },
+    { "key": "not-found", "label": "Not found", "group": "system", "route": "/404", "capability": "fixed" },
+    { "key": "contact", "label": "Contact", "group": "system", "route": "/contact", "capability": "fixed" }
+  ]
+}
