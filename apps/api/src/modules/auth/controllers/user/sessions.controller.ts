@@ -2,7 +2,7 @@
 // Controllers + Admin\Sso\IssueBuilderTicketController +
 // Public\Auth\RedeemBuilderTicketController.
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Req } from '@nestjs/common';
-import { ApiForbiddenResponse, ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import { ApiForbiddenResponse, ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse, ApiUnprocessableEntityResponse } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { BaseController } from '../../../../core/http/base.controller';
 import { RouteName } from '../../../../core/tenancy/route-name.decorator';
@@ -103,6 +103,7 @@ export class PublicSsoController {
     @ApiOperation({ summary: 'Redeem a builder SSO ticket (throttle:auth-sign-in)' })
     @ApiOkResponse({ schema: { type: 'object' } })
     @ApiUnauthorizedResponse()
+    @ApiUnprocessableEntityResponse()
     async redeemTicket(@Body() dto: RedeemTicketDto) {
         const result = await this.redeem.handle(dto.ticket);
         const user = await this.users.findFullById(result.userId);
