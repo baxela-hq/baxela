@@ -17,6 +17,9 @@ export class SocialAccount extends BaseEntity {
         return true;
     }
 
+    /** Type-only: satisfies TenantRepository's TenantScopedEntity. */
+    declare tenantId?: number | null;
+
     @Column({ name: SOCIAL_ACCOUNT_COLUMNS.USER_ID, type: 'bigint' })
     declare userId: number;
 

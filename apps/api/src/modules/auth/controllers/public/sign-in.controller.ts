@@ -39,7 +39,7 @@ export class SignInController {
     }
 }
 
-function headerUuid(req: Request, name: string): string | undefined {
+export function headerUuid(req: Request, name: string): string | undefined {
     const value = req.headers[name];
     if (typeof value !== 'string') return undefined;
     const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

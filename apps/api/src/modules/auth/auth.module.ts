@@ -28,6 +28,7 @@ import { RoleHasPermissionRepository } from './repositories/role-has-permission.
 import { SignInLockoutRepository } from './repositories/sign-in-lockout.repository';
 import { UserDeviceRepository } from './repositories/user-device.repository';
 import { OtpCodeRepository } from './repositories/otp-code.repository';
+import { SocialAccountRepository } from './repositories/social-account.repository';
 import { AccessGatewayImpl } from './gateways/access.gateway.impl';
 import { AuthorizeTenantAccess } from './support/authorize-tenant-access';
 import { SignInLockoutService } from './services/sign-in-lockout.service';
@@ -36,16 +37,20 @@ import { CompleteAuthenticationAction } from './actions/public/complete-authenti
 import { VerifyTwoFactorAction } from './actions/public/verify-two-factor.action';
 import { CompleteTwoFactorEnrollmentAction } from './actions/public/enrollment.action';
 import { RequestAccountActivationAction, RequestPasswordResetAction, SignUpAction, VerifyAccountActivationAction, VerifyPasswordResetAction } from './actions/public/otp.actions';
+import { GoogleSignInAction } from './actions/public/google.action';
 import { ManageTwoFactorAction } from './actions/user/two-factor.actions';
 import { TwoFactorService } from './support/two-factor.service';
 import { TwoFactorChallengeService } from './support/two-factor-challenge.service';
 import { TwoFactorStateService } from './support/two-factor-state.service';
 import { OtpService } from './support/otp.service';
+import { SignInNonceService } from './support/google/sign-in-nonce.service';
+import { GoogleIdTokenVerifier } from './support/google/google-id-token-verifier';
 import { MeAction, SignOutAction } from './actions/user/account.actions';
 import { CreateMachineTokenAction, ListMachineTokensAction, RevokeMachineTokenAction } from './actions/admin/machine-token.actions';
 import { SignInController } from './controllers/public/sign-in.controller';
 import { PublicTwoFactorController } from './controllers/public/two-factor.controller';
 import { OtpController } from './controllers/public/otp.controller';
+import { GoogleController } from './controllers/public/google.controller';
 import { UserAccountController } from './controllers/user/account.controller';
 import { UserTwoFactorController } from './controllers/user/two-factor.controller';
 import { AdminMachineTokenController } from './controllers/admin/machine-token.controller';
@@ -76,6 +81,7 @@ export const AUTH_ENTITIES = [
         SignInController,
         PublicTwoFactorController,
         OtpController,
+        GoogleController,
         UserAccountController,
         UserTwoFactorController,
         AdminMachineTokenController,
@@ -92,6 +98,7 @@ export const AUTH_ENTITIES = [
         provideTenantRepository(SignInLockoutRepository, SignInLockout),
         provideTenantRepository(UserDeviceRepository, UserDevice),
         provideTenantRepository(OtpCodeRepository, OtpCode),
+        provideTenantRepository(SocialAccountRepository, SocialAccount),
         AccessGatewayImpl,
         AuthorizeTenantAccess,
         SignInLockoutService,
@@ -104,6 +111,9 @@ export const AUTH_ENTITIES = [
         TwoFactorChallengeService,
         TwoFactorStateService,
         OtpService,
+        GoogleSignInAction,
+        SignInNonceService,
+        GoogleIdTokenVerifier,
         SignUpAction,
         RequestAccountActivationAction,
         VerifyAccountActivationAction,

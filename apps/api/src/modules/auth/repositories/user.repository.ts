@@ -61,6 +61,31 @@ export class AuthUserRepository extends TenantRepository<User> {
         return Number(saved.id);
     }
 
+    /** GoogleSignInAction::createGoogleUser — active+verified or inactive+unverified. */
+    async createGoogleUser(email: string, passwordHash: string, active: boolean, manager?: { query(sql: string, params?: unknown[]): Promise<unknown> }): Promise<number> {
+        const sql = `INSERT INTO ${USER_COLUMNS.TABLE} (email, password, email_verified_at, is_active, created_at, updated_at)
+                     VALUES ($1, $2, CASE WHEN $3 THEN now() ELSE NULL END, $3, now(), now()) RETURNING id`;
+        const rows = (await (manager ? manager.query(sql, [email, passwordHash, active]) : this.query(sql, [email, passwordHash, active]))) as Array<{
+            id: string;
+        }>;
+        return Number(rows[0]!.id);
+    }
+
+    /**
+     * Administrative predicate (google-sign-in.md invariant 4): any role or
+     * direct permission, guard-agnostic. Customers hold none.
+     */
+    async hasAnyRoleOrPermission(userId: number): Promise<boolean> {
+        const rows = (await this.query(
+            `SELECT 1 FROM auth_model_has_roles WHERE model_id = $1 AND model_type = $2
+             UNION ALL
+             SELECT 1 FROM auth_model_has_permissions WHERE model_id = $1 AND model_type = $2
+             LIMIT 1`,
+            [userId, 'Modules\\Auth\\Models\\User'],
+        )) as unknown[];
+        return rows.length > 0;
+    }
+
     /** The credential fields sign-in needs (id/email/password/verified/active/2FA). */
     async findAuthByEmail(email: string): Promise<AuthUserRow | null> {
         const rows = (await this.query(

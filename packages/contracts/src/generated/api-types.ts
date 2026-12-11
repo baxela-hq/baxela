@@ -1,7 +1,7 @@
 /**
  * AUTO-GENERATED FILE — DO NOT EDIT.
  * Source: NestJS swagger export (apps/api).
- * Swagger SHA-256: 56b49b20979136a87f0ebe82868d71e3aba505d3ced9b4998d30115059130f00
+ * Swagger SHA-256: 670a995d43422d3738e40549eae487c4f09709d646f6c46d62c8beb181e1a395
  * Generator: openapi-typescript@7.13.0
  * Regenerate: pnpm --filter @baxela/contracts gen
  */
@@ -153,6 +153,40 @@ export interface paths {
         put?: never;
         /** Verify an activation OTP (throttle:auth-otp-verify) */
         post: operations["OtpController_verifyActivationOtp_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/public/auth/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with Google (throttle:auth-sign-in) */
+        post: operations["GoogleController_signIn_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/public/auth/google/nonce": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue a single-use Google nonce (flag-gated, throttle:auth-sign-in) */
+        post: operations["GoogleController_nonce_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -910,6 +944,11 @@ export interface components {
         ChallengeTokenDto: {
             challenge_token: string;
         };
+        GoogleSignInDto: {
+            credential: string;
+            device_name?: string | null;
+            remember?: boolean | null;
+        };
         InviteMemberDto: {
             /** Format: email */
             email: string;
@@ -1297,6 +1336,60 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    GoogleController_signIn_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleSignInDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GoogleController_nonce_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
             };
         };
     };

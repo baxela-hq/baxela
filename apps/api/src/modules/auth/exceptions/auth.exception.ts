@@ -59,6 +59,29 @@ export class OtpTooManyRequestsException extends BaseException {
     }
 }
 
+// Google sign-in (google-sign-in.md §4.6) — AuthException factories.
+export class GoogleInvalidTokenException extends BaseException {
+    constructor() { super(AUTH_CODES.GOOGLE_INVALID_TOKEN, 401); }
+}
+export class GoogleNonceInvalidException extends BaseException {
+    constructor() { super(AUTH_CODES.GOOGLE_NONCE_INVALID, 401); }
+}
+export class GoogleDisabledException extends BaseException {
+    constructor() { super(AUTH_CODES.GOOGLE_DISABLED, 403); }
+}
+export class GoogleEmailUnverifiedException extends BaseException {
+    constructor() { super(AUTH_CODES.GOOGLE_EMAIL_UNVERIFIED, 403); }
+}
+export class GoogleEmailExistsException extends BaseException {
+    constructor() { super(AUTH_CODES.GOOGLE_EMAIL_EXISTS, 409); }
+}
+export class GoogleAdminForbiddenException extends BaseException {
+    constructor() { super(AUTH_CODES.GOOGLE_ADMIN_FORBIDDEN, 403); }
+}
+export class GoogleUnavailableException extends BaseException {
+    constructor() { super(AUTH_CODES.GOOGLE_UNAVAILABLE, 503); }
+}
+
 /** AuthException::signInAccountLocked — 429 with retry meta (S.4). */
 export class SignInLockedException extends BaseException {
     constructor(seconds: number, minutes: number) {

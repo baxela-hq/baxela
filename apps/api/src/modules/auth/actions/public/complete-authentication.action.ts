@@ -3,7 +3,7 @@
 // the password and 2FA paths. issueToken is DB-only and accepts the caller's
 // Tx (the 2FA path calls it INSIDE the user-locked transaction so a concurrent
 // disable cannot interleave — D6); dispatchEvents runs after commit.
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { USER_MORPH_TYPE } from '../../../../core/auth/user-morph';
 import { TokenService } from '../../../../core/auth/token.service';
@@ -29,6 +29,8 @@ export interface TokenResult {
 
 @Injectable()
 export class CompleteAuthenticationAction {
+    private readonly logger = new Logger(CompleteAuthenticationAction.name);
+
     constructor(
         private readonly devices: UserDeviceRepository,
         private readonly lockout: SignInLockoutService,
@@ -82,6 +84,34 @@ export class CompleteAuthenticationAction {
                 NewDeviceSignInEvent.eventName(),
                 new NewDeviceSignInEvent(user.id, user.email, context.device_name ?? 'unknown-device', now, null),
             );
+        }
+    }
+
+    /**
+     * Google-only variant (CompleteAuthenticationAction::dispatchEventsBestEffort):
+     * identical payloads/ordering/condition, but each dispatch is isolated in
+     * its own try/catch — a failure never suppresses the other event and never
+     * turns a committed authentication into an HTTP failure.
+     */
+    dispatchEventsBestEffort(user: AuthenticationSubject, context: SignInContext, deviceIsNew: boolean): void {
+        const now = new Date().toISOString();
+        try {
+            this.events.emit(
+                UserSignedInEvent.eventName(),
+                new UserSignedInEvent(user.id, user.email, now, context.cart_token ?? null),
+            );
+        } catch (error) {
+            this.logger.warn(`Google sign-in: user_signed_in dispatch failed for user ${user.id}: ${error instanceof Error ? error.message : String(error)}`);
+        }
+        if (deviceIsNew) {
+            try {
+                this.events.emit(
+                    NewDeviceSignInEvent.eventName(),
+                    new NewDeviceSignInEvent(user.id, user.email, context.device_name ?? 'unknown-device', now, null),
+                );
+            } catch (error) {
+                this.logger.warn(`Google sign-in: new_device_sign_in dispatch failed for user ${user.id}: ${error instanceof Error ? error.message : String(error)}`);
+            }
         }
     }
 
