@@ -1,7 +1,7 @@
 {
   "specId": "tenant-scope-list",
   "module": "contact",
-  "recordedAt": "2026-12-11T13:52:09.380Z",
+  "recordedAt": "2026-12-11T14:06:06.657Z",
   "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
   "responses": [
     {

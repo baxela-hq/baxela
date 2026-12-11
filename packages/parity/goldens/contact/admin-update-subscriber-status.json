@@ -1,0 +1,36 @@
+{
+  "specId": "admin-update-subscriber-status",
+  "module": "contact",
+  "recordedAt": "2026-12-11T14:06:05.223Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "PATCH",
+        "path": "/contact/admin/newsletter-subscribers/1/status",
+        "body": {
+          "status": "unsubscribed"
+        },
+        "tenantId": 1
+      },
+      "authMode": "super-admin",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "data": {
+          "id": 1,
+          "email": "lara-reader@example.test",
+          "locale": "en",
+          "status": "unsubscribed",
+          "created_at": "2026-12-09T22:59:16.000000Z",
+          "updated_at": "2026-12-11T14:06:05.000000Z"
+        }
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

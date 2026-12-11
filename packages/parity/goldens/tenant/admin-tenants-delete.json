@@ -1,7 +1,7 @@
 {
   "specId": "admin-tenants-delete",
   "module": "tenant",
-  "recordedAt": "2026-12-11T13:49:51.367Z",
+  "recordedAt": "2026-12-11T14:07:33.051Z",
   "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
   "responses": [
     {

@@ -1,7 +1,7 @@
 {
   "specId": "public-subscribe-newsletter",
   "module": "contact",
-  "recordedAt": "2026-12-09T23:03:22.498Z",
+  "recordedAt": "2026-12-11T14:06:06.562Z",
   "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
   "responses": [
     {

@@ -1,0 +1,40 @@
+{
+  "specId": "admin-update-message-status",
+  "module": "contact",
+  "recordedAt": "2026-12-11T14:06:05.077Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "PATCH",
+        "path": "/contact/admin/messages/2/status",
+        "body": {
+          "status": "replied"
+        },
+        "tenantId": 1
+      },
+      "authMode": "super-admin",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "data": {
+          "id": 2,
+          "name": "Alex Morgan",
+          "email": "alex.morgan@example.com",
+          "phone": null,
+          "subject": "Question about a post comment",
+          "content": "I left a comment on your latest post but cannot see it. Could you please check whether it was received?",
+          "status": "replied",
+          "ip_address": null,
+          "created_at": "2026-12-09T20:32:54.000000Z",
+          "updated_at": "2026-12-11T14:06:05.000000Z"
+        }
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "specId": "admin-list-subscribers",
   "module": "contact",
-  "recordedAt": "2026-12-10T21:35:43.487Z",
+  "recordedAt": "2026-12-11T14:06:04.637Z",
   "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
   "responses": [
     {

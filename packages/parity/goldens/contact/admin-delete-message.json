@@ -1,7 +1,7 @@
 {
   "specId": "admin-delete-message",
   "module": "contact",
-  "recordedAt": "2026-12-11T13:49:58.943Z",
+  "recordedAt": "2026-12-11T14:06:04.202Z",
   "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
   "responses": [
     {

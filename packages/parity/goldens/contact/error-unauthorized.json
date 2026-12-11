@@ -1,7 +1,7 @@
 {
   "specId": "error-unauthorized",
   "module": "contact",
-  "recordedAt": "2026-12-10T20:41:02.430Z",
+  "recordedAt": "2026-12-11T14:06:05.635Z",
   "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
   "responses": [
     {

@@ -1,7 +1,7 @@
 {
   "specId": "admin-memberships-list",
   "module": "tenant",
-  "recordedAt": "2026-12-10T20:42:49.460Z",
+  "recordedAt": "2026-12-11T14:07:32.371Z",
   "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
   "responses": [
     {

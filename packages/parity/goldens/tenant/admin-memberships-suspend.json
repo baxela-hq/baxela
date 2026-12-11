@@ -1,0 +1,33 @@
+{
+  "specId": "admin-memberships-suspend",
+  "module": "tenant",
+  "recordedAt": "2026-12-11T14:07:32.652Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "POST",
+        "path": "/tenant/admin/memberships/1/suspend",
+        "tenantId": 1
+      },
+      "authMode": "admin",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "data": {
+          "id": 1,
+          "user_id": 1,
+          "email": null,
+          "status": "suspended",
+          "is_owner": true,
+          "joined_at": "2026-12-09T20:32:30.000000Z"
+        }
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

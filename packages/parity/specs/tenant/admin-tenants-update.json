@@ -13,6 +13,22 @@
   "auth": {
     "mode": "super-admin"
   },
-  "requiresPhase": "K",
-  "notes": "Authenticated admin route (auth:sanctum + PermissionMiddleware); staged for K."
+  "notes": "Authenticated admin route (auth:sanctum + PermissionMiddleware); staged for K. The 'ids' normalization canonicalizes TypeORM bigint ids (strings); the 'timestamps' normalization erases engine-generated times (host TZ vs container UTC rendering).",
+  "normalize": [
+    {
+      "rule": "ids",
+      "fields": [
+        "data.id"
+      ],
+      "reason": "TypeORM bigint surfaces ids as strings; Laravel emits numbers \u2014 canonicalize numeric ids so identity is preserved."
+    },
+    {
+      "rule": "timestamps",
+      "fields": [
+        "data.created_at",
+        "data.updated_at"
+      ],
+      "reason": "created/updated timestamps render in different zones (host TZ vs container UTC) and tick between record and replay; canonicalize after asserting they parse."
+    }
+  ]
 }
