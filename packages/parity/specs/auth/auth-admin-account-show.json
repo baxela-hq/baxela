@@ -1,8 +1,12 @@
 {
   "id": "auth-admin-account-show",
   "module": "auth",
-  "request": { "method": "GET", "path": "/auth/admin/account" },
-  "auth": { "mode": "super-admin" },
-  "requiresPhase": "K",
+  "request": {
+    "method": "GET",
+    "path": "/auth/admin/account"
+  },
+  "auth": {
+    "mode": "super-admin"
+  },
   "notes": "Auth family: real super-admin login + GET account. Auth module + guard land in K; skipped-with-report until then."
 }

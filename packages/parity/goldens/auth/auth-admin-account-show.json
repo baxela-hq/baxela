@@ -1,0 +1,31 @@
+{
+  "specId": "auth-admin-account-show",
+  "module": "auth",
+  "recordedAt": "2026-12-11T13:49:47.548Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "GET",
+        "path": "/auth/admin/account"
+      },
+      "authMode": "super-admin",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "The store could not be found",
+        "code": "core.tenant.not_found",
+        "errors": {},
+        "meta": {
+          "reason": "unknown_host",
+          "host": ""
+        }
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

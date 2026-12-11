@@ -1,0 +1,29 @@
+{
+  "specId": "admin-tenants-delete",
+  "module": "tenant",
+  "recordedAt": "2026-12-11T13:49:51.367Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "DELETE",
+        "path": "/tenant/admin/tenants/99999999",
+        "tenantId": 1
+      },
+      "authMode": "super-admin",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "The store could not be deleted",
+        "code": "tenant.tenant.deletion_failed",
+        "errors": {},
+        "meta": []
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

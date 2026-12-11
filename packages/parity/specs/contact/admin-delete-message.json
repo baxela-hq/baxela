@@ -9,6 +9,5 @@
   "auth": {
     "mode": "super-admin"
   },
-  "requiresPhase": "K",
   "notes": "Admin delete (non-existent id -> 404). Needs auth (K)."
 }

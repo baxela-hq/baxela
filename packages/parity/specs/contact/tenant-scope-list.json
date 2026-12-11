@@ -9,6 +9,5 @@
   "auth": {
     "mode": "super-admin"
   },
-  "requiresPhase": "K",
   "notes": "Tenant-scope: list under X-Tenant-Id 2 must not return tenant 1's seeded rows. Needs auth (K)."
 }

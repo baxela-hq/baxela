@@ -9,6 +9,5 @@
   "auth": {
     "mode": "super-admin"
   },
-  "requiresPhase": "K",
   "notes": "Soft-delete; 404 for a missing id. Staged K."
 }

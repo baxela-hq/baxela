@@ -1,0 +1,31 @@
+{
+  "specId": "tenant-scope-list",
+  "module": "contact",
+  "recordedAt": "2026-12-11T13:52:09.380Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "GET",
+        "path": "/contact/admin/messages",
+        "tenantId": 2
+      },
+      "authMode": "super-admin",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "The store could not be found",
+        "code": "core.tenant.not_found",
+        "errors": {},
+        "meta": {
+          "reason": "unknown_tenant_id"
+        }
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

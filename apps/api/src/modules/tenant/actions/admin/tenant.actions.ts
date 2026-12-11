@@ -102,12 +102,13 @@ export class UpdateTenantAction {
     async execute(op: UpdateTenantOperation): Promise<Tenant> {
         try {
             const tenant = await this.tenants.findOne({ where: { id: String(op.tenantId) } });
-            if (tenant === null) throw new NotFoundException();
+            // Laravel wraps findOrFail too (tenant.tenant.update_failed, 400).
+            if (tenant === null) throw new TenantUpdateFailedException();
             tenant.name = op.data['name'] as string;
             tenant.email = op.data['email'] as string;
             return await this.tenants.save(tenant);
         } catch (error) {
-            if (error instanceof NotFoundException) throw error;
+            if (error instanceof TenantUpdateFailedException) throw error;
             throw new TenantUpdateFailedException();
         }
     }
@@ -130,11 +131,12 @@ export class SetTenantStatusAction {
     async execute(op: SetTenantStatusOperation): Promise<Tenant> {
         try {
             const tenant = await this.tenants.findOne({ where: { id: String(op.tenantId) } });
-            if (tenant === null) throw new NotFoundException();
+            // Laravel wraps findOrFail too (tenant.tenant.status_change_failed).
+            if (tenant === null) throw new TenantStatusChangeFailedException();
             tenant.status = op.status;
             return await this.tenants.save(tenant);
         } catch (error) {
-            if (error instanceof NotFoundException) throw error;
+            if (error instanceof TenantStatusChangeFailedException) throw error;
             throw new TenantStatusChangeFailedException();
         }
     }
@@ -154,12 +156,15 @@ export class DeleteTenantAction {
     async execute(op: DeleteTenantOperation): Promise<Tenant> {
         try {
             const tenant = await this.tenants.findOne({ where: { id: String(op.tenantId) } });
-            if (tenant === null) throw new NotFoundException();
+            // Laravel's execute() wraps EVERY failure (incl. findOrFail's
+            // ModelNotFound) in DeletionFailedException — a missing tenant is
+            // a 400 tenant.tenant.deletion_failed, NOT a 404 (golden-proven).
+            if (tenant === null) throw new TenantDeletionFailedException();
             await this.tenants.softDelete(String(op.tenantId));
             tenant.deletedAt = new Date();
             return tenant;
         } catch (error) {
-            if (error instanceof NotFoundException) throw error;
+            if (error instanceof TenantDeletionFailedException) throw error;
             throw new TenantDeletionFailedException();
         }
     }

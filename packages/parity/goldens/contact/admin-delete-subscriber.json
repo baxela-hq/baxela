@@ -1,0 +1,29 @@
+{
+  "specId": "admin-delete-subscriber",
+  "module": "contact",
+  "recordedAt": "2026-12-11T13:50:02.683Z",
+  "laravelBaseUrl": "http://127.0.0.1:8085/api/v1",
+  "responses": [
+    {
+      "name": "default",
+      "request": {
+        "method": "DELETE",
+        "path": "/contact/admin/newsletter-subscribers/99999999",
+        "tenantId": 1
+      },
+      "authMode": "super-admin",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "Resource not found",
+        "code": "http.404",
+        "errors": {},
+        "meta": []
+      },
+      "binary": null,
+      "redactions": []
+    }
+  ]
+}

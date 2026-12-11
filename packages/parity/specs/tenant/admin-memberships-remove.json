@@ -10,6 +10,5 @@
     "mode": "admin",
     "permission": "x"
   },
-  "requiresPhase": "K",
   "notes": "404 for a missing membership. Staged K."
 }
