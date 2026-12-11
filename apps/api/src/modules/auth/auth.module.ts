@@ -31,10 +31,19 @@ import { AccessGatewayImpl } from './gateways/access.gateway.impl';
 import { AuthorizeTenantAccess } from './support/authorize-tenant-access';
 import { SignInLockoutService } from './services/sign-in-lockout.service';
 import { SignInAction } from './actions/public/sign-in.action';
+import { CompleteAuthenticationAction } from './actions/public/complete-authentication.action';
+import { VerifyTwoFactorAction } from './actions/public/verify-two-factor.action';
+import { CompleteTwoFactorEnrollmentAction } from './actions/public/enrollment.action';
+import { ManageTwoFactorAction } from './actions/user/two-factor.actions';
+import { TwoFactorService } from './support/two-factor.service';
+import { TwoFactorChallengeService } from './support/two-factor-challenge.service';
+import { TwoFactorStateService } from './support/two-factor-state.service';
 import { MeAction, SignOutAction } from './actions/user/account.actions';
 import { CreateMachineTokenAction, ListMachineTokensAction, RevokeMachineTokenAction } from './actions/admin/machine-token.actions';
 import { SignInController } from './controllers/public/sign-in.controller';
+import { PublicTwoFactorController } from './controllers/public/two-factor.controller';
 import { UserAccountController } from './controllers/user/account.controller';
+import { UserTwoFactorController } from './controllers/user/two-factor.controller';
 import { AdminMachineTokenController } from './controllers/admin/machine-token.controller';
 import { MachineProbeController } from './controllers/machine/machine-probe.controller';
 import { AuthTokenGuard } from './guards/auth-token.guard';
@@ -61,7 +70,9 @@ export const AUTH_ENTITIES = [
     imports: [TypeOrmModule.forFeature([...AUTH_ENTITIES])],
     controllers: [
         SignInController,
+        PublicTwoFactorController,
         UserAccountController,
+        UserTwoFactorController,
         AdminMachineTokenController,
         // Dev-only machine-guard probe (never registered in production).
         ...(process.env['NODE_ENV'] === 'production' ? [] : [MachineProbeController]),
@@ -79,6 +90,13 @@ export const AUTH_ENTITIES = [
         AuthorizeTenantAccess,
         SignInLockoutService,
         SignInAction,
+        CompleteAuthenticationAction,
+        VerifyTwoFactorAction,
+        CompleteTwoFactorEnrollmentAction,
+        ManageTwoFactorAction,
+        TwoFactorService,
+        TwoFactorChallengeService,
+        TwoFactorStateService,
         MeAction,
         SignOutAction,
         CreateMachineTokenAction,

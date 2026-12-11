@@ -24,11 +24,18 @@ export class SignInController {
     @ApiUnauthorizedResponse()
     @ApiUnprocessableEntityResponse()
     async signIn(@Body() dto: SignInDto, @Req() req: Request) {
-        const result = await this.action.handle(dto, {
+        const outcome = await this.action.handle(dto, {
             userAgent: req.headers['user-agent'],
             cartToken: headerUuid(req, 'x-cart-token'),
         });
-        return toSignInResponse(result, this.context.tenantId());
+        // S.1 D3/D9: challenge responses return directly — no SignInResource.
+        if (outcome.kind === 'two_factor') {
+            return { data: { two_factor_required: true, challenge_token: outcome.challenge_token } };
+        }
+        if (outcome.kind === 'two_factor_enrollment') {
+            return { data: { two_factor_enrollment_required: true, challenge_token: outcome.challenge_token } };
+        }
+        return toSignInResponse(outcome.success, this.context.tenantId());
     }
 }
 

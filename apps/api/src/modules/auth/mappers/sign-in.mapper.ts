@@ -3,10 +3,18 @@
 // gateway (getDefaultCurrency/getDefaultLanguage), which has no real
 // registration yet — reproduced as nulls and FLAGGED as deferred to the
 // Core/Setting phase (the oracle returns populated objects).
-import type { AuthUserRow } from '../repositories/user.repository';
-import type { SignInResult } from '../actions/public/sign-in.action';
+import type { SignInSuccess } from '../actions/public/sign-in.action';
 
-export function toUserResource(user: AuthUserRow, tenantId: number | null): Record<string, unknown> {
+/** The subset UserResource reads (AuthUserRow and the 2FA path both satisfy it). */
+export interface UserResourceInput {
+    id: string | number;
+    email: string;
+    email_verified_at: Date | null;
+    is_active: boolean;
+    comment: string | null;
+}
+
+export function toUserResource(user: UserResourceInput, tenantId: number | null): Record<string, unknown> {
     return {
         id: Number(user.id),
         email: user.email,
@@ -17,7 +25,7 @@ export function toUserResource(user: AuthUserRow, tenantId: number | null): Reco
     };
 }
 
-export function toSignInResponse(result: SignInResult, tenantId: number | null): Record<string, unknown> {
+export function toSignInResponse(result: SignInSuccess, tenantId: number | null): Record<string, unknown> {
     return {
         data: {
             token: result.token,

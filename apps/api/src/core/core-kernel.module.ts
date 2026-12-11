@@ -17,6 +17,7 @@ import { CoreScheduler } from './scheduler/core.scheduler';
 import { TokenService } from './auth/token.service';
 import { PrincipalResolver } from './auth/principal-resolver.service';
 import { PersonalAccessToken } from './auth/personal-access-token.entity';
+import { Encrypter } from './crypto/encrypter.service';
 import { IdempotencyKey } from './idempotency/idempotency-key.entity';
 import { IdempotencyInterceptor } from './idempotency/idempotency.interceptor';
 import { Country } from './reference/country.entity';
@@ -61,6 +62,7 @@ import { CurrencySyncController, FailedJobsAdminController } from './http/contro
         CoreScheduler,
         TokenService,
         PrincipalResolver,
+        Encrypter,
         IdempotencyInterceptor,
         ListCountriesAction,
         ListCurrenciesAction,
@@ -79,6 +81,7 @@ import { CurrencySyncController, FailedJobsAdminController } from './http/contro
         StorageService,
         TokenService,
         PrincipalResolver,
+        Encrypter,
         IdempotencyInterceptor,
         CoreQueueModule,
     ],

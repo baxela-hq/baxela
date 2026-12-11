@@ -6,7 +6,7 @@
 import { Injectable } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, type EntityManager } from 'typeorm';
 import { PersonalAccessToken } from './personal-access-token.entity';
 import { sha256 } from '../tenancy/resolves-machine-tenant.service';
 
@@ -20,15 +20,21 @@ export interface IssuedToken {
 export class TokenService {
     constructor(@InjectRepository(PersonalAccessToken) private readonly tokens: Repository<PersonalAccessToken>) {}
 
-    async issue(params: {
-        tokenableType: string;
-        tokenableId: number | string;
-        name: string;
-        abilities: string[];
-        expiresAt: Date | null;
-        tenantId?: number | null;
-    }): Promise<IssuedToken> {
-        const row = this.tokens.create({
+    async issue(
+        params: {
+            tokenableType: string;
+            tokenableId: number | string;
+            name: string;
+            abilities: string[];
+            expiresAt: Date | null;
+            tenantId?: number | null;
+        },
+        manager?: object,
+    ): Promise<IssuedToken> {
+        // When a transaction manager is supplied the row is created inside the
+        // caller's transaction (S.1 D6: the token is issued under the user lock).
+        const repo = manager ? (manager as EntityManager).getRepository(PersonalAccessToken) : this.tokens;
+        const row = repo.create({
             tokenableType: params.tokenableType,
             tokenableId: String(params.tokenableId),
             name: params.name,
@@ -37,17 +43,27 @@ export class TokenService {
             expiresAt: params.expiresAt,
             tenantId: params.tenantId ?? null,
         });
-        const saved = await this.tokens.save(row);
+        const saved = await repo.save(row);
 
         const plain = randomBytes(20).toString('hex'); // Str::random(40) parity
         saved.token = sha256(plain);
-        await this.tokens.update(saved.id, { token: saved.token });
+        await repo.update(saved.id, { token: saved.token });
 
         return { row: saved, plaintext: `${saved.id}|${plain}` };
     }
 
     async revoke(id: number | string): Promise<void> {
         await this.tokens.delete({ id: String(id) } as never);
+    }
+
+    /** One-token-per-device: delete the device's existing token(s) (Tx-aware). */
+    async deleteForDevice(tokenableType: string, tokenableId: number | string, name: string, manager?: object): Promise<void> {
+        const runner = manager ? (manager as EntityManager).getRepository(PersonalAccessToken) : this.tokens;
+        await runner.query(`DELETE FROM personal_access_tokens WHERE tokenable_type = $1 AND tokenable_id = $2 AND name = $3`, [
+            tokenableType,
+            String(tokenableId),
+            name,
+        ]);
     }
 
     /** Sanctum PersonalAccessToken::findOrFail($id) precondition — null when absent. */
