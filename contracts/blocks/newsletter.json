@@ -2,6 +2,7 @@
   "type": "newsletter",
   "label": "Newsletter",
   "category": "content",
+  "liveEdit": {"heading": "h2"},
   "contractVersion": 1,
   "schemas": [
     {

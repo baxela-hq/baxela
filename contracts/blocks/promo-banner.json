@@ -2,6 +2,7 @@
   "type": "promo-banner",
   "label": "Promo banner",
   "category": "content",
+  "liveEdit": {"heading": "h2", "subheading": "p", "ctaLabel": "a"},
   "contractVersion": 1,
   "schemas": [
     {

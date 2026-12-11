@@ -2,6 +2,7 @@
   "type": "brand-row",
   "label": "Brand row",
   "category": "commerce",
+  "liveEdit": {"heading": "h2"},
   "contractVersion": 1,
   "schemas": [
     {

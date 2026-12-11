@@ -2,6 +2,7 @@
   "type": "footer",
   "label": "Footer",
   "category": "chrome",
+  "liveEdit": {"tagline": "p.max-w-xs"},
   "contractVersion": 1,
   "schemas": [
     {

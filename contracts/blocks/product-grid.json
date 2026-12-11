@@ -2,6 +2,7 @@
   "type": "product-grid",
   "label": "Product grid",
   "category": "commerce",
+  "liveEdit": {"heading": "h2"},
   "contractVersion": 1,
   "schemas": [
     {

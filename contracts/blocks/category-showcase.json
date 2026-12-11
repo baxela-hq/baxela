@@ -2,6 +2,7 @@
   "type": "category-showcase",
   "label": "Category showcase",
   "category": "commerce",
+  "liveEdit": {"heading": "h2"},
   "contractVersion": 1,
   "schemas": [
     {

@@ -2,6 +2,7 @@
   "type": "featured-posts",
   "label": "Featured posts",
   "category": "content",
+  "liveEdit": {"heading": "h2"},
   "contractVersion": 1,
   "schemas": [
     {

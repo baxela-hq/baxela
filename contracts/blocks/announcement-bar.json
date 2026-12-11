@@ -2,6 +2,7 @@
   "type": "announcement-bar",
   "label": "Announcement bar",
   "category": "chrome",
+  "liveEdit": {"text": "div"},
   "contractVersion": 1,
   "schemas": [
     {

@@ -2,6 +2,7 @@
   "type": "hero",
   "label": "Hero",
   "category": "content",
+  "liveEdit": {"heading": "h1", "subheading": "p", "ctaLabel": "a"},
   "contractVersion": 1,
   "schemas": [
     {

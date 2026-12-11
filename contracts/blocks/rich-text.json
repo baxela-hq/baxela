@@ -2,6 +2,7 @@
   "type": "rich-text",
   "label": "Rich text",
   "category": "content",
+  "liveEdit": {"body": "section"},
   "contractVersion": 1,
   "schemas": [
     {
