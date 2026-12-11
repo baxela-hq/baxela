@@ -7,6 +7,9 @@ export const blockManifests = {
     "type": "announcement-bar",
     "label": "Announcement bar",
     "category": "chrome",
+    "liveEdit": {
+      "text": "div"
+    },
     "contractVersion": 1,
     "schemas": [
       {
@@ -33,6 +36,9 @@ export const blockManifests = {
     "type": "brand-row",
     "label": "Brand row",
     "category": "commerce",
+    "liveEdit": {
+      "heading": "h2"
+    },
     "contractVersion": 1,
     "schemas": [
       {
@@ -68,6 +74,9 @@ export const blockManifests = {
     "type": "category-showcase",
     "label": "Category showcase",
     "category": "commerce",
+    "liveEdit": {
+      "heading": "h2"
+    },
     "contractVersion": 1,
     "schemas": [
       {
@@ -145,6 +154,9 @@ export const blockManifests = {
     "type": "featured-posts",
     "label": "Featured posts",
     "category": "content",
+    "liveEdit": {
+      "heading": "h2"
+    },
     "contractVersion": 1,
     "schemas": [
       {
@@ -178,6 +190,9 @@ export const blockManifests = {
     "type": "footer",
     "label": "Footer",
     "category": "chrome",
+    "liveEdit": {
+      "tagline": "p.max-w-xs"
+    },
     "contractVersion": 1,
     "schemas": [
       {
@@ -276,6 +291,11 @@ export const blockManifests = {
     "type": "hero",
     "label": "Hero",
     "category": "content",
+    "liveEdit": {
+      "heading": "h1",
+      "subheading": "p",
+      "ctaLabel": "a"
+    },
     "contractVersion": 1,
     "schemas": [
       {
@@ -330,6 +350,9 @@ export const blockManifests = {
     "type": "newsletter",
     "label": "Newsletter",
     "category": "content",
+    "liveEdit": {
+      "heading": "h2"
+    },
     "contractVersion": 1,
     "schemas": [
       {
@@ -418,6 +441,9 @@ export const blockManifests = {
     "type": "product-grid",
     "label": "Product grid",
     "category": "commerce",
+    "liveEdit": {
+      "heading": "h2"
+    },
     "contractVersion": 1,
     "schemas": [
       {
@@ -452,6 +478,11 @@ export const blockManifests = {
     "type": "promo-banner",
     "label": "Promo banner",
     "category": "content",
+    "liveEdit": {
+      "heading": "h2",
+      "subheading": "p",
+      "ctaLabel": "a"
+    },
     "contractVersion": 1,
     "schemas": [
       {
@@ -501,6 +532,9 @@ export const blockManifests = {
     "type": "rich-text",
     "label": "Rich text",
     "category": "content",
+    "liveEdit": {
+      "body": "section"
+    },
     "contractVersion": 1,
     "schemas": [
       {

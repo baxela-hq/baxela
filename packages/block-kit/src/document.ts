@@ -39,6 +39,14 @@ export interface BlockManifest {
   contractVersion?: number;
   schemas: BlockSchemaVersion[];
   bindings?: Record<string, string[]>;
+  /**
+   * Live-editing bindings (editor only): prop name → CSS selector for
+   * the single element inside the block's rendered output that shows
+   * the prop's value. Declared only where the mapping is unambiguous;
+   * the editor stamps `data-block-prop` on the matched element while
+   * `ctx.isEditing` (see render.tsx). Absent on the storefront path.
+   */
+  liveEdit?: Record<string, string>;
 }
 
 export type ManifestSet = Record<string, BlockManifest>;

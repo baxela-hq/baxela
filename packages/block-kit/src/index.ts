@@ -71,7 +71,7 @@ export type {
   NewsletterResult,
 } from "./capabilities";
 
-export { BlockRenderer } from "./render";
+export { BlockRenderer, InstrumentedBlock, stampLiveEditProps } from "./render";
 export type {
   BlockComponent,
   BlockContext,
