@@ -414,8 +414,11 @@ export function LiveOverlay({
       el.contentWindow?.addEventListener("scroll", onScrollOrResize, { passive: true });
       el.contentWindow?.addEventListener("resize", onScrollOrResize);
 
-      // Stop polling once attached; a future srcDoc reload surfaces as a
-      // new contentDocument, handled by the load listener below.
+      // The 300ms poll below keeps running after attach (each tick
+      // early-returns via the attachedDoc guard) so a replaced iframe
+      // ELEMENT would also be caught; srcDoc reloads on the same
+      // element surface via this load listener. Re-attach is
+      // idempotent — the guard makes duplicate load listeners no-ops.
       el.addEventListener("load", () => {
         if (!disposed) attach();
       });
