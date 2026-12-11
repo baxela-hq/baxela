@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { CmsLayoutPipeline } from "@/components/cms-layout-pipeline";
 import { serverApiGet } from "@/lib/api/server";
-import type { ApiBrand, Paginated } from "@/lib/api/types";
+import { fetchSitePageLabels, fetchSitePageZone } from "@/lib/api/site-pages";
+import type { ApiBrand, ApiPage, Paginated } from "@/lib/api/types";
 import { Link } from "@/i18n/navigation";
 import { pageSeo } from "@/lib/seo/metadata";
 import { mediaUrl } from "@/lib/media-url";
@@ -22,12 +24,45 @@ export async function generateMetadata({
   });
 }
 
-export default async function BrandsPage() {
+export default async function BrandsPage({
+  params,
+}: PageProps<"/[locale]/brands">) {
+  const { locale } = await params;
   const [t, tCommon, tLayout] = await Promise.all([
     getTranslations("catalog.brands"),
     getTranslations("shared.common"),
     getTranslations("shared.layout"),
   ]);
+
+  // Site pages: brands.list zones wrap the coded listing; its heading
+  // and subtitle labels override the coded strings.
+  const [topZoneDoc, bottomZoneDoc, labels] = await Promise.all([
+    fetchSitePageZone("brands.list", "top", locale as string),
+    fetchSitePageZone("brands.list", "bottom", locale as string),
+    fetchSitePageLabels("brands.list", locale as string),
+  ]);
+  const topZone =
+    topZoneDoc.state === "document" ? (
+      <CmsLayoutPipeline
+        page={{
+          layout: topZoneDoc.layout as ApiPage["layout"],
+          media: topZoneDoc.media as ApiPage["media"],
+          source: "site-page:brands.list:top",
+        }}
+        locale={locale as Locale}
+      />
+    ) : null;
+  const bottomZone =
+    bottomZoneDoc.state === "document" ? (
+      <CmsLayoutPipeline
+        page={{
+          layout: bottomZoneDoc.layout as ApiPage["layout"],
+          media: bottomZoneDoc.media as ApiPage["media"],
+          source: "site-page:brands.list:bottom",
+        }}
+        locale={locale as Locale}
+      />
+    ) : null;
 
   const brandsPage = await serverApiGet<Paginated<ApiBrand>>(
     "/catalog/public/brands?per_page=100",
@@ -56,12 +91,14 @@ export default async function BrandsPage() {
         </ol>
       </nav>
 
+      {topZone}
+
       <section className="mx-auto max-w-7xl px-6 py-12">
         <h1 className="text-3xl font-bold text-foreground rtl:normal-case rtl:tracking-normal">
-          {t("texts.title")}
+          {labels.heading ?? t("texts.title")}
         </h1>
         <p className="mt-2 text-sm text-secondary-text rtl:normal-case rtl:tracking-normal">
-          {t("texts.subtitle")}
+          {labels.subtitle ?? t("texts.subtitle")}
         </p>
 
         {brandsPage === null ? (
@@ -107,6 +144,8 @@ export default async function BrandsPage() {
           </p>
         )}
       </section>
+
+      {bottomZone}
     </>
   );
 }

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import NotFoundContent from "@/components/not-found-content";
 import BrandProducts from "@/components/brand-products";
+import { CmsLayoutPipeline } from "@/components/cms-layout-pipeline";
 import { serverApiGet } from "@/lib/api/server";
-import type { ApiBrand } from "@/lib/api/types";
+import { fetchSitePageLabels, fetchSitePageZone } from "@/lib/api/site-pages";
+import type { ApiBrand, ApiPage } from "@/lib/api/types";
 import { canonicalOnlyLocaleUrls } from "@/lib/seo/entity-urls";
 import { pageSeo } from "@/lib/seo/metadata";
 import { getRequestOrigin } from "@/lib/site-url";
@@ -44,7 +46,8 @@ export default async function BrandPage({
   params,
   searchParams,
 }: PageProps<"/[locale]/brands/[slug]">) {
-  const [{ slug }, sp] = await Promise.all([params, searchParams]);
+  const [{ slug, locale: localeParam }, sp] = await Promise.all([params, searchParams]);
+  const locale = localeParam as Locale;
   const page = Math.max(1, Number.parseInt(firstParam(sp.page) || "1", 10) || 1);
 
   // Unknown brand slugs 404 at the API; notFound() itself renders blank
@@ -54,5 +57,44 @@ export default async function BrandPage({
     return <NotFoundContent />;
   }
 
-  return <BrandProducts brand={brand} page={page} />;
+  // Site pages: brands.detail zones wrap the coded listing; its
+  // heading label (with a {brand} placeholder) overrides the coded
+  // "Products by {brand}" string.
+  const [topZoneDoc, bottomZoneDoc, labels] = await Promise.all([
+    fetchSitePageZone("brands.detail", "top", locale as string),
+    fetchSitePageZone("brands.detail", "bottom", locale as string),
+    fetchSitePageLabels("brands.detail", locale as string),
+  ]);
+  const topZone =
+    topZoneDoc.state === "document" ? (
+      <CmsLayoutPipeline
+        page={{
+          layout: topZoneDoc.layout as ApiPage["layout"],
+          media: topZoneDoc.media as ApiPage["media"],
+          source: "site-page:brands.detail:top",
+        }}
+        locale={locale}
+      />
+    ) : null;
+  const bottomZone =
+    bottomZoneDoc.state === "document" ? (
+      <CmsLayoutPipeline
+        page={{
+          layout: bottomZoneDoc.layout as ApiPage["layout"],
+          media: bottomZoneDoc.media as ApiPage["media"],
+          source: "site-page:brands.detail:bottom",
+        }}
+        locale={locale}
+      />
+    ) : null;
+
+  return (
+    <BrandProducts
+      brand={brand}
+      page={page}
+      labels={labels}
+      topZone={topZone}
+      bottomZone={bottomZone}
+    />
+  );
 }

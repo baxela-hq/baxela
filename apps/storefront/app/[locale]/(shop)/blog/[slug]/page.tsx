@@ -4,9 +4,11 @@ import { JsonLd } from "@/components/json-ld";
 import NotFoundContent from "@/components/not-found-content";
 import { PostComments } from "@/components/blog/post-comments";
 import ProductCard from "@/components/product-card";
+import { CmsLayoutPipeline } from "@/components/cms-layout-pipeline";
 import { serverApiGet } from "@/lib/api/server";
+import { fetchSitePageLabels, fetchSitePageZone } from "@/lib/api/site-pages";
 import { sanitizeHtml } from "@/lib/sanitize-html";
-import type { ApiPost, ApiPostComment, Paginated } from "@/lib/api/types";
+import type { ApiPage, ApiPost, ApiPostComment, Paginated } from "@/lib/api/types";
 import { Link } from "@/i18n/navigation";
 import { variantUrl } from "@/lib/image-variants";
 import { canonicalOnlyLocaleUrls } from "@/lib/seo/entity-urls";
@@ -69,6 +71,36 @@ export default async function BlogPostPage({
     `/content/public/posts/${post.id}/comments?per_page=10`,
   ).catch(() => null);
 
+  // Site pages: blog.post zones wrap the coded post; its labels
+  // override the related-products and comments headings.
+  const [topZoneDoc, bottomZoneDoc, labels] = await Promise.all([
+    fetchSitePageZone("blog.post", "top", locale as string),
+    fetchSitePageZone("blog.post", "bottom", locale as string),
+    fetchSitePageLabels("blog.post", locale as string),
+  ]);
+  const topZone =
+    topZoneDoc.state === "document" ? (
+      <CmsLayoutPipeline
+        page={{
+          layout: topZoneDoc.layout as ApiPage["layout"],
+          media: topZoneDoc.media as ApiPage["media"],
+          source: "site-page:blog.post:top",
+        }}
+        locale={locale}
+      />
+    ) : null;
+  const bottomZone =
+    bottomZoneDoc.state === "document" ? (
+      <CmsLayoutPipeline
+        page={{
+          layout: bottomZoneDoc.layout as ApiPage["layout"],
+          media: bottomZoneDoc.media as ApiPage["media"],
+          source: "site-page:blog.post:bottom",
+        }}
+        locale={locale}
+      />
+    ) : null;
+
   const comments = commentsPage?.data ?? [];
   const commentsTotal = commentsPage?.meta.total ?? 0;
   const date = post.published_at ?? post.created_at;
@@ -129,6 +161,8 @@ export default async function BlogPostPage({
         </ol>
       </nav>
 
+      {topZone}
+
       <article className="mx-auto max-w-3xl px-6 py-16">
         <header>
           {post.categories && post.categories.length > 0 ? (
@@ -177,7 +211,7 @@ export default async function BlogPostPage({
       {post.products && post.products.length > 0 ? (
         <section className="mx-auto max-w-3xl px-6 pb-4">
           <h2 className="text-2xl font-semibold text-foreground rtl:normal-case rtl:tracking-normal">
-            {tRelated("title")}
+            {labels.related_products_title ?? tRelated("title")}
           </h2>
           <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2">
             {post.products.map((product) => (
@@ -192,7 +226,10 @@ export default async function BlogPostPage({
         postPath={postPath}
         comments={comments}
         commentsTotal={commentsTotal}
+        commentsTitle={labels.comments_title}
       />
+
+      {bottomZone}
     </>
   );
 }

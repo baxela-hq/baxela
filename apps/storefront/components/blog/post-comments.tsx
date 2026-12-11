@@ -57,11 +57,14 @@ export function PostComments({
   postPath,
   comments,
   commentsTotal,
+  commentsTitle,
 }: {
   postId: number;
   postPath: string;
   comments: ApiPostComment[];
   commentsTotal: number;
+  /** Site-page label override for the comments heading (blog.post). */
+  commentsTitle?: string;
 }) {
   const [body, setBody] = useState("");
   const [pending, setPending] = useState(false);
@@ -109,7 +112,7 @@ export function PostComments({
   return (
     <section className="mx-auto max-w-3xl px-6 pb-16">
       <h2 className="text-2xl font-semibold text-foreground rtl:normal-case rtl:tracking-normal">
-        {t("comments.title")}
+        {commentsTitle ?? t("comments.title")}
         <span className="ms-2 text-base font-normal text-secondary-text rtl:normal-case rtl:tracking-normal">
           {t("texts.comments_count", { count: commentsTotal })}
         </span>

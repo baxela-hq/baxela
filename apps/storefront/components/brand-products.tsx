@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import ProductCard from "@/components/product-card";
 import { serverApiGet } from "@/lib/api/server";
@@ -8,6 +9,11 @@ interface BrandProductsProps {
   // Active brand (already validated by the brand page).
   brand: ApiBrand;
   page?: number;
+  // Site pages (brands.detail): heading label override and the
+  // top/bottom zone layouts, passed only by the brand page.
+  labels?: Record<string, string>;
+  topZone?: ReactNode;
+  bottomZone?: ReactNode;
 }
 
 /**
@@ -17,6 +23,9 @@ interface BrandProductsProps {
 export default async function BrandProducts({
   brand,
   page = 1,
+  labels,
+  topZone,
+  bottomZone,
 }: BrandProductsProps) {
   const [t, tCommon, tLayout] = await Promise.all([
     getTranslations("catalog.brands"),
@@ -72,9 +81,13 @@ export default async function BrandProducts({
         </ol>
       </nav>
 
+      {topZone}
+
       <section className="mx-auto max-w-7xl px-6 py-12">
         <h1 className="text-3xl font-bold text-foreground rtl:normal-case rtl:tracking-normal">
-          {t("texts.products_by", { brand: brand.title ?? "" })}
+          {labels?.heading
+            ? labels.heading.replace("{brand}", brand.title ?? "")
+            : t("texts.products_by", { brand: brand.title ?? "" })}
         </h1>
         {brand.description ? (
           <p className="mt-2 max-w-2xl text-sm text-secondary-text rtl:normal-case rtl:tracking-normal">
@@ -154,6 +167,8 @@ export default async function BrandProducts({
           </nav>
         ) : null}
       </section>
+
+      {bottomZone}
     </>
   );
 }

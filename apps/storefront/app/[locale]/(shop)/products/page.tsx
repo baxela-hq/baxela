@@ -5,6 +5,7 @@ import ProductCard from "@/components/product-card";
 import ProductFilters from "@/components/product-filters";
 import { serverApiGet } from "@/lib/api/server";
 import { fetchPageTypeLayout } from "@/lib/api/page-types";
+import { fetchSitePageLabels, fetchSitePageZone } from "@/lib/api/site-pages";
 import type {
   ApiPage,
   ApiBrand,
@@ -153,6 +154,37 @@ export default async function ProductsPage({
       );
     }
   }
+  // Site pages: the coded listing carries the products.list zones
+  // above/below and its heading label — fetched only on this coded
+  // branch (the category full-replacement above keeps precedence).
+  const [topZoneDoc, bottomZoneDoc, labels] = await Promise.all([
+    fetchSitePageZone("products.list", "top", locale as string),
+    fetchSitePageZone("products.list", "bottom", locale as string),
+    fetchSitePageLabels("products.list", locale as string),
+  ]);
+  const topZone =
+    topZoneDoc.state === "document" ? (
+      <CmsLayoutPipeline
+        page={{
+          layout: topZoneDoc.layout as ApiPage["layout"],
+          media: topZoneDoc.media as ApiPage["media"],
+          source: "site-page:products.list:top",
+        }}
+        locale={locale as Locale}
+      />
+    ) : null;
+  const bottomZone =
+    bottomZoneDoc.state === "document" ? (
+      <CmsLayoutPipeline
+        page={{
+          layout: bottomZoneDoc.layout as ApiPage["layout"],
+          media: bottomZoneDoc.media as ApiPage["media"],
+          source: "site-page:products.list:bottom",
+        }}
+        locale={locale as Locale}
+      />
+    ) : null;
+
   const meta = productsPage?.meta;
   const categoryOptions = categories.map((c) => ({
     id: c.id,
@@ -203,11 +235,13 @@ export default async function ProductsPage({
         </ol>
       </nav>
 
+      {topZone}
+
       <section className="mx-auto max-w-7xl px-6 py-12">
         <h1 className="text-3xl font-bold text-foreground rtl:normal-case rtl:tracking-normal">
           {query
             ? t("texts.search_results_title", { query })
-            : t("texts.title")}
+            : (labels.heading ?? t("texts.title"))}
         </h1>
         {productsPage ? (
           <p className="mt-2 text-sm text-secondary-text rtl:normal-case rtl:tracking-normal">
@@ -300,6 +334,8 @@ export default async function ProductsPage({
           </ProductFilters>
         )}
       </section>
+
+      {bottomZone}
     </>
   );
 }

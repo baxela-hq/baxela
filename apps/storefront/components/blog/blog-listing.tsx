@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import PostCard from "@/components/blog/post-card";
 import { serverApiGet } from "@/lib/api/server";
@@ -9,11 +10,20 @@ interface BlogListingProps {
   // unfiltered listing.
   category?: ApiPostCategory | null;
   page?: number;
+  // Site pages (blog.list): heading/subtitle label overrides and the
+  // top/bottom zone layouts, passed only by the blog index page — the
+  // category listing never carries them.
+  labels?: Record<string, string>;
+  topZone?: ReactNode;
+  bottomZone?: ReactNode;
 }
 
 export default async function BlogListing({
   category,
   page = 1,
+  labels,
+  topZone,
+  bottomZone,
 }: BlogListingProps) {
   const [t, tCommon, tLayout] = await Promise.all([
     getTranslations("blog.posts"),
@@ -87,14 +97,16 @@ export default async function BlogListing({
         </ol>
       </nav>
 
+      {topZone}
+
       <section className="mx-auto max-w-7xl px-6 py-12">
         <h1 className="text-3xl font-bold text-foreground rtl:normal-case rtl:tracking-normal">
           {category
             ? t("texts.category_title", { category: category.title ?? "" })
-            : t("texts.title")}
+            : (labels?.heading ?? t("texts.title"))}
         </h1>
         <p className="mt-2 text-sm text-secondary-text rtl:normal-case rtl:tracking-normal">
-          {t("texts.subtitle")}
+          {labels?.subtitle ?? t("texts.subtitle")}
         </p>
 
         {categories.length > 0 ? (
@@ -202,6 +214,8 @@ export default async function BlogListing({
           </nav>
         ) : null}
       </section>
+
+      {bottomZone}
     </>
   );
 }
