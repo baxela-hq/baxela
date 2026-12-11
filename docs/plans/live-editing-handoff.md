@@ -1,4 +1,8 @@
-# Handoff 2: Live On-Canvas Editing (Phase 2)
+# Handoff 2: Live On-Canvas Editing (Phase 2) — ✅ COMPLETED
+
+**Status: Phase 2 implemented, reviewed, and committed on `feat/live-editing` (through
+`fb4e00fe`).** Retained as the historical spec. Next engagement:
+`docs/plans/storefront-wysiwyg-handoff.md` (Phase 3).
 
 ## Current state — read this first
 
