@@ -13,8 +13,10 @@ use Modules\Core\Contracts\Gateways\Auth\AccessGatewayInterface;
 use Modules\Core\Contracts\Gateways\Core\CoreGatewayInterface;
 use Modules\Core\Contracts\Gateways\Setting\PlatformSettingsInterface;
 use Modules\Setting\Models\Setting;
+use Modules\Setting\Schemas\Setting\SettingGroupEnum;
 use Modules\Setting\Schemas\Setting\SettingNameEnum;
 use Modules\Setting\Schemas\Setting\SettingSchema;
+use Modules\Setting\Schemas\Setting\SettingTypeEnum;
 use Modules\Setting\Support\AppliesStoreIdentity;
 use Modules\Setting\Support\AppliesStoreTimezone;
 use Modules\Setting\Support\PlatformSettings;
@@ -86,7 +88,23 @@ class UpdateSettingAction
                     continue;
                 }
 
-                $record = $this->model->where(SettingSchema::NAME, $name)->firstOrFail();
+                $record = $this->model->where(SettingSchema::NAME, $name)->first();
+
+                if ($record === null && $name === SettingNameEnum::STYLE_KIT->value) {
+                    // Stores seeded before Phase 4C have no style_kit row;
+                    // every settings save submits the full list, so a
+                    // missing row must not fail the whole batch (other
+                    // names keep the seeded-row contract below).
+                    $record = $this->model->create([
+                        SettingSchema::GROUP => SettingGroupEnum::THEME,
+                        SettingSchema::TYPE => SettingTypeEnum::JSON,
+                        SettingSchema::NAME => SettingNameEnum::STYLE_KIT,
+                        SettingSchema::IS_TRANSLATABLE => false,
+                        SettingSchema::VALUE => '{}',
+                    ]);
+                }
+
+                $record ??= $this->model->where(SettingSchema::NAME, $name)->firstOrFail();
                 $record->update([SettingSchema::VALUE => $value]);
 
                 // The default language/currency settings are the source of

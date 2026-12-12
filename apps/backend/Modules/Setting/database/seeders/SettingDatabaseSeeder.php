@@ -94,6 +94,15 @@ class SettingDatabaseSeeder extends Seeder
                 SettingSchema::IS_TRANSLATABLE => false,
                 SettingSchema::VALUE => 'default',
             ],
+            // Global style kit (Phase 4C): JSON design-token overrides;
+            // empty object = unset (storefront defaults apply).
+            [
+                SettingSchema::GROUP => SettingGroupEnum::THEME,
+                SettingSchema::TYPE => SettingTypeEnum::JSON,
+                SettingSchema::NAME => SettingNameEnum::STYLE_KIT,
+                SettingSchema::IS_TRANSLATABLE => false,
+                SettingSchema::VALUE => '{}',
+            ],
             // FX config/status and platform identity are installation-level
             // rows (tenant_id NULL), seeded below — never store rows.
             // Store legal identity (gap-B1 D4) — the invoice seller

@@ -15,6 +15,13 @@ enum SettingNameEnum: string
 
     case STOREFRONT_THEME = 'storefront_theme';
 
+    /**
+     * Global style kit (Phase 4C): language-independent JSON of
+     * design-token overrides (colors + font family) the storefront
+     * shell renders as CSS variables. `{}` = unset (defaults).
+     */
+    case STYLE_KIT = 'style_kit';
+
     case TIMEZONE = 'timezone';
 
     /**

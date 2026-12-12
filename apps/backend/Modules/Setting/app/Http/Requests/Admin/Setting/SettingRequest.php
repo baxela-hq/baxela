@@ -196,6 +196,51 @@ class SettingRequest extends FormRequest
             && ! ThemeRegistry::has((string) $value)) {
             $fail('The storefront theme is not registered.');
         }
+
+        // Global style kit (Phase 4C): a JSON object rendered into a
+        // <style> element by the storefront shell, so keys are an
+        // allowlist and values are constrained to shapes that cannot
+        // break out of a CSS declaration (hex colors; font stacks of
+        // letters/digits/spaces/commas/quotes/hyphens only).
+        if ($name === SettingNameEnum::STYLE_KIT->value) {
+            $kit = json_decode((string) $value, true);
+
+            if (! is_array($kit)) {
+                $fail('The style kit must be a JSON object.');
+
+                return;
+            }
+
+            foreach (array_keys($kit) as $key) {
+                if ($key !== 'colors' && $key !== 'fontFamily') {
+                    $fail('The style kit contains an unknown field.');
+                    break;
+                }
+            }
+
+            $colors = $kit['colors'] ?? [];
+            if (! is_array($colors)) {
+                $fail('The style kit colors must be an object.');
+            } else {
+                $allowedColors = ['primary', 'accent', 'background', 'foreground', 'muted', 'border'];
+                foreach ($colors as $colorName => $colorValue) {
+                    if (! in_array($colorName, $allowedColors, true)
+                        || ! is_string($colorValue)
+                        || preg_match('/^#[0-9a-fA-F]{6}$/', $colorValue) !== 1) {
+                        $fail('The style kit colors must be #rrggbb values for the supported tokens.');
+                        break;
+                    }
+                }
+            }
+
+            $fontFamily = $kit['fontFamily'] ?? null;
+            if ($fontFamily !== null
+                && (! is_string($fontFamily)
+                    || mb_strlen($fontFamily) > 120
+                    || preg_match('/^[A-Za-z0-9\s\-,\'"]+$/', $fontFamily) !== 1)) {
+                $fail('The style kit font family must be a plain font stack.');
+            }
+        }
     }
 
     public function authorize(): bool

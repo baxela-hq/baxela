@@ -209,3 +209,48 @@ it('serves the timezone setting on the public whitelist', function () {
 
     expect($names)->toContain('timezone');
 });
+
+it('exposes the style kit publicly and persists valid kits', function () {
+    Setting::factory()->create(['name' => 'style_kit', 'value' => '{}']);
+
+    $kit = collect((array) $this->getJson($this->baseUrl('/public/settings'))->assertOk()->json('data'))
+        ->firstWhere('name', 'style_kit');
+    expect($kit)->not->toBeNull();
+
+    $this->actingAs($this->superAdminUser());
+    $value = '{"colors":{"primary":"#123456"},"fontFamily":"Georgia, serif"}';
+    $this->patchJson($this->baseUrl('/admin/settings'), [
+        ['name' => 'style_kit', 'value' => $value, 'translations' => null],
+    ])->assertOk();
+
+    expect(Setting::query()->where('name', 'style_kit')->first()->value)->toBe($value);
+});
+
+it('creates a missing style_kit row on save instead of failing the batch', function () {
+    $this->actingAs($this->superAdminUser());
+
+    $this->patchJson($this->baseUrl('/admin/settings'), [
+        ['name' => 'style_kit', 'value' => '{"colors":{"accent":"#abcdef"}}', 'translations' => null],
+    ])->assertOk();
+
+    expect(Setting::query()->where('name', 'style_kit')->first()?->value)->toBe('{"colors":{"accent":"#abcdef"}}');
+});
+
+it('rejects malformed style kits (unknown keys, bad colors, CSS breakout)', function () {
+    $this->actingAs($this->superAdminUser());
+    Setting::factory()->create(['name' => 'style_kit', 'value' => '{}']);
+
+    foreach ([
+        '{"unknown":true}',
+        '{"colors":{"primary":"red"}}',
+        '{"colors":{"nope":"#123456"}}',
+        '{"fontFamily":"x; } body{display:none}"}',
+        'not-json',
+    ] as $bad) {
+        $this->patchJson($this->baseUrl('/admin/settings'), [
+            ['name' => 'style_kit', 'value' => $bad, 'translations' => null],
+        ])->assertUnprocessable();
+    }
+
+    expect(Setting::query()->where('name', 'style_kit')->first()->value)->toBe('{}');
+});

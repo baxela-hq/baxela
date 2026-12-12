@@ -21,6 +21,7 @@ class ListSettingAction
             SettingNameEnum::ANNOUNCEMENT_TEXT,
             SettingNameEnum::ANNOUNCEMENT_BAR_ENABLED,
             SettingNameEnum::STOREFRONT_THEME,
+            SettingNameEnum::STYLE_KIT,
             SettingNameEnum::TIMEZONE,
             SettingNameEnum::PRICES_INCLUDE_TAX,
         ];
