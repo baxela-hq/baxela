@@ -1,0 +1,19 @@
+{
+  "type": "section",
+  "label": "Section",
+  "category": "layout",
+  "container": true,
+  "contractVersion": 1,
+  "schemas": [
+    {
+      "version": 1,
+      "fields": {
+        "padding": { "kind": "select", "role": "presentation", "required": false, "options": ["none", "sm", "md", "lg", "xl"], "default": "md" },
+        "margin": { "kind": "select", "role": "presentation", "required": false, "options": ["none", "sm", "md", "lg", "xl"], "default": "none" },
+        "background": { "kind": "color", "role": "presentation", "required": false },
+        "children": { "kind": "array", "role": "content", "required": false, "maxItems": 50 }
+      }
+    }
+  ],
+  "bindings": {}
+}
