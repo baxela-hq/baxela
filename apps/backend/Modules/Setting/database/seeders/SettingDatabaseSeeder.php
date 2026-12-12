@@ -72,6 +72,17 @@ class SettingDatabaseSeeder extends Seeder
                 SettingSchema::IS_TRANSLATABLE => false,
                 SettingSchema::VALUE => $currency->id,
             ],
+            // Pricing mode (ResolvesPricingMode): whether store prices
+            // include tax. Seeded late alongside the pricing-mode feature —
+            // firstOrCreate backfills tenants seeded before it existed
+            // (the settings PATCH 404s on unseeded names).
+            [
+                SettingSchema::GROUP => SettingGroupEnum::GENERAL,
+                SettingSchema::TYPE => SettingTypeEnum::BOOLEAN,
+                SettingSchema::NAME => SettingNameEnum::PRICES_INCLUDE_TAX,
+                SettingSchema::IS_TRANSLATABLE => false,
+                SettingSchema::VALUE => '0',
+            ],
             [
                 SettingSchema::GROUP => SettingGroupEnum::ANNOUNCEMENT,
                 SettingSchema::TYPE => SettingTypeEnum::TEXT,

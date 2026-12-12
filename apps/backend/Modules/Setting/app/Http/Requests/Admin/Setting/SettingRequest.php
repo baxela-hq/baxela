@@ -78,17 +78,27 @@ class SettingRequest extends FormRequest
             '*.'.SettingSchema::RES_TRANSLATIONS.'.*.'.TSchema::VALUE => ['required_with:*.'.SettingSchema::RES_TRANSLATIONS, 'string'],
         ];
 
-        // The FX credential is the one nullable value (review F12):
-        // explicit null clears it, "" keeps it, "********" is the masked
-        // placeholder and is never an acceptable submission. Every other
-        // setting keeps required|string.
+        // Nullable values (reviews F12 + settings-theme fix): the FX
+        // credential — explicit null clears it, "" keeps it, "********" is
+        // the masked placeholder and is never an acceptable submission —
+        // and the optional store legal-identity fields, which the admin
+        // form submits for every rendered input and which are legitimately
+        // blank (ConvertEmptyStringsToNull delivers them as null; the
+        // value column is nullable text). Every other setting keeps
+        // required|string.
+        $nullableNames = [
+            SettingNameEnum::FX_API_KEY->value => ['nullable', 'string', 'max:255'],
+            SettingNameEnum::STORE_LEGAL_NAME->value => ['nullable', 'string'],
+            SettingNameEnum::STORE_LEGAL_ADDRESS->value => ['nullable', 'string'],
+            SettingNameEnum::STORE_TAX_ID->value => ['nullable', 'string'],
+            SettingNameEnum::STORE_CONTACT->value => ['nullable', 'string'],
+        ];
+
         foreach (array_keys($this->input()) as $index) {
             $name = $this->input("$index.".SettingSchema::NAME);
 
             $rules["$index.".SettingSchema::VALUE] = array_merge(
-                $name === SettingNameEnum::FX_API_KEY->value
-                    ? ['nullable', 'string', 'max:255']
-                    : ['required', 'string'],
+                $nullableNames[$name] ?? ['required', 'string'],
                 [function (string $attribute, mixed $value, \Closure $fail) {
                     $this->validateValue($attribute, $value, $fail);
                 }],
