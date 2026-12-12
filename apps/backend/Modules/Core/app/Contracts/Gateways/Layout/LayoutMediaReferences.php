@@ -37,17 +37,30 @@ class LayoutMediaReferences
 
         $ids = [];
         foreach ($document->blocks() as $block) {
-            $manifest = $this->blockManifests[$block->type] ?? null;
-            if ($manifest === null) {
-                continue;
-            }
-            $schema = $this->schemaFor($manifest, $block->schemaVersion) ?? ($manifest['schemas'][0] ?? null);
-            if (! is_array($schema)) {
-                continue;
-            }
+            $this->collectFromBlock($block->type, $block->schemaVersion, $block->props, $ids);
+        }
+
+        $ids = array_values(array_unique($ids));
+        sort($ids);
+
+        return $ids;
+    }
+
+    /**
+     * @param  list<int>  $ids
+     */
+    private function collectFromBlock(string $type, int $schemaVersion, stdClass $props, array &$ids): void
+    {
+        $manifest = $this->blockManifests[$type] ?? null;
+        if ($manifest === null) {
+            return;
+        }
+
+        $schema = $this->schemaFor($manifest, $schemaVersion) ?? ($manifest['schemas'][0] ?? null);
+        if (is_array($schema)) {
             /** @var array<string, mixed> $fields */
             $fields = $schema['fields'] ?? [];
-            $vars = get_object_vars($block->props);
+            $vars = get_object_vars($props);
             foreach ($fields as $name => $spec) {
                 if (is_array($spec) && array_key_exists($name, $vars)) {
                     $this->collect($spec, $vars[$name], $ids);
@@ -55,10 +68,21 @@ class LayoutMediaReferences
             }
         }
 
-        $ids = array_values(array_unique($ids));
-        sort($ids);
-
-        return $ids;
+        // Container children (Phase 4A): nested leaves carry their own
+        // image fields — recurse with each child's own manifest.
+        if (! empty($manifest['container']) && isset($props->children) && is_array($props->children)) {
+            foreach ($props->children as $child) {
+                if ($child instanceof stdClass && isset($child->type, $child->props, $child->schemaVersion)
+                    && is_string($child->type) && $child->props instanceof stdClass) {
+                    $this->collectFromBlock(
+                        $child->type,
+                        is_int($child->schemaVersion) ? $child->schemaVersion : 0,
+                        $child->props,
+                        $ids,
+                    );
+                }
+            }
+        }
     }
 
     /**
