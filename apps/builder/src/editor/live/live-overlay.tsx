@@ -414,10 +414,14 @@ export function LiveOverlay({
   const handleLiveCommit = useCallback(
     async (data: Record<string, unknown>) => {
       const prop = typeof data.prop === "string" ? data.prop : null;
-      if (typeof data.labelKey === "string" && prop) {
+      if (typeof data.labelKey === "string") {
+        // Label elements carry "{pageKey}:{prop}" as their key and no
+        // separate prop field — derive it from the key.
+        const labelProp =
+          prop ?? data.labelKey.slice(data.labelKey.lastIndexOf(":") + 1);
         await saveLabelCommit(
           data.labelKey,
-          prop,
+          labelProp,
           normalizePlain(String(data.text ?? "")),
         );
         return;
