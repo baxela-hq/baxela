@@ -149,6 +149,15 @@ export interface BuilderCmsPageInfo {
   translations: { language_id: number; language: string | null; title: string; slug: string }[];
 }
 
+/** POST builder/admin/edit-mode/ticket — mints a single-use ticket
+ *  the storefront redeem route exchanges for an edit session
+ *  (Phase 3A/3B). One ticket per Live-page activation. */
+export function mintEditTicket(): Promise<{ ticket: string; expires_in: number }> {
+  return apiClient()
+    .post<unknown>("/builder/admin/edit-mode/ticket", {})
+    .then((body) => dataOf<{ ticket: string; expires_in: number }>(body));
+}
+
 /** GET builder/admin/site-pages — the Site editor payload: the
  *  site-page catalog, the store's CMS pages, active languages and the
  *  theme registry, so the /site sidebar renders from one response. */

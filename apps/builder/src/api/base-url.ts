@@ -169,12 +169,16 @@ export function buildContentSecurityPolicy(args: {
     : "'self' 'unsafe-inline'";
   // E2: 'none' unless the deployment names its admin origin(s).
   const frameAncestors = args.frameAncestors?.length ? args.frameAncestors.join(" ") : "'none'";
+  // Phase 3B: the Live-page canvas frames the real storefront, so
+  // the storefront origin joins frame-src when configured.
+  const frameSrc = ["'self'", ...(args.storefrontOrigin ? [args.storefrontOrigin] : [])];
   return [
     "default-src 'self'",
     `script-src ${scriptSrc}`,
     "style-src 'self' 'unsafe-inline'",
     `connect-src 'self' ${args.apiOrigin}`,
     `img-src ${imgSrc.join(" ")}`,
+    `frame-src ${frameSrc.join(" ")}`,
     `frame-ancestors ${frameAncestors}`,
   ].join("; ");
 }

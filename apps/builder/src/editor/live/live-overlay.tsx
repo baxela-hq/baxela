@@ -20,6 +20,7 @@ import {
   useState,
   type RefObject,
 } from "react";
+import { fetchPageTypeLayout, savePageTypeLayout } from "../../api/endpoints";
 import { newBlockId } from "../puck-adapter";
 import { ROOT_ZONE, type PuckBridgeRef } from "./puck-bridge";
 
@@ -68,6 +69,20 @@ interface EditSession {
   rich: boolean;
 }
 
+interface LiveRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+interface LiveBlockEntry {
+  id: string;
+  pageType?: string;
+  rect: LiveRect;
+  props: Map<string, LiveRect>;
+}
+
 export function LiveOverlay({
   containerRef,
   bridgeRef,
@@ -78,6 +93,11 @@ export function LiveOverlay({
   typeInfoFor,
   rejectDrops,
   onReject,
+  liveMode = false,
+  storefrontOrigin,
+  liveIframeRef,
+  language,
+  targetPageType,
 }: {
   containerRef: RefObject<HTMLDivElement | null>;
   bridgeRef: PuckBridgeRef;
@@ -88,6 +108,12 @@ export function LiveOverlay({
   typeInfoFor: (blockType: string) => { label: string; category: string };
   rejectDrops: boolean;
   onReject: (message: string) => void;
+  /** Live-page mode (3B): geometry/events arrive via postMessage. */
+  liveMode?: boolean;
+  storefrontOrigin?: string;
+  liveIframeRef?: RefObject<HTMLIFrameElement | null>;
+  language?: string;
+  targetPageType?: string | null;
 }) {
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [boxes, setBoxes] = useState<{ hover: Box | null; selected: Box | null }>({
@@ -105,9 +131,15 @@ export function LiveOverlay({
   const blocksById = useRef(new Map<string, LiveBlockInfo>());
   blocksById.current = new Map(blocks.map((block) => [block.id, block]));
 
+  // Live-mode geometry arrives via postMessage (cross-origin iframe
+  // DOM is unreachable); rects are storefront-viewport coordinates
+  // mapped through the iframe element's box like the DOM path.
+  const liveBlocksRef = useRef(new Map<string, LiveBlockEntry>());
+  const liveViewportRef = useRef<{ w: number; h: number } | null>(null);
+
   const frame = useCallback((): {
     el: HTMLIFrameElement;
-    doc: Document;
+    doc: Document | null;
     scale: number;
     offsetX: number;
     offsetY: number;
@@ -115,10 +147,26 @@ export function LiveOverlay({
     innerHeight: number;
   } | null => {
     const container = containerRef.current;
+    if (!container) return null;
+    const containerRect = container.getBoundingClientRect();
+    if (liveMode) {
+      const el = liveIframeRef?.current;
+      const viewport = liveViewportRef.current;
+      if (!el || !viewport || viewport.w <= 0) return null;
+      const iframeRect = el.getBoundingClientRect();
+      return {
+        el,
+        doc: null,
+        scale: iframeRect.width / viewport.w,
+        offsetX: iframeRect.left - containerRect.left,
+        offsetY: iframeRect.top - containerRect.top,
+        innerWidth: viewport.w,
+        innerHeight: viewport.h,
+      };
+    }
     const el = iframeRef.current;
     const doc = el?.contentDocument;
-    if (!container || !el || !doc) return null;
-    const containerRect = container.getBoundingClientRect();
+    if (!el || !doc) return null;
     const iframeRect = el.getBoundingClientRect();
     const innerWidth = el.contentWindow?.innerWidth ?? iframeRect.width;
     if (innerWidth <= 0) return null;
@@ -131,7 +179,7 @@ export function LiveOverlay({
       innerWidth,
       innerHeight: el.contentWindow?.innerHeight ?? 0,
     };
-  }, [containerRef]);
+  }, [containerRef, liveIframeRef, liveMode]);
 
   const measureElement = useCallback(
     (el: Element, id: string): Box | null => {
@@ -154,13 +202,44 @@ export function LiveOverlay({
     (blockId: string): Box | null => {
       const ctx = frame();
       if (!ctx) return null;
+      if (liveMode) {
+        const entry = liveBlocksRef.current.get(blockId);
+        if (!entry) return null;
+        return {
+          id: blockId,
+          x: ctx.offsetX + entry.rect.x * ctx.scale,
+          y: ctx.offsetY + entry.rect.y * ctx.scale,
+          w: entry.rect.w * ctx.scale,
+          h: entry.rect.h * ctx.scale,
+        };
+      }
+      if (!ctx.doc) return null;
       const el =
         ctx.doc.querySelector(`[data-puck-component="${blockId}"]`) ??
         ctx.doc.querySelector(`[data-block-id="${blockId}"]`);
       return el ? measureElement(el, blockId) : null;
     },
-    [frame, measureElement],
+    [frame, liveMode, measureElement],
   );
+
+  /** Block rects in canvas-viewport coordinates, from either transport. */
+  const blockRects = useCallback((): { id: string; rect: LiveRect }[] => {
+    if (liveMode) {
+      return [...liveBlocksRef.current.values()].map((entry) => ({
+        id: entry.id,
+        rect: entry.rect,
+      }));
+    }
+    const ctx = frame();
+    if (!ctx?.doc) return [];
+    return [...ctx.doc.querySelectorAll("[data-puck-component]")].map((el) => {
+      const rect = el.getBoundingClientRect();
+      return {
+        id: el.getAttribute("data-puck-component") ?? "",
+        rect: { x: rect.left, y: rect.top, w: rect.width, h: rect.height },
+      };
+    });
+  }, [frame, liveMode]);
 
   const updateOverlay = useCallback(() => {
     if (rafRef.current !== null) return;
@@ -212,34 +291,44 @@ export function LiveOverlay({
     setEditBox(null);
   }, []);
 
+  /** One replace dispatch through the bridge (one undo unit). */
+  const dispatchReplace = useCallback(
+    (blockId: string, prop: string, value: string): boolean => {
+      const api = bridgeRef.current;
+      if (!api) return false;
+      const block = api.getBlock(blockId);
+      const selector = api.getSelectorForId(blockId);
+      if (!block || !selector) return false;
+      api.dispatch({
+        type: "replace",
+        destinationIndex: selector.index,
+        destinationZone: ROOT_ZONE,
+        data: {
+          type: block.type,
+          props: {
+            ...block.props,
+            id: String(block.props["id"] ?? blockId),
+            [prop]: value,
+          },
+        },
+        recordHistory: true,
+      });
+      return true;
+    },
+    [bridgeRef],
+  );
+
   const commitSession = useCallback(() => {
     const session = sessionRef.current;
     if (!session) return;
-    const api = bridgeRef.current;
     const raw = session.rich
       ? session.element.innerHTML
       : normalizePlain(session.element.innerText || session.element.textContent || "");
     const original = session.rich ? session.original : normalizePlain(session.original);
     endSession();
-    if (!api || raw === original) return;
-    const block = api.getBlock(session.blockId);
-    const selector = api.getSelectorForId(session.blockId);
-    if (!block || !selector) return;
-    api.dispatch({
-      type: "replace",
-      destinationIndex: selector.index,
-      destinationZone: ROOT_ZONE,
-      data: {
-        type: block.type,
-        props: {
-          ...block.props,
-          id: String(block.props["id"] ?? session.blockId),
-          [session.prop]: raw,
-        },
-      },
-      recordHistory: true,
-    });
-  }, [bridgeRef, endSession]);
+    if (raw === original) return;
+    dispatchReplace(session.blockId, session.prop, raw);
+  }, [dispatchReplace, endSession]);
 
   const startSession = useCallback(
     (blockId: string, element: HTMLElement) => {
@@ -280,6 +369,140 @@ export function LiveOverlay({
     updateOverlay();
   }, [blocks, selectedId, updateOverlay]);
 
+  // --- Live-page commits (3B/3C) ------------------------------------
+  // Inline edits happen in the storefront document; the value arrives
+  // here. Zone/full-document blocks dispatch through the bridge into
+  // the open document; labels are a different document (the page's
+  // `{key}:labels` page type) saved directly through the normal
+  // page-type save path (lazy owner-row creation included).
+
+  const saveLabelCommit = useCallback(
+    async (labelKey: string, prop: string, value: string) => {
+      const pageKey = labelKey.slice(0, labelKey.lastIndexOf(":"));
+      const pageType = `${pageKey}:labels`;
+      try {
+        const payload = await fetchPageTypeLayout(pageType, language ?? "en");
+        const existing = payload.layout?.blocks ?? [];
+        const hasLabelsBlock = existing.some((block) => block.type === "page-labels");
+        const blocks = hasLabelsBlock
+          ? existing.map((block) =>
+              block.type === "page-labels"
+                ? { ...block, props: { ...block.props, [prop]: value } }
+                : block,
+            )
+          : [
+              {
+                id: newBlockId(),
+                type: "page-labels",
+                schemaVersion: 1,
+                props: { [prop]: value },
+              },
+            ];
+        await savePageTypeLayout(pageType, language ?? "en", payload.revision, {
+          version: 1,
+          blocks,
+        });
+      } catch (err) {
+        onReject(
+          `Could not save the label: ${err instanceof Error ? err.message : "unknown error"}`,
+        );
+      }
+    },
+    [language, onReject],
+  );
+
+  const handleLiveCommit = useCallback(
+    async (data: Record<string, unknown>) => {
+      const prop = typeof data.prop === "string" ? data.prop : null;
+      if (typeof data.labelKey === "string" && prop) {
+        await saveLabelCommit(
+          data.labelKey,
+          prop,
+          normalizePlain(String(data.text ?? "")),
+        );
+        return;
+      }
+      const blockId = typeof data.blockId === "string" ? data.blockId : null;
+      if (!blockId || !prop) return;
+      const pageType = typeof data.pageType === "string" ? data.pageType : null;
+      if (pageType && targetPageType && pageType !== targetPageType) {
+        onReject("That block belongs to another document — open it in the builder to edit it.");
+        return;
+      }
+      const type = blocksById.current.get(blockId)?.type;
+      const kind = type ? fieldKindFor(type, prop) : undefined;
+      const value =
+        kind === "richtext"
+          ? String(data.html ?? "")
+          : normalizePlain(String(data.text ?? ""));
+      if (!dispatchReplace(blockId, prop, value)) {
+        onReject("Could not apply that edit to the open document.");
+      }
+    },
+    [dispatchReplace, fieldKindFor, onReject, saveLabelCommit, targetPageType],
+  );
+
+  // PostMessage transport (live mode only): origin-checked, geometry
+  // snapshots replace DOM queries, hover/select mirror the DOM path.
+  useEffect(() => {
+    if (!liveMode || !storefrontOrigin) return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== storefrontOrigin) return;
+      const data = event.data as Record<string, unknown> | null;
+      if (!data || data.source !== "baxela-live") return;
+
+      if (data.type === "live:geometry") {
+        const viewport = data.viewport as { w: number; h: number } | undefined;
+        if (viewport) liveViewportRef.current = viewport;
+        const next = new Map<string, LiveBlockEntry>();
+        for (const raw of (data.blocks as unknown[]) ?? []) {
+          const entry = raw as {
+            id: string;
+            pageType?: string;
+            rect: LiveRect;
+            props: { prop: string; rect: LiveRect }[];
+          };
+          next.set(entry.id, {
+            id: entry.id,
+            pageType: entry.pageType,
+            rect: entry.rect,
+            props: new Map((entry.props ?? []).map((p) => [p.prop, p.rect])),
+          });
+        }
+        liveBlocksRef.current = next;
+        updateOverlay();
+      } else if (data.type === "live:hover") {
+        setHoverId(typeof data.blockId === "string" ? data.blockId : null);
+      } else if (data.type === "live:select") {
+        const blockId = typeof data.blockId === "string" ? data.blockId : null;
+        const api = bridgeRef.current;
+        if (blockId && api?.getSelectorForId(blockId)) {
+          selectBlock(blockId);
+        } else {
+          onSelect(null);
+        }
+      } else if (data.type === "live:inline-commit") {
+        void handleLiveCommit(data);
+      } else if (data.type === "live:ready") {
+        liveIframeRef?.current?.contentWindow?.postMessage(
+          { source: "baxela-live", type: "live:request-geometry" },
+          storefrontOrigin,
+        );
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [
+    bridgeRef,
+    handleLiveCommit,
+    liveIframeRef,
+    liveMode,
+    onSelect,
+    selectBlock,
+    storefrontOrigin,
+    updateOverlay,
+  ]);
+
   // Latest callbacks for iframe listeners: the attach effect runs once
   // per container, so handlers are read through a ref instead of
   // becoming effect dependencies (they change identity with hover and
@@ -291,6 +514,7 @@ export function LiveOverlay({
   // mounts the iframe asynchronously and may reload srcDoc on viewport
   // switches, so poll for the element and re-attach per document.
   useEffect(() => {
+    if (liveMode) return; // live transport replaces DOM attachment
     const container = containerRef.current;
     if (!container) return;
     let attachedDoc: Document | null = null;
@@ -452,7 +676,7 @@ export function LiveOverlay({
       window.removeEventListener("resize", onWindowResize);
       observer.disconnect();
     };
-  }, [containerRef]);
+  }, [containerRef, liveMode]);
 
   // Escape clears the selection (inline-edit cancel lives in 2C and
   // takes precedence there). Typing in fields is left alone.
@@ -561,14 +785,14 @@ export function LiveOverlay({
         localY >= 0 &&
         localX <= ctx.innerWidth &&
         localY <= ctx.innerHeight;
-      const wrappers = ctx.doc.querySelectorAll("[data-puck-component]");
-      for (let i = 0; i < wrappers.length; i++) {
-        const rect = wrappers[i].getBoundingClientRect();
-        if (localY < rect.top + rect.height / 2) return { index: i, inside };
+      const rects = blockRects();
+      for (let i = 0; i < rects.length; i++) {
+        const rect = rects[i].rect;
+        if (localY < rect.y + rect.h / 2) return { index: i, inside };
       }
-      return { index: wrappers.length, inside };
+      return { index: rects.length, inside };
     },
-    [containerRef, frame],
+    [blockRects, containerRef, frame],
   );
 
   const dragValidity = useCallback(
@@ -603,21 +827,15 @@ export function LiveOverlay({
       let indicator: DragUi["indicator"] = null;
       if (at) {
         const ctx = frame();
-        const wrappers = ctx
-          ? ctx.doc.querySelectorAll("[data-puck-component]")
-          : [];
-        const anchor =
-          wrappers[Math.min(at.index, wrappers.length - 1)] ?? null;
+        const rects = blockRects();
+        const anchor = rects[Math.min(at.index, rects.length - 1)] ?? null;
         if (ctx && anchor) {
-          const rect = anchor.getBoundingClientRect();
-          const y =
-            at.index >= wrappers.length
-              ? rect.bottom
-              : rect.top;
+          const rect = anchor.rect;
+          const y = at.index >= rects.length ? rect.y + rect.h : rect.y;
           indicator = {
-            x: ctx.offsetX + rect.left * ctx.scale,
+            x: ctx.offsetX + rect.x * ctx.scale,
             y: ctx.offsetY + y * ctx.scale,
-            w: rect.width * ctx.scale,
+            w: rect.w * ctx.scale,
           };
         }
       }
@@ -627,7 +845,7 @@ export function LiveOverlay({
         valid: at ? dragValidity(session, at.index) : false,
       });
     },
-    [dragValidity, frame, insertionAt, typeInfoFor],
+    [blockRects, dragValidity, frame, insertionAt, typeInfoFor],
   );
 
   const finishDrag = useCallback(

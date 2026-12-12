@@ -22,11 +22,13 @@ import { ApiError } from "../api/client";
 import {
   fetchContext,
   fetchPageLayout,
+  fetchSiteOverview,
   fetchPageTypeLayout,
   fetchTemplate,
   fetchThemeLayout,
   savePageLayout,
   savePageTypeLayout,
+  mintEditTicket,
   saveThemeLayout,
   updateTemplate,
   type BuilderContext,
@@ -62,6 +64,10 @@ export type EditorTarget =
   | { kind: "template"; templateId: string };
 
 const EMPTY_DOCUMENT: LayoutDocumentData = { version: 1, blocks: [] };
+
+/** Storefront origin for Live-page mode (Phase 3B). */
+const STOREFRONT_ORIGIN =
+  process.env.NEXT_PUBLIC_STOREFRONT_URL ?? "http://localhost:3000";
 
 export function localeDir(locale: string): "ltr" | "rtl" {
   return locale === "fa" ? "rtl" : "ltr";
@@ -100,6 +106,63 @@ export default function EditorShell({
   const bridgeRef = useRef<PuckBridgeApi | null>(null);
   const liveContainerRef = useRef<HTMLDivElement>(null);
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
+
+  // Live-page mode (Phase 3B): the canvas pane becomes an iframe of
+  // the real storefront (edit cookie minted per activation). Puck
+  // stays mounted but hidden so the bridge/dispatch and the save
+  // pipeline keep working against the same document store.
+  const liveIframeRef = useRef<HTMLIFrameElement>(null);
+  const [liveSrc, setLiveSrc] = useState<string | null>(null);
+  const [liveBusy, setLiveBusy] = useState(false);
+
+  const resolveLivePath = useCallback(async (): Promise<string> => {
+    const prefix = `/${locale}`;
+    if (target.kind === "themeLayout" || target.kind === "template") {
+      return prefix;
+    }
+    if (target.kind === "page") {
+      try {
+        const overview = await fetchSiteOverview();
+        const page = overview.pages.find((entry) => String(entry.id) === String(target.pageId));
+        const slug =
+          page?.translations.find((entry) => entry.language === locale)?.slug ??
+          page?.translations[0]?.slug;
+        return slug ? `${prefix}/pages/${slug}` : prefix;
+      } catch {
+        return prefix;
+      }
+    }
+    // Semi zones/labels and full-replacement page types map to their
+    // storefront routes. Detail page types (product/blog post/brand
+    // detail) open the list landing this phase — there is no sample
+    // entity picker yet; zone/label editing targets are list pages.
+    switch (target.pageType.split(":")[0]) {
+      case "blog.list":
+        return `${prefix}/blog`;
+      case "blog.post":
+        return `${prefix}/blog`;
+      case "brands.list":
+        return `${prefix}/brands`;
+      case "brands.detail":
+        return `${prefix}/brands`;
+      default:
+        return `${prefix}/products`;
+    }
+  }, [locale, target]);
+
+  const activateLive = useCallback(async () => {
+    setLiveBusy(true);
+    try {
+      const [minted, path] = await Promise.all([mintEditTicket(), resolveLivePath()]);
+      setLiveSrc(
+        `${STOREFRONT_ORIGIN}/${locale}/edit-session?ticket=${minted.ticket}&next=${encodeURIComponent(path)}`,
+      );
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Could not open the live page.");
+    } finally {
+      setLiveBusy(false);
+    }
+  }, [locale, resolveLivePath]);
 
   // Template identity fields (§8.2 template writes).
   const [templateName, setTemplateName] = useState("");
@@ -361,6 +424,29 @@ export default function EditorShell({
             Preview
           </button>
         ) : null}
+        {liveSrc ? (
+          <>
+            <button type="button" onClick={() => void activateLive()} disabled={liveBusy}>
+              Reconnect live
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setLiveSrc(null);
+                setSelectedBlockId(null);
+              }}
+            >
+              Canvas
+            </button>
+            <button type="button" onClick={() => void handlePublish(puckData)}>
+              Publish
+            </button>
+          </>
+        ) : (
+          <button type="button" onClick={() => void activateLive()} disabled={liveBusy}>
+            Live page
+          </button>
+        )}
         {embedded ? null : (
           <>
             <button type="button" onClick={() => router.push("/pages")}>
@@ -425,6 +511,14 @@ export default function EditorShell({
       ) : null}
 
       <div ref={liveContainerRef} style={{ flex: 1, minHeight: 0, position: "relative" }}>
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            visibility: liveSrc ? "hidden" : "visible",
+            pointerEvents: liveSrc ? "none" : "auto",
+          }}
+        >
         <CanvasDataProvider data={canvasData}>
           <CanvasMediaProvider media={mediaMap}>
             <CanvasRichTextProvider htmlByPath={richTextHtml}>
@@ -478,6 +572,23 @@ export default function EditorShell({
             </CanvasRichTextProvider>
           </CanvasMediaProvider>
         </CanvasDataProvider>
+        </div>
+        {liveSrc ? (
+          <iframe
+            ref={liveIframeRef}
+            key={liveSrc}
+            title="Live storefront page"
+            src={liveSrc}
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              border: 0,
+              background: "#fff",
+            }}
+          />
+        ) : null}
         <LiveOverlay
           containerRef={liveContainerRef}
           bridgeRef={bridgeRef}
@@ -494,6 +605,11 @@ export default function EditorShell({
           })}
           rejectDrops={target.kind === "pageType" && target.pageType.endsWith(":labels")}
           onReject={(message) => setMessage(message)}
+          liveMode={liveSrc !== null}
+          storefrontOrigin={STOREFRONT_ORIGIN}
+          liveIframeRef={liveIframeRef}
+          language={locale}
+          targetPageType={target.kind === "pageType" ? target.pageType : null}
         />
       </div>
 
