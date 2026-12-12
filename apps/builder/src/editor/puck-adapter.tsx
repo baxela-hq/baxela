@@ -12,6 +12,8 @@ import {
   sanitizeRichText,
   bindingManifests,
   InstrumentedBlock,
+  resolveBreakpointProps,
+  type BreakpointName,
   type BlockComponent,
   type BlockContext,
   type BlockManifest,
@@ -750,6 +752,100 @@ function canvasWalkValue(
   }
 }
 
+/** Active breakpoint for canvas resolution (Phase 4B); null = base. */
+export const BreakpointContext = createContext<BreakpointName | null>(null);
+
+/**
+ * Merged display view for the fields panel: canonical props with the
+ * active breakpoint's overrides applied (recursive through slots).
+ */
+export function applyBreakpointView(
+  data: PuckDataLike,
+  registry: BlockRegistry,
+  breakpoint: BreakpointName,
+): PuckDataLike {
+  const mapItem = (item: PuckContentItem): PuckContentItem => {
+    const entry = registry[item.type];
+    if (!entry) return item;
+    const props = resolveBreakpointProps(item.props, entry.manifest, breakpoint);
+    if (entry.manifest.container && Array.isArray(item.props["children"])) {
+      props["children"] = (item.props["children"] as PuckContentItem[]).map(mapItem);
+    }
+    return { ...item, props };
+  };
+  return { ...data, content: data.content.map(mapItem) };
+}
+
+/**
+ * Reverse of applyBreakpointView: writes whitelisted edits made in the
+ * merged view back into `_breakpoints[bp]`, restoring base values in
+ * the canonical props. Non-whitelisted edits flow through as base.
+ */
+export function extractBreakpointOverrides(
+  display: PuckDataLike,
+  canonical: PuckDataLike,
+  registry: BlockRegistry,
+  breakpoint: BreakpointName,
+): PuckDataLike {
+  const mergeItem = (disp: PuckContentItem, canon: PuckContentItem): PuckContentItem => {
+    const entry = registry[disp.type];
+    if (!entry) return disp;
+    const manifest = entry.manifest;
+    const whitelist = ["hidden", ...(manifest.breakpointProps ?? [])];
+    const outProps: Record<string, unknown> = { ...canon.props };
+    const canonOverrides =
+      (typeof canon.props["_breakpoints"] === "object" && canon.props["_breakpoints"] !== null
+        ? { ...(canon.props["_breakpoints"] as Record<string, Record<string, unknown>>) }
+        : {}) as Record<string, Record<string, unknown>>;
+    const overrides: Record<string, unknown> = { ...(canonOverrides[breakpoint] ?? {}) };
+    for (const prop of whitelist) {
+      const displayVal = disp.props[prop];
+      const baseVal = canon.props[prop];
+      if (JSON.stringify(displayVal) === JSON.stringify(baseVal)) {
+        delete overrides[prop];
+      } else {
+        overrides[prop] = displayVal;
+      }
+      if (baseVal === undefined) delete outProps[prop];
+      else outProps[prop] = baseVal;
+    }
+    for (const [key, value] of Object.entries(disp.props)) {
+      if (key === "id" || key === "_breakpoints" || whitelist.includes(key)) continue;
+      if (key === "children" && manifest.container) continue;
+      outProps[key] = value;
+    }
+    for (const key of Object.keys(canon.props)) {
+      if (key === "id" || key === "_breakpoints" || whitelist.includes(key)) continue;
+      if (!(key in disp.props)) delete outProps[key];
+    }
+    if (Object.keys(overrides).length > 0) {
+      canonOverrides[breakpoint] = overrides;
+      outProps["_breakpoints"] = canonOverrides;
+    } else {
+      delete canonOverrides[breakpoint];
+      if (Object.keys(canonOverrides).length > 0) outProps["_breakpoints"] = canonOverrides;
+      else delete outProps["_breakpoints"];
+    }
+    if (manifest.container) {
+      const dispChildren = Array.isArray(disp.props["children"])
+        ? (disp.props["children"] as PuckContentItem[])
+        : [];
+      const canonChildren = Array.isArray(canon.props["children"])
+        ? (canon.props["children"] as PuckContentItem[])
+        : [];
+      outProps["children"] = dispChildren.map((child, i) =>
+        mergeItem(child, canonChildren[i] ?? child),
+      );
+    }
+    return { ...disp, props: outProps };
+  };
+  return {
+    ...display,
+    content: display.content.map((item, i) => mergeItem(item, canonical.content[i] ?? item)),
+    zones: canonical.zones ?? display.zones,
+  };
+}
+
 export function createCanvasComponent(
   manifest: BlockManifest,
   Block: BlockComponent,
@@ -764,7 +860,12 @@ export function createCanvasComponent(
     const data = useCanvasBlockData(typeof id === "string" ? id : "");
     const media = useContext(MediaMapContext);
     const richTextHtml = useContext(RichTextHtmlContext);
-    const props: Record<string, unknown> = { ...fieldProps };
+    const breakpoint = useContext(BreakpointContext);
+    const props: Record<string, unknown> = resolveBreakpointProps(
+      { ...fieldProps },
+      manifest,
+      breakpoint,
+    );
     if (schema) {
       for (const [name, spec] of Object.entries(schema.fields)) {
         if (name in props) {
@@ -791,12 +892,19 @@ export function createCanvasComponent(
     // data-block-id / data-block-prop attributes here. The overlay
     // (src/editor/live/) reads them; Puck's own data-puck-component
     // wrapper stays the drag/selection surface.
-    if (!ctx.isEditing) return element;
-    return createElement(
-      InstrumentedBlock,
-      { manifest, blockId: typeof id === "string" ? id : "" },
-      element,
-    );
+    const instrumented = ctx.isEditing
+      ? createElement(
+          InstrumentedBlock,
+          { manifest, blockId: typeof id === "string" ? id : "" },
+          element,
+        )
+      : element;
+    // Hidden at the active breakpoint: collapse in canvas (the block
+    // stays selectable via outline; storefront uses CSS instead).
+    if (props["hidden"] === true) {
+      return createElement("div", { style: { display: "none" } }, instrumented);
+    }
+    return instrumented;
   }
 
   return CanvasBlock;

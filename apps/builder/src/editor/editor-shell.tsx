@@ -11,8 +11,10 @@ import { useRouter } from "next/navigation";
 import { Puck } from "@puckeditor/core";
 import "@puckeditor/core/no-external.css";
 import {
+  breakpointForWidth,
   parseDocument,
   validateDocument,
+  type BreakpointName,
   type LayoutDocumentData,
   type MediaMap,
   type SlotResult,
@@ -41,8 +43,11 @@ import {
 import { createBuilderBlockContext } from "./block-context";
 import { MediaPickerModal } from "./media-picker";
 import {
+  applyBreakpointView,
+  BreakpointContext,
   buildPuckConfig,
   CanvasMediaProvider,
+  extractBreakpointOverrides,
   CanvasRichTextProvider,
   documentToPuck,
   puckToDocument,
@@ -106,6 +111,40 @@ export default function EditorShell({
   const bridgeRef = useRef<PuckBridgeApi | null>(null);
   const liveContainerRef = useRef<HTMLDivElement>(null);
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
+
+  // Breakpoint bucket derived from Puck's viewport buttons (Phase 4B):
+  // the stock viewport switcher constrains canvas width; the bucket
+  // decides which `_breakpoints` overrides the canvas/fields resolve.
+  const [breakpoint, setBreakpoint] = useState<BreakpointName | null>(null);
+  const onViewportWidth = useCallback((width: number | "100%") => {
+    setBreakpoint(breakpointForWidth(width));
+  }, []);
+  const displayData = useMemo(
+    () =>
+      breakpoint
+        ? applyBreakpointView(puckData, blockRegistry, breakpoint)
+        : puckData,
+    [breakpoint, puckData],
+  );
+
+  // Puck ignores external `data` prop changes after mount, so push the
+  // merged view into its store on bucket switches (fields panel then
+  // shows the active breakpoint's values; onChange extracts back).
+  const puckDataRef = useRef(puckData);
+  puckDataRef.current = puckData;
+  useEffect(() => {
+    const api = bridgeRef.current;
+    if (!api) return;
+    const merged = breakpoint
+      ? applyBreakpointView(puckDataRef.current, blockRegistry, breakpoint)
+      : puckDataRef.current;
+    api.dispatch({
+      type: "setData",
+      data: { content: merged.content },
+    } as never);
+    // Only on bucket change; puckData reads via ref.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [breakpoint]);
 
   // Live-page mode (Phase 3B): the canvas pane becomes an iframe of
   // the real storefront (edit cookie minted per activation). Puck
@@ -545,9 +584,10 @@ export default function EditorShell({
           <CanvasMediaProvider media={mediaMap}>
             <CanvasRichTextProvider htmlByPath={richTextHtml}>
             <NavigationGuard>
+              <BreakpointContext.Provider value={breakpoint}>
               <Puck
                 config={config}
-                data={puckData}
+                data={displayData}
                 permissions={{ drag: false }}
                 iframe={{ enabled: true, syncHostStyles: true, waitForStyles: true }}
                 overrides={{
@@ -555,7 +595,11 @@ export default function EditorShell({
                   componentOverlay: ({ children }) => <>{children}</>,
                   actionBar: () => <></>,
                   headerActions: ({ children }) => (
-                    <PuckBridge bridgeRef={bridgeRef} onSelectionChange={setSelectedBlockId}>
+                    <PuckBridge
+                      bridgeRef={bridgeRef}
+                      onSelectionChange={setSelectedBlockId}
+                      onViewportWidth={onViewportWidth}
+                    >
                       {children}
                     </PuckBridge>
                   ),
@@ -585,11 +629,20 @@ export default function EditorShell({
                   ),
                 }}
                 onChange={(data) => {
-                  setPuckData(data as PuckDataLike);
-                  scheduleResolve(data as PuckDataLike);
+                  const canonical = breakpoint
+                    ? extractBreakpointOverrides(
+                        data as PuckDataLike,
+                        puckData,
+                        blockRegistry,
+                        breakpoint,
+                      )
+                    : (data as PuckDataLike);
+                  setPuckData(canonical);
+                  scheduleResolve(canonical);
                 }}
                 onPublish={(data) => void handlePublish(data as PuckDataLike)}
               />
+              </BreakpointContext.Provider>
             </NavigationGuard>
             </CanvasRichTextProvider>
           </CanvasMediaProvider>

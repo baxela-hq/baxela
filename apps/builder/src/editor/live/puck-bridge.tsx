@@ -26,20 +26,27 @@ export type PuckBridgeRef = RefObject<PuckBridgeApi | null>;
 export function PuckBridge({
   bridgeRef,
   onSelectionChange,
+  onViewportWidth,
   children,
 }: {
   bridgeRef: { current: PuckBridgeApi | null };
   onSelectionChange: (blockId: string | null) => void;
+  onViewportWidth?: (width: number | "100%") => void;
   children: ReactNode;
 }) {
   const puck = usePuck();
   const selectedItem = puck.selectedItem;
   const selectedId =
     selectedItem && typeof selectedItem.props.id === "string" ? selectedItem.props.id : null;
+  const viewportWidth = puck.appState.ui.viewports.current.width;
 
   useEffect(() => {
     onSelectionChange(selectedId);
   }, [selectedId, onSelectionChange]);
+
+  useEffect(() => {
+    onViewportWidth?.(viewportWidth);
+  }, [onViewportWidth, viewportWidth]);
 
   bridgeRef.current = {
     dispatch: puck.dispatch as (action: PuckAction) => void,
