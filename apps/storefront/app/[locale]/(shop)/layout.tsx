@@ -10,6 +10,8 @@ import { resolveThemeRegionLayout } from "@/lib/api/theme-layouts";
 import type { ApiPage } from "@/lib/api/types";
 import { resolveSiteTheme } from "@/lib/theme";
 import { categoryItems, navItems } from "@/lib/menu";
+import { EditBar } from "@/components/edit-bar";
+import { resolveEditSession } from "@/lib/api/edit-mode";
 import { organizationLd, websiteLd } from "@/lib/seo/schema-org";
 import { getRequestOrigin } from "@/lib/site-url";
 import type { Locale } from "@/lib/seo/urls";
@@ -57,11 +59,16 @@ async function chromeFor(
 export default async function ShopLayout({ children }: { children: ReactNode }) {
   // The merchant's identity — from store settings, never the platform
   // brand (gap-B2 D7). Unavailable settings degrade to the host name.
-  const [settings, origin, locale] = await Promise.all([
+  const [settings, origin, locale, editSession] = await Promise.all([
     fetchSettings(),
     getRequestOrigin(),
     getLocale(),
+    resolveEditSession(),
   ]);
+  // Edit-mode responses are never shared-cacheable: shop routes are
+  // ƒ (Dynamic) and ship `Cache-Control: no-cache, must-revalidate`
+  // (Next computes that header after the proxy — see proxy.ts), so
+  // revalidation always carries the edit cookie to the origin.
   const storeName =
     settings?.find((setting) => setting.name === "website_title")?.value?.trim() ||
     new URL(origin).hostname;
@@ -103,6 +110,7 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
           websiteLd({ name: storeName, url: origin, origin }),
         ]}
       />
+      {editSession ? <EditBar locale={locale as string} /> : null}
       {headerFooter?.header ?? <SiteHeader />}
       <main className="flex-1">{children}</main>
       {headerFooter?.footer ?? <SiteFooter />}

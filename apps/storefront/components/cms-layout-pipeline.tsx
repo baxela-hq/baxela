@@ -9,6 +9,7 @@ import { parseDocument, type BlockContext, type MediaMap } from "@baxela/block-k
 import { resolveBindings } from "@baxela/block-kit/server";
 import { blockRegistry } from "@baxela/blocks";
 import { BlockRenderer } from "@baxela/block-kit";
+import { resolveEditSession } from "@/lib/api/edit-mode";
 import { resolveDisplayCurrency } from "@/lib/display-currency";
 import { fetchSettings } from "@/lib/api/site";
 import {
@@ -82,10 +83,16 @@ export async function CmsLayoutPipeline({
   for (const [id, entry] of Object.entries(page.media ?? {})) {
     media[Number(id)] = entry;
   }
+  // Edit mode (Phase 3A): a verified edit session flips the context
+  // into editing instrumentation (data-block-id/data-block-prop).
+  // Without a valid cookie this resolves null per request and the
+  // output below is exactly the pre-3A rendering.
+  const editSession = await resolveEditSession();
+
   const ctx: BlockContext = {
     locale,
     dir: locale === "fa" ? "rtl" : "ltr",
-    isEditing: false,
+    isEditing: editSession !== null,
     ...money,
     storeName,
     href: (path: string) => `/${locale}${path}`,
