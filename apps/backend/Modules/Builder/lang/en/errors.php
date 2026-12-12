@@ -9,4 +9,8 @@ return [
         'template_limit' => 'Template limit reached',
         'template_name_taken' => 'A template with this name already exists',
     ],
+    'edit_mode' => [
+        'ticket_invalid' => 'This edit link is no longer valid',
+        'unavailable' => 'Edit mode is temporarily unavailable',
+    ],
 ];

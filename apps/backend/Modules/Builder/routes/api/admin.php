@@ -8,6 +8,7 @@ use Modules\Builder\Http\Controllers\Admin\Data\ExportBuilderDataController;
 use Modules\Builder\Http\Controllers\Admin\Data\ImportBuilderDataController;
 use Modules\Builder\Http\Controllers\Admin\Data\ListBuilderDataImportsController;
 use Modules\Builder\Http\Controllers\Admin\Data\PreviewBuilderDataImportController;
+use Modules\Builder\Http\Controllers\Admin\EditMode\IssueEditTicketController;
 use Modules\Builder\Http\Controllers\Admin\PageType\SavePageTypeLayoutController;
 use Modules\Builder\Http\Controllers\Admin\PageType\ShowPageTypeLayoutController;
 use Modules\Builder\Http\Controllers\Admin\SitePage\ListSitePagesController;
@@ -25,6 +26,10 @@ use Modules\Core\Http\Middleware\PermissionMiddleware;
 Route::middleware(['auth:sanctum', PermissionMiddleware::class])->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/blocks', ListBlocksController::class)->name('blocks.list');
     Route::get('/context', ShowContextController::class)->name('context.show');
+    // Storefront live editing (Phase 3A): one-time edit ticket the
+    // builder hands to the storefront redeem route.
+    Route::post('/edit-mode/ticket', IssueEditTicketController::class)->name('edit-mode.ticket.create');
+
     Route::post('/bindings/resolve', ResolveBindingsController::class)
         ->name('bindings.resolve')
         ->middleware('throttle:60,1');

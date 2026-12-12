@@ -23,6 +23,14 @@ return [
     // Test-only fault provider (plan §12 H): bound only here.
     'test_faults' => (bool) env('BUILDER_TEST_FAULTS', false),
 
+    // Storefront live-edit tickets/sessions (Phase 3A): tickets are
+    // single-use and short-lived; sessions back the storefront edit
+    // cookie (verified server-side per request).
+    'edit_mode' => [
+        'ticket_ttl' => (int) env('BUILDER_EDIT_TICKET_TTL', 120),
+        'session_ttl' => (int) env('BUILDER_EDIT_SESSION_TTL', 1800),
+    ],
+
     // A store can hold at most this many templates (plan §4.3).
     'max_templates' => 200,
 
