@@ -47,6 +47,12 @@ export interface BlockManifest {
    * `ctx.isEditing` (see render.tsx). Absent on the storefront path.
    */
   liveEdit?: Record<string, string>;
+  /**
+   * Container blocks (Phase 4A, e.g. section): `props.children` holds
+   * canonical child blocks (one nesting level — children are leaves,
+   * sections live at the root only). Everything else is a leaf.
+   */
+  container?: boolean;
 }
 
 export type ManifestSet = Record<string, BlockManifest>;
@@ -252,6 +258,9 @@ function validateProps(
   ctx: Ctx,
 ): void {
   for (const reserved of RESERVED_KEYS) {
+    // A container's declared `children` field is the nesting carrier,
+    // not the reserved key of the same name (Phase 4A).
+    if (reserved === "children" && manifest.container) continue;
     if (reserved in props) ctx.codes.push(`layout.reserved_key:${reserved}`);
   }
   const fields = schema.fields ?? {};
@@ -322,10 +331,18 @@ export function validateDocument(input: unknown, manifests: ManifestSet = defaul
   }
 
   const seenIds = new Set<string>();
-  for (const block of blocks) {
+  let totalBlocks = 0;
+
+  // One nesting level (Phase 4A): a container block at the root may
+  // carry leaf children in props.children; children are validated by
+  // this same routine with the nesting rules (no section-in-section,
+  // no chrome, no page-labels below the root). Emission order: the
+  // parent's own codes first, then its children's, depth-first.
+  const validateBlock = (block: unknown, nested: boolean): void => {
+    totalBlocks++;
     if (!isPlainObject(block)) {
       ctx.codes.push("layout.block_shape");
-      continue;
+      return;
     }
     const keys = Object.keys(block).sort();
     if (keys.join(",") !== "id,props,schemaVersion,type") {
@@ -359,18 +376,33 @@ export function validateDocument(input: unknown, manifests: ManifestSet = defaul
       }
     }
 
+    if (nested && manifest !== null && schema !== null) {
+      if (manifest.container) ctx.codes.push("layout.nested_section");
+      else if (manifest.category === "chrome") ctx.codes.push("layout.chrome_nested");
+      else if (type === "page-labels") ctx.codes.push("layout.page_labels");
+    }
+
     const props = block["props"];
     if (!isPlainObject(props)) {
       ctx.codes.push("layout.props");
-      continue;
+      return;
     }
     if (byteLength(JSON.stringify(props)) > MAX_PROPS_BYTES) {
       ctx.codes.push("layout.props");
     }
-    if (manifest === null || schema === null) continue;
+    if (manifest === null || schema === null) return;
     validateProps(props, manifest, schema, ctx);
-  }
 
+    if (!nested && manifest.container && Array.isArray(props["children"])) {
+      for (const child of props["children"]) validateBlock(child, true);
+    }
+  };
+
+  for (const block of blocks) validateBlock(block, false);
+
+  if (totalBlocks > MAX_BLOCKS && blocks.length <= MAX_BLOCKS) {
+    ctx.codes.push("layout.blocks");
+  }
   if (ctx.boundSlots > MAX_BOUND_SLOTS) ctx.codes.push("layout.too_many_slots");
   if (ctx.sources.size > MAX_BINDING_SOURCES) ctx.codes.push("layout.too_many_sources");
   if (ctx.mediaCount > MAX_MEDIA_REFERENCES) ctx.codes.push("layout.too_many_media");
@@ -406,21 +438,26 @@ export function bindingDeclarations(
   manifests: ManifestSet = defaultManifests,
 ): Array<{ blockId: string; slot: string; provider: string; query: unknown }> {
   const out: Array<{ blockId: string; slot: string; provider: string; query: unknown }> = [];
-  for (const block of document.blocks) {
+  const walk = (block: LayoutBlock): void => {
     const manifest = manifests[block.type];
-    if (!manifest) continue;
-    for (const slot of Object.keys(manifest.bindings ?? {})) {
-      const value = block.props[slot];
-      if (isPlainObject(value) && typeof value["provider"] === "string") {
-        out.push({
-          blockId: block.id,
-          slot,
-          provider: value["provider"],
-          query: value["query"] ?? null,
-        });
+    if (manifest) {
+      for (const slot of Object.keys(manifest.bindings ?? {})) {
+        const value = block.props[slot];
+        if (isPlainObject(value) && typeof value["provider"] === "string") {
+          out.push({
+            blockId: block.id,
+            slot,
+            provider: value["provider"],
+            query: value["query"] ?? null,
+          });
+        }
+      }
+      if (manifest.container && Array.isArray(block.props["children"])) {
+        for (const child of block.props["children"] as LayoutBlock[]) walk(child);
       }
     }
-  }
+  };
+  for (const block of document.blocks) walk(block);
   return out;
 }
 
@@ -448,22 +485,36 @@ export function mediaReferences(
       }
     }
   };
-  for (const block of document.blocks) {
+  const walk = (block: LayoutBlock): void => {
     const manifest = manifests[block.type];
-    if (!manifest) continue;
+    if (!manifest) return;
     const schema =
       manifest.schemas.find((s) => s.version === block.schemaVersion) ?? manifest.schemas[0];
-    if (!schema) continue;
-    for (const [name, spec] of Object.entries(schema.fields)) {
-      if (name in block.props) collect(spec, block.props[name]);
+    if (schema) {
+      for (const [name, spec] of Object.entries(schema.fields)) {
+        if (name in block.props) collect(spec, block.props[name]);
+      }
     }
-  }
+    if (manifest.container && Array.isArray(block.props["children"])) {
+      for (const child of block.props["children"] as LayoutBlock[]) walk(child);
+    }
+  };
+  for (const block of document.blocks) walk(block);
   return [...new Set(ids)].sort((a, b) => a - b);
 }
 
 /** Copy semantics (§6.2): the same document with regenerated block ids. */
 export function withRegeneratedBlockIds(document: LayoutDocumentData): LayoutDocumentData {
-  const used = new Set(document.blocks.map((b) => b.id));
+  const used = new Set<string>();
+  const collectIds = (blocks: LayoutBlock[]): void => {
+    for (const b of blocks) {
+      used.add(b.id);
+      if (Array.isArray(b.props["children"])) {
+        collectIds(b.props["children"] as LayoutBlock[]);
+      }
+    }
+  };
+  collectIds(document.blocks);
   const freshId = (): string => {
     let id = "";
     do {
@@ -474,9 +525,17 @@ export function withRegeneratedBlockIds(document: LayoutDocumentData): LayoutDoc
     used.add(id);
     return id;
   };
+  const regenerate = (blocks: LayoutBlock[]): LayoutBlock[] =>
+    blocks.map((b) => ({
+      ...b,
+      id: freshId(),
+      props: Array.isArray(b.props["children"])
+        ? { ...b.props, children: regenerate(b.props["children"] as LayoutBlock[]) }
+        : b.props,
+    }));
   return {
     version: 1,
-    blocks: document.blocks.map((b) => ({ ...b, id: freshId() })),
+    blocks: regenerate(document.blocks),
   };
 }
 

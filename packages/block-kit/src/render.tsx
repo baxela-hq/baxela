@@ -9,6 +9,7 @@ import { InstrumentedBlock } from "./instrumentation";
 import type {
   BlockManifest,
   FieldSpec,
+  LayoutBlock,
   LayoutDocumentData,
 } from "./document";
 import { sanitizeRichText } from "./sanitize";
@@ -40,6 +41,8 @@ export type BlockComponent = (input: {
   props: Record<string, unknown>;
   data: Record<string, SlotResult | null | undefined>;
   ctx: BlockContext;
+  /** Container blocks (Phase 4A): the rendered child blocks. */
+  children?: ReactNode;
 }) => ReactNode;
 
 export interface BlockRegistryEntry {
@@ -121,17 +124,19 @@ export function BlockRenderer({
 }: BlockRendererProps): ReactNode {
   if (document === null) return null;
 
-  const rendered: ReactNode[] = [];
-  for (const block of document.blocks) {
+  // Container recursion (Phase 4A): a container's canonical children
+  // render through this same path and arrive at the component as the
+  // `children` input; flat documents take the exact pre-4A path.
+  const renderBlock = (block: LayoutBlock): ReactNode | null => {
     const entry = registry[block.type];
     if (!entry) {
       onWarning?.({ blockId: block.id, type: block.type, reason: "unknown_block_type" });
-      continue;
+      return null;
     }
     const schema = entry.manifest.schemas.find((s) => s.version === block.schemaVersion);
     if (!schema) {
       onWarning?.({ blockId: block.id, type: block.type, reason: "unknown_schema" });
-      continue;
+      return null;
     }
 
     // Deep clone (props are canonical JSON) before sanitizing/enriching,
@@ -143,17 +148,28 @@ export function BlockRenderer({
 
     const data = resolved?.[block.id] ?? {};
     const Component = entry.component;
-    if (ctx.isEditing) {
-      rendered.push(
-        createElement(
-          InstrumentedBlock,
-          { key: block.id, manifest: entry.manifest, blockId: block.id },
-          createElement(Component, { props, data, ctx }),
-        ),
-      );
-    } else {
-      rendered.push(createElement(Component, { key: block.id, props, data, ctx }));
+
+    let children: ReactNode = undefined;
+    let componentProps = props;
+    if (entry.manifest.container) {
+      const { children: rawChildren, ...rest } = props;
+      componentProps = rest;
+      if (Array.isArray(rawChildren)) {
+        children = rawChildren.map((child) => renderBlock(child as LayoutBlock));
+      }
     }
-  }
+
+    const element = createElement(Component, { key: block.id, props: componentProps, data, ctx, children });
+    if (ctx.isEditing) {
+      return createElement(
+        InstrumentedBlock,
+        { key: block.id, manifest: entry.manifest, blockId: block.id },
+        element,
+      );
+    }
+    return element;
+  };
+
+  const rendered: ReactNode[] = document.blocks.map((block) => renderBlock(block));
   return <>{rendered}</>;
 }

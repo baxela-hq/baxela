@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { BlockContext } from "@baxela/block-kit";
 import { blockRegistry } from "./index";
 import { NewsletterForm } from "./newsletter-form";
-import { InertBlockCapabilitiesProvider } from "@baxela/block-kit";
+import { BlockRenderer, InertBlockCapabilitiesProvider } from "@baxela/block-kit";
 
 const ctx: BlockContext = {
   locale: "en",
@@ -24,7 +24,7 @@ function render(type: string, props: Record<string, unknown>, data: Record<strin
 }
 
 describe("first-party blocks", () => {
-  it("registry carries exactly the fifteen first-party blocks", () => {
+  it("registry carries exactly the sixteen first-party blocks", () => {
     expect(Object.keys(blockRegistry).sort()).toEqual([
       "announcement-bar",
       "brand-row",
@@ -41,7 +41,38 @@ describe("first-party blocks", () => {
       "product-grid",
       "promo-banner",
       "rich-text",
+      "section",
     ]);
+  });
+
+  it("section renders its children inside a padded section", () => {
+    const html = renderToStaticMarkup(
+      createElement(BlockRenderer, {
+        document: {
+          version: 1,
+          blocks: [
+            {
+              id: "s1",
+              type: "section",
+              schemaVersion: 1,
+              props: {
+                padding: "lg",
+                children: [
+                  { id: "h1", type: "hero", schemaVersion: 1, props: { heading: "Inside" } },
+                ],
+              },
+            },
+          ],
+        } as never,
+        registry: blockRegistry,
+        ctx: { ...ctx, isEditing: false },
+      }),
+    );
+    expect(html).toContain("<section");
+    expect(html).toContain("padding-block:3rem");
+    expect(html).toContain("<h1");
+    expect(html).toContain("Inside");
+    expect(html).not.toContain("data-block-");
   });
 
   it("page-labels renders nothing outside the editor", () => {

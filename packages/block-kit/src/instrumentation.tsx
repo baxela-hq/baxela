@@ -56,7 +56,7 @@ export function InstrumentedBlock({
     if (ref.current && liveEdit) stampLiveEditProps(ref.current, liveEdit);
   });
   return (
-    <div data-block-id={blockId} ref={ref}>
+    <div data-block-id={blockId} data-block-type={manifest.type} ref={ref}>
       {children}
     </div>
   );

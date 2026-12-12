@@ -135,3 +135,12 @@ export interface RichTextPropsV1 {
 }
 
 export type RichTextProps = RichTextPropsV1;
+
+export interface SectionPropsV1 {
+  padding?: "none" | "sm" | "md" | "lg" | "xl" | null;
+  margin?: "none" | "sm" | "md" | "lg" | "xl" | null;
+  background?: string | null;
+  children?: Array<string> | null;
+}
+
+export type SectionProps = SectionPropsV1;
