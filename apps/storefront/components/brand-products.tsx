@@ -93,7 +93,7 @@ export default async function BrandProducts({
       <section className="mx-auto max-w-7xl px-6 py-12">
         {editing ? <EditLockedBadge /> : null}
         <h1
-          data-edit-label={editing ? "brands.detail:heading" : undefined}
+          {...(editing ? { "data-edit-label": "brands.detail:heading" } : {})}
           className="text-3xl font-bold text-foreground rtl:normal-case rtl:tracking-normal"
         >
           {labels?.heading

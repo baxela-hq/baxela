@@ -110,7 +110,7 @@ export default async function BlogListing({
       <section className="mx-auto max-w-7xl px-6 py-12">
         {editing && !category ? <EditLockedBadge /> : null}
         <h1
-          data-edit-label={editing && !category ? "blog.list:heading" : undefined}
+          {...(editing && !category ? { "data-edit-label": "blog.list:heading" } : {})}
           className="text-3xl font-bold text-foreground rtl:normal-case rtl:tracking-normal"
         >
           {category
@@ -118,7 +118,7 @@ export default async function BlogListing({
             : (labels?.heading ?? t("texts.title"))}
         </h1>
         <p
-          data-edit-label={editing && !category ? "blog.list:subtitle" : undefined}
+          {...(editing && !category ? { "data-edit-label": "blog.list:subtitle" } : {})}
           className="mt-2 text-sm text-secondary-text rtl:normal-case rtl:tracking-normal"
         >
           {labels?.subtitle ?? t("texts.subtitle")}

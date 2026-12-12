@@ -254,7 +254,7 @@ export default async function ProductsPage({
       <section className="mx-auto max-w-7xl px-6 py-12">
         {editing ? <EditLockedBadge /> : null}
         <h1
-          data-edit-label={editing && !query ? "products.list:heading" : undefined}
+          {...(editing && !query ? { "data-edit-label": "products.list:heading" } : {})}
           className="text-3xl font-bold text-foreground rtl:normal-case rtl:tracking-normal"
         >
           {query

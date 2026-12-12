@@ -227,7 +227,7 @@ export default async function BlogPostPage({
       {post.products && post.products.length > 0 ? (
         <section className="mx-auto max-w-3xl px-6 pb-4">
           <h2
-            data-edit-label={editing ? "blog.post:related_products_title" : undefined}
+            {...(editing ? { "data-edit-label": "blog.post:related_products_title" } : {})}
             className="text-2xl font-semibold text-foreground rtl:normal-case rtl:tracking-normal"
           >
             {labels.related_products_title ?? tRelated("title")}

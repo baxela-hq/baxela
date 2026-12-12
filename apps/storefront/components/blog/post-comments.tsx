@@ -114,7 +114,7 @@ export function PostComments({
   return (
     <section className="mx-auto max-w-3xl px-6 pb-16">
       <h2
-        data-edit-label={editing ? "blog.post:comments_title" : undefined}
+        {...(editing ? { "data-edit-label": "blog.post:comments_title" } : {})}
         className="text-2xl font-semibold text-foreground rtl:normal-case rtl:tracking-normal"
       >
         {commentsTitle ?? t("comments.title")}

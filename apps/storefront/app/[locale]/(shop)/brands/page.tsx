@@ -106,13 +106,13 @@ export default async function BrandsPage({
       <section className="mx-auto max-w-7xl px-6 py-12">
         {editing ? <EditLockedBadge /> : null}
         <h1
-          data-edit-label={editing ? "brands.list:heading" : undefined}
+          {...(editing ? { "data-edit-label": "brands.list:heading" } : {})}
           className="text-3xl font-bold text-foreground rtl:normal-case rtl:tracking-normal"
         >
           {labels.heading ?? t("texts.title")}
         </h1>
         <p
-          data-edit-label={editing ? "brands.list:subtitle" : undefined}
+          {...(editing ? { "data-edit-label": "brands.list:subtitle" } : {})}
           className="mt-2 text-sm text-secondary-text rtl:normal-case rtl:tracking-normal"
         >
           {labels.subtitle ?? t("texts.subtitle")}
