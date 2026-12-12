@@ -149,6 +149,25 @@ export interface BuilderCmsPageInfo {
   translations: { language_id: number; language: string | null; title: string; slug: string }[];
 }
 
+/** GET setting/public/settings — the raw `style_kit` JSON (Phase 4C),
+ *  for canvas parity. Null on any failure (kit is cosmetic). */
+export function fetchStyleKit(): Promise<string | null> {
+  return apiClient()
+    .get<unknown>("/setting/public/settings")
+    .then((body) => {
+      const items = dataOf<unknown>(body);
+      const list = Array.isArray(items) ? items : [];
+      const row = list.find(
+        (item) =>
+          typeof item === "object" &&
+          item !== null &&
+          (item as { name?: unknown }).name === "style_kit",
+      ) as { value?: string | null } | undefined;
+      return row?.value ?? null;
+    })
+    .catch(() => null);
+}
+
 /** POST builder/admin/edit-mode/ticket — mints a single-use ticket
  *  the storefront redeem route exchanges for an edit session
  *  (Phase 3A/3B). One ticket per Live-page activation. */

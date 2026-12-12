@@ -13,6 +13,7 @@ import "@puckeditor/core/no-external.css";
 import {
   breakpointForWidth,
   parseDocument,
+  styleKitCss,
   validateDocument,
   withRegeneratedBlockIds,
   type BreakpointName,
@@ -28,6 +29,7 @@ import {
   fetchPageLayout,
   fetchSiteOverview,
   fetchPageTypeLayout,
+  fetchStyleKit,
   fetchTemplate,
   fetchThemeLayout,
   listTemplates,
@@ -208,6 +210,32 @@ export default function EditorShell({
       setLiveBusy(false);
     }
   }, [locale, resolveLivePath]);
+
+  // Global style kit (Phase 4C): inject token overrides into <head>
+  // so Puck's style sync carries them into the canvas iframe (later
+  // head additions are mirrored by Puck's observer).
+  useEffect(() => {
+    let cancelled = false;
+    void fetchStyleKit().then((raw) => {
+      if (cancelled) return;
+      const css = styleKitCss(raw);
+      let el = document.getElementById("baxela-style-kit") as HTMLStyleElement | null;
+      if (!css) {
+        el?.remove();
+        return;
+      }
+      if (!el) {
+        el = document.createElement("style");
+        el.id = "baxela-style-kit";
+        document.head.appendChild(el);
+      }
+      el.textContent = css;
+    });
+    return () => {
+      cancelled = true;
+      document.getElementById("baxela-style-kit")?.remove();
+    };
+  }, []);
 
   // Template identity fields (§8.2 template writes).
   const [templateName, setTemplateName] = useState("");
