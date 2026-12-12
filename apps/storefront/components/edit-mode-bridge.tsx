@@ -54,6 +54,9 @@ export function EditModeBridge({ builderOrigin }: { builderOrigin: string }) {
         }));
         blocks.push({
           id: el.getAttribute("data-block-id"),
+          type: el.getAttribute("data-block-type") ?? undefined,
+          parentId:
+            el.parentElement?.closest("[data-block-id]")?.getAttribute("data-block-id") ?? null,
           pageType,
           rect: rectOf(el),
           props,
