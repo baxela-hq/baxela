@@ -1,4 +1,8 @@
-# Handoff 3: Real-Storefront WYSIWYG (Phase 3)
+# Handoff 3: Real-Storefront WYSIWYG (Phase 3) — ✅ COMPLETED
+
+**Status: Phase 3 implemented, reviewed, and committed on `feat/live-editing` (through
+`f8f1a105`).** Retained as the historical spec. Next engagement:
+`docs/plans/editor-depth-handoff.md` (Phase 4 — final).
 
 ## Current state — read this first
 
