@@ -385,6 +385,9 @@ class DocumentValidator
         $vars = get_object_vars($props);
 
         foreach ($vars as $key => $value) {
+            if ($key === '_breakpoints') {
+                continue;
+            }
             if (! isset($fields[$key]) && ! array_key_exists($key, $bindings)) {
                 $codes[] = 'props.unknown_field:'.$key;
             }
@@ -404,6 +407,8 @@ class DocumentValidator
             }
             $this->validateValue($spec, $value, $name, $codes, $mediaCount);
         }
+
+        $this->validateBreakpoints($vars['_breakpoints'] ?? null, $manifest, $fields, $codes, $mediaCount);
 
         foreach ($bindings as $slot => $allowed) {
             if (! array_key_exists($slot, $vars) || $vars[$slot] === null) {
@@ -435,6 +440,63 @@ class DocumentValidator
             $sources[self::sourceKey($provider, $bindingVars['query'])] = true;
             foreach ($this->queries->validateQuery($bindingVars['query'], $provider) as $code) {
                 $codes[] = $code;
+            }
+        }
+    }
+
+    /**
+     * Breakpoint overrides (Phase 4B), mirroring the TS port: only
+     * whitelisted props (`hidden` everywhere, manifest breakpointProps
+     * otherwise), values judged by the base field spec.
+     *
+     * @param  array<string, mixed>  $manifest
+     * @param  array<string, mixed>  $fields
+     * @param  array<int, string>  $codes
+     */
+    private function validateBreakpoints(
+        mixed $rawBreakpoints,
+        array $manifest,
+        array $fields,
+        array &$codes,
+        int &$mediaCount,
+    ): void {
+        if ($rawBreakpoints === null) {
+            return;
+        }
+        if (! $rawBreakpoints instanceof stdClass) {
+            $codes[] = 'props.type:_breakpoints';
+
+            return;
+        }
+
+        foreach (get_object_vars($rawBreakpoints) as $bpName => $overrides) {
+            if ($bpName !== 'mobile' && $bpName !== 'tablet') {
+                $codes[] = 'props.unknown_field:_breakpoints.'.$bpName;
+
+                continue;
+            }
+            if (! $overrides instanceof stdClass) {
+                $codes[] = 'props.type:_breakpoints.'.$bpName;
+
+                continue;
+            }
+            foreach (get_object_vars($overrides) as $prop => $value) {
+                if ($prop === 'hidden') {
+                    if (! is_bool($value)) {
+                        $codes[] = 'props.type:_breakpoints.'.$bpName.'.hidden';
+                    }
+
+                    continue;
+                }
+                $whitelist = $manifest['breakpointProps'] ?? [];
+                if (! is_array($whitelist) || ! in_array($prop, $whitelist, true) || ! isset($fields[$prop]) || ! is_array($fields[$prop])) {
+                    $codes[] = 'props.breakpoint_prop:_breakpoints.'.$bpName.'.'.$prop;
+
+                    continue;
+                }
+                if ($value !== null) {
+                    $this->validateValue($fields[$prop], $value, '_breakpoints.'.$bpName.'.'.$prop, $codes, $mediaCount);
+                }
             }
         }
     }

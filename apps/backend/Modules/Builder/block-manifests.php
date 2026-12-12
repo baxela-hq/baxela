@@ -196,6 +196,10 @@ return array (
     'type' => 'featured-posts',
     'label' => 'Featured posts',
     'category' => 'content',
+    'breakpointProps' => 
+    array (
+      0 => 'columns',
+    ),
     'liveEdit' => 
     array (
       'heading' => 'h2',
@@ -561,6 +565,10 @@ return array (
     'type' => 'product-grid',
     'label' => 'Product grid',
     'category' => 'commerce',
+    'breakpointProps' => 
+    array (
+      0 => 'columns',
+    ),
     'liveEdit' => 
     array (
       'heading' => 'h2',
@@ -704,6 +712,11 @@ return array (
     'type' => 'section',
     'label' => 'Section',
     'category' => 'layout',
+    'breakpointProps' => 
+    array (
+      0 => 'padding',
+      1 => 'margin',
+    ),
     'container' => true,
     'contractVersion' => 1,
     'schemas' => 

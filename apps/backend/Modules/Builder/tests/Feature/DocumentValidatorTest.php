@@ -252,3 +252,39 @@ it('extracts media references from nested children', function () {
     expect(app(LayoutMediaReferences::class)->extract($document))
         ->toBe([42]);
 });
+
+it('accepts whitelisted breakpoint overrides and hidden anywhere (Phase 4B)', function () {
+    $validator = app(DocumentValidator::class);
+    $document = LayoutDocument::fromJson((string) json_encode([
+        'version' => 1,
+        'blocks' => [
+            ['id' => 's1', 'type' => 'section', 'schemaVersion' => 1, 'props' => [
+                'padding' => 'md',
+                '_breakpoints' => ['mobile' => ['padding' => 'sm', 'hidden' => false]],
+            ]],
+            ['id' => 'h1', 'type' => 'hero', 'schemaVersion' => 1, 'props' => [
+                'heading' => 'H',
+                '_breakpoints' => ['tablet' => ['hidden' => true]],
+            ]],
+        ],
+    ]));
+
+    expect($validator->errors($document))->toBeEmpty();
+});
+
+it('rejects unknown breakpoints, non-whitelisted props and bad hidden types', function () {
+    $validator = app(DocumentValidator::class);
+    $doc = fn (array $props): LayoutDocument => LayoutDocument::fromJson((string) json_encode([
+        'version' => 1,
+        'blocks' => [['id' => 'h1', 'type' => 'hero', 'schemaVersion' => 1, 'props' => $props]],
+    ]));
+
+    expect($validator->errors($doc(['heading' => 'H', '_breakpoints' => ['desktop' => ['hidden' => true]]])))
+        ->toContain('props.unknown_field:_breakpoints.desktop')
+        ->and($validator->errors($doc(['heading' => 'H', '_breakpoints' => ['mobile' => ['padding' => 'sm']]])))
+        ->toContain('props.breakpoint_prop:_breakpoints.mobile.padding')
+        ->and($validator->errors($doc(['heading' => 'H', '_breakpoints' => ['mobile' => ['hidden' => 'yes']]])))
+        ->toContain('props.type:_breakpoints.mobile.hidden')
+        ->and($validator->errors($doc(['heading' => 'H', '_breakpoints' => 'nope'])))
+        ->toContain('props.type:_breakpoints');
+});
