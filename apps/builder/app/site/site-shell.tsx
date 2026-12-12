@@ -83,6 +83,7 @@ export function SiteShell({ EditorShell }: { EditorShell: EditorShellComponent }
   const selection = searchParams.get("p") ?? "";
   const pageId = searchParams.get("id") ?? "";
   const zone = searchParams.get("zone") ?? "";
+  const slug = searchParams.get("slug") ?? "";
 
   function hrefFor(next: {
     p: string;
@@ -103,6 +104,19 @@ export function SiteShell({ EditorShell }: { EditorShell: EditorShellComponent }
   function select(next: Parameters<typeof hrefFor>[0]): void {
     router.replace(hrefFor(next));
   }
+
+  // Storefront deep links arrive by slug (Phase 3D): resolve to the
+  // page id once the overview lands (prefer the current language's
+  // translation, else any translation carrying the slug).
+  useEffect(() => {
+    if (!overview || selection !== "page" || pageId || !slug) return;
+    const page =
+      overview.pages.find((entry) =>
+        entry.translations.some((t) => t.language === language && t.slug === slug),
+      ) ?? overview.pages.find((entry) => entry.translations.some((t) => t.slug === slug));
+    if (page) select({ p: "page", id: String(page.id) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [language, overview, pageId, selection, slug]);
 
   // Canonicalize a bare /site visit to the home region of the first
   // block theme (or the first CMS page when no block theme exists).
