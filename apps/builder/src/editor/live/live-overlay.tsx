@@ -29,6 +29,7 @@ export interface LiveBlockInfo {
   type: string;
   label: string;
   category: string;
+  parentId?: string | null;
 }
 
 type DragSession =
@@ -78,6 +79,8 @@ interface LiveRect {
 
 interface LiveBlockEntry {
   id: string;
+  type?: string;
+  parentId?: string | null;
   pageType?: string;
   rect: LiveRect;
   props: Map<string, LiveRect>;
@@ -223,20 +226,34 @@ export function LiveOverlay({
   );
 
   /** Block rects in canvas-viewport coordinates, from either transport. */
-  const blockRects = useCallback((): { id: string; rect: LiveRect }[] => {
+  interface BlockRectEntry {
+    id: string;
+    rect: LiveRect;
+    parentId: string | null;
+    type: string;
+  }
+
+  const blockRects = useCallback((): BlockRectEntry[] => {
     if (liveMode) {
       return [...liveBlocksRef.current.values()].map((entry) => ({
         id: entry.id,
         rect: entry.rect,
+        parentId: entry.parentId ?? null,
+        type: entry.type ?? blocksById.current.get(entry.id)?.type ?? "",
       }));
     }
     const ctx = frame();
     if (!ctx?.doc) return [];
     return [...ctx.doc.querySelectorAll("[data-puck-component]")].map((el) => {
       const rect = el.getBoundingClientRect();
+      const id = el.getAttribute("data-puck-component") ?? "";
       return {
-        id: el.getAttribute("data-puck-component") ?? "",
+        id,
         rect: { x: rect.left, y: rect.top, w: rect.width, h: rect.height },
+        parentId:
+          el.parentElement?.closest("[data-puck-component]")?.getAttribute("data-puck-component") ??
+          null,
+        type: blocksById.current.get(id)?.type ?? "",
       };
     });
   }, [frame, liveMode]);
@@ -302,7 +319,7 @@ export function LiveOverlay({
       api.dispatch({
         type: "replace",
         destinationIndex: selector.index,
-        destinationZone: ROOT_ZONE,
+        destinationZone: selector.zone,
         data: {
           type: block.type,
           props: {
@@ -321,9 +338,18 @@ export function LiveOverlay({
   const commitSession = useCallback(() => {
     const session = sessionRef.current;
     if (!session) return;
+    // Puck remounts slot content on some rerenders: commit from the
+    // live node for this block+prop, not the (possibly detached) one
+    // captured at session start.
+    const doc = session.element.ownerDocument;
+    const current =
+      doc.querySelector<HTMLElement>(
+        `[data-block-id="${session.blockId}"] [data-block-prop="${session.prop}"]`,
+      ) ?? session.element;
+    session.element = current;
     const raw = session.rich
-      ? session.element.innerHTML
-      : normalizePlain(session.element.innerText || session.element.textContent || "");
+      ? current.innerHTML
+      : normalizePlain(current.innerText || current.textContent || "");
     const original = session.rich ? session.original : normalizePlain(session.original);
     endSession();
     if (raw === original) return;
@@ -336,8 +362,6 @@ export function LiveOverlay({
       const type = blocksById.current.get(blockId)?.type;
       if (!prop || !type) return;
       const rich = fieldKindFor(type, prop) === "richtext";
-      selectBlock(blockId);
-      setHoverId(null);
       const doc = element.ownerDocument;
       // Puck inert-descendant CSS would swallow caret clicks; re-enable
       // hit-testing + text selection on the editing element only.
@@ -348,20 +372,40 @@ export function LiveOverlay({
           '[data-block-prop][contenteditable="true"]{pointer-events:auto!important;user-select:text!important;outline:2px solid #4f46e5;outline-offset:2px}';
         doc.head.appendChild(style);
       }
-      element.setAttribute("contenteditable", "true");
-      sessionRef.current = {
-        blockId,
-        prop,
-        element,
-        original: rich ? element.innerHTML : element.innerText || element.textContent || "",
-        rich,
+      const begin = (target: HTMLElement) => {
+        target.setAttribute("contenteditable", "true");
+        sessionRef.current = {
+          blockId,
+          prop,
+          element: target,
+          original: rich ? target.innerHTML : target.innerText || target.textContent || "",
+          rich,
+        };
+        editingRef.current = true;
+        target.focus({ preventScroll: true });
+        doc.defaultView?.getSelection()?.selectAllChildren(target);
+        updateOverlay();
       };
-      editingRef.current = true;
-      element.focus({ preventScroll: true });
-      doc.defaultView?.getSelection()?.selectAllChildren(element);
-      updateOverlay();
+      setHoverId(null);
+      if (selectedId === blockId) {
+        begin(element);
+      } else {
+        // Selecting first re-renders the canvas (nested slot content
+        // remounts), detaching the node we were handed — re-query the
+        // fresh prop element after the settles.
+        selectBlock(blockId);
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            const fresh =
+              doc.querySelector<HTMLElement>(
+                `[data-block-id="${blockId}"] [data-block-prop="${prop}"]`,
+              ) ?? element;
+            begin(fresh);
+          }),
+        );
+      }
     },
-    [fieldKindFor, selectBlock, updateOverlay],
+    [fieldKindFor, selectBlock, selectedId, updateOverlay],
   );
 
   // Selection/document changes move the boxes.
@@ -462,12 +506,16 @@ export function LiveOverlay({
         for (const raw of (data.blocks as unknown[]) ?? []) {
           const entry = raw as {
             id: string;
+            type?: string;
+            parentId?: string | null;
             pageType?: string;
             rect: LiveRect;
             props: { prop: string; rect: LiveRect }[];
           };
           next.set(entry.id, {
             id: entry.id,
+            type: entry.type,
+            parentId: entry.parentId ?? null,
             pageType: entry.pageType,
             rect: entry.rect,
             props: new Map((entry.props ?? []).map((p) => [p.prop, p.rect])),
@@ -525,8 +573,11 @@ export function LiveOverlay({
     let disposed = false;
 
     const resolveBlockId = (doc: Document, clientX: number, clientY: number): string | null => {
-      const wrappers = doc.querySelectorAll("[data-puck-component]");
-      for (const el of wrappers) {
+      // Deepest containing wrapper wins (nested slot children sit
+      // inside their section's wrapper in document order).
+      let best: string | null = null;
+      let bestArea = Infinity;
+      for (const el of doc.querySelectorAll("[data-puck-component]")) {
         const rect = el.getBoundingClientRect();
         if (
           clientX >= rect.left &&
@@ -534,10 +585,14 @@ export function LiveOverlay({
           clientY >= rect.top &&
           clientY <= rect.bottom
         ) {
-          return el.getAttribute("data-puck-component");
+          const area = rect.width * rect.height;
+          if (area < bestArea) {
+            best = el.getAttribute("data-puck-component");
+            bestArea = area;
+          }
         }
       }
-      return null;
+      return best;
     };
 
     const cleanupRef: { current: (() => void) | null } = { current: null };
@@ -606,7 +661,13 @@ export function LiveOverlay({
         return target === session.element || session.element.contains(target);
       };
       const onCaptureDown = (event: MouseEvent) => {
-        if (inEditingElement(event)) event.stopPropagation();
+        if (inEditingElement(event)) {
+          event.stopPropagation();
+          return;
+        }
+        // Clicking away commits even if focus was already lost to a
+        // canvas rerender (blur alone would never fire then).
+        if (sessionRef.current) handlersRef.current.commitSession();
       };
       const onCaptureClick = (event: MouseEvent) => {
         if (inEditingElement(event)) {
@@ -703,28 +764,34 @@ export function LiveOverlay({
       const api = bridgeRef.current;
       if (!api || !selectedId) return;
       if (action === "parent") {
-        // Flat documents: the parent of a root block is the document
+        // Nested block: select its section. Root block: the document
         // root — selecting it shows the root fields panel.
-        api.dispatch({ type: "setUi", ui: { itemSelector: null } });
+        const parentId = blocksById.current.get(selectedId)?.parentId;
+        const parentSelector = parentId ? api.getSelectorForId(parentId) : undefined;
+        api.dispatch({
+          type: "setUi",
+          ui: { itemSelector: parentSelector ?? null },
+        });
         return;
       }
       const selector = api.getSelectorForId(selectedId);
       if (!selector) return;
       const index = selector.index;
+      const zone = selector.zone;
       if (action === "up" && index > 0) {
         api.dispatch({
           type: "reorder",
           sourceIndex: index,
           destinationIndex: index - 1,
-          destinationZone: ROOT_ZONE,
+          destinationZone: zone,
           recordHistory: true,
         });
-      } else if (action === "down" && index < api.getContentLength() - 1) {
+      } else if (action === "down" && index < api.getZoneLength(zone) - 1) {
         api.dispatch({
           type: "reorder",
           sourceIndex: index,
           destinationIndex: index + 1,
-          destinationZone: ROOT_ZONE,
+          destinationZone: zone,
           recordHistory: true,
         });
       } else if (action === "duplicate") {
@@ -735,7 +802,7 @@ export function LiveOverlay({
         api.dispatch({
           type: "duplicate",
           sourceIndex: index,
-          sourceZone: ROOT_ZONE,
+          sourceZone: zone,
           recordHistory: true,
         });
       } else if (action === "delete") {
@@ -743,7 +810,7 @@ export function LiveOverlay({
           onReject("Labels documents always contain exactly one Page labels block — drop rejected.");
           return;
         }
-        api.dispatch({ type: "remove", index, zone: ROOT_ZONE, recordHistory: true });
+        api.dispatch({ type: "remove", index, zone, recordHistory: true });
       }
     },
     [bridgeRef, onReject, rejectDrops, selectedId],
@@ -776,8 +843,16 @@ export function LiveOverlay({
     [isChrome],
   );
 
+  interface Insertion {
+    index: number;
+    zone: string;
+    inside: boolean;
+    anchorRect: LiveRect | null;
+    anchorEdge: "top" | "bottom";
+  }
+
   const insertionAt = useCallback(
-    (clientX: number, clientY: number): { index: number; inside: boolean } | null => {
+    (clientX: number, clientY: number): Insertion | null => {
       const ctx = frame();
       const container = containerRef.current;
       if (!ctx || !container) return null;
@@ -789,31 +864,83 @@ export function LiveOverlay({
         localY >= 0 &&
         localX <= ctx.innerWidth &&
         localY <= ctx.innerHeight;
-      const rects = blockRects();
-      for (let i = 0; i < rects.length; i++) {
-        const rect = rects[i].rect;
-        if (localY < rect.y + rect.h / 2) return { index: i, inside };
+      const entries = blockRects();
+      const containsPoint = (r: LiveRect) =>
+        localX >= r.x && localX <= r.x + r.w && localY >= r.y && localY <= r.y + r.h;
+      // Deepest section containing the point wins (container-edge rule:
+      // dropping inside a section targets its children zone).
+      const section = entries
+        .filter((e) => e.type === "section" && containsPoint(e.rect))
+        .sort((a, b) => a.rect.w * a.rect.h - b.rect.w * b.rect.h)[0];
+      const zone = section ? `${section.id}:children` : ROOT_ZONE;
+      const siblings = section
+        ? entries.filter((e) => e.parentId === section.id)
+        : entries.filter((e) => e.parentId === null);
+      let index = siblings.length;
+      for (let i = 0; i < siblings.length; i++) {
+        if (localY < siblings[i].rect.y + siblings[i].rect.h / 2) {
+          index = i;
+          break;
+        }
       }
-      return { index: rects.length, inside };
+      const anchor = siblings[Math.min(index, siblings.length - 1)] ?? null;
+      return {
+        index,
+        zone,
+        inside,
+        anchorRect: anchor ? anchor.rect : section ? section.rect : null,
+        anchorEdge: anchor ? (index >= siblings.length ? "bottom" : "top") : "top",
+      };
     },
     [blockRects, containerRef, frame],
   );
 
   const dragValidity = useCallback(
-    (session: DragSession, insertionIndex: number): boolean => {
-      const types = blocks.map((b) => b.type);
-      if (session.kind === "move") {
-        const from = types.findIndex((_, i) => blocks[i].id === session.blockId);
-        if (from < 0) return false;
-        types.splice(from, 1);
-        const finalIndex = insertionIndex > from ? insertionIndex - 1 : insertionIndex;
-        types.splice(finalIndex, 0, blocks[from].type);
-      } else {
-        types.splice(insertionIndex, 0, session.componentType);
+    (session: DragSession, at: Insertion): boolean => {
+      const movingType =
+        session.kind === "move"
+          ? blocks.find((b) => b.id === session.blockId)?.type
+          : session.componentType;
+      if (!movingType) return false;
+      // Sections and chrome blocks are root-only (Phase 4A rules).
+      if (at.zone !== ROOT_ZONE && (movingType === "section" || isChrome(movingType))) {
+        return false;
       }
-      return chromeResultValid(types);
+      const zoneOf = (b: LiveBlockInfo) => (b.parentId ? `${b.parentId}:children` : ROOT_ZONE);
+      const byZone = new Map<string, string[]>();
+      for (const b of blocks) {
+        const zone = zoneOf(b);
+        byZone.set(zone, [...(byZone.get(zone) ?? []), b.type]);
+      }
+      if (session.kind === "move") {
+        const moving = blocks.find((b) => b.id === session.blockId);
+        if (!moving) return false;
+        const fromZone = zoneOf(moving);
+        const fromList = byZone.get(fromZone) ?? [];
+        // Remove by identity position within its zone list.
+        const zoneBlocks = blocks.filter((b) => zoneOf(b) === fromZone);
+        const fromPos = zoneBlocks.findIndex((b) => b.id === session.blockId);
+        if (fromPos < 0) return false;
+        fromList.splice(fromPos, 1);
+        byZone.set(fromZone, fromList);
+        const destList = byZone.get(at.zone) ?? [];
+        const finalIndex =
+          at.zone === fromZone && at.index > fromPos ? at.index - 1 : at.index;
+        destList.splice(finalIndex, 0, moving.type);
+        byZone.set(at.zone, destList);
+      } else {
+        const destList = byZone.get(at.zone) ?? [];
+        destList.splice(at.index, 0, session.componentType);
+        byZone.set(at.zone, destList);
+      }
+      // Chrome inside any section is invalid; root chrome keeps the
+      // edge rule.
+      for (const [zone, types] of byZone) {
+        if (zone !== ROOT_ZONE && types.some((t) => isChrome(t))) return false;
+      }
+      return chromeResultValid(byZone.get(ROOT_ZONE) ?? []);
     },
-    [blocks, chromeResultValid],
+    [blocks, chromeResultValid, isChrome],
   );
 
   const cancelDrag = useCallback(() => {
@@ -829,13 +956,11 @@ export function LiveOverlay({
           ? (blocksById.current.get(session.blockId)?.label ?? session.blockId)
           : typeInfoFor(session.componentType).label;
       let indicator: DragUi["indicator"] = null;
-      if (at) {
+      if (at?.anchorRect) {
         const ctx = frame();
-        const rects = blockRects();
-        const anchor = rects[Math.min(at.index, rects.length - 1)] ?? null;
-        if (ctx && anchor) {
-          const rect = anchor.rect;
-          const y = at.index >= rects.length ? rect.y + rect.h : rect.y;
+        if (ctx) {
+          const rect = at.anchorRect;
+          const y = at.anchorEdge === "bottom" ? rect.y + rect.h : rect.y;
           indicator = {
             x: ctx.offsetX + rect.x * ctx.scale,
             y: ctx.offsetY + y * ctx.scale,
@@ -846,7 +971,7 @@ export function LiveOverlay({
       setDragUi({
         ghost: { x: clientX + 12, y: clientY + 12, label },
         indicator,
-        valid: at ? dragValidity(session, at.index) : false,
+        valid: at ? dragValidity(session, at) : false,
       });
     },
     [blockRects, dragValidity, frame, insertionAt, typeInfoFor],
@@ -863,8 +988,8 @@ export function LiveOverlay({
         onReject("Labels documents always contain exactly one Page labels block — drop rejected.");
         return;
       }
-      if (!dragValidity(session, at.index)) {
-        onReject("Chrome blocks (announcement bar, header, footer) must stay at the document edges.");
+      if (!dragValidity(session, at)) {
+        onReject("Chrome blocks (announcement bar, header, footer) must stay at the document edges, and sections cannot nest.");
         return;
       }
       const api = bridgeRef.current;
@@ -872,29 +997,40 @@ export function LiveOverlay({
       if (session.kind === "move") {
         const selector = api.getSelectorForId(session.blockId);
         if (!selector) return;
-        const finalIndex =
-          at.index > selector.index ? at.index - 1 : at.index;
-        if (finalIndex === selector.index) return;
-        api.dispatch({
-          type: "reorder",
-          sourceIndex: selector.index,
-          destinationIndex: finalIndex,
-          destinationZone: ROOT_ZONE,
-          recordHistory: true,
-        });
+        if (at.zone === selector.zone) {
+          const finalIndex =
+            at.index > selector.index ? at.index - 1 : at.index;
+          if (finalIndex === selector.index) return;
+          api.dispatch({
+            type: "reorder",
+            sourceIndex: selector.index,
+            destinationIndex: finalIndex,
+            destinationZone: selector.zone,
+            recordHistory: true,
+          });
+        } else {
+          api.dispatch({
+            type: "move",
+            sourceIndex: selector.index,
+            sourceZone: selector.zone,
+            destinationIndex: at.index,
+            destinationZone: at.zone,
+            recordHistory: true,
+          });
+        }
       } else {
         const id = newBlockId();
         api.dispatch({
           type: "insert",
           componentType: session.componentType,
           destinationIndex: at.index,
-          destinationZone: ROOT_ZONE,
+          destinationZone: at.zone,
           id,
           recordHistory: true,
         });
         api.dispatch({
           type: "setUi",
-          ui: { itemSelector: { index: at.index, zone: ROOT_ZONE } },
+          ui: { itemSelector: { index: at.index, zone: at.zone } },
         });
       }
     },

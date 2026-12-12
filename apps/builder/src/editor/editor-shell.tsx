@@ -209,24 +209,46 @@ export default function EditorShell({
     [puckData],
   );
 
-  const liveBlocks = useMemo(
-    () =>
-      puckData.content.map((item) => ({
-        id: String(item.props["id"] ?? ""),
-        type: item.type,
-        label: blockRegistry[item.type]?.manifest.label ?? item.type,
-        category: blockRegistry[item.type]?.manifest.category ?? "",
-      })),
-    [puckData],
-  );
+  const liveBlocks = useMemo(() => {
+    // Flattened with parentage (Phase 4A): nested slot children carry
+    // their section's id as parentId so overlay/drag can reason in
+    // zones instead of a flat list.
+    type Flat = { id: string; type: string; label: string; category: string; parentId: string | null };
+    const flatten = (items: typeof puckData.content, parentId: string | null): Flat[] => {
+      const out: Flat[] = [];
+      for (const item of items) {
+        const id = String(item.props["id"] ?? "");
+        out.push({
+          id,
+          type: item.type,
+          label: blockRegistry[item.type]?.manifest.label ?? item.type,
+          category: blockRegistry[item.type]?.manifest.category ?? "",
+          parentId,
+        });
+        const children = item.props["children"];
+        if (Array.isArray(children)) {
+          out.push(...flatten(children as typeof puckData.content, id));
+        }
+      }
+      return out;
+    };
+    return flatten(puckData.content, null);
+  }, [puckData]);
 
-  const unsupportedTypes = useMemo(
-    () =>
-      puckData.content
-        .filter((item) => item.type === UNSUPPORTED_TYPE)
-        .map((item) => String(item.props["originalType"] ?? "unknown")),
-    [puckData],
-  );
+  const unsupportedTypes = useMemo(() => {
+    const out: string[] = [];
+    const walk = (items: typeof puckData.content): void => {
+      for (const item of items) {
+        if (item.type === UNSUPPORTED_TYPE) {
+          out.push(String(item.props["originalType"] ?? "unknown"));
+        }
+        const children = item.props["children"];
+        if (Array.isArray(children)) walk(children as typeof puckData.content);
+      }
+    };
+    walk(puckData.content);
+    return out;
+  }, [puckData]);
 
   // Initial load: store context + layout/document + media (§8.2).
   useEffect(() => {

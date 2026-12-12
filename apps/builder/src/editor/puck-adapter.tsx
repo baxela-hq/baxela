@@ -74,16 +74,27 @@ export function documentToPuck(
   registry: BlockRegistry,
 ): PuckDataLike {
   if (!document) return { content: [], root: { props: {} }, zones: {} };
-  return {
-    content: document.blocks.map((block) => {
-      if (block.type in registry) {
-        return { type: block.type, props: { ...block.props, id: block.id } };
-      }
+  // Recursive (Phase 4A): a container's canonical children become
+  // Puck slot items in its `children` prop (Puck-content shape).
+  const convert = (block: LayoutBlock): PuckContentItem => {
+    if (!(block.type in registry)) {
       return {
         type: UNSUPPORTED_TYPE,
         props: { id: block.id, originalType: block.type, originalProps: block.props },
       };
-    }),
+    }
+    const entry = registry[block.type];
+    const { children: rawChildren, ...rest } = block.props;
+    const props: Record<string, unknown> = { ...rest, id: block.id };
+    if (entry.manifest.container) {
+      props["children"] = (Array.isArray(rawChildren) ? rawChildren : []).map((child) =>
+        convert(child as LayoutBlock),
+      );
+    }
+    return { type: block.type, props };
+  };
+  return {
+    content: document.blocks.map(convert),
     root: { props: {} },
     zones: {},
   };
@@ -162,7 +173,8 @@ function pruneEmptyOptionalText(
 /**
  * Puck → document (§3.2): root dropped, props.id becomes the block id
  * (new one when absent), richtext JSON becomes canonical HTML, and
- * non-empty zones or slot props abort the save.
+ * non-empty zones or non-container slot props abort the save;
+ * container slot items (Phase 4A sections) convert recursively.
  */
 export function puckToDocument(
   data: PuckDataLike,
@@ -175,48 +187,71 @@ export function puckToDocument(
     throw new PuckAdapterAbort("zones", `zone "${nonEmptyZone[0]}" holds ${nonEmptyZone[1].length} block(s)`);
   }
 
-  const unsupported = data.content.filter((item) => item.type === UNSUPPORTED_TYPE);
+  const collectUnsupported = (items: PuckContentItem[], out: string[]): void => {
+    for (const item of items) {
+      if (item.type === UNSUPPORTED_TYPE) {
+        out.push(String(item.props["originalType"] ?? item.type));
+      }
+      const children = item.props["children"];
+      if (Array.isArray(children)) {
+        collectUnsupported(children as PuckContentItem[], out);
+      }
+    }
+  };
+  const unsupported: string[] = [];
+  collectUnsupported(data.content, unsupported);
   if (unsupported.length > 0) {
-    const types = unsupported
-      .map((item) => String(item.props["originalType"] ?? item.type))
-      .join(", ");
     throw new PuckAdapterAbort(
       "unsupported",
-      `document still contains unsupported block(s): ${types}. Delete them to save.`,
+      `document still contains unsupported block(s): ${unsupported.join(", ")}. Delete them to save.`,
     );
   }
 
-  const blocks: LayoutBlock[] = [];
-  for (const item of data.content) {
+  // Recursive (Phase 4A): a container's slot items convert back to
+  // canonical child blocks; every other slot-shaped prop still aborts.
+  const convertItem = (item: PuckContentItem, depth: number): LayoutBlock => {
+    if (depth > 4) {
+      throw new PuckAdapterAbort("slot", "blocks are nested too deeply");
+    }
     const entry = registry[item.type];
     if (!entry) {
       throw new PuckAdapterAbort("unsupported", `unknown block type "${item.type}". Delete it to save.`);
     }
+    const manifest = entry.manifest;
+    const isContainer = !!manifest.container;
     const { id: rawId, ...rest } = item.props;
     delete rest.puck;
     delete rest.editMode;
-    for (const [name, value] of Object.entries(rest)) {
-      if (looksLikeSlotContent(value)) {
-        throw new PuckAdapterAbort("slot", `prop "${name}" of ${item.type} holds slot content`);
+    if (!isContainer) {
+      for (const [name, value] of Object.entries(rest)) {
+        if (looksLikeSlotContent(value)) {
+          throw new PuckAdapterAbort("slot", `prop "${name}" of ${item.type} holds slot content`);
+        }
       }
     }
-    const manifest = entry.manifest;
     const schema = manifest.schemas.find((s) => s.version === currentSchemaVersion(manifest)) ?? manifest.schemas[0];
     const props: Record<string, unknown> = { ...rest };
     if (schema) {
       for (const [name, spec] of Object.entries(schema.fields)) {
-        if (name in props) props[name] = convertRichTextDeep(spec, props[name]);
+        if (name in props && !(isContainer && name === "children")) {
+          props[name] = convertRichTextDeep(spec, props[name]);
+        }
       }
       pruneEmptyOptionalText(props, schema.fields);
     }
-    blocks.push({
+    if (isContainer) {
+      const rawChildren = Array.isArray(rest["children"]) ? (rest["children"] as PuckContentItem[]) : [];
+      props["children"] = rawChildren.map((child) => convertItem(child, depth + 1));
+    }
+    return {
       id: typeof rawId === "string" && rawId !== "" ? rawId : idFactory(),
       type: item.type,
       schemaVersion: schema?.version ?? 1,
       props,
-    });
-  }
-  return { version: 1, blocks };
+    };
+  };
+
+  return { version: 1, blocks: data.content.map((item) => convertItem(item, 0)) };
 }
 
 // ---------------------------------------------------------------------------
@@ -240,7 +275,9 @@ export function defaultValueFor(spec: FieldSpec): unknown {
     case "radio":
       return spec.options?.[0] ?? "";
     case "color":
-      return "#000000";
+      // Unset, not black: an optional color field (section background)
+      // must stay absent until the merchant picks one.
+      return undefined;
     case "image":
       return null;
     case "array":
@@ -636,16 +673,24 @@ export function richTextHtmlByBlockPath(
       }
     }
   };
-  for (const item of content) {
+  const walkItem = (item: { type: string; props: Record<string, unknown> }): void => {
     const entry = registry[item.type];
     const id = item.props["id"];
-    if (!entry || typeof id !== "string") continue;
+    if (!entry || typeof id !== "string") return;
     const schema = entry.manifest.schemas[entry.manifest.schemas.length - 1];
-    if (!schema) continue;
-    for (const [name, spec] of Object.entries(schema.fields)) {
-      if (name in item.props) walk(spec, item.props[name], `${id}.${name}`);
+    if (schema) {
+      for (const [name, spec] of Object.entries(schema.fields)) {
+        if (entry.manifest.container && name === "children") continue;
+        if (name in item.props) walk(spec, item.props[name], `${id}.${name}`);
+      }
     }
-  }
+    if (entry.manifest.container && Array.isArray(item.props["children"])) {
+      for (const child of item.props["children"] as Array<{ type: string; props: Record<string, unknown> }>) {
+        walkItem(child);
+      }
+    }
+  };
+  for (const item of content) walkItem(item);
   return out;
 }
 
@@ -713,7 +758,7 @@ export function createCanvasComponent(
   const schema = manifest.schemas[manifest.schemas.length - 1];
 
   function CanvasBlock(allProps: Record<string, unknown>) {
-    const { id, puck: _puckFlag, editMode: _editModeFlag, ...fieldProps } = allProps;
+    const { id, puck: _puckFlag, editMode: _editModeFlag, children: slotChildren, ...fieldProps } = allProps;
     void _puckFlag;
     void _editModeFlag;
     const data = useCanvasBlockData(typeof id === "string" ? id : "");
@@ -734,7 +779,13 @@ export function createCanvasComponent(
         }
       }
     }
-    const element = createElement(Block as never, { props, data, ctx } as never);
+    // Puck slots arrive as a Slot component; materialize it so the
+    // block component receives a plain ReactNode (storefront parity).
+    const slotNode =
+      typeof slotChildren === "function"
+        ? createElement(slotChildren as never)
+        : slotChildren;
+    const element = createElement(Block as never, { props, data, ctx, children: slotNode } as never);
     // Live-editing instrumentation (2A): the canvas renders blocks
     // directly (not via BlockRenderer), so stamp the same
     // data-block-id / data-block-prop attributes here. The overlay
@@ -792,8 +843,17 @@ export function buildPuckConfig(registry: BlockRegistry, deps: PuckConfigDeps): 
     const fields: Record<string, Field> = {};
     if (schema) {
       for (const [name, spec] of Object.entries(schema.fields)) {
+        if (manifest.container && name === "children") continue;
         fields[name] = fieldToPuckField(name, spec, deps);
       }
+    }
+    if (manifest.container) {
+      // Phase 4A: children ride a Puck slot; sections may not nest and
+      // the unsupported placeholder is not insertable content.
+      fields["children"] = {
+        type: "slot",
+        allow: Object.keys(registry).filter((t) => t !== "section"),
+      } as Field;
     }
     for (const [slot, allowed] of Object.entries(manifest.bindings ?? {})) {
       fields[slot] = bindingSlotField(slot, allowed as string[]);
