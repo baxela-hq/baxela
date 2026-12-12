@@ -113,7 +113,12 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
       />
       {editSession ? (
         <>
-          <EditBar locale={locale as string} />
+          <EditBar
+            locale={locale as string}
+            builderOrigin={process.env.NEXT_PUBLIC_BUILDER_URL ?? "http://localhost:3001"}
+            themeValue={siteTheme.value}
+            themeType={siteTheme.type}
+          />
           <EditModeBridge
             builderOrigin={process.env.NEXT_PUBLIC_BUILDER_URL ?? "http://localhost:3001"}
           />
