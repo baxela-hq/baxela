@@ -60,6 +60,14 @@ const scriptSources = isProduction
   ? "'self' 'unsafe-inline'"
   : "'self' 'unsafe-inline' 'unsafe-eval'";
 
+// Live-edit marshalling (Phase 3B): the builder frames this origin
+// in its Live-page canvas. Framing is allowed only from the builder
+// origin named by NEXT_PUBLIC_BUILDER_URL (dev default
+// localhost:3001); unset in production keeps 'none'/DENY.
+const BUILDER_ORIGIN =
+  process.env.NEXT_PUBLIC_BUILDER_URL || (isProduction ? null : "http://localhost:3001");
+const frameAncestors = BUILDER_ORIGIN ? `'self' ${BUILDER_ORIGIN}` : "'none'";
+
 // Pragmatic first-step CSP: scripts keep 'unsafe-inline' because Next.js
 // bootstraps with inline scripts unless nonce-based CSP is wired through
 // middleware; tightening that is a tracked follow-up. The CSP's real value
@@ -76,7 +84,7 @@ const contentSecurityPolicy = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  "frame-ancestors 'none'",
+  `frame-ancestors ${frameAncestors}`,
   // Dev talks to the API over plain http (compose publishes :8085 without
   // TLS), so upgrade only in production.
   ...(isProduction ? ["upgrade-insecure-requests"] : []),
@@ -85,7 +93,10 @@ const contentSecurityPolicy = [
 const securityHeaders = [
   { key: "Content-Security-Policy", value: contentSecurityPolicy },
   { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "DENY" },
+  // CSP frame-ancestors supersedes XFO in modern browsers; when a
+  // builder origin is configured the CSP already scopes framing, so
+  // XFO: DENY (which would block the builder canvas) is dropped.
+  ...(BUILDER_ORIGIN ? [] : [{ key: "X-Frame-Options", value: "DENY" }]),
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
   // The storefront is served behind a TLS-terminating edge proxy; HSTS is

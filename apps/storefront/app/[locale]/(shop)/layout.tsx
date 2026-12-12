@@ -11,6 +11,7 @@ import type { ApiPage } from "@/lib/api/types";
 import { resolveSiteTheme } from "@/lib/theme";
 import { categoryItems, navItems } from "@/lib/menu";
 import { EditBar } from "@/components/edit-bar";
+import { EditModeBridge } from "@/components/edit-mode-bridge";
 import { resolveEditSession } from "@/lib/api/edit-mode";
 import { organizationLd, websiteLd } from "@/lib/seo/schema-org";
 import { getRequestOrigin } from "@/lib/site-url";
@@ -110,7 +111,14 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
           websiteLd({ name: storeName, url: origin, origin }),
         ]}
       />
-      {editSession ? <EditBar locale={locale as string} /> : null}
+      {editSession ? (
+        <>
+          <EditBar locale={locale as string} />
+          <EditModeBridge
+            builderOrigin={process.env.NEXT_PUBLIC_BUILDER_URL ?? "http://localhost:3001"}
+          />
+        </>
+      ) : null}
       {headerFooter?.header ?? <SiteHeader />}
       <main className="flex-1">{children}</main>
       {headerFooter?.footer ?? <SiteFooter />}
