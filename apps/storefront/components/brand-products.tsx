@@ -4,6 +4,7 @@ import ProductCard from "@/components/product-card";
 import { serverApiGet } from "@/lib/api/server";
 import type { ApiBrand, ApiProduct, Paginated } from "@/lib/api/types";
 import { Link } from "@/i18n/navigation";
+import { EditLockedBadge } from "@/components/edit-locked-badge";
 
 interface BrandProductsProps {
   // Active brand (already validated by the brand page).
@@ -14,6 +15,7 @@ interface BrandProductsProps {
   labels?: Record<string, string>;
   topZone?: ReactNode;
   bottomZone?: ReactNode;
+  editing?: boolean;
 }
 
 /**
@@ -26,6 +28,7 @@ export default async function BrandProducts({
   labels,
   topZone,
   bottomZone,
+  editing = false,
 }: BrandProductsProps) {
   const [t, tCommon, tLayout] = await Promise.all([
     getTranslations("catalog.brands"),
@@ -81,10 +84,18 @@ export default async function BrandProducts({
         </ol>
       </nav>
 
-      {topZone}
+      {editing && topZone ? (
+        <div data-edit-page-type="brands.detail:top">{topZone}</div>
+      ) : (
+        topZone
+      )}
 
       <section className="mx-auto max-w-7xl px-6 py-12">
-        <h1 className="text-3xl font-bold text-foreground rtl:normal-case rtl:tracking-normal">
+        {editing ? <EditLockedBadge /> : null}
+        <h1
+          data-edit-label={editing ? "brands.detail:heading" : undefined}
+          className="text-3xl font-bold text-foreground rtl:normal-case rtl:tracking-normal"
+        >
           {labels?.heading
             ? labels.heading.replace("{brand}", brand.title ?? "")
             : t("texts.products_by", { brand: brand.title ?? "" })}
@@ -168,7 +179,11 @@ export default async function BrandProducts({
         ) : null}
       </section>
 
-      {bottomZone}
+      {editing && bottomZone ? (
+        <div data-edit-page-type="brands.detail:bottom">{bottomZone}</div>
+      ) : (
+        bottomZone
+      )}
     </>
   );
 }

@@ -58,6 +58,7 @@ export function PostComments({
   comments,
   commentsTotal,
   commentsTitle,
+  editing = false,
 }: {
   postId: number;
   postPath: string;
@@ -65,6 +66,7 @@ export function PostComments({
   commentsTotal: number;
   /** Site-page label override for the comments heading (blog.post). */
   commentsTitle?: string;
+  editing?: boolean;
 }) {
   const [body, setBody] = useState("");
   const [pending, setPending] = useState(false);
@@ -111,7 +113,10 @@ export function PostComments({
 
   return (
     <section className="mx-auto max-w-3xl px-6 pb-16">
-      <h2 className="text-2xl font-semibold text-foreground rtl:normal-case rtl:tracking-normal">
+      <h2
+        data-edit-label={editing ? "blog.post:comments_title" : undefined}
+        className="text-2xl font-semibold text-foreground rtl:normal-case rtl:tracking-normal"
+      >
         {commentsTitle ?? t("comments.title")}
         <span className="ms-2 text-base font-normal text-secondary-text rtl:normal-case rtl:tracking-normal">
           {t("texts.comments_count", { count: commentsTotal })}

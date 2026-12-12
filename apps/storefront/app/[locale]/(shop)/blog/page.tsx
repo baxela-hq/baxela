@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import BlogListing from "@/components/blog/blog-listing";
 import { CmsLayoutPipeline } from "@/components/cms-layout-pipeline";
+import { resolveEditSession } from "@/lib/api/edit-mode";
 import { fetchSitePageLabels, fetchSitePageZone } from "@/lib/api/site-pages";
 import type { ApiPage } from "@/lib/api/types";
 import { pageSeo } from "@/lib/seo/metadata";
@@ -63,12 +64,15 @@ export default async function BlogPage({
       />
     ) : null;
 
+  const editing = (await resolveEditSession()) !== null;
+
   return (
     <BlogListing
       page={page}
       labels={labels}
       topZone={topZone}
       bottomZone={bottomZone}
+      editing={editing}
     />
   );
 }

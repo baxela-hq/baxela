@@ -6,6 +6,8 @@ import { PostComments } from "@/components/blog/post-comments";
 import ProductCard from "@/components/product-card";
 import { CmsLayoutPipeline } from "@/components/cms-layout-pipeline";
 import { serverApiGet } from "@/lib/api/server";
+import { resolveEditSession } from "@/lib/api/edit-mode";
+import { EditLockedBadge } from "@/components/edit-locked-badge";
 import { fetchSitePageLabels, fetchSitePageZone } from "@/lib/api/site-pages";
 import { sanitizeHtml } from "@/lib/sanitize-html";
 import type { ApiPage, ApiPost, ApiPostComment, Paginated } from "@/lib/api/types";
@@ -101,6 +103,14 @@ export default async function BlogPostPage({
       />
     ) : null;
 
+  const editing = (await resolveEditSession()) !== null;
+  const wrappedTopZone =
+    editing && topZone ? <div data-edit-page-type="blog.post:top">{topZone}</div> : topZone;
+  const wrappedBottomZone =
+    editing && bottomZone ? (
+      <div data-edit-page-type="blog.post:bottom">{bottomZone}</div>
+    ) : bottomZone;
+
   const comments = commentsPage?.data ?? [];
   const commentsTotal = commentsPage?.meta.total ?? 0;
   const date = post.published_at ?? post.created_at;
@@ -161,7 +171,13 @@ export default async function BlogPostPage({
         </ol>
       </nav>
 
-      {topZone}
+      {wrappedTopZone}
+
+      {editing ? (
+        <div className="mx-auto max-w-3xl px-6 pt-6">
+          <EditLockedBadge />
+        </div>
+      ) : null}
 
       <article className="mx-auto max-w-3xl px-6 py-16">
         <header>
@@ -210,7 +226,10 @@ export default async function BlogPostPage({
 
       {post.products && post.products.length > 0 ? (
         <section className="mx-auto max-w-3xl px-6 pb-4">
-          <h2 className="text-2xl font-semibold text-foreground rtl:normal-case rtl:tracking-normal">
+          <h2
+            data-edit-label={editing ? "blog.post:related_products_title" : undefined}
+            className="text-2xl font-semibold text-foreground rtl:normal-case rtl:tracking-normal"
+          >
             {labels.related_products_title ?? tRelated("title")}
           </h2>
           <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2">
@@ -227,9 +246,10 @@ export default async function BlogPostPage({
         comments={comments}
         commentsTotal={commentsTotal}
         commentsTitle={labels.comments_title}
+        editing={editing}
       />
 
-      {bottomZone}
+      {wrappedBottomZone}
     </>
   );
 }

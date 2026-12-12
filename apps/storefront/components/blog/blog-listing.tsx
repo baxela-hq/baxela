@@ -4,6 +4,7 @@ import PostCard from "@/components/blog/post-card";
 import { serverApiGet } from "@/lib/api/server";
 import type { ApiPost, ApiPostCategory, Paginated } from "@/lib/api/types";
 import { Link } from "@/i18n/navigation";
+import { EditLockedBadge } from "@/components/edit-locked-badge";
 
 interface BlogListingProps {
   // Active category (already validated by the category page); omit on the
@@ -16,6 +17,8 @@ interface BlogListingProps {
   labels?: Record<string, string>;
   topZone?: ReactNode;
   bottomZone?: ReactNode;
+  // Edit mode (3C): tag zones + labels for the builder bridge.
+  editing?: boolean;
 }
 
 export default async function BlogListing({
@@ -24,6 +27,7 @@ export default async function BlogListing({
   labels,
   topZone,
   bottomZone,
+  editing = false,
 }: BlogListingProps) {
   const [t, tCommon, tLayout] = await Promise.all([
     getTranslations("blog.posts"),
@@ -97,15 +101,26 @@ export default async function BlogListing({
         </ol>
       </nav>
 
-      {topZone}
+      {editing && topZone ? (
+        <div data-edit-page-type="blog.list:top">{topZone}</div>
+      ) : (
+        topZone
+      )}
 
       <section className="mx-auto max-w-7xl px-6 py-12">
-        <h1 className="text-3xl font-bold text-foreground rtl:normal-case rtl:tracking-normal">
+        {editing && !category ? <EditLockedBadge /> : null}
+        <h1
+          data-edit-label={editing && !category ? "blog.list:heading" : undefined}
+          className="text-3xl font-bold text-foreground rtl:normal-case rtl:tracking-normal"
+        >
           {category
             ? t("texts.category_title", { category: category.title ?? "" })
             : (labels?.heading ?? t("texts.title"))}
         </h1>
-        <p className="mt-2 text-sm text-secondary-text rtl:normal-case rtl:tracking-normal">
+        <p
+          data-edit-label={editing && !category ? "blog.list:subtitle" : undefined}
+          className="mt-2 text-sm text-secondary-text rtl:normal-case rtl:tracking-normal"
+        >
           {labels?.subtitle ?? t("texts.subtitle")}
         </p>
 
@@ -215,7 +230,11 @@ export default async function BlogListing({
         ) : null}
       </section>
 
-      {bottomZone}
+      {editing && bottomZone ? (
+        <div data-edit-page-type="blog.list:bottom">{bottomZone}</div>
+      ) : (
+        bottomZone
+      )}
     </>
   );
 }

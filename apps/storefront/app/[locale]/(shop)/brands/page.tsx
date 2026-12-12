@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { CmsLayoutPipeline } from "@/components/cms-layout-pipeline";
 import { serverApiGet } from "@/lib/api/server";
+import { resolveEditSession } from "@/lib/api/edit-mode";
+import { EditLockedBadge } from "@/components/edit-locked-badge";
 import { fetchSitePageLabels, fetchSitePageZone } from "@/lib/api/site-pages";
 import type { ApiBrand, ApiPage, Paginated } from "@/lib/api/types";
 import { Link } from "@/i18n/navigation";
@@ -67,6 +69,14 @@ export default async function BrandsPage({
   const brandsPage = await serverApiGet<Paginated<ApiBrand>>(
     "/catalog/public/brands?per_page=100",
   ).catch(() => null);
+  const editing = (await resolveEditSession()) !== null;
+  const wrappedTopZone =
+    editing && topZone ? <div data-edit-page-type="brands.list:top">{topZone}</div> : topZone;
+  const wrappedBottomZone =
+    editing && bottomZone ? (
+      <div data-edit-page-type="brands.list:bottom">{bottomZone}</div>
+    ) : bottomZone;
+
   const brands = brandsPage?.data ?? [];
 
   return (
@@ -91,13 +101,20 @@ export default async function BrandsPage({
         </ol>
       </nav>
 
-      {topZone}
+      {wrappedTopZone}
 
       <section className="mx-auto max-w-7xl px-6 py-12">
-        <h1 className="text-3xl font-bold text-foreground rtl:normal-case rtl:tracking-normal">
+        {editing ? <EditLockedBadge /> : null}
+        <h1
+          data-edit-label={editing ? "brands.list:heading" : undefined}
+          className="text-3xl font-bold text-foreground rtl:normal-case rtl:tracking-normal"
+        >
           {labels.heading ?? t("texts.title")}
         </h1>
-        <p className="mt-2 text-sm text-secondary-text rtl:normal-case rtl:tracking-normal">
+        <p
+          data-edit-label={editing ? "brands.list:subtitle" : undefined}
+          className="mt-2 text-sm text-secondary-text rtl:normal-case rtl:tracking-normal"
+        >
           {labels.subtitle ?? t("texts.subtitle")}
         </p>
 
@@ -145,7 +162,7 @@ export default async function BrandsPage({
         )}
       </section>
 
-      {bottomZone}
+      {wrappedBottomZone}
     </>
   );
 }

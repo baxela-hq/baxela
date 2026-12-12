@@ -5,6 +5,8 @@ import ProductCard from "@/components/product-card";
 import ProductFilters from "@/components/product-filters";
 import { serverApiGet } from "@/lib/api/server";
 import { fetchPageTypeLayout } from "@/lib/api/page-types";
+import { resolveEditSession } from "@/lib/api/edit-mode";
+import { EditLockedBadge } from "@/components/edit-locked-badge";
 import { fetchSitePageLabels, fetchSitePageZone } from "@/lib/api/site-pages";
 import type {
   ApiPage,
@@ -185,6 +187,18 @@ export default async function ProductsPage({
       />
     ) : null;
 
+  // Edit mode (3C): zone documents are tagged for the builder's
+  // postMessage routing; coded content carries the locked badge and
+  // the heading doubles as a click-to-edit label. All inert without
+  // a verified edit session.
+  const editing = (await resolveEditSession()) !== null;
+  const wrappedTopZone =
+    editing && topZone ? <div data-edit-page-type="products.list:top">{topZone}</div> : topZone;
+  const wrappedBottomZone =
+    editing && bottomZone ? (
+      <div data-edit-page-type="products.list:bottom">{bottomZone}</div>
+    ) : bottomZone;
+
   const meta = productsPage?.meta;
   const categoryOptions = categories.map((c) => ({
     id: c.id,
@@ -235,10 +249,14 @@ export default async function ProductsPage({
         </ol>
       </nav>
 
-      {topZone}
+      {wrappedTopZone}
 
       <section className="mx-auto max-w-7xl px-6 py-12">
-        <h1 className="text-3xl font-bold text-foreground rtl:normal-case rtl:tracking-normal">
+        {editing ? <EditLockedBadge /> : null}
+        <h1
+          data-edit-label={editing && !query ? "products.list:heading" : undefined}
+          className="text-3xl font-bold text-foreground rtl:normal-case rtl:tracking-normal"
+        >
           {query
             ? t("texts.search_results_title", { query })
             : (labels.heading ?? t("texts.title"))}
@@ -335,7 +353,7 @@ export default async function ProductsPage({
         )}
       </section>
 
-      {bottomZone}
+      {wrappedBottomZone}
     </>
   );
 }

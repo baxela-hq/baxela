@@ -3,6 +3,7 @@ import NotFoundContent from "@/components/not-found-content";
 import BrandProducts from "@/components/brand-products";
 import { CmsLayoutPipeline } from "@/components/cms-layout-pipeline";
 import { serverApiGet } from "@/lib/api/server";
+import { resolveEditSession } from "@/lib/api/edit-mode";
 import { fetchSitePageLabels, fetchSitePageZone } from "@/lib/api/site-pages";
 import type { ApiBrand, ApiPage } from "@/lib/api/types";
 import { canonicalOnlyLocaleUrls } from "@/lib/seo/entity-urls";
@@ -88,6 +89,8 @@ export default async function BrandPage({
       />
     ) : null;
 
+  const editing = (await resolveEditSession()) !== null;
+
   return (
     <BrandProducts
       brand={brand}
@@ -95,6 +98,7 @@ export default async function BrandPage({
       labels={labels}
       topZone={topZone}
       bottomZone={bottomZone}
+      editing={editing}
     />
   );
 }
