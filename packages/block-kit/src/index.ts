@@ -79,6 +79,8 @@ export type {
 } from "./capabilities";
 
 export { BlockRenderer } from "./render";
+export { parseStyleKit, styleKitCss } from "./style-kit";
+export type { StyleKit } from "./style-kit";
 export { InstrumentedBlock, stampLiveEditProps } from "./instrumentation";
 export type {
   BlockComponent,
