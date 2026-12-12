@@ -28,7 +28,8 @@ return new class extends Migration
 
             $table->foreign([TenantColumn::TENANT_ID, BuilderDocumentRevisionSchema::DOCUMENT_ID])
                 ->references([TenantColumn::TENANT_ID, BuilderDocumentSchema::ID])
-                ->on(BuilderDocumentSchema::TABLE);
+                ->on(BuilderDocumentSchema::TABLE)
+                ->cascadeOnDelete();
 
             $table->unique(
                 [BuilderDocumentRevisionSchema::DOCUMENT_ID, BuilderDocumentRevisionSchema::REVISION],
