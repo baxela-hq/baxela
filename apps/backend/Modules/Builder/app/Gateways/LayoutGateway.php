@@ -8,9 +8,11 @@ use JsonException;
 use Modules\Builder\Layout\DocumentValidator;
 use Modules\Builder\Models\BuilderBlock;
 use Modules\Builder\Models\BuilderDocument;
+use Modules\Builder\Models\BuilderDocumentRevision;
 use Modules\Builder\Models\BuilderPageType;
 use Modules\Builder\Schemas\BuilderBlock\BuilderBlockSchema;
 use Modules\Builder\Schemas\BuilderDocument\BuilderDocumentSchema;
+use Modules\Builder\Schemas\BuilderDocumentRevision\BuilderDocumentRevisionSchema;
 use Modules\Builder\Schemas\BuilderPageType\BuilderPageTypeSchema;
 use Modules\Core\Contracts\Gateways\Catalog\CatalogGatewayInterface;
 use Modules\Core\Contracts\Gateways\Content\ContentGatewayInterface;
@@ -112,6 +114,23 @@ class LayoutGateway implements LayoutGatewayInterface
                     BuilderBlockSchema::PROPS => json_encode($block->props, LayoutDocument::ENCODE_FLAGS),
                     BuilderBlockSchema::POSITION => $position,
                 ]);
+            }
+
+            // Revision snapshot (Phase 4E): same transaction as the
+            // save; keep the latest KEEP per document.
+            BuilderDocumentRevision::query()->create([
+                BuilderDocumentRevisionSchema::DOCUMENT_ID => $record->getKey(),
+                BuilderDocumentRevisionSchema::REVISION => $newRevision,
+                BuilderDocumentRevisionSchema::BLOCKS => $document->toJson(),
+                BuilderDocumentRevisionSchema::AUTHOR_ID => ($authorId = auth()->id()) !== null ? (int) $authorId : null,
+                BuilderDocumentRevisionSchema::CREATED_AT => now(),
+            ]);
+
+            if ($newRevision > BuilderDocumentRevisionSchema::KEEP) {
+                BuilderDocumentRevision::query()
+                    ->where(BuilderDocumentRevisionSchema::DOCUMENT_ID, $record->getKey())
+                    ->where(BuilderDocumentRevisionSchema::REVISION, '<=', $newRevision - BuilderDocumentRevisionSchema::KEEP)
+                    ->delete();
             }
         } catch (QueryException $e) {
             if ($this->isUniqueViolation($e)) {

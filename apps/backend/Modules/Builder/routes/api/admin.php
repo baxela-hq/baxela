@@ -11,6 +11,9 @@ use Modules\Builder\Http\Controllers\Admin\Data\PreviewBuilderDataImportControll
 use Modules\Builder\Http\Controllers\Admin\EditMode\IssueEditTicketController;
 use Modules\Builder\Http\Controllers\Admin\PageType\SavePageTypeLayoutController;
 use Modules\Builder\Http\Controllers\Admin\PageType\ShowPageTypeLayoutController;
+use Modules\Builder\Http\Controllers\Admin\Revision\ListRevisionsController;
+use Modules\Builder\Http\Controllers\Admin\Revision\RestoreRevisionController;
+use Modules\Builder\Http\Controllers\Admin\Revision\ShowRevisionController;
 use Modules\Builder\Http\Controllers\Admin\SitePage\ListSitePagesController;
 use Modules\Builder\Http\Controllers\Admin\Template\CreateTemplateController;
 use Modules\Builder\Http\Controllers\Admin\Template\CreateTemplateFromPageController;
@@ -44,6 +47,12 @@ Route::middleware(['auth:sanctum', PermissionMiddleware::class])->prefix('admin'
     // theme + region + language. Permission names derive from the route
     // names (builder.admin.themes.*), covered by the owner wildcard like
     // the rest of the builder family.
+    // Revision history (Phase 4E): snapshots are written by the layout
+    // gateway on every save; restore re-saves through the normal path.
+    Route::get('/revisions', ListRevisionsController::class)->name('revisions.list');
+    Route::post('/revisions/{id}/restore', RestoreRevisionController::class)->name('revisions.restore');
+    Route::get('/revisions/{id}', ShowRevisionController::class)->name('revisions.show');
+
     // Site pages: the catalog + CMS pages + languages + themes in one
     // payload for the builder's /site sidebar.
     Route::get('/site-pages', ListSitePagesController::class)->name('site-pages.index');
