@@ -14,6 +14,7 @@ import {
   breakpointForWidth,
   parseDocument,
   validateDocument,
+  withRegeneratedBlockIds,
   type BreakpointName,
   type LayoutDocumentData,
   type MediaMap,
@@ -22,18 +23,21 @@ import {
 import { blockRegistry } from "@baxela/blocks";
 import { ApiError } from "../api/client";
 import {
+  createTemplate,
   fetchContext,
   fetchPageLayout,
   fetchSiteOverview,
   fetchPageTypeLayout,
   fetchTemplate,
   fetchThemeLayout,
+  listTemplates,
   savePageLayout,
   savePageTypeLayout,
   mintEditTicket,
   saveThemeLayout,
   updateTemplate,
   type BuilderContext,
+  type BuilderTemplate,
 } from "../api/endpoints";
 import {
   CanvasDataProvider,
@@ -100,6 +104,8 @@ export default function EditorShell({
   const [saving, setSaving] = useState(false);
   const { blockedOrigins, dismiss } = useMediaOriginBanner();
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [sidePanel, setSidePanel] = useState<"templates" | "history" | null>(null);
+  const [panelTemplates, setPanelTemplates] = useState<BuilderTemplate[] | null>(null);
   const [pickerPick, setPickerPick] = useState<((item: MediaPickResult) => void) | null>(null);
   const resolveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resolveSeq = useRef(0);
@@ -444,6 +450,122 @@ export default function EditorShell({
     }
   }
 
+  async function refreshPanelTemplates(): Promise<void> {
+    try {
+      setPanelTemplates(await listTemplates());
+    } catch {
+      setPanelTemplates([]);
+    }
+  }
+
+  function togglePanel(panel: "templates" | "history"): void {
+    setSidePanel((prev) => {
+      const next = prev === panel ? null : panel;
+      if (next === "templates") void refreshPanelTemplates();
+      return next;
+    });
+  }
+
+  async function saveSelectionAsTemplate(): Promise<void> {
+    if (!selectedBlockId) {
+      setMessage("Select a block first, then save it as a template.");
+      return;
+    }
+    if (target.kind === "pageType" && target.pageType.endsWith(":labels")) {
+      setMessage("Labels documents cannot be saved as templates.");
+      return;
+    }
+    let canonical;
+    try {
+      canonical = puckToDocument(puckData, blockRegistry);
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Could not read the current document.");
+      return;
+    }
+    const find = (
+      blocks: typeof canonical.blocks,
+    ): (typeof canonical.blocks)[number] | undefined => {
+      for (const block of blocks) {
+        if (block.id === selectedBlockId) return block;
+        const children = block.props["children"];
+        if (Array.isArray(children)) {
+          const hit = find(children as typeof canonical.blocks);
+          if (hit) return hit;
+        }
+      }
+      return undefined;
+    };
+    const found = find(canonical.blocks);
+    if (!found) {
+      setMessage("Selected block is not in the saved document shape.");
+      return;
+    }
+    const name = window.prompt("Template name", "Untitled section")?.trim();
+    if (!name) return;
+    try {
+      await createTemplate({
+        name,
+        status: "draft",
+        thumbnail_media_id: null,
+        revision: null,
+        layout: { version: 1, blocks: [found] },
+      });
+      setMessage(`Saved "${name}" as a template.`);
+      if (sidePanel === "templates") void refreshPanelTemplates();
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Could not save the template.");
+    }
+  }
+
+  async function insertTemplateCopy(template: BuilderTemplate): Promise<void> {
+    const api = bridgeRef.current;
+    if (!api) return;
+    try {
+      const full = template.layout ? template : await fetchTemplate(template.id);
+      const layout = full.layout;
+      if (!layout || layout.blocks.length === 0) {
+        setMessage("This template has no blocks to insert.");
+        return;
+      }
+      const copied = withRegeneratedBlockIds({ version: 1, blocks: layout.blocks });
+      const items = documentToPuck(copied, blockRegistry).content;
+      let zone = "root:default-zone";
+      let index = api.getContentLength();
+      if (selectedBlockId) {
+        const selector = api.getSelectorForId(selectedBlockId);
+        if (selector) {
+          zone = selector.zone;
+          index = selector.index + 1;
+        }
+      }
+      items.forEach((item, i) => {
+        const insertIndex = index + i;
+        api.dispatch({
+          type: "insert",
+          componentType: item.type,
+          destinationIndex: insertIndex,
+          destinationZone: zone,
+          id: String(item.props["id"] ?? ""),
+          recordHistory: i === 0,
+        });
+        api.dispatch({
+          type: "replace",
+          destinationIndex: insertIndex,
+          destinationZone: zone,
+          data: { type: item.type, props: item.props },
+          recordHistory: false,
+        } as never);
+      });
+      api.dispatch({
+        type: "setUi",
+        ui: { itemSelector: { index, zone } },
+      });
+      setMessage(`Inserted a copy of "${template.name}".`);
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Could not insert the template copy.");
+    }
+  }
+
   if (!ctx || !config) {
     return (
       <main dir={dir} lang={locale} style={{ padding: 24 }}>
@@ -456,7 +578,7 @@ export default function EditorShell({
   }
 
   return (
-    <div dir={dir} lang={locale} style={{ height: "100vh", display: "flex", flexDirection: "column" }}>
+    <div dir={dir} lang={locale} style={{ height: "100vh", display: "flex", flexDirection: "column", position: "relative" }}>
       <div
         style={{
           display: "flex",
@@ -508,6 +630,21 @@ export default function EditorShell({
             Live page
           </button>
         )}
+        <button
+          type="button"
+          aria-pressed={sidePanel === "templates"}
+          onClick={() => togglePanel("templates")}
+        >
+          Templates
+        </button>
+        <button
+          type="button"
+          disabled={!selectedBlockId}
+          title={selectedBlockId ? "Save the selected block as a reusable template" : "Select a block first"}
+          onClick={() => void saveSelectionAsTemplate()}
+        >
+          Save selection as template
+        </button>
         {embedded ? null : (
           <>
             <button type="button" onClick={() => router.push("/pages")}>
@@ -687,6 +824,63 @@ export default function EditorShell({
           targetPageType={target.kind === "pageType" ? target.pageType : null}
         />
       </div>
+
+      {sidePanel === "templates" ? (
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            right: 0,
+            bottom: 0,
+            width: 320,
+            background: "#fff",
+            borderLeft: "1px solid #e5e5e5",
+            boxShadow: "-8px 0 24px rgba(0,0,0,0.12)",
+            zIndex: 40,
+            overflowY: "auto",
+            padding: 16,
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <strong>Templates</strong>
+            <button type="button" aria-label="Close templates panel" onClick={() => setSidePanel(null)}>
+              Close
+            </button>
+          </div>
+          <p style={{ fontSize: 12, color: "#64748b", marginTop: 8 }}>
+            Inserting a template inserts a copy — the copy then edits independently.
+          </p>
+          {panelTemplates === null ? (
+            <p style={{ marginTop: 12 }}>Loading templates…</p>
+          ) : panelTemplates.length === 0 ? (
+            <p style={{ marginTop: 12, color: "#64748b" }}>
+              No templates yet. Select a block and choose “Save selection as template”.
+            </p>
+          ) : (
+            <ul style={{ listStyle: "none", padding: 0, marginTop: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+              {panelTemplates.map((template) => (
+                <li
+                  key={template.id}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 8,
+                    border: "1px solid #e5e5e5",
+                    borderRadius: 8,
+                    padding: "8px 10px",
+                  }}
+                >
+                  <span style={{ fontSize: 13 }}>{template.name}</span>
+                  <button type="button" onClick={() => void insertTemplateCopy(template)}>
+                    Insert copy
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : null}
 
       <MediaPickerModal
         open={pickerOpen}
