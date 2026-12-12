@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { Puck } from "@puckeditor/core";
 import "@puckeditor/core/no-external.css";
 import {
+  BlockRenderer,
   breakpointForWidth,
   parseDocument,
   styleKitCss,
@@ -31,14 +32,19 @@ import {
   fetchPageTypeLayout,
   fetchStyleKit,
   fetchTemplate,
+  fetchRevision,
   fetchThemeLayout,
+  listRevisions,
   listTemplates,
+  restoreRevision,
   savePageLayout,
   savePageTypeLayout,
   mintEditTicket,
   saveThemeLayout,
   updateTemplate,
   type BuilderContext,
+  type BuilderRevisionInfo,
+  type BuilderRevisionSnapshot,
   type BuilderTemplate,
 } from "../api/endpoints";
 import {
@@ -108,6 +114,8 @@ export default function EditorShell({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [sidePanel, setSidePanel] = useState<"templates" | "history" | null>(null);
   const [panelTemplates, setPanelTemplates] = useState<BuilderTemplate[] | null>(null);
+  const [panelRevisions, setPanelRevisions] = useState<BuilderRevisionInfo[] | null>(null);
+  const [previewSnapshot, setPreviewSnapshot] = useState<BuilderRevisionSnapshot | null>(null);
   const [pickerPick, setPickerPick] = useState<((item: MediaPickResult) => void) | null>(null);
   const resolveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resolveSeq = useRef(0);
@@ -324,9 +332,9 @@ export default function EditorShell({
   }, [puckData]);
 
   // Initial load: store context + layout/document + media (§8.2).
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
+  // Extracted (Phase 4E) so a revision restore can reload in place.
+  const loadEditor = useCallback(async (isCancelled: () => boolean) => {
+    let loadedDocument: LayoutDocumentData | undefined;
       try {
         const context = target.kind === "page" ? await fetchContext() : await fetchContext();
         const payload =
@@ -344,7 +352,7 @@ export default function EditorShell({
                     media: template.media ?? {},
                   };
                 })();
-        if (cancelled) return;
+      if (isCancelled()) return;
         setStoreContext(context);
         setRevision(payload.revision);
         const normalizedMedia: MediaMap = {};
@@ -354,10 +362,11 @@ export default function EditorShell({
         setMediaMap(normalizedMedia);
         const document = payload.layout ?? EMPTY_DOCUMENT;
         setPuckData(documentToPuck(document, blockRegistry));
+        loadedDocument = document;
         // Initial canvas data (§9.2): resolve the loaded document too.
         void resolveDocumentBindings(document, locale)
           .then((resolved) => {
-            if (cancelled) return;
+          if (isCancelled()) return;
             const mapped: Record<string, CanvasBlockData> = {};
             for (const [blockId, slots] of Object.entries(resolved)) {
               mapped[blockId] = slots as Record<string, SlotResult>;
@@ -367,23 +376,28 @@ export default function EditorShell({
           .catch(() => undefined);
         if (target.kind === "template") {
           void fetchTemplate(target.templateId).then((template) => {
-            if (cancelled) return;
+          if (isCancelled()) return;
             setTemplateName(template.name);
             setTemplateStatus(template.status);
             setTemplateThumbnailId(template.thumbnail_media_id);
           });
         }
       } catch (err) {
-        if (!cancelled) {
+      if (!isCancelled()) {
           setErrorCodes(err instanceof ApiError ? err.codes : []);
           setMessage(err instanceof Error ? err.message : "Could not load the editor.");
         }
       }
-    })();
+    return loadedDocument;
+  }, [target, locale]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadEditor(() => cancelled);
     return () => {
       cancelled = true;
     };
-  }, [target, locale]);
+  }, [loadEditor]);
 
   function scheduleResolve(data: PuckDataLike) {
     if (resolveTimer.current) clearTimeout(resolveTimer.current);
@@ -486,12 +500,76 @@ export default function EditorShell({
     }
   }
 
+  function revisionParams(): Record<string, string> {
+    switch (target.kind) {
+      case "page":
+        return { kind: "page", page_id: String(target.pageId), language: target.language };
+      case "pageType":
+        return { kind: "page_type", type: target.pageType, language: target.language };
+      case "themeLayout":
+        return {
+          kind: "theme_layout",
+          theme: target.theme,
+          region: target.region,
+          language: target.language,
+        };
+      case "template":
+        return { kind: "template", owner_id: String(target.templateId) };
+    }
+  }
+
+  async function refreshPanelRevisions(): Promise<void> {
+    try {
+      const result = await listRevisions(revisionParams());
+      setPanelRevisions(result.revisions);
+    } catch {
+      setPanelRevisions([]);
+    }
+  }
+
   function togglePanel(panel: "templates" | "history"): void {
     setSidePanel((prev) => {
       const next = prev === panel ? null : panel;
       if (next === "templates") void refreshPanelTemplates();
+      if (next === "history") {
+        setPreviewSnapshot(null);
+        void refreshPanelRevisions();
+      }
       return next;
     });
+  }
+
+  async function previewRevision(id: number): Promise<void> {
+    try {
+      setPreviewSnapshot(await fetchRevision(id));
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Could not load the revision preview.");
+    }
+  }
+
+  async function restoreRevisionById(id: number): Promise<void> {
+    if (!window.confirm("Restore this revision? The current document will be replaced by a new revision with this content.")) {
+      return;
+    }
+    try {
+      const result = await restoreRevision(id);
+      setMessage(`Restored as revision ${result.revision}.`);
+      setPreviewSnapshot(null);
+      const restored = await loadEditor(() => false);
+      // Puck ignores external data-prop changes after mount: push the
+      // restored content through the bridge store explicitly.
+      const api = bridgeRef.current;
+      if (restored && api) {
+        const puckDoc = documentToPuck(restored, blockRegistry);
+        const view = breakpoint
+          ? applyBreakpointView(puckDoc, blockRegistry, breakpoint)
+          : puckDoc;
+        api.dispatch({ type: "setData", data: { content: view.content } } as never);
+      }
+      void refreshPanelRevisions();
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Could not restore the revision.");
+    }
   }
 
   async function saveSelectionAsTemplate(): Promise<void> {
@@ -664,6 +742,13 @@ export default function EditorShell({
           onClick={() => togglePanel("templates")}
         >
           Templates
+        </button>
+        <button
+          type="button"
+          aria-pressed={sidePanel === "history"}
+          onClick={() => togglePanel("history")}
+        >
+          History
         </button>
         <button
           type="button"
@@ -907,6 +992,93 @@ export default function EditorShell({
               ))}
             </ul>
           )}
+        </div>
+      ) : null}
+
+      {sidePanel === "history" ? (
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            right: 0,
+            bottom: 0,
+            width: 360,
+            background: "#fff",
+            borderLeft: "1px solid #e5e5e5",
+            boxShadow: "-8px 0 24px rgba(0,0,0,0.12)",
+            zIndex: 40,
+            overflowY: "auto",
+            padding: 16,
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <strong>History</strong>
+            <button type="button" aria-label="Close history panel" onClick={() => setSidePanel(null)}>
+              Close
+            </button>
+          </div>
+          <p style={{ fontSize: 12, color: "#64748b", marginTop: 8 }}>
+            Every publish snapshots the document. Restoring saves the snapshot as a new revision.
+          </p>
+          {panelRevisions === null ? (
+            <p style={{ marginTop: 12 }}>Loading history…</p>
+          ) : panelRevisions.length === 0 ? (
+            <p style={{ marginTop: 12, color: "#64748b" }}>No revisions yet — publish to create the first snapshot.</p>
+          ) : (
+            <ul style={{ listStyle: "none", padding: 0, marginTop: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+              {panelRevisions.map((revision) => (
+                <li
+                  key={revision.id}
+                  style={{
+                    border: "1px solid #e5e5e5",
+                    borderRadius: 8,
+                    padding: "8px 10px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 6,
+                  }}
+                >
+                  <span style={{ fontSize: 13 }}>
+                    Revision {revision.revision}
+                    {revision.author_name ? ` · ${revision.author_name}` : ""}
+                  </span>
+                  <span style={{ fontSize: 11, color: "#94a3b8" }}>
+                    {revision.created_at ? new Date(revision.created_at).toLocaleString() : ""}
+                  </span>
+                  <span style={{ display: "flex", gap: 8 }}>
+                    <button type="button" onClick={() => void previewRevision(revision.id)}>
+                      Preview
+                    </button>
+                    <button type="button" onClick={() => void restoreRevisionById(revision.id)}>
+                      Restore
+                    </button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {previewSnapshot ? (
+            <div style={{ marginTop: 16, borderTop: "1px solid #e5e5e5", paddingTop: 12 }}>
+              <strong style={{ fontSize: 13 }}>Preview — revision {previewSnapshot.revision}</strong>
+              <div
+                style={{
+                  marginTop: 8,
+                  border: "1px solid #e5e5e5",
+                  borderRadius: 8,
+                  padding: 12,
+                  maxHeight: 420,
+                  overflowY: "auto",
+                  background: "#fff",
+                }}
+              >
+                <BlockRenderer
+                  document={previewSnapshot.layout}
+                  registry={blockRegistry}
+                  ctx={{ ...ctx, isEditing: false }}
+                />
+              </div>
+            </div>
+          ) : null}
         </div>
       ) : null}
 

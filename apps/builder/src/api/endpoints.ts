@@ -168,6 +168,45 @@ export function fetchStyleKit(): Promise<string | null> {
     .catch(() => null);
 }
 
+export interface BuilderRevisionInfo {
+  id: number;
+  revision: number;
+  author_id: number | null;
+  author_name: string | null;
+  created_at: string | null;
+}
+
+export interface BuilderRevisionSnapshot extends BuilderRevisionInfo {
+  layout: LayoutDocumentData;
+}
+
+/** GET builder/admin/revisions — history for one document (Phase 4E). */
+export function listRevisions(params: Record<string, string>): Promise<{
+  document_id: number | null;
+  revisions: BuilderRevisionInfo[];
+}> {
+  const qs = new URLSearchParams(params).toString();
+  return apiClient()
+    .get<unknown>(`/builder/admin/revisions?${qs}`)
+    .then((body) =>
+      dataOf<{ document_id: number | null; revisions: BuilderRevisionInfo[] }>(body),
+    );
+}
+
+/** GET builder/admin/revisions/{id} — one snapshot for preview. */
+export function fetchRevision(id: number): Promise<BuilderRevisionSnapshot> {
+  return apiClient()
+    .get<unknown>(`/builder/admin/revisions/${id}`)
+    .then((body) => dataOf<BuilderRevisionSnapshot>(body));
+}
+
+/** POST builder/admin/revisions/{id}/restore — save-as-new-revision. */
+export function restoreRevision(id: number): Promise<{ revision: number }> {
+  return apiClient()
+    .post<unknown>(`/builder/admin/revisions/${id}/restore`, {})
+    .then((body) => dataOf<{ revision: number }>(body));
+}
+
 /** POST builder/admin/edit-mode/ticket — mints a single-use ticket
  *  the storefront redeem route exchanges for an edit session
  *  (Phase 3A/3B). One ticket per Live-page activation. */
