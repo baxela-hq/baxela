@@ -699,4 +699,68 @@ return array (
     array (
     ),
   ),
+  'section' => 
+  array (
+    'type' => 'section',
+    'label' => 'Section',
+    'category' => 'layout',
+    'container' => true,
+    'contractVersion' => 1,
+    'schemas' => 
+    array (
+      0 => 
+      array (
+        'version' => 1,
+        'fields' => 
+        array (
+          'padding' => 
+          array (
+            'kind' => 'select',
+            'role' => 'presentation',
+            'required' => false,
+            'options' => 
+            array (
+              0 => 'none',
+              1 => 'sm',
+              2 => 'md',
+              3 => 'lg',
+              4 => 'xl',
+            ),
+            'default' => 'md',
+          ),
+          'margin' => 
+          array (
+            'kind' => 'select',
+            'role' => 'presentation',
+            'required' => false,
+            'options' => 
+            array (
+              0 => 'none',
+              1 => 'sm',
+              2 => 'md',
+              3 => 'lg',
+              4 => 'xl',
+            ),
+            'default' => 'none',
+          ),
+          'background' => 
+          array (
+            'kind' => 'color',
+            'role' => 'presentation',
+            'required' => false,
+          ),
+          'children' => 
+          array (
+            'kind' => 'array',
+            'role' => 'content',
+            'required' => false,
+            'maxItems' => 50,
+          ),
+        ),
+      ),
+    ),
+    'bindings' => 
+    array (
+    ),
+  ),
 );

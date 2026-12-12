@@ -2,6 +2,7 @@
 
 namespace Modules\Builder\Layout;
 
+use Modules\Core\Contracts\Gateways\Layout\LayoutBlock;
 use Modules\Core\Contracts\Gateways\Layout\LayoutDocument;
 use Modules\Core\Support\Layout\Exceptions\InvalidLayoutException;
 use Modules\Core\Support\SitePages\SitePageRegistry;
@@ -119,68 +120,15 @@ class DocumentValidator
         $boundSlots = 0;
         $sources = [];
         $mediaCount = 0;
+        $totalBlocks = 0;
 
         foreach ($blocks as $block) {
-            if (! $block instanceof stdClass) {
-                $codes[] = 'layout.block_shape';
-
-                continue;
-            }
-
-            $keys = array_keys(get_object_vars($block));
-            sort($keys);
-            if ($keys !== ['id', 'props', 'schemaVersion', 'type']) {
-                $codes[] = 'layout.block_shape';
-            }
-
-            $id = $block->id ?? null;
-            if (! is_string($id) || mb_strlen($id) < 1 || mb_strlen($id) > 64 || preg_match('/^[A-Za-z0-9_-]+$/', $id) !== 1) {
-                $codes[] = 'layout.block_id';
-            } else {
-                if (isset($seenIds[$id])) {
-                    $codes[] = 'layout.duplicate_block_id:'.$id;
-                }
-                $seenIds[$id] = true;
-            }
-
-            $type = $block->type ?? null;
-            $manifest = null;
-            $schema = null;
-            if (! is_string($type) || $type === '') {
-                $codes[] = 'layout.block_type';
-            } elseif (str_contains($type, '/')) {
-                $codes[] = 'layout.third_party_type:'.$type;
-            } elseif (preg_match('/^[a-z0-9][a-z0-9-]*$/', $type) !== 1) {
-                $codes[] = 'layout.block_type';
-            } elseif (! isset($this->blockManifests[$type])) {
-                $codes[] = 'layout.unknown_block_type:'.$type;
-            } else {
-                $manifest = $this->blockManifests[$type];
-                $schemaVersion = $block->schemaVersion ?? null;
-                $schema = $this->schemaFor($manifest, $schemaVersion);
-                if ($schema === null) {
-                    $codes[] = 'layout.unknown_schema:'.$type.'@'.self::renderScalar($schemaVersion);
-                }
-            }
-
-            $props = $block->props ?? null;
-            if (! $props instanceof stdClass) {
-                $codes[] = 'layout.props';
-
-                continue;
-            }
-
-            if (strlen((string) json_encode($props, LayoutDocument::ENCODE_FLAGS)) > self::MAX_PROPS_BYTES) {
-                $codes[] = 'layout.props';
-            }
-
-            if ($manifest === null || $schema === null) {
-                continue;
-            }
-
-            $this->validateProps($props, $manifest, $schema, $codes, $boundSlots, $sources, $mediaCount);
+            $this->validateBlock($block, false, $codes, $seenIds, $boundSlots, $sources, $mediaCount, $totalBlocks);
         }
 
+        if ($totalBlocks > self::MAX_BLOCKS && count($blocks) <= self::MAX_BLOCKS) {
+            $codes[] = 'layout.blocks';
+        }
         if ($boundSlots > self::MAX_BOUND_SLOTS) {
             $codes[] = 'layout.too_many_slots';
         }
@@ -194,6 +142,104 @@ class DocumentValidator
         $this->validatePageLabelsDocument($blocks, $pageType, $codes);
 
         return $codes;
+    }
+
+    /**
+     * One block's validation (Phase 4A container recursion included):
+     * root blocks recurse into a container's props.children with the
+     * nesting rules (leaves only, no chrome, no page-labels below the
+     * root). Emission order mirrors the TS port in block-kit.
+     *
+     * @param  array<int, string>  $codes
+     * @param  array<string, bool>  $seenIds
+     * @param  array<string, bool>  $sources
+     */
+    private function validateBlock(
+        mixed $block,
+        bool $nested,
+        array &$codes,
+        array &$seenIds,
+        int &$boundSlots,
+        array &$sources,
+        int &$mediaCount,
+        int &$totalBlocks,
+    ): void {
+        $totalBlocks++;
+
+        if (! $block instanceof stdClass) {
+            $codes[] = 'layout.block_shape';
+
+            return;
+        }
+
+        $keys = array_keys(get_object_vars($block));
+        sort($keys);
+        if ($keys !== ['id', 'props', 'schemaVersion', 'type']) {
+            $codes[] = 'layout.block_shape';
+        }
+
+        $id = $block->id ?? null;
+        if (! is_string($id) || mb_strlen($id) < 1 || mb_strlen($id) > 64 || preg_match('/^[A-Za-z0-9_-]+$/', $id) !== 1) {
+            $codes[] = 'layout.block_id';
+        } else {
+            if (isset($seenIds[$id])) {
+                $codes[] = 'layout.duplicate_block_id:'.$id;
+            }
+            $seenIds[$id] = true;
+        }
+
+        $type = $block->type ?? null;
+        $manifest = null;
+        $schema = null;
+        if (! is_string($type) || $type === '') {
+            $codes[] = 'layout.block_type';
+        } elseif (str_contains($type, '/')) {
+            $codes[] = 'layout.third_party_type:'.$type;
+        } elseif (preg_match('/^[a-z0-9][a-z0-9-]*$/', $type) !== 1) {
+            $codes[] = 'layout.block_type';
+        } elseif (! isset($this->blockManifests[$type])) {
+            $codes[] = 'layout.unknown_block_type:'.$type;
+        } else {
+            $manifest = $this->blockManifests[$type];
+            $schemaVersion = $block->schemaVersion ?? null;
+            $schema = $this->schemaFor($manifest, $schemaVersion);
+            if ($schema === null) {
+                $codes[] = 'layout.unknown_schema:'.$type.'@'.self::renderScalar($schemaVersion);
+            }
+        }
+
+        if ($nested && $manifest !== null && $schema !== null) {
+            if (! empty($manifest['container'])) {
+                $codes[] = 'layout.nested_section';
+            } elseif (($manifest['category'] ?? null) === 'chrome') {
+                $codes[] = 'layout.chrome_nested';
+            } elseif ($type === 'page-labels') {
+                $codes[] = 'layout.page_labels';
+            }
+        }
+
+        $props = $block->props ?? null;
+        if (! $props instanceof stdClass) {
+            $codes[] = 'layout.props';
+
+            return;
+        }
+
+        if (strlen((string) json_encode($props, LayoutDocument::ENCODE_FLAGS)) > self::MAX_PROPS_BYTES) {
+            $codes[] = 'layout.props';
+        }
+
+        if ($manifest === null || $schema === null) {
+            return;
+        }
+
+        $this->validateProps($props, $manifest, $schema, $codes, $boundSlots, $sources, $mediaCount);
+
+        if (! $nested && ! empty($manifest['container']) && isset($props->children) && is_array($props->children)) {
+            foreach ($props->children as $child) {
+                $this->validateBlock($child, true, $codes, $seenIds, $boundSlots, $sources, $mediaCount, $totalBlocks);
+            }
+        }
     }
 
     /**
@@ -252,10 +298,10 @@ class DocumentValidator
     public function bindingDeclarations(LayoutDocument $document): array
     {
         $out = [];
-        foreach ($document->blocks() as $block) {
+        $walk = function (LayoutBlock|stdClass $block) use (&$out, &$walk): void {
             $manifest = $this->blockManifests[$block->type] ?? null;
             if ($manifest === null) {
-                continue;
+                return;
             }
             /** @var array<string, mixed> $bindings */
             $bindings = $manifest['bindings'] ?? [];
@@ -270,6 +316,17 @@ class DocumentValidator
                     ];
                 }
             }
+            if (! empty($manifest['container']) && isset($block->props->children) && is_array($block->props->children)) {
+                foreach ($block->props->children as $child) {
+                    if ($child instanceof stdClass && isset($child->type, $child->props) && $child->props instanceof stdClass) {
+                        $walk($child);
+                    }
+                }
+            }
+        };
+
+        foreach ($document->blocks() as $block) {
+            $walk($block);
         }
 
         return $out;
@@ -310,6 +367,11 @@ class DocumentValidator
         int &$mediaCount,
     ): void {
         foreach (self::RESERVED_KEYS as $reserved) {
+            // A container's declared `children` field is the nesting
+            // carrier, not the reserved key of the same name (Phase 4A).
+            if ($reserved === 'children' && ! empty($manifest['container'])) {
+                continue;
+            }
             if (property_exists($props, $reserved)) {
                 $codes[] = 'layout.reserved_key:'.$reserved;
             }

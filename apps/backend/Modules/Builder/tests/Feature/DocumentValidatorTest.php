@@ -2,9 +2,11 @@
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Builder\Layout\BindingQueryValidator;
+use Modules\Builder\Layout\DocumentValidator;
 use Modules\Builder\Layout\RichTextValidator;
 use Modules\Builder\Tests\Feature\HelperTrait;
 use Modules\Core\Contracts\Gateways\Layout\LayoutDocument;
+use Modules\Core\Contracts\Gateways\Layout\LayoutMediaReferences;
 
 uses(RefreshDatabase::class);
 uses(HelperTrait::class);
@@ -166,4 +168,87 @@ it('keeps the PHP projections equal to the canonical JSON (plan §12)', function
     $richText = require module_path('Builder', 'rich-text.php');
     $json = json_decode((string) file_get_contents($this->contractPath('rich-text.json')), true, 512, JSON_THROW_ON_ERROR);
     expect($richText)->toBe($json);
+});
+
+it('accepts a section with leaf children (Phase 4A)', function () {
+    $validator = app(DocumentValidator::class);
+    $document = LayoutDocument::fromJson((string) json_encode([
+        'version' => 1,
+        'blocks' => [[
+            'id' => 's1', 'type' => 'section', 'schemaVersion' => 1,
+            'props' => ['padding' => 'lg', 'children' => [
+                ['id' => 'h1', 'type' => 'hero', 'schemaVersion' => 1, 'props' => ['heading' => 'Inside']],
+                ['id' => 'r1', 'type' => 'rich-text', 'schemaVersion' => 1, 'props' => ['body' => '<p>Text</p>']],
+            ]],
+        ]],
+    ]));
+
+    expect($validator->errors($document))->toBeEmpty();
+});
+
+it('rejects section-in-section, chrome and page-labels below the root', function () {
+    $validator = app(DocumentValidator::class);
+    $wrap = fn (array $child): LayoutDocument => LayoutDocument::fromJson((string) json_encode([
+        'version' => 1,
+        'blocks' => [[
+            'id' => 's1', 'type' => 'section', 'schemaVersion' => 1,
+            'props' => ['children' => [$child]],
+        ]],
+    ]));
+
+    expect($validator->errors($wrap(['id' => 's2', 'type' => 'section', 'schemaVersion' => 1, 'props' => ['children' => []]])))
+        ->toContain('layout.nested_section')
+        ->and($validator->errors($wrap(['id' => 'a1', 'type' => 'announcement-bar', 'schemaVersion' => 1, 'props' => ['text' => 'Hi']])))
+        ->toContain('layout.chrome_nested')
+        ->and($validator->errors($wrap(['id' => 'l1', 'type' => 'page-labels', 'schemaVersion' => 1, 'props' => ['heading' => 'X']])))
+        ->toContain('layout.page_labels');
+});
+
+it('rejects duplicate ids across nesting levels and unknown child types', function () {
+    $validator = app(DocumentValidator::class);
+    $document = LayoutDocument::fromJson((string) json_encode([
+        'version' => 1,
+        'blocks' => [[
+            'id' => 's1', 'type' => 'section', 'schemaVersion' => 1,
+            'props' => ['children' => [
+                ['id' => 's1', 'type' => 'hero', 'schemaVersion' => 1, 'props' => ['heading' => 'Dup']],
+                ['id' => 'u1', 'type' => 'nope-block', 'schemaVersion' => 1, 'props' => []],
+            ]],
+        ]],
+    ]));
+
+    expect($validator->errors($document))
+        ->toContain('layout.duplicate_block_id:s1')
+        ->and($validator->errors($document))->toContain('layout.unknown_block_type:nope-block');
+});
+
+it('keeps labels documents root-level: a section there is not a labels block', function () {
+    $validator = app(DocumentValidator::class);
+    $document = LayoutDocument::fromJson((string) json_encode([
+        'version' => 1,
+        'blocks' => [[
+            'id' => 's1', 'type' => 'section', 'schemaVersion' => 1,
+            'props' => ['children' => [
+                ['id' => 'l1', 'type' => 'page-labels', 'schemaVersion' => 1, 'props' => ['heading' => 'X']],
+            ]],
+        ]],
+    ]));
+
+    expect($validator->errors($document, 'products.list:labels'))
+        ->toContain('layout.page_labels');
+});
+
+it('extracts media references from nested children', function () {
+    $document = LayoutDocument::fromJson((string) json_encode([
+        'version' => 1,
+        'blocks' => [[
+            'id' => 's1', 'type' => 'section', 'schemaVersion' => 1,
+            'props' => ['children' => [
+                ['id' => 'h1', 'type' => 'hero', 'schemaVersion' => 1, 'props' => ['heading' => 'H', 'image' => ['media_id' => 42, 'alt' => 'A']]],
+            ]],
+        ]],
+    ]));
+
+    expect(app(LayoutMediaReferences::class)->extract($document))
+        ->toBe([42]);
 });

@@ -243,3 +243,36 @@ it('serves the per-module data endpoints with signature provenance', function ()
     $preview->assertOk();
     expect($preview->json('data.provenance'))->toBe('verified');
 });
+
+it('round-trips a nested section document unchanged (Phase 4A)', function () {
+    [$a, $b, $ctx] = $this->transferLayoutTwoStores();
+
+    $nestedJson = (string) json_encode([
+        'version' => 1,
+        'blocks' => [[
+            'id' => 's1', 'type' => 'section', 'schemaVersion' => 1,
+            'props' => ['padding' => 'lg', 'children' => [
+                ['id' => 'h1', 'type' => 'hero', 'schemaVersion' => 1, 'props' => ['heading' => 'Nested sale']],
+            ]],
+        ]],
+    ]);
+
+    $file = $ctx->runForTenant((int) $a->getKey(), function () use ($nestedJson): array {
+        $this->makeTemplate('Nested promo', $nestedJson);
+
+        return $this->exportBuilderFile();
+    });
+
+    $result = $ctx->runForTenant((int) $b->getKey(), fn (): array => $this->importBuilderFile($file));
+
+    expect($result['created_count'])->toBe(1)
+        ->and($result['warnings'])->toContain('layout_saved');
+
+    $template = $ctx->runForTenant((int) $b->getKey(), fn (): ?BuilderTemplate => BuilderTemplate::query()->first());
+    $stored = $ctx->runForTenant((int) $b->getKey(), fn (): ?string => $this->storedTemplateLayoutJson($template));
+
+    $decoded = json_decode((string) $stored, true);
+    expect($decoded['blocks'][0]['type'])->toBe('section')
+        ->and($decoded['blocks'][0]['props']['children'][0]['type'])->toBe('hero')
+        ->and($decoded['blocks'][0]['props']['children'][0]['props']['heading'])->toBe('Nested sale');
+});
