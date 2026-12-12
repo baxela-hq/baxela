@@ -24,6 +24,19 @@
           "edit-theme": "Modifier le thème"
         }
       },
+      "design": {
+        "title": "Design",
+        "description": "Couleurs de marque et typographie appliquées à toute la boutique.",
+        "fontFamily": "Famille de polices",
+        "colors": {
+          "primary": "Principal",
+          "accent": "Accentuation",
+          "background": "Arrière-plan",
+          "foreground": "Premier plan",
+          "muted": "Atténué",
+          "border": "Bordure"
+        }
+      },
       "currency": "Devise",
       "languages": "Langues",
       "identity": "Identité de la boutique",

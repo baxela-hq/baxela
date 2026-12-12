@@ -24,6 +24,19 @@
           "edit-theme": "Editar tema"
         }
       },
+      "design": {
+        "title": "Diseño",
+        "description": "Colores de marca y tipografía aplicados en toda la tienda.",
+        "fontFamily": "Familia tipográfica",
+        "colors": {
+          "primary": "Primario",
+          "accent": "Acento",
+          "background": "Fondo",
+          "foreground": "Texto",
+          "muted": "Atenuado",
+          "border": "Borde"
+        }
+      },
       "currency": "Moneda",
       "languages": "Idiomas",
       "identity": "Identidad de la tienda",

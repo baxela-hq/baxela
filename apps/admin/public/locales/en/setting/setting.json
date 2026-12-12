@@ -24,6 +24,19 @@
           "edit-theme": "Edit theme"
         }
       },
+      "design": {
+        "title": "Design",
+        "description": "Brand colors and typography applied across the storefront.",
+        "fontFamily": "Font family",
+        "colors": {
+          "primary": "Primary",
+          "accent": "Accent",
+          "background": "Background",
+          "foreground": "Foreground",
+          "muted": "Muted",
+          "border": "Border"
+        }
+      },
       "currency": "Currency",
       "languages": "Languages",
       "identity": "Store identity",

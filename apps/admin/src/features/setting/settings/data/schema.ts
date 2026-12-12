@@ -28,6 +28,39 @@ export const translatableSettingSchema = z.object({
   value: z.string(),
   translations: z.array(settingTranslationSchema),
 })
+
+// Global style kit (Phase 4C): token overrides edited in the Design
+// group; empty string means "unset" (storefront default applies).
+const kitColor = z
+  .string()
+  .refine((value) => value === '' || /^#[0-9a-fA-F]{6}$/.test(value), {
+    message: 'Must be a #rrggbb color or empty',
+  })
+
+export const styleKitSchema = z.object({
+  colors: z.object({
+    primary: kitColor,
+    accent: kitColor,
+    background: kitColor,
+    foreground: kitColor,
+    muted: kitColor,
+    border: kitColor,
+  }),
+  fontFamily: z.string().max(120),
+})
+export type StyleKitForm = z.infer<typeof styleKitSchema>
+
+export const emptyStyleKit: StyleKitForm = {
+  colors: {
+    primary: '',
+    accent: '',
+    background: '',
+    foreground: '',
+    muted: '',
+    border: '',
+  },
+  fontFamily: '',
+}
 export type TranslatableSettingForm = z.infer<typeof translatableSettingSchema>
 
 // Storefront theme registry — fetched from the backend's projection of
@@ -63,6 +96,7 @@ export const formSchema = z.object({
   store_legal_address: z.string(),
   store_tax_id: z.string(),
   store_contact: z.string(),
+  style_kit: styleKitSchema,
 })
 export type SettingsForm = z.infer<typeof formSchema>
 
@@ -89,6 +123,41 @@ export const defaultValues: SettingsForm = {
   store_legal_address: '',
   store_tax_id: '',
   store_contact: '',
+  style_kit: emptyStyleKit,
+}
+
+function parseStyleKit(raw: string | null | undefined): StyleKitForm {
+  if (!raw) return { ...emptyStyleKit, colors: { ...emptyStyleKit.colors } }
+  try {
+    const parsed = JSON.parse(raw) as {
+      colors?: Partial<Record<keyof StyleKitForm['colors'], unknown>>
+      fontFamily?: unknown
+    }
+    const colors = { ...emptyStyleKit.colors }
+    for (const key of Object.keys(colors) as Array<keyof StyleKitForm['colors']>) {
+      const value = parsed.colors?.[key]
+      if (typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value)) {
+        colors[key] = value
+      }
+    }
+    return {
+      colors,
+      fontFamily: typeof parsed.fontFamily === 'string' ? parsed.fontFamily : '',
+    }
+  } catch {
+    return { ...emptyStyleKit, colors: { ...emptyStyleKit.colors } }
+  }
+}
+
+function serializeStyleKit(kit: StyleKitForm): string {
+  const colors: Record<string, string> = {}
+  for (const [name, value] of Object.entries(kit.colors)) {
+    if (value) colors[name] = value
+  }
+  const payload: Record<string, unknown> = {}
+  if (Object.keys(colors).length > 0) payload.colors = colors
+  if (kit.fontFamily) payload.fontFamily = kit.fontFamily
+  return JSON.stringify(payload)
 }
 
 function buildTranslatableValues(
@@ -143,6 +212,7 @@ export function buildSettingsValues(
     store_legal_address: byName.get('store_legal_address')?.value ?? '',
     store_tax_id: byName.get('store_tax_id')?.value ?? '',
     store_contact: byName.get('store_contact')?.value ?? '',
+    style_kit: parseStyleKit(byName.get('style_kit')?.value),
   }
 }
 
@@ -182,5 +252,6 @@ export function buildSettingsRequest(
     { name: 'store_legal_address', value: values.store_legal_address },
     { name: 'store_tax_id', value: values.store_tax_id },
     { name: 'store_contact', value: values.store_contact },
+    { name: 'style_kit', value: serializeStyleKit(values.style_kit) },
   ]
 }

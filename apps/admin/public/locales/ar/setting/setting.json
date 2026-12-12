@@ -24,6 +24,19 @@
           "edit-theme": "تحرير القالب"
         }
       },
+      "design": {
+        "title": "التصميم",
+        "description": "ألوان العلامة التجارية والخطوط المطبقة على المتجر بالكامل.",
+        "fontFamily": "عائلة الخط",
+        "colors": {
+          "primary": "الأساسي",
+          "accent": "التمييز",
+          "background": "الخلفية",
+          "foreground": "المقدمة",
+          "muted": "الباهت",
+          "border": "الحدود"
+        }
+      },
       "currency": "العملة",
       "languages": "اللغات",
       "identity": "هوية المتجر",

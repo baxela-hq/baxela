@@ -24,6 +24,19 @@
           "edit-theme": "ویرایش قالب"
         }
       },
+      "design": {
+        "title": "طراحی",
+        "description": "رنگ‌های برند و تایپوگرافی اعمال‌شده در سراسر فروشگاه.",
+        "fontFamily": "خانواده قلم",
+        "colors": {
+          "primary": "اصلی",
+          "accent": "تأکیدی",
+          "background": "پس‌زمینه",
+          "foreground": "متن",
+          "muted": "کمرنگ",
+          "border": "حاشیه"
+        }
+      },
       "currency": "ارز",
       "languages": "زبان‌ها",
       "identity": "هویت فروشگاه",

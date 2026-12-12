@@ -24,6 +24,19 @@
           "edit-theme": "Theme bearbeiten"
         }
       },
+      "design": {
+        "title": "Design",
+        "description": "Markenfarben und Typografie für den gesamten Shop.",
+        "fontFamily": "Schriftfamilie",
+        "colors": {
+          "primary": "Primär",
+          "accent": "Akzent",
+          "background": "Hintergrund",
+          "foreground": "Vordergrund",
+          "muted": "Gedämpft",
+          "border": "Rahmen"
+        }
+      },
       "currency": "Währung",
       "languages": "Sprachen",
       "identity": "Shop-Identität",

@@ -455,6 +455,74 @@ export function SettingsStore() {
                       ) : null}
                     </div>
                   )}
+
+                  <div className='grid gap-2'>
+                    <p className='text-sm font-medium'>
+                      {tLabel('design.title')}
+                    </p>
+                    <p className='text-sm text-muted-foreground'>
+                      {tLabel('design.description')}
+                    </p>
+                    {(
+                      [
+                        'primary',
+                        'accent',
+                        'background',
+                        'foreground',
+                        'muted',
+                        'border',
+                      ] as const
+                    ).map((token) => (
+                      <FormField
+                        key={token}
+                        control={form.control}
+                        name={`style_kit.colors.${token}`}
+                        render={({ field }) => (
+                          <FormItem className='grid gap-2'>
+                            <FormLabel>
+                              {tLabel(`design.colors.${token}`)}
+                            </FormLabel>
+                            <FormControl>
+                              <div className='flex items-center gap-2'>
+                                <Input
+                                  type='color'
+                                  value={field.value || '#000000'}
+                                  onChange={(event) =>
+                                    field.onChange(event.target.value)
+                                  }
+                                  className='w-14 p-1'
+                                />
+                                <Input
+                                  {...field}
+                                  placeholder='#rrggbb'
+                                  className='max-w-40'
+                                />
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    ))}
+                    <FormField
+                      control={form.control}
+                      name='style_kit.fontFamily'
+                      render={({ field }) => (
+                        <FormItem className='grid gap-2'>
+                          <FormLabel>
+                            {tLabel('design.fontFamily')}
+                          </FormLabel>
+                          <FormControl>
+                            <Input
+                              {...field}
+                              placeholder='Georgia, serif'
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
                 </TabsContent>
               )}
 
