@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Vazirmatn } from "next/font/google";
 import { hasLocale } from "next-intl";
 import { NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";
+import { styleKitCss } from "@baxela/block-kit";
 import { AuthProvider } from "@/context/auth-context";
 import { CartProvider } from "@/context/cart-context";
 import { NotificationsProvider } from "@/context/notifications-context";
@@ -86,6 +87,11 @@ export default async function LocaleLayout({
   const siteTheme = resolveSiteTheme(
     settings?.find((setting) => setting.name === "storefront_theme")?.value,
   );
+  // Global style kit (Phase 4C): token overrides as a single <style>
+  // ahead of everything else; absent/unset kit ⇒ no element at all.
+  const styleKitCssText = styleKitCss(
+    settings?.find((setting) => setting.name === "style_kit")?.value,
+  );
 
   return (
     <html
@@ -97,6 +103,7 @@ export default async function LocaleLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${vazirmatn.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        {styleKitCssText ? <style>{styleKitCssText}</style> : null}
         {/* Applies the theme-mode cookie to <html data-mode> before first
             paint — keep in sync with lib/theme.ts. Server-inserted into the
             <head> so the <script> never becomes a client-rendered React
