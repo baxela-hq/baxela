@@ -53,6 +53,61 @@ export interface BlockManifest {
    * sections live at the root only). Everything else is a leaf.
    */
   container?: boolean;
+  /**
+   * Breakpoint-overridable props (Phase 4B): the whitelist a block's
+   * `props._breakpoints.<bp>` entries may override. `hidden` is
+   * overridable on every block without listing. Absent = hidden-only.
+   */
+  breakpointProps?: string[];
+}
+
+/** Responsive breakpoints (Phase 4B) — the one place thresholds live.
+ *  Aligned with Puck's stock viewport widths (small 768 / medium
+ *  1024) so the editor's viewport buttons land in the buckets. */
+export type BreakpointName = "mobile" | "tablet";
+
+export const BREAKPOINT_MAX_WIDTHS: Record<BreakpointName, number> = {
+  mobile: 768,
+  tablet: 1024,
+};
+
+export function breakpointForWidth(width: number | "100%"): BreakpointName | null {
+  if (typeof width !== "number") return null;
+  if (width <= BREAKPOINT_MAX_WIDTHS.mobile) return "mobile";
+  if (width <= BREAKPOINT_MAX_WIDTHS.tablet) return "tablet";
+  return null;
+}
+
+/** Spacing scale shared by section rendering and breakpoint CSS. */
+export const BREAKPOINT_SPACING: Record<string, string> = {
+  none: "0",
+  sm: "1rem",
+  md: "2rem",
+  lg: "3rem",
+  xl: "4rem",
+};
+
+/**
+ * Merge a block's `_breakpoints` overrides for one breakpoint into a
+ * plain props object (canvas resolution). Only whitelisted props
+ * (`hidden` always) apply; `_breakpoints` itself never leaks through.
+ */
+export function resolveBreakpointProps(
+  props: Record<string, unknown>,
+  manifest: BlockManifest,
+  breakpoint: BreakpointName | null,
+): Record<string, unknown> {
+  const { _breakpoints: raw, ...rest } = props;
+  if (!breakpoint || !isPlainObject(raw)) return rest;
+  const overrides = raw[breakpoint];
+  if (!isPlainObject(overrides)) return rest;
+  const out = { ...rest };
+  for (const [prop, value] of Object.entries(overrides)) {
+    if (prop === "hidden" || manifest.breakpointProps?.includes(prop)) {
+      out[prop] = value;
+    }
+  }
+  return out;
 }
 
 export type ManifestSet = Record<string, BlockManifest>;
@@ -266,6 +321,7 @@ function validateProps(
   const fields = schema.fields ?? {};
   const bindings = manifest.bindings ?? {};
   for (const key of Object.keys(props)) {
+    if (key === "_breakpoints") continue;
     if (!(key in fields) && !(key in bindings)) {
       ctx.codes.push(`props.unknown_field:${key}`);
     }
@@ -276,6 +332,40 @@ function validateProps(
       continue;
     }
     validateValue(spec, props[name], name, ctx);
+  }
+  // Breakpoint overrides (Phase 4B): whitelisted props only (`hidden`
+  // everywhere), values judged by the base field spec.
+  const rawBreakpoints = props["_breakpoints"];
+  if (rawBreakpoints !== undefined && rawBreakpoints !== null) {
+    if (!isPlainObject(rawBreakpoints)) {
+      ctx.codes.push("props.type:_breakpoints");
+    } else {
+      for (const [bpName, overrides] of Object.entries(rawBreakpoints)) {
+        if (bpName !== "mobile" && bpName !== "tablet") {
+          ctx.codes.push(`props.unknown_field:_breakpoints.${bpName}`);
+          continue;
+        }
+        if (!isPlainObject(overrides)) {
+          ctx.codes.push(`props.type:_breakpoints.${bpName}`);
+          continue;
+        }
+        for (const [prop, value] of Object.entries(overrides)) {
+          if (prop === "hidden") {
+            if (typeof value !== "boolean") {
+              ctx.codes.push(`props.type:_breakpoints.${bpName}.hidden`);
+            }
+            continue;
+          }
+          if (!manifest.breakpointProps?.includes(prop) || !(prop in fields)) {
+            ctx.codes.push(`props.breakpoint_prop:_breakpoints.${bpName}.${prop}`);
+            continue;
+          }
+          if (value !== null) {
+            validateValue(fields[prop], value, `_breakpoints.${bpName}.${prop}`, ctx);
+          }
+        }
+      }
+    }
   }
   for (const [slot, allowed] of Object.entries(bindings)) {
     if (!(slot in props) || props[slot] === null) continue;
@@ -626,5 +716,13 @@ export function blockPropsSchema(
       .strictObject({ provider: z.string(), query: z.unknown() })
       .optional();
   }
+  // Breakpoint overrides ride along structurally; validateDocument
+  // remains the authoritative verdict (whitelist judged there).
+  shape["_breakpoints"] = z
+    .strictObject({
+      mobile: z.record(z.string(), z.unknown()).optional(),
+      tablet: z.record(z.string(), z.unknown()).optional(),
+    })
+    .optional();
   return z.strictObject(shape) as unknown as z.ZodType;
 }

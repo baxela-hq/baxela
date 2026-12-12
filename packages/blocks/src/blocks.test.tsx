@@ -75,6 +75,44 @@ describe("first-party blocks", () => {
     expect(html).not.toContain("data-block-");
   });
 
+  it("breakpoint overrides emit scoped CSS + wrapper only when present (Phase 4B)", () => {
+    const withOverrides = renderToStaticMarkup(
+      createElement(BlockRenderer, {
+        document: {
+          version: 1,
+          blocks: [
+            {
+              id: "g1",
+              type: "product-grid",
+              schemaVersion: 1,
+              props: { _breakpoints: { mobile: { hidden: true, columns: 2 } } },
+            },
+          ],
+        } as never,
+        registry: blockRegistry,
+        ctx: { ...ctx, isEditing: false },
+      }),
+    );
+    expect(withOverrides).toContain("<style>");
+    expect(withOverrides).toContain("@media (max-width:768px)");
+    expect(withOverrides).toContain("display:none");
+    expect(withOverrides).toContain("grid-template-columns:repeat(2");
+    expect(withOverrides).toContain('data-bp-block="g1"');
+
+    const plain = renderToStaticMarkup(
+      createElement(BlockRenderer, {
+        document: {
+          version: 1,
+          blocks: [{ id: "h1", type: "hero", schemaVersion: 1, props: { heading: "Plain" } }],
+        } as never,
+        registry: blockRegistry,
+        ctx: { ...ctx, isEditing: false },
+      }),
+    );
+    expect(plain).not.toContain("<style>");
+    expect(plain).not.toContain("data-bp-block");
+  });
+
   it("page-labels renders nothing outside the editor", () => {
     expect(render("page-labels", { heading: "Shop" })).toBe("");
   });

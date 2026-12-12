@@ -6,11 +6,14 @@
 
 import { createElement, type ReactNode } from "react";
 import { InstrumentedBlock } from "./instrumentation";
-import type {
-  BlockManifest,
-  FieldSpec,
-  LayoutBlock,
-  LayoutDocumentData,
+import {
+  BREAKPOINT_MAX_WIDTHS,
+  BREAKPOINT_SPACING,
+  type BlockManifest,
+  type BreakpointName,
+  type FieldSpec,
+  type LayoutBlock,
+  type LayoutDocumentData,
 } from "./document";
 import { sanitizeRichText } from "./sanitize";
 
@@ -124,6 +127,66 @@ export function BlockRenderer({
 }: BlockRendererProps): ReactNode {
   if (document === null) return null;
 
+  // Breakpoint CSS (Phase 4B): rules for blocks carrying effective
+  // `_breakpoints` overrides, emitted once as a single <style> ahead
+  // of the rendered blocks. No overrides anywhere ⇒ no style element
+  // and no wrappers — output is exactly the pre-4B rendering.
+  const cssRules: string[] = [];
+  const effectiveOverrides = (
+    manifest: BlockManifest,
+    raw: unknown,
+  ): Array<[BreakpointName, Array<[string, unknown]>]> => {
+    if (!isPlainObject(raw)) return [];
+    const out: Array<[BreakpointName, Array<[string, unknown]>]> = [];
+    for (const bp of ["mobile", "tablet"] as BreakpointName[]) {
+      const overrides = raw[bp];
+      if (!isPlainObject(overrides)) continue;
+      const entries: Array<[string, unknown]> = [];
+      for (const [prop, value] of Object.entries(overrides)) {
+        if (prop === "hidden") {
+          if (value === true) entries.push([prop, value]);
+        } else if (manifest.breakpointProps?.includes(prop)) {
+          if (prop === "columns") {
+            if (typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 12) {
+              entries.push([prop, value]);
+            }
+          } else if (typeof value === "string" && value in BREAKPOINT_SPACING) {
+            entries.push([prop, value]);
+          }
+        }
+      }
+      if (entries.length > 0) out.push([bp, entries]);
+    }
+    return out;
+  };
+
+  const collectBreakpointCss = (blockId: string, manifest: BlockManifest, raw: unknown): boolean => {
+    const byBp = effectiveOverrides(manifest, raw);
+    if (byBp.length === 0) return false;
+    const selector = `[data-bp-block="${blockId}"]`;
+    for (const [bp, entries] of byBp) {
+      const decls: string[] = [];
+      let columnsRule = "";
+      for (const [prop, value] of entries) {
+        if (prop === "hidden") decls.push("display:none");
+        else if (prop === "padding") decls.push(`padding-block:${BREAKPOINT_SPACING[value as string]}`);
+        else if (prop === "margin") decls.push(`margin-block:${BREAKPOINT_SPACING[value as string]}`);
+        else if (prop === "columns") {
+          // Grids/carousels render their track as the section's first
+          // div child; target it explicitly (documented Phase 4B scope).
+          columnsRule = `${selector} > section > div{grid-template-columns:repeat(${value as number},minmax(0,1fr))!important}`;
+        }
+      }
+      const media =
+        bp === "mobile"
+          ? `@media (max-width:${BREAKPOINT_MAX_WIDTHS.mobile}px)`
+          : `@media (min-width:${BREAKPOINT_MAX_WIDTHS.mobile + 1}px) and (max-width:${BREAKPOINT_MAX_WIDTHS.tablet}px)`;
+      const body = decls.length > 0 ? `${selector}{${decls.join(";")}}` : "";
+      cssRules.push(`${media}{${body}${columnsRule}}`);
+    }
+    return true;
+  };
+
   // Container recursion (Phase 4A): a container's canonical children
   // render through this same path and arrive at the component as the
   // `children` input; flat documents take the exact pre-4A path.
@@ -160,16 +223,28 @@ export function BlockRenderer({
     }
 
     const element = createElement(Component, { key: block.id, props: componentProps, data, ctx, children });
+    const hasBreakpoints = collectBreakpointCss(block.id, entry.manifest, props["_breakpoints"]);
+    const bpWrap = (node: ReactNode): ReactNode =>
+      hasBreakpoints
+        ? createElement("div", { key: `${block.id}-bp`, "data-bp-block": block.id }, node)
+        : node;
     if (ctx.isEditing) {
-      return createElement(
-        InstrumentedBlock,
-        { key: block.id, manifest: entry.manifest, blockId: block.id },
-        element,
+      return bpWrap(
+        createElement(
+          InstrumentedBlock,
+          { key: block.id, manifest: entry.manifest, blockId: block.id },
+          element,
+        ),
       );
     }
-    return element;
+    return bpWrap(element);
   };
 
   const rendered: ReactNode[] = document.blocks.map((block) => renderBlock(block));
-  return <>{rendered}</>;
+  return (
+    <>
+      {cssRules.length > 0 ? <style>{cssRules.join("\n")}</style> : null}
+      {rendered}
+    </>
+  );
 }

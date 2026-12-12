@@ -12,9 +12,16 @@ export {
   withRegeneratedBlockIds,
   MAX_SAFE_INTEGER,
 } from "./document";
+export {
+  BREAKPOINT_MAX_WIDTHS,
+  BREAKPOINT_SPACING,
+  breakpointForWidth,
+  resolveBreakpointProps,
+} from "./document";
 export type {
   BlockManifest,
   BlockSchemaVersion,
+  BreakpointName,
   FieldSpec,
   LayoutBlock,
   LayoutDocumentData,

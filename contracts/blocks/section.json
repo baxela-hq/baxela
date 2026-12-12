@@ -2,6 +2,7 @@
   "type": "section",
   "label": "Section",
   "category": "layout",
+  "breakpointProps": ["padding", "margin"],
   "container": true,
   "contractVersion": 1,
   "schemas": [

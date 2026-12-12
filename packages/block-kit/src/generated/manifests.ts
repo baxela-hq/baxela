@@ -154,6 +154,9 @@ export const blockManifests = {
     "type": "featured-posts",
     "label": "Featured posts",
     "category": "content",
+    "breakpointProps": [
+      "columns"
+    ],
     "liveEdit": {
       "heading": "h2"
     },
@@ -441,6 +444,9 @@ export const blockManifests = {
     "type": "product-grid",
     "label": "Product grid",
     "category": "commerce",
+    "breakpointProps": [
+      "columns"
+    ],
     "liveEdit": {
       "heading": "h2"
     },
@@ -554,6 +560,10 @@ export const blockManifests = {
     "type": "section",
     "label": "Section",
     "category": "layout",
+    "breakpointProps": [
+      "padding",
+      "margin"
+    ],
     "container": true,
     "contractVersion": 1,
     "schemas": [
